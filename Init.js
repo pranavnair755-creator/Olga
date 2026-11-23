@@ -119,7 +119,7 @@ function fetchAndLoadQuestions(callback){
 					return qAndA;
 				});
 
-				if(Array.isArray(data.switchQuestions) && data.switchQuestions.length >= 15){
+				if(Array.isArray(data.switchQuestions) && data.switchQuestions.length >= 1){
 					window.GameVariables.SwitchQuestionsAndAnswers = data.switchQuestions.map(function(q){
 						var qAndA = new QuestionAndAnswer();
 						qAndA.Category = q.category || "General Knowledge";
@@ -260,6 +260,9 @@ function resetAndStartNewGame(onComplete){
 	if(window.TournamentEngine && window.TournamentEngine.isActive){
 		window.TournamentEngine.exitToSoloMode(false);
 	}
+	if(window.RapidFireEngine && window.RapidFireEngine.isActive){
+		window.RapidFireEngine.exitToSoloMode(false);
+	}
 
 	$('#stageWelcomeOverlay').stop(true, true).hide();
 	$('.logoContainerDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
@@ -303,7 +306,7 @@ function resetAndStartNewGame(onComplete){
 	// Reset lifeline visuals & control deck states
 	$('.lifelineUsedImg').css('opacity', 0);
 	$('.lifelineUsedStrapImg').css('opacity', 0);
-	$('#btn5050, #btnPAF, #btnATA').removeClass('btn-used');
+	$('#btn5050, #btnPAF, #btnATA, #btnSTQ').removeClass('btn-used');
 	$('.ataGraphDiv').stop(true, true).css('right', '-330px');
 	$('.pafClockDiv').stop(true, true).css('right', '-400px');
 

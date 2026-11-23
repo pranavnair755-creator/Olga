@@ -237,7 +237,26 @@ function pickNonRepeating(pool, count) {
 }
 
 // Generates a brand new, randomized game + switch questions with ascending difficulty
-function generateDynamicGameQuestions(mode = 'solo') {
+function generateDynamicGameQuestions(mode = 'solo', batchSize = 50, excludeSet = new Set()) {
+  if (mode === 'rapid_fire') {
+    const combinedRaw = [...tier1Pool, ...tier2Pool, ...tier3Pool, ...switchPool];
+    const seen = new Set();
+    const deduped = [];
+    for (const q of combinedRaw) {
+      const txt = (q.question || '').trim();
+      if (txt && !seen.has(txt) && !excludeSet.has(txt)) {
+        seen.add(txt);
+        deduped.push(q);
+      }
+    }
+    const targetCount = Math.min(Math.max(Number(batchSize) || 50, 1), 50);
+    const questions = pickNonRepeating(deduped.length > 0 ? deduped : combinedRaw, targetCount);
+    recordRecentQuestions(questions);
+    return {
+      questions,
+      switchQuestions: []
+    };
+  }
   if (mode === 'tournament_elimination') {
     const t1 = pickNonRepeating(tier1Pool, 3);
     const t2 = pickNonRepeating(tier2Pool, 4);
@@ -366,9 +385,21 @@ async function fetchOpenTdbBatch(amount, difficulty) {
   });
 }
 
-async function generateLiveOpenTdbQuestions(mode = 'solo') {
+async function generateLiveOpenTdbQuestions(mode = 'solo', batchSize = 50, excludeSet = new Set()) {
   try {
-    if (mode === 'tournament_finale') {
+    if (mode === 'rapid_fire') {
+      // Rapid Fire: single 50-question mixed-difficulty OpenTDB request avoids 5s rate limits
+      const count = Math.min(Math.max(Number(batchSize) || 50, 10), 50);
+      const rawBatch = await fetchOpenTdbBatch(count);
+      const filtered = rawBatch.filter(q => !excludeSet.has((q.question || '').trim()));
+      if (filtered.length >= 15) {
+        recordRecentQuestions(filtered);
+        return {
+          questions: filtered.slice(0, count),
+          switchQuestions: [],
+        };
+      }
+    } else if (mode === 'tournament_finale') {
       // 10-question Finale: 100% HARD questions — significantly tougher than the Elimination Round
       const [hardMain, hardSwitch] = await Promise.all([
         fetchOpenTdbBatch(15, 'hard'),
@@ -419,13 +450,16 @@ async function generateLiveOpenTdbQuestions(mode = 'solo') {
   return null;
 }
 
-// POST /api/generate-questions - Generates a brand new progressively tougher set of questions for Solo, Tournament Elimination, or 10Q Finale
+// POST /api/generate-questions - Generates a brand new progressively tougher set of questions for Solo, Tournament Elimination, 10Q Finale, or Rapid Fire
 app.post('/api/generate-questions', async (req, res) => {
   const body = req.body || {};
   const isHard10Q = !!(body.format === '10q' || body.difficulty === 'hard');
   const mode = body.mode || (isHard10Q ? 'tournament_finale' : 'solo');
+  const requestedBatchSize = Math.min(Math.max(Number(body.batchSize) || 50, 10), 50);
+  const excludeArray = Array.isArray(body.excludeQuestions) ? body.excludeQuestions.slice(-100) : [];
+  const excludeSet = new Set(excludeArray.map(q => String(q || '').trim()).filter(Boolean));
   const roundNonce = `${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
-  const avoidList = recentQuestionTexts.slice(-60);
+  const avoidList = [...new Set([...recentQuestionTexts.slice(-60), ...excludeArray])].slice(-80);
   const avoidInstruction = avoidList.length > 0
     ? `\nDo NOT repeat or closely paraphrase any of these recently asked questions:\n- ${avoidList.join('\n- ')}\n`
     : '';
@@ -438,7 +472,16 @@ app.post('/api/generate-questions', async (req, res) => {
         let expectedMin = 15;
         let needSwitch = true;
 
-        if (mode === 'tournament_elimination') {
+        if (mode === 'rapid_fire') {
+          const rfCount = Math.min(requestedBatchSize, 35);
+          expectedMin = Math.min(rfCount, 20);
+          needSwitch = false;
+          prompt = `Round Session ID: ${roundNonce}
+Generate a BRAND NEW, fast-paced batch of ${rfCount} Who Wants To Be A Millionaire Rapid Fire trivia questions.
+Every question must be concise, crisp, unambiguous, factually verified, and span wide-ranging trivia (science, world history, geography, cinema, music, sports, literature, pop culture, inventions, space, nature).
+Mix difficulty smoothly from approachable warmups to clever medium and challenging curveballs so a 100-question streak feels thrilling.${avoidInstruction}
+Return a JSON object with a "questions" array of exactly ${rfCount} items.`;
+        } else if (mode === 'tournament_elimination') {
           expectedMin = 10;
           needSwitch = false;
           prompt = `Round Session ID: ${roundNonce}
@@ -509,9 +552,10 @@ Return a JSON object with "questions" (15 items) and "switchQuestions" (15 items
         const parsed = JSON.parse(cleaned);
 
         if (parsed && Array.isArray(parsed.questions) && parsed.questions.length >= expectedMin) {
-          const finalQuestions = parsed.questions.slice(0, mode === 'tournament_elimination' ? 10 : 15).map(randomizeQuestionOptions);
+          const sliceLimit = mode === 'rapid_fire' ? requestedBatchSize : (mode === 'tournament_elimination' ? 10 : 15);
+          const finalQuestions = parsed.questions.slice(0, sliceLimit).map(randomizeQuestionOptions);
           recordRecentQuestions(finalQuestions);
-          const finalSwitch = (Array.isArray(parsed.switchQuestions) && parsed.switchQuestions.length >= 10)
+          const finalSwitch = !needSwitch ? [] : (Array.isArray(parsed.switchQuestions) && parsed.switchQuestions.length >= 10)
             ? parsed.switchQuestions.slice(0, 15).map(randomizeQuestionOptions)
             : pickNonRepeating(mode === 'tournament_finale' ? tier3Pool : switchPool, 15);
           return res.json({
@@ -528,11 +572,11 @@ Return a JSON object with "questions" (15 items) and "switchQuestions" (15 items
     }
 
     // Priority 2: Live OpenTDB API with session token (brand new, non-repeating questions every round)
-    const liveOpenTdb = await generateLiveOpenTdbQuestions(mode);
+    const liveOpenTdb = await generateLiveOpenTdbQuestions(mode, requestedBatchSize, excludeSet);
     if (liveOpenTdb) {
       return res.json({
         success: true,
-        source: mode === 'tournament_finale' ? 'opentdb_hard_10q' : 'opentdb_live',
+        source: mode === 'tournament_finale' ? 'opentdb_hard_10q' : (mode === 'rapid_fire' ? 'opentdb_rapid_fire' : 'opentdb_live'),
         mode,
         questions: liveOpenTdb.questions,
         switchQuestions: liveOpenTdb.switchQuestions
@@ -540,17 +584,17 @@ Return a JSON object with "questions" (15 items) and "switchQuestions" (15 items
     }
 
     // Priority 3: Offline fallback from curated multi-tier pools
-    const dynamicGame = generateDynamicGameQuestions(mode);
+    const dynamicGame = generateDynamicGameQuestions(mode, requestedBatchSize, excludeSet);
     return res.json({
       success: true,
-      source: mode === 'tournament_finale' ? 'dynamic_hard_10q' : 'dynamic_engine',
+      source: mode === 'tournament_finale' ? 'dynamic_hard_10q' : (mode === 'rapid_fire' ? 'dynamic_rapid_fire' : 'dynamic_engine'),
       mode,
       questions: dynamicGame.questions,
       switchQuestions: dynamicGame.switchQuestions
     });
   } catch (err) {
     handleGeminiError(err);
-    const dynamicGame = generateDynamicGameQuestions(mode);
+    const dynamicGame = generateDynamicGameQuestions(mode, requestedBatchSize, excludeSet);
     return res.json({
       success: true,
       source: 'dynamic_fallback',

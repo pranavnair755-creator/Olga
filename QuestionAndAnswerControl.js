@@ -6,7 +6,10 @@ function setQuestion(isSettingSwitchQuestion){
 		targetQuestion = window.GameVariables.QuestionsAndAnswers[idx];
 	}
 	else{
-		targetQuestion = window.GameVariables.SwitchQuestionsAndAnswers[idx];
+		var swList = window.GameVariables.SwitchQuestionsAndAnswers || [];
+		if(swList.length > 0){
+			targetQuestion = swList[idx] || swList[idx % swList.length] || swList[0];
+		}
 	}
 	
 	if(!targetQuestion) return;

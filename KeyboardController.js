@@ -55,6 +55,41 @@ $(document).ready(function(){
 			return;
 		}
 
+		// RAPID FIRE MODE HOTKEY ROUTING (isolated from Solo handlers)
+		if(window.RapidFireEngine && window.RapidFireEngine.isActive) {
+			if(e.keyCode == 49 || e.keyCode == 97 || (!e.fromControlDeck && (e.key === 'a' || e.key === 'A'))) { // 1, Num1, keyboard A
+				window.RapidFireEngine.handleAnswer('a');
+				return;
+			}
+			else if(e.keyCode == 50 || e.keyCode == 98 || (!e.fromControlDeck && (e.key === 'b' || e.key === 'B'))) { // 2, Num2, keyboard B
+				window.RapidFireEngine.handleAnswer('b');
+				return;
+			}
+			else if(e.keyCode == 51 || e.keyCode == 99 || (!e.fromControlDeck && (e.key === 'c' || e.key === 'C'))) { // 3, Num3, keyboard C
+				window.RapidFireEngine.handleAnswer('c');
+				return;
+			}
+			else if(e.keyCode == 52 || e.keyCode == 100 || (!e.fromControlDeck && (e.key === 'd' || e.key === 'D'))) { // 4, Num4, keyboard D
+				window.RapidFireEngine.handleAnswer('d');
+				return;
+			}
+			else if((e.keyCode == 13 || e.keyCode == 32) && window.RapidFireEngine.roundOver) { // Enter or Space replays after round ends
+				window.RapidFireEngine.startRapidFireGame();
+				return;
+			}
+			else if(e.keyCode == 27) { // Escape exits Rapid Fire
+				window.RapidFireEngine.exitToSoloMode();
+				return;
+			}
+			else if([37, 38, 39, 40, 48, 65, 67, 69, 70, 71, 72, 76, 77, 78, 80, 81, 83, 85, 87, 88].indexOf(e.keyCode) !== -1 || e.fromControlDeck) {
+				if(typeof showToastNotification === 'function') {
+					showToastNotification("🔥 Rapid Fire Active: Press 1-4 / A-D to answer, or Esc to Exit.");
+				}
+				return;
+			}
+			return;
+		}
+
 		function lockSoloAnswer(letterUpper, letterLower, isOutFlag) {
 			if(!window.GameVariables.QuestionInProgress) {
 				if(typeof showToastNotification === 'function') {
@@ -311,6 +346,10 @@ $(document).ready(function(){
 				}
 			}
 			if(window.GameVariables.IsExplainingRules == false && window.GameVariables.IsNameStrapShowing == false && window.GameVariables.IsTotalPrizeMoneyShowing == false){
+				if(window.GameVariables.QuestionInProgress && window.GameVariables.stqLifeLineSequenceCounter > 0){
+					$(document).trigger($.Event('keydown', { keyCode: 83, fromControlDeck: true }));
+					return;
+				}
 				if(window.GameVariables.QuestionSequenceCounter == -1){
 					if(window.GameVariables.QuestionInProgress){
 						if(typeof showToastNotification === 'function'){
@@ -894,65 +933,123 @@ $(document).ready(function(){
 			}
 			else if(window.GameVariables.QuestionInProgress == true){
 				if(window.GameVariables.stqLifeLineSequenceCounter == 0){
+					if(window.GameVariables.IsSTQLifeLineUsed == true){
+						if(typeof showToastNotification === 'function'){
+							showToastNotification("⚠️ Switch the Question lifeline already used!");
+						}
+						return;
+					}
+					if(window.GameVariables.CurrentTargetAnswer != "" || window.GameVariables.QuestionSequenceCounter >= 7){
+						if(typeof showToastNotification === 'function'){
+							showToastNotification("⚠️ Answer already locked in for this question!");
+						}
+						return;
+					}
+					if(!window.GameVariables.SwitchQuestionsAndAnswers || window.GameVariables.SwitchQuestionsAndAnswers.length === 0){
+						if(typeof showToastNotification === 'function'){
+							showToastNotification("⚠️ No replacement question available!");
+						}
+						return;
+					}
+					window.GameVariables.IsSTQLifeLineUsed = true;
+					$('#btnSTQ').addClass('btn-used');
+					if(typeof pauseTimer === 'function') pauseTimer();
 					showLifeLineCentered('#stqLifeLineCenterImg');
 					startGeneralSound("lifeline_4_on.mp3");
 					window.GameVariables.CannotLockInFinalAnswer = true;
+					window.GameVariables.stqLifeLineSequenceCounter = 1;
+					if(typeof showToastNotification === 'function'){
+						showToastNotification("🔄 Switch the Question! Press [S] or [→] to reveal the old answer.");
+					}
 				}
 				else if(window.GameVariables.stqLifeLineSequenceCounter == 1){
 					revealNormalToCorrectAnswerStep1(window.GameVariables.CurrentCorrectAnswer.toUpperCase());
+					window.GameVariables.stqLifeLineSequenceCounter = 2;
+					if(typeof showToastNotification === 'function'){
+						showToastNotification("✅ Correct answer revealed. Press [S] or [→] to swap out question.");
+					}
 				}
 				else if(window.GameVariables.stqLifeLineSequenceCounter == 2){
 					hideLifeLineCentered();
 					switchAnimation();
 					startLifelinePassiveSound("stq_new_question_flip.mp3");
+					window.GameVariables.stqLifeLineSequenceCounter = 3;
+					if(typeof showToastNotification === 'function'){
+						showToastNotification("🔄 Swapping question... Press [S] or [→] to bring in new question.");
+					}
 				}
 				else if(window.GameVariables.stqLifeLineSequenceCounter == 3){
 					switchOutToNewQuestion();
+					window.GameVariables.stqLifeLineSequenceCounter = 4;
+					if(typeof showToastNotification === 'function'){
+						showToastNotification("❓ New question ready! Press [S] or [→] to reveal the options.");
+					}
 				}
 				else if(window.GameVariables.stqLifeLineSequenceCounter == 4){
-					if(window.GameVariables.QuestionLevel < 11 && window.GameVariables.RevealAllAnswersBeforeStartingTimer == true){
-						$('.questionStrapDiv').transition({perspective:4096, 'bottom':'229px'}, 250, 'linear', function(){
-							$('.questionStrapDiv').transition({perspective:4096, 'bottom':'220px'}, 375, 'linear');
-						});
-						setTimeout(function(){
-							$('.answerGroupADiv').transition({perspective:4096, 'bottom':'0px'}, 500, 'cubic-bezier(0.5, 1.35, 0.5, 1)');
-						}, 0);
-						setTimeout(function(){
-							$('.answerGroupBDiv').transition({perspective:4096, 'bottom':'0px'}, 500, 'cubic-bezier(0.5, 1.25, 0.5, 1)');
-						}, 50);
-						$('.timerStrapDiv').show().transition({perspective:0, 'bottom':'408px'}, 250, 'linear', function(){
+					$('.questionStrapDiv').transition({perspective:4096, 'bottom':'229px'}, 250, 'linear', function(){
+						$('.questionStrapDiv').transition({perspective:4096, 'bottom':'220px'}, 375, 'linear');
+					});
+					setTimeout(function(){
+						$('.answerGroupADiv').transition({perspective:4096, 'bottom':'0px'}, 500, 'cubic-bezier(0.5, 1.35, 0.5, 1)');
+					}, 0);
+					setTimeout(function(){
+						$('.answerGroupBDiv').transition({perspective:4096, 'bottom':'0px'}, 500, 'cubic-bezier(0.5, 1.25, 0.5, 1)');
+					}, 50);
+					if(window.GameVariables.QuestionLevel < 11){
+						$('.timerStrapDiv').show().transition({perspective:0, opacity: 1, 'bottom':'408px'}, 250, 'linear', function(){
 							$('.timerStrapDiv').transition({perspective:4096, 'bottom':'399px'}, 375, 'linear');
 						});
+					}
+					if(typeof stopLifelinePassiveSound === 'function') stopLifelinePassiveSound();
+					if(typeof playBackgroundSound === 'function') playBackgroundSound();
+
+					if(window.GameVariables.RevealAllAnswersBeforeStartingTimer == true){
 						revealAllAnswersAtOnce();
-						startTimer();
-						window.GameVariables.stqLifeLineSequenceCounter = 8;
+						if(window.GameVariables.QuestionLevel < 11 && typeof startTimer === 'function'){
+							startTimer();
+						}
+						window.GameVariables.CannotLockInFinalAnswer = false;
+						window.GameVariables.CurrentTargetAnswer = "";
+						window.GameVariables.QuestionSequenceCounter = -1;
+						window.GameVariables.TimerReady = (window.GameVariables.QuestionLevel < 11);
+						window.GameVariables.stqLifeLineSequenceCounter = 0;
+						if(typeof showToastNotification === 'function'){
+							showToastNotification("✨ Question switched! Select Answer A, B, C, or D (or press 1-4).");
+						}
 					}
 					else{
-						$('.questionStrapDiv').transition({perspective:4096, 'bottom':'229px'}, 250, 'linear', function(){
-							$('.questionStrapDiv').transition({perspective:4096, 'bottom':'220px'}, 375, 'linear');
-						});
-						setTimeout(function(){
-							$('.answerGroupADiv').transition({perspective:4096, 'bottom':'0px'}, 500, 'cubic-bezier(0.5, 1.35, 0.5, 1)');
-						}, 0);
-						setTimeout(function(){
-							$('.answerGroupBDiv').transition({perspective:4096, 'bottom':'0px'}, 500, 'cubic-bezier(0.5, 1.25, 0.5, 1)');
-						}, 50);
-						$('.timerStrapDiv').show().transition({perspective:0, 'bottom':'408px'}, 250, 'linear', function(){
-							$('.timerStrapDiv').transition({perspective:4096, 'bottom':'399px'}, 375, 'linear');
-						});
+						window.GameVariables.stqLifeLineSequenceCounter = 5;
 					}
 				}
 				else if(window.GameVariables.stqLifeLineSequenceCounter <= 8){
 					revealAnswersOneByOne();
 
 					if(window.GameVariables.stqLifeLineSequenceCounter == 8){
+						if(window.GameVariables.QuestionLevel < 11 && typeof startTimer === 'function'){
+							startTimer();
+						}
 						window.GameVariables.CannotLockInFinalAnswer = false;
-						window.GameVariables.TimerReady = true;
-						window.GameVariables.stqLifeLineSequenceCounter = -1;
+						window.GameVariables.CurrentTargetAnswer = "";
+						window.GameVariables.QuestionSequenceCounter = -1;
+						window.GameVariables.TimerReady = (window.GameVariables.QuestionLevel < 11);
+						window.GameVariables.stqLifeLineSequenceCounter = 0;
+						if(typeof showToastNotification === 'function'){
+							showToastNotification("✨ Question switched! Select Answer A, B, C, or D (or press 1-4).");
+						}
+					}
+					else{
+						window.GameVariables.stqLifeLineSequenceCounter++;
 					}
 				}
-
-				window.GameVariables.stqLifeLineSequenceCounter++;
+				else{
+					// Recovery guard if sequence counter ever exceeded 8
+					window.GameVariables.CannotLockInFinalAnswer = false;
+					window.GameVariables.QuestionSequenceCounter = -1;
+					window.GameVariables.stqLifeLineSequenceCounter = 0;
+				}
+			}
+			else if(typeof showToastNotification === 'function'){
+				showToastNotification("🔄 Start a question first to use Switch the Question.");
 			}
 		}
 		else if(e.keyCode == 85) // key 'u' for undo final answer / restart question

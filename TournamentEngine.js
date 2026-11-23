@@ -75,6 +75,7 @@
   ];
 
   var TOURNAMENT_ELIMINATION_CUE = "/public/assets/aistudio/30sec_UK_41885c7f.wav";
+  var FINALE_10Q_Q1_TO_Q5_CUE = "/public/assets/aistudio/15sec_UK_7897513c.wav";
   var FINALE_10Q_CUE = "/public/assets/aistudio/45sec_UK_1eea5d72.wav";
 
   // Elimination Round (Q1-Q10): 30sec UK cue for every question, plays until answer is revealed, Q1-Q5 right answer tune on reveal
@@ -109,6 +110,9 @@
     },
 
     startTournamentGame: function() {
+      if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
+        window.RapidFireEngine.exitToSoloMode(false);
+      }
       // Cancel any pending Solo mode async timeouts or fetches
       if (window.GameVariables) {
         window.GameVariables.SoloRunId = (window.GameVariables.SoloRunId || 0) + 1;
@@ -630,7 +634,7 @@
           "lights_down_1.mp3", "lights_down_2.mp3", "lights_down_3.mp3", "lights_down_4.mp3", "lights_down_5.mp3"
         ];
         window.GameVariables.RoundBackgroundSounds = [
-          FINALE_10Q_CUE, FINALE_10Q_CUE, FINALE_10Q_CUE, FINALE_10Q_CUE, FINALE_10Q_CUE,
+          FINALE_10Q_Q1_TO_Q5_CUE, FINALE_10Q_Q1_TO_Q5_CUE, FINALE_10Q_Q1_TO_Q5_CUE, FINALE_10Q_Q1_TO_Q5_CUE, FINALE_10Q_Q1_TO_Q5_CUE,
           FINALE_10Q_CUE, FINALE_10Q_CUE, FINALE_10Q_CUE, FINALE_10Q_CUE, FINALE_10Q_CUE
         ];
         window.GameVariables.FinalAnswerSounds = [
