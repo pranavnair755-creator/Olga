@@ -29,28 +29,37 @@ function animateLogoBeams(){
 
 function playLightsDownSound(){
 	var level = (window.GameVariables && window.GameVariables.QuestionLevel) ? window.GameVariables.QuestionLevel : 1;
-	if(level == 1 || window.GameVariables.IsFirstQuestionOfGame == true){
+	var isTenQ = !!(window.GameVariables && ((window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length === 10) || window.GameVariables.IsTenQuestionFormat));
+	var cue = (window.GameVariables && window.GameVariables.LightsDownSounds) ? window.GameVariables.LightsDownSounds[level - 1] : "";
+	if(!cue) return;
+	clearTimeout(window._bgStopActiveTimeout);
+	clearTimeout(window._lightsDownStopTimeout);
+	if(!isTenQ && (level == 1 || window.GameVariables.IsFirstQuestionOfGame == true)){
 		window.GameVariables.IsFirstQuestionOfGame = false;
-		startGeneralSound(window.GameVariables.LightsDownSounds[0], false);
-		setTimeout(stopLongPassiveSound, 1000);
+		startGeneralSound(cue, false);
+		window._lightsDownStopTimeout = setTimeout(stopLongPassiveSound, 1000);
 	}
-	else if(level >= 2 && level <= 5){
-		// No lights down for Q2-Q5: keep continuous Q1-Q5 flow
+	else if(!isTenQ && level >= 2 && level <= 5){
+		// No lights down for Classic Solo Q2-Q5: keep continuous Q1-Q5 flow
 		return;
 	}
-	else if(level == 6 || level == 11){
-		startLongActiveSound(window.GameVariables.LightsDownSounds[level - 1]);
-		setTimeout(stopLongPassiveSound, 1000);
+	else if(isTenQ || level == 6 || level == 11){
+		window.GameVariables.IsFirstQuestionOfGame = false;
+		startLongActiveSound(cue);
+		window._lightsDownStopTimeout = setTimeout(stopLongPassiveSound, (level == 1 || level == 6 || level == 11) ? 1000 : 200);
 	}
 	else{
-		startLongActiveSound(window.GameVariables.LightsDownSounds[level - 1]);
-		setTimeout(stopLongPassiveSound, 200);
+		startLongActiveSound(cue);
+		window._lightsDownStopTimeout = setTimeout(stopLongPassiveSound, 200);
 	}
 }
 
 function playBackgroundSound(){
 	var level = (window.GameVariables && window.GameVariables.QuestionLevel) ? window.GameVariables.QuestionLevel : 1;
-	if(level < 6){
+	var isTenQ = !!(window.GameVariables && ((window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length === 10) || window.GameVariables.IsTenQuestionFormat));
+	clearTimeout(window._lightsDownStopTimeout);
+	clearTimeout(window._bgStopActiveTimeout);
+	if(level < 6 && !isTenQ){
 		if(window.GameVariables.FirstTierBackgroundSoundPlaying == false || !window.GameVariables.LongPassiveSound || window.GameVariables.LongPassiveSound.paused){
 			window.GameVariables.FirstTierBackgroundSoundPlaying = true;
 			startLongPassiveSound(window.GameVariables.RoundBackgroundSounds[level - 1] || "q1_to_q5_bed.mp3", true);
@@ -58,15 +67,21 @@ function playBackgroundSound(){
 	}
 	else {
 		window.GameVariables.FirstTierBackgroundSoundPlaying = false;
-		startLongPassiveSound(window.GameVariables.RoundBackgroundSounds[level - 1] || "timer_bed.mp3", true);
-		setTimeout(stopLongActiveSound, 200);
+		var targetTrack = window.GameVariables.RoundBackgroundSounds[level - 1] || "timer_bed.mp3";
+		var currentSrc = (window.GameVariables.LongPassiveSound && window.GameVariables.LongPassiveSound.src) || "";
+		var resolvedTarget = (typeof resolveAudioSrc === 'function') ? resolveAudioSrc(targetTrack) : ("Sounds/" + targetTrack);
+		if(!window.GameVariables.LongPassiveSound || window.GameVariables.LongPassiveSound.paused || currentSrc.indexOf(resolvedTarget) === -1){
+			startLongPassiveSound(targetTrack, true);
+		}
+		window._bgStopActiveTimeout = setTimeout(stopLongActiveSound, 200);
 	}
 }
 
 function playFinalAnswerSound(){
 	var level = (window.GameVariables && window.GameVariables.QuestionLevel) ? window.GameVariables.QuestionLevel : 1;
-	if(level > 5){
-		startLongActiveSound(window.GameVariables.FinalAnswerSounds[level - 1] || "final_answer_1.mp3");
+	var customCue = (window.GameVariables && window.GameVariables.FinalAnswerSounds) ? window.GameVariables.FinalAnswerSounds[level - 1] : "";
+	if(level > 5 || customCue){
+		startLongActiveSound(customCue || "final_answer_1.mp3");
 		setTimeout(stopLongPassiveSound, 200);
 	}
 }

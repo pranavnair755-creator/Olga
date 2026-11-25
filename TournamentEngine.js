@@ -75,8 +75,20 @@
   ];
 
   var TOURNAMENT_ELIMINATION_CUE = "/public/assets/aistudio/30sec_UK_41885c7f.wav";
-  var FINALE_10Q_Q1_TO_Q5_CUE = "/public/assets/aistudio/15sec_UK_7897513c.wav";
-  var FINALE_10Q_CUE = "/public/assets/aistudio/45sec_UK_1eea5d72.wav";
+  var FINALE_10Q_Q1_TO_Q5_BEDS = [
+    "/public/assets/aistudio/Q1_Music_75d010d1.mp3",
+    "/public/assets/aistudio/Q2_Music_447f289a.mp3",
+    "/public/assets/aistudio/Q3_Music_03cbdac5.mp3",
+    "/public/assets/aistudio/Q4_Music_06a04c09.mp3",
+    "/public/assets/aistudio/Q5_Music_784ec1d0.mp3"
+  ];
+  var FINALE_10Q_Q6_TO_Q10_BEDS = [
+    "/public/assets/aistudio/Q6_Music_007bfb29.mp3",
+    "/public/assets/aistudio/Q7_Music_923af5c6.mp3",
+    "/public/assets/aistudio/Q8_Music_f1ad6f80.mp3",
+    "/public/assets/aistudio/Q9_Music_7038375c.mp3",
+    "/public/assets/aistudio/Q10_Music_07b54de2.mp3"
+  ];
 
   // Elimination Round (Q1-Q10): 30sec UK cue for every question, plays until answer is revealed, Q1-Q5 right answer tune on reveal
   var TOURNAMENT_AUDIO_MAP = [
@@ -630,20 +642,20 @@
           "$50,000", "$100,000", "$250,000", "$500,000", "$1 MILLION"
         ];
         window.GameVariables.LightsDownSounds = [
-          "q1_to_q5_lights_down.mp3", "", "", "", "",
+          "lights_down_1.mp3", "lights_down_2.mp3", "lights_down_3.mp3", "lights_down_4.mp3", "lights_down_5.mp3",
           "lights_down_1.mp3", "lights_down_2.mp3", "lights_down_3.mp3", "lights_down_4.mp3", "lights_down_5.mp3"
         ];
         window.GameVariables.RoundBackgroundSounds = [
-          FINALE_10Q_Q1_TO_Q5_CUE, FINALE_10Q_Q1_TO_Q5_CUE, FINALE_10Q_Q1_TO_Q5_CUE, FINALE_10Q_Q1_TO_Q5_CUE, FINALE_10Q_Q1_TO_Q5_CUE,
-          FINALE_10Q_CUE, FINALE_10Q_CUE, FINALE_10Q_CUE, FINALE_10Q_CUE, FINALE_10Q_CUE
+          FINALE_10Q_Q1_TO_Q5_BEDS[0], FINALE_10Q_Q1_TO_Q5_BEDS[1], FINALE_10Q_Q1_TO_Q5_BEDS[2], FINALE_10Q_Q1_TO_Q5_BEDS[3], FINALE_10Q_Q1_TO_Q5_BEDS[4],
+          FINALE_10Q_Q6_TO_Q10_BEDS[0], FINALE_10Q_Q6_TO_Q10_BEDS[1], FINALE_10Q_Q6_TO_Q10_BEDS[2], FINALE_10Q_Q6_TO_Q10_BEDS[3], FINALE_10Q_Q6_TO_Q10_BEDS[4]
         ];
         window.GameVariables.FinalAnswerSounds = [
-          "", "", "", "", "",
+          "final_answer_1.mp3", "final_answer_2.mp3", "final_answer_3.mp3", "final_answer_4.mp3", "final_answer_5.mp3",
           "final_answer_1.mp3", "final_answer_2.mp3", "final_answer_3.mp3", "final_answer_4.mp3", "final_answer_5.mp3"
         ];
         window.GameVariables.CorrectAnswerSounds = [
-          "q1_to_q4_correct.mp3", "q1_to_q4_correct.mp3", "q1_to_q4_correct.mp3", "q1_to_q4_correct.mp3", "q5_correct.mp3",
-          "q6_correct.mp3", "q7_correct.mp3", "q8_correct.mp3", "q9_correct.mp3", "q15_correct.mp3"
+          "q6_correct.mp3", "q7_correct.mp3", "q8_correct.mp3", "q9_correct.mp3", "q10_correct.mp3",
+          "q11_correct.mp3", "q12_correct.mp3", "q13_correct.mp3", "q14_correct.mp3", "q15_correct.mp3"
         ];
         window.GameVariables.WrongAnswerSounds = [
           "q1_to_q5_lose.mp3", "q1_to_q5_lose.mp3", "q1_to_q5_lose.mp3", "q1_to_q5_lose.mp3", "q1_to_q5_lose.mp3",

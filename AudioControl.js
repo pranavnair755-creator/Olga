@@ -19,7 +19,7 @@ function unlockAudioEngine(){
 	// Play any blocked audios that were waiting for a user gesture
 	while(blockedAudios.length > 0){
 		var a = blockedAudios.shift();
-		if(a){
+		if(a && !a._cancelled){
 			try {
 				a.play().catch(function(err){
 					console.warn('Playback error after unlock:', err);
@@ -262,13 +262,31 @@ function startLifelinePassiveSound(filename){
 }
 
 /**********************************************************************************************************/
+/* Stop the general sound (e.g., main theme / intro cue) */
+function stopGeneralSound(){
+	try{
+		if(window.GameVariables && window.GameVariables.GeneralSound){
+			window.GameVariables.GeneralSound._cancelled = true;
+			window.GameVariables.GeneralSound.pause();
+			try { window.GameVariables.GeneralSound.currentTime = 0; } catch(e){}
+		}
+		if(Array.isArray(blockedAudios) && blockedAudios.length > 0){
+			blockedAudios = blockedAudios.filter(function(a){
+				return a && !a._cancelled;
+			});
+		}
+	}
+	catch(e){
+		console.log(e);
+	}
+}
+
 /* Start the general sound with the specified filename */
 function startGeneralSound(filename, loop){
 	try{
-		if(window.GameVariables && window.GameVariables.GeneralSound){
-			try { window.GameVariables.GeneralSound.pause(); } catch(e){}
-		}
+		stopGeneralSound();
 		window.GameVariables.GeneralSound = new Audio(resolveAudioSrc(filename));
+		window.GameVariables.GeneralSound._cancelled = false;
 		if(loop === true){
 			window.GameVariables.GeneralSound.loop = true;
 		}

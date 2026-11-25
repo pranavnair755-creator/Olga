@@ -410,6 +410,9 @@ $(document).ready(function(){
 							$('.timerStrapDiv').transition({perspective:4096, 'bottom':'399px'}, 375, 'linear');
 						});
 					}
+					if(typeof playBackgroundSound === 'function'){
+						playBackgroundSound();
+					}
 					if(window.GameVariables.RevealAllAnswersBeforeStartingTimer == true){
 						revealAllAnswersAtOnce();
 						if(window.GameVariables.QuestionLevel < 11){
