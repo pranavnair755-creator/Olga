@@ -1,135 +1,122 @@
 <questions>
-	<fastest difficulty="0">
-		<text>Put the following letters in order to spell a popular man's name.</text>
-		<a>N</a>
-		<b>O</b>
-		<c>R</c>
-		<d>M</d>
-		<correctOrder>
-			<one>a</one>
-			<two>b</two>
-			<three>c</three>
-			<four>d</four>
-		</correctOrder>
-	</fastest>
 	<question>
-		<category>Quotes</category>
-		<text></text>
-		<a correct="no"></a>
-		<b correct="no"></b>
-		<c correct="no"></c>
-		<d correct="no"></d>
+		<category>Winter Weather</category>
+		<text>How many primary points of symmetry does a classic dendritic ice crystal snowflake naturally exhibit?</text>
+		<a correct="no">Four</a>
+		<b correct="yes">Six</b>
+		<c correct="no">Eight</c>
+		<d correct="no">Twelve</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text></text>
-		<a correct="no"></a>
-		<b correct="no"></b>
-		<c correct="no"></c>
-		<d correct="no"></d>
+		<category>Holiday Cuisine</category>
+		<text>Panettone, a tall dome-shaped sweet bread studded with candied fruit, originated in which Italian city?</text>
+		<a correct="yes">Milan</a>
+		<b correct="no">Naples</b>
+		<c correct="no">Venice</c>
+		<d correct="no">Florence</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text></text>
-		<a correct="no"></a>
-		<b correct="no"></b>
-		<c correct="no"></c>
-		<d correct="no"></d>
+		<category>Science</category>
+		<text>Which element is added to table salt in many countries to help prevent thyroid deficiency?</text>
+		<a correct="no">Fluorine</a>
+		<b correct="yes">Iodine</b>
+		<c correct="no">Potassium</c>
+		<d correct="no">Zinc</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text></text>
-		<a correct="no"></a>
-		<b correct="no"></b>
-		<c correct="no"></c>
-		<d correct="no"></d>
+		<category>Music History</category>
+		<text>Which famous Christmas carol was originally written as a poem in 1816 by Austrian priest Joseph Mohr and set to guitar music by Franz Gruber?</text>
+		<a correct="no">O Holy Night</a>
+		<b correct="no">Hark! The Herald Angels Sing</b>
+		<c correct="yes">Silent Night</c>
+		<d correct="no">Deck the Halls</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text></text>
-		<a correct="no"></a>
-		<b correct="no"></b>
-		<c correct="no"></c>
-		<d correct="no"></d>
+		<category>Geography</category>
+		<text>Rovaniemi, widely promoted as the official hometown of Santa Claus, lies near the Arctic Circle in which country?</text>
+		<a correct="no">Sweden</a>
+		<b correct="no">Norway</b>
+		<c correct="no">Denmark</c>
+		<d correct="yes">Finland</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text></text>
-		<a correct="no"></a>
-		<b correct="no"></b>
-		<c correct="no"></c>
-		<d correct="no"></d>
+		<category>Human Anatomy</category>
+		<text>Which organ inside the human abdomen produces insulin to regulate blood sugar levels?</text>
+		<a correct="no">Spleen</a>
+		<b correct="yes">Pancreas</b>
+		<c correct="no">Gallbladder</c>
+		<d correct="no">Kidney</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text></text>
-		<a correct="no"></a>
-		<b correct="no"></b>
-		<c correct="no"></c>
-		<d correct="no"></d>
+		<category>Space Exploration</category>
+		<text>On Christmas Eve 1968, which NASA crewed spacecraft became the first to orbit the Moon and capture the "Earthrise" photograph?</text>
+		<a correct="no">Apollo 7</a>
+		<b correct="yes">Apollo 8</b>
+		<c correct="no">Apollo 10</c>
+		<d correct="no">Gemini 12</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text></text>
-		<a correct="no"></a>
-		<b correct="no"></b>
-		<c correct="no"></c>
-		<d correct="no"></d>
+		<category>Holiday Cinema</category>
+		<text>In the 2003 comedy "Elf", to which U.S. city does Buddy travel from the North Pole to find his father?</text>
+		<a correct="no">Chicago</a>
+		<b correct="no">Boston</b>
+		<c correct="yes">New York City</c>
+		<d correct="no">Philadelphia</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text></text>
-		<a correct="no"></a>
-		<b correct="no"></b>
-		<c correct="no"></c>
-		<d correct="no"></d>
+		<category>Indian Heritage</category>
+		<text>In which coastal Indian state is the 16th-century Basilica of Bom Jesus, a UNESCO World Heritage church, located?</text>
+		<a correct="no">Kerala</a>
+		<b correct="yes">Goa</b>
+		<c correct="no">Tamil Nadu</c>
+		<d correct="no">Maharashtra</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text></text>
-		<a correct="no"></a>
-		<b correct="no"></b>
-		<c correct="no"></c>
-		<d correct="no"></d>
+		<category>Chemistry</category>
+		<text>Which silvery liquid metal was historically used in clinical fever thermometers before digital sensors replaced it?</text>
+		<a correct="no">Cadmium</a>
+		<b correct="no">Bismuth</b>
+		<c correct="yes">Mercury</c>
+		<d correct="no">Gallium</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text>"The man who says to me, 'Believe as I do, or God will damn you,' will presently say, 'Believe as I do, or I shall kill you'" is a quote attributed to whom?</text>
-		<a correct="no">Stephen Hawking</a>
-		<b correct="yes">Voltaire</b>
-		<c correct="no">Alan Turing</c>
-		<d correct="no">Neil deGrasse Tyson</d>
+		<category>World Landmarks</category>
+		<text>Every December since 1947, which Nordic capital city gifts London a towering Norwegian spruce for Trafalgar Square?</text>
+		<a correct="no">Stockholm</a>
+		<b correct="no">Copenhagen</b>
+		<c correct="yes">Oslo</c>
+		<d correct="no">Helsinki</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text></text>
-		<a correct="no"></a>
-		<b correct="no"></b>
-		<c correct="no"></c>
-		<d correct="no"></d>
+		<category>Literature</category>
+		<text>Which Victorian novelist wrote "Little Women", opening the story on Christmas Eve with the March sisters?</text>
+		<a correct="yes">Louisa May Alcott</a>
+		<b correct="no">Charlotte Bronte</b>
+		<c correct="no">George Eliot</c>
+		<d correct="no">Elizabeth Gaskell</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text></text>
-		<a correct="no"></a>
-		<b correct="no"></b>
-		<c correct="no"></c>
-		<d correct="no"></d>
+		<category>Astronomy</category>
+		<text>What is the name of the largest moon of Neptune, famous for its nitrogen ice geysers and retrograde orbit?</text>
+		<a correct="no">Oberon</a>
+		<b correct="yes">Triton</b>
+		<c correct="no">Enceladus</c>
+		<d correct="no">Miranda</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text></text>
-		<a correct="no"></a>
-		<b correct="no"></b>
-		<c correct="no"></c>
-		<d correct="no"></d>
+		<category>Sports</category>
+		<text>In ice hockey, how many skaters plus a goaltender does each team normally have on the ice at full strength?</text>
+		<a correct="no">5 total players</a>
+		<b correct="yes">6 total players</b>
+		<c correct="no">7 total players</c>
+		<d correct="no">8 total players</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text></text>
-		<a correct="no"></a>
-		<b correct="no"></b>
-		<c correct="no"></c>
-		<d correct="no"></d>
+		<category>History of Inventions</category>
+		<text>In 1882, which colleague of Thomas Edison wired the first electric Christmas tree lights in New York City?</text>
+		<a correct="yes">Edward Hibberd Johnson</a>
+		<b correct="no">George Westinghouse</b>
+		<c correct="no">Charles Steinmetz</c>
+		<d correct="no">Lewis Latimer</d>
 	</question>
 </questions>

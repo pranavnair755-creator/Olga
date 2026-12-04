@@ -15,6 +15,7 @@ p {
 	-moz-opacity:0;
 	-webkit-opacity:0;
 	z-index:10;
+	transition:opacity 0.2s ease, color 0.15s ease;
 }
 
 .ataPercentStrapP { 
@@ -24,6 +25,7 @@ p {
 	font-family:Verdana;
 	color:white;
 	top:18px;
+	font-variant-numeric:tabular-nums;
 }
 
 .contestantNameP {
@@ -66,6 +68,7 @@ p {
 	top:19px;
 	right:558px;
 	text-shadow:2px 2px 0px black;
+	font-variant-numeric:tabular-nums;
 }
 
 .fastestFingerTreeQuestionP {
@@ -104,6 +107,7 @@ p {
 	-moz-opacity:0;
 	-webkit-opacity:0;
 	z-index:10;
+	transition:opacity 0.2s ease, color 0.15s ease;
 }
 
 .winningsP {
@@ -112,10 +116,11 @@ p {
 	font-size:94pt;
 	text-align:center;
 	width:1920px;
-	left:-12px;
+	left:0px;
 	right:0px;
 	top:32px;
 	text-shadow:4px 3px 0px black;
 	letter-spacing:-3px;
 	scale:100% 100%;
+	font-variant-numeric:tabular-nums;
 }

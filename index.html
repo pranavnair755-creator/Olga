@@ -32,11 +32,13 @@
 		<script type="text/javascript" src="Scripts/LifelineControl.js"></script>
 		<script type="text/javascript" src="Scripts/ContestantsControl.js"></script>
 		<script type="text/javascript" src="Scripts/TimerControl.js"></script>
+		<script type="text/javascript" src="Scripts/SuperQuestionControl.js"></script>
 		<script type="text/javascript" src="Scripts/KeyboardController.js"></script>
 		<script type="text/javascript" src="Scripts/Init.js"></script>
 		<script type="text/javascript" src="MillionaireFeatures.js"></script>
 		<script type="text/javascript" src="TournamentEngine.js"></script>
 		<script type="text/javascript" src="RapidFireEngine.js"></script>
+		<script type="text/javascript" src="GauntletEngine.js"></script>
 
 		<style>
 			html, body {
@@ -45,7 +47,7 @@
 				width: 100vw !important;
 				height: 100vh !important;
 				overflow: hidden !important;
-				background-color: #020617 !important;
+				background: #020814 !important;
 			}
 			body {
 				width: 100vw !important;
@@ -57,7 +59,12 @@
 				position: absolute;
 				left: 0;
 				top: 0;
+				right: auto;
+				bottom: auto;
+				margin: 0;
 				transform-origin: 0 0;
+				z-index: 1;
+				background: transparent !important;
 			}
 			#hostControlPanel,
 			#hostControlPanel * {
@@ -65,27 +72,25 @@
 			}
 			#hostControlPanel {
 				position: fixed;
-				bottom: 0px;
+				bottom: 10px;
 				left: 50%;
 				transform: translateX(-50%);
-				z-index: 99999;
-				background: linear-gradient(180deg, rgba(10, 20, 42, 0.96) 0%, rgba(4, 9, 22, 0.98) 100%);
-				border: 1px solid rgba(56, 189, 248, 0.4);
-				border-bottom: none;
-				box-shadow: 0 10px 40px rgba(0, 0, 0, 0.85), 0 0 18px rgba(14, 165, 233, 0.25);
-				backdrop-filter: blur(14px);
-				-webkit-backdrop-filter: blur(14px);
-				border-top-left-radius: 12px;
-				border-top-right-radius: 12px;
-				padding: 8px 16px;
+				z-index: 99998;
+				background: linear-gradient(180deg, rgba(6, 17, 30, 0.96) 0%, rgba(3, 9, 18, 0.98) 100%);
+				border: 1px solid rgba(251, 191, 36, 0.34);
+				box-shadow: 0 18px 46px rgba(0, 0, 0, 0.88), 0 0 24px rgba(16, 185, 129, 0.16);
+				backdrop-filter: blur(16px);
+				-webkit-backdrop-filter: blur(16px);
+				border-radius: 14px;
+				padding: 10px 18px 12px 18px;
 				display: flex;
 				flex-direction: column;
 				gap: 8px;
 				color: #fff;
 				font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 				font-size: 12px;
-				transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
-				max-width: 98vw;
+				transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+				max-width: min(96vw, 1320px);
 			}
 			#hostControlPanel div {
 				position: static !important;
@@ -96,57 +101,45 @@
 				margin: 0;
 			}
 			#hostControlPanel.minimized {
-				transform: translateX(-50%) translateY(calc(100% - 34px));
-				opacity: 0.92;
-			}
-			#hostControlPanel.minimized:hover {
-				opacity: 1;
+				transform: translateX(-50%) translateY(calc(100% + 28px));
+				opacity: 0;
+				pointer-events: none;
 			}
 			.hcp-header {
 				cursor: pointer;
-			}
-			.hcp-header {
 				display: flex !important;
 				align-items: center !important;
 				justify-content: space-between !important;
 				width: 100% !important;
-				padding-bottom: 5px !important;
-				border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+				padding-bottom: 6px !important;
+				border-bottom: 1px solid rgba(251, 191, 36, 0.16) !important;
 			}
 			.hcp-header .panel-title {
 				font-size: 11px;
 				font-weight: 800;
 				letter-spacing: 1px;
-				color: #7dd3fc;
+				color: #fde68a;
 				text-transform: uppercase;
 				display: flex !important;
 				align-items: center !important;
-				gap: 7px;
+				gap: 8px;
 				font-family: 'Copperplate', 'Conduit', sans-serif;
 			}
-			.pulse-dot {
-				width: 7px;
-				height: 7px;
-				border-radius: 50%;
-				background: #38bdf8;
-				box-shadow: 0 0 8px #38bdf8;
-				animation: radarPulse 1.8s infinite;
-				display: inline-block !important;
-			}
 			.hcp-header .toggle-btn {
-				background: rgba(255, 255, 255, 0.08);
-				border: 1px solid rgba(255, 255, 255, 0.15);
+				background: rgba(255, 255, 255, 0.06);
+				border: 1px solid rgba(255, 255, 255, 0.14);
 				color: #cbd5e1;
 				font-size: 11px;
-				padding: 2px 10px;
-				border-radius: 4px;
+				font-weight: 600;
+				padding: 3px 10px;
+				border-radius: 6px;
 				cursor: pointer;
 				transition: all 0.15s ease;
 			}
 			.hcp-header .toggle-btn:hover {
-				background: rgba(56, 189, 248, 0.2);
-				border-color: #38bdf8;
-				color: #fff;
+				background: rgba(251, 191, 36, 0.16);
+				border-color: rgba(251, 191, 36, 0.5);
+				color: #fef3c7;
 			}
 			.hcp-body {
 				display: flex !important;
@@ -283,6 +276,11 @@
 			#hostControlPanel button.btn-used {
 				opacity: 0.45;
 				text-decoration: line-through;
+				cursor: not-allowed;
+			}
+			#hostControlPanel button.btn-sp-locked {
+				opacity: 0.36;
+				filter: grayscale(0.7);
 				cursor: not-allowed;
 			}
 			.user-avatar-mini {
@@ -657,19 +655,32 @@
 				padding: 14px 16px;
 				margin-top: 12px;
 			}
+			.remix-card-footer {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				margin-top: 8px;
+				padding-top: 6px;
+				border-top: 1px solid rgba(148, 163, 184, 0.14);
+			}
 			/* Interactive Stage Answer Hover Effects */
 			.leftAnswerDiv, .rightAnswerDiv {
 				cursor: pointer;
-				transition: filter 0.2s ease, transform 0.15s ease;
+				transition: filter 0.18s ease, transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
 			}
-			.leftAnswerDiv:hover, .rightAnswerDiv:hover {
+			.leftAnswerDiv:not([style*="pointer-events: none"]):hover,
+			.rightAnswerDiv:not([style*="pointer-events: none"]):hover {
 				filter: brightness(1.22) drop-shadow(0 0 14px rgba(254, 173, 19, 0.75));
+			}
+			.leftAnswerDiv:not([style*="pointer-events: none"]):active,
+			.rightAnswerDiv:not([style*="pointer-events: none"]):active {
+				transform: scale(0.992);
 			}
 			/* On-Stage Tournament Broadcast HUD, Banner & Coronation Styles */
 			.tourney-stage-hud {
 				position: absolute !important;
-				top: 85px;
-				right: 40px;
+				top: 132px;
+				right: 36px;
 				width: 480px;
 				z-index: 92;
 				background: linear-gradient(180deg, rgba(11, 19, 41, 0.94) 0%, rgba(3, 7, 18, 0.96) 100%) !important;
@@ -689,7 +700,7 @@
 				bottom: auto !important;
 				left: auto !important;
 				right: auto !important;
-				margin: 0 !important;
+				margin: 0;
 				letter-spacing: normal !important;
 			}
 			.tourney-stage-hud table {
@@ -709,14 +720,16 @@
 				display: table-row !important;
 				position: static !important;
 				width: 100% !important;
+				transition: background-color 0.2s ease, opacity 0.25s ease;
 			}
 			.tourney-stage-hud th,
 			.tourney-stage-hud td {
 				display: table-cell !important;
 				position: static !important;
-				padding: 5px 8px !important;
+				padding: 4px 8px !important;
 				vertical-align: middle !important;
 				font-family: system-ui, -apple-system, sans-serif !important;
+				font-variant-numeric: tabular-nums !important;
 			}
 			.tourney-stage-hud tr.user-row {
 				background: rgba(56, 189, 248, 0.22) !important;
@@ -729,52 +742,85 @@
 				background: rgba(239, 68, 68, 0.12) !important;
 			}
 
+			/* Left-Side Template Interface matching $100 Level Strap (Images/small_side_strap) */
 			.tourney-stage-banner {
 				position: absolute !important;
-				bottom: 392px;
-				left: 50% !important;
-				transform: translateX(-50%) !important;
-				width: 1380px;
+				top: 132px;
+				left: 0px !important;
+				width: 504px;
 				z-index: 90;
-				background: linear-gradient(90deg, rgba(15, 23, 42, 0.95) 0%, rgba(20, 32, 60, 0.98) 50%, rgba(15, 23, 42, 0.95) 100%) !important;
-				border: 1px solid rgba(245, 158, 11, 0.7) !important;
-				border-radius: 8px !important;
-				padding: 8px 18px !important;
-				box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8), 0 0 20px rgba(245, 158, 11, 0.25) !important;
-				font-family: system-ui, -apple-system, sans-serif !important;
-				color: #f8fafc !important;
+				background: transparent !important;
+				border: none !important;
+				padding: 0 !important;
+				box-shadow: none !important;
+				font-family: Verdana, system-ui, -apple-system, sans-serif !important;
+				color: #ffffff !important;
 			}
-			.tourney-stage-banner-inner {
+			.tourney-template-strap {
+				width: 504px !important;
+				height: 55px !important;
+				margin-bottom: 8px !important;
+				background: url('Images/small_side_strap.png') no-repeat 0 0, url('Images/small_side_strap_fill.png') no-repeat 0 0 !important;
+				padding: 4px 22px 4px 176px !important;
 				display: flex !important;
 				align-items: center !important;
-				justify-content: space-between !important;
-				width: 100% !important;
-				gap: 12px !important;
+				justify-content: center !important;
+				text-align: center !important;
+				overflow: hidden !important;
+			}
+			.tourney-btn-lozenge {
+				width: 504px !important;
+				height: 55px !important;
+				margin-bottom: 0 !important;
+				padding: 0 22px 0 176px !important;
+				background: url('Images/small_side_strap.png') no-repeat 0 0, url('Images/small_side_strap_fill.png') no-repeat 0 0 !important;
+				border: none !important;
+				color: #ffffff !important;
+				font-family: 'Copperplate31bc', 'Copperplate Gothic', Verdana, sans-serif !important;
+				font-size: 13.5px !important;
+				font-weight: 800 !important;
+				text-shadow: 2px 2px 0 #000 !important;
+				cursor: pointer !important;
+				line-height: 55px !important;
+				text-align: center !important;
+				white-space: nowrap !important;
+				overflow: hidden !important;
+				text-overflow: ellipsis !important;
+				vertical-align: middle !important;
+				transition: filter 0.16s ease, transform 0.12s ease !important;
+			}
+			.tourney-btn-lozenge:hover {
+				background: url('Images/small_side_strap_gold.png') no-repeat 0 0, url('Images/small_side_strap_gold_fill.png') no-repeat 0 0 !important;
+				color: #000000 !important;
+				text-shadow: none !important;
+			}
+			.tourney-btn-lozenge:active {
+				transform: scale(0.99);
 			}
 
 			.tourney-coronation-overlay {
 				position: absolute !important;
-				top: 100px;
+				top: 50% !important;
 				left: 50% !important;
-				transform: translateX(-50%) !important;
-				width: 900px;
+				transform: translate(-50%, -50%) !important;
+				width: 840px;
 				z-index: 95;
 				background: linear-gradient(180deg, rgba(11, 19, 41, 0.98) 0%, rgba(3, 7, 18, 0.99) 100%) !important;
 				border: 2px solid #fbbf24 !important;
 				border-radius: 16px !important;
-				padding: 36px 32px !important;
+				padding: 34px 36px !important;
 				box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 45px rgba(251, 191, 36, 0.4) !important;
 				text-align: center !important;
 				font-family: system-ui, -apple-system, sans-serif !important;
 				color: #f8fafc !important;
 			}
 
-			/* On-Stage Rapid Fire Broadcast HUD, Banner & Summary Overlay */
+			/* On-Stage Rapid Fire Broadcast HUD, Left-Side Template Straps & Summary Overlay */
 			.rapid-fire-hud {
 				position: absolute !important;
-				top: 85px;
-				right: 40px;
-				width: 390px;
+				top: 132px;
+				right: 36px;
+				width: 410px;
 				z-index: 92;
 				background: linear-gradient(180deg, rgba(24, 14, 34, 0.95) 0%, rgba(10, 7, 20, 0.97) 100%) !important;
 				border: 2px solid rgba(244, 63, 94, 0.72) !important;
@@ -783,6 +829,7 @@
 				box-shadow: 0 12px 35px rgba(0, 0, 0, 0.95), 0 0 32px rgba(244, 63, 94, 0.35) !important;
 				font-family: system-ui, -apple-system, sans-serif !important;
 				color: #f8fafc !important;
+				font-variant-numeric: tabular-nums !important;
 			}
 			.rapid-fire-hud *,
 			.rapid-fire-banner *,
@@ -793,46 +840,258 @@
 				bottom: auto !important;
 				left: auto !important;
 				right: auto !important;
-				margin: 0 !important;
+				margin: 0;
 				letter-spacing: normal !important;
 			}
 			.rapid-fire-banner {
 				position: absolute !important;
-				bottom: 392px;
-				left: 50% !important;
-				transform: translateX(-50%) !important;
-				width: 1380px;
+				top: 132px;
+				left: 0px !important;
+				width: 504px;
 				z-index: 90;
-				background: linear-gradient(90deg, rgba(24, 14, 34, 0.96) 0%, rgba(45, 16, 40, 0.98) 50%, rgba(24, 14, 34, 0.96) 100%) !important;
-				border: 1px solid rgba(244, 63, 94, 0.75) !important;
-				border-radius: 8px !important;
-				padding: 9px 18px !important;
-				box-shadow: 0 6px 22px rgba(0, 0, 0, 0.85), 0 0 22px rgba(244, 63, 94, 0.28) !important;
-				font-family: system-ui, -apple-system, sans-serif !important;
-				color: #f8fafc !important;
-			}
-			.rapid-fire-banner-inner {
-				display: flex !important;
-				align-items: center !important;
-				justify-content: space-between !important;
-				width: 100% !important;
-				gap: 14px !important;
+				background: transparent !important;
+				border: none !important;
+				padding: 0 !important;
+				box-shadow: none !important;
+				font-family: Verdana, system-ui, -apple-system, sans-serif !important;
+				color: #ffffff !important;
 			}
 			.rapid-fire-summary-overlay {
 				position: absolute !important;
-				top: 95px;
+				top: 50% !important;
 				left: 50% !important;
-				transform: translateX(-50%) !important;
-				width: 860px;
+				transform: translate(-50%, -50%) !important;
+				width: 780px;
 				z-index: 95;
 				background: linear-gradient(180deg, rgba(20, 12, 32, 0.98) 0%, rgba(5, 7, 18, 0.99) 100%) !important;
 				border: 2px solid #f43f5e !important;
 				border-radius: 16px !important;
-				padding: 34px 32px !important;
+				padding: 32px 36px !important;
 				box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 45px rgba(244, 63, 94, 0.4) !important;
 				text-align: center !important;
 				font-family: system-ui, -apple-system, sans-serif !important;
 				color: #f8fafc !important;
+				font-variant-numeric: tabular-nums !important;
+			}
+
+			/* On-Stage THE GAUNTLET HUD, Banner, Intro/Explanation Cards & Summary Overlay (Reuses WWTBAM Theme) */
+			@keyframes gauntletHudSlideIn {
+				0% {
+					opacity: 0;
+					transform: translate3d(46px, 0, 0);
+				}
+				100% {
+					opacity: 1;
+					transform: translate3d(0, 0, 0);
+				}
+			}
+			@keyframes gauntletBannerSlideIn {
+				0% {
+					opacity: 0;
+					transform: translate3d(-46px, 0, 0);
+				}
+				100% {
+					opacity: 1;
+					transform: translate3d(0, 0, 0);
+				}
+			}
+			.gauntlet-hud {
+				position: absolute !important;
+				top: 132px;
+				right: 36px;
+				width: 410px;
+				z-index: 92;
+				background: linear-gradient(180deg, rgba(11, 19, 41, 0.95) 0%, rgba(3, 7, 18, 0.97) 100%) !important;
+				border: 2px solid rgba(251, 191, 36, 0.65) !important;
+				border-radius: 14px !important;
+				padding: 16px 18px !important;
+				box-shadow: 0 12px 35px rgba(0, 0, 0, 0.95), 0 0 30px rgba(245, 158, 11, 0.28) !important;
+				font-family: system-ui, -apple-system, sans-serif !important;
+				color: #f8fafc !important;
+				font-variant-numeric: tabular-nums !important;
+			}
+			.gauntlet-hud.is-sliding-in {
+				animation: gauntletHudSlideIn 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+			}
+			.gauntlet-hud *,
+			.gauntlet-banner *,
+			.gauntlet-center-card *,
+			.gauntlet-summary-overlay * {
+				position: relative !important;
+				box-sizing: border-box !important;
+				top: auto !important;
+				bottom: auto !important;
+				left: auto !important;
+				right: auto !important;
+				margin: 0;
+				letter-spacing: normal !important;
+			}
+			.gauntlet-hud p,
+			.gauntlet-center-card p,
+			.gauntlet-summary-overlay p {
+				margin: 0 !important;
+				width: auto !important;
+				font-family: system-ui, -apple-system, sans-serif !important;
+				text-shadow: none !important;
+			}
+			.gauntlet-banner {
+				position: absolute !important;
+				top: 132px;
+				left: 0px !important;
+				width: 504px;
+				z-index: 90;
+				background: transparent !important;
+				border: none !important;
+				padding: 0 !important;
+				box-shadow: none !important;
+				font-family: Verdana, system-ui, -apple-system, sans-serif !important;
+				color: #ffffff !important;
+			}
+			.gauntlet-banner.is-sliding-in {
+				animation: gauntletBannerSlideIn 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+			}
+			@media (prefers-reduced-motion: reduce) {
+				.gauntlet-hud.is-sliding-in,
+				.gauntlet-banner.is-sliding-in {
+					animation: none !important;
+					opacity: 1 !important;
+					transform: none !important;
+				}
+			}
+			.gauntlet-center-card {
+				position: absolute !important;
+				left: 50% !important;
+				transform: translateX(-50%) !important;
+				width: 780px;
+				z-index: 94;
+				background: linear-gradient(180deg, rgba(11, 19, 41, 0.96) 0%, rgba(3, 7, 18, 0.98) 100%) !important;
+				border: 2px solid #fbbf24 !important;
+				border-radius: 16px !important;
+				padding: 26px 32px !important;
+				box-shadow: 0 22px 55px rgba(0, 0, 0, 0.95), 0 0 36px rgba(56, 189, 248, 0.25) !important;
+				text-align: center !important;
+				font-family: system-ui, -apple-system, sans-serif !important;
+				color: #f8fafc !important;
+			}
+			.gauntlet-center-card--intro {
+				top: 50% !important;
+				transform: translate(-50%, -50%) !important;
+				padding: 34px 38px !important;
+			}
+			.gauntlet-center-card--explanation {
+				top: 146px !important;
+				max-height: 492px;
+				overflow-y: auto;
+			}
+			.gauntlet-step-box {
+				flex: 1;
+				padding: 6px 4px !important;
+				border-radius: 6px;
+				text-align: center;
+				font-size: 10px;
+				font-weight: 800;
+				background: rgba(15, 23, 42, 0.85);
+				border: 1px solid rgba(148, 163, 184, 0.25);
+				color: #94a3b8;
+				transition: all 0.2s ease;
+			}
+			.gauntlet-step-box.is-current {
+				background: rgba(245, 158, 11, 0.22);
+				border-color: #fbbf24;
+				color: #fde68a;
+				box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+			}
+			.gauntlet-step-box.is-complete {
+				background: rgba(16, 185, 129, 0.2);
+				border-color: #34d399;
+				color: #6ee7b7;
+			}
+			.gauntlet-step-box.is-eliminated {
+				background: rgba(239, 68, 68, 0.25);
+				border-color: #f87171;
+				color: #fecaca;
+			}
+			.gauntlet-strike-dot {
+				width: 14px;
+				height: 14px;
+				border-radius: 50%;
+				background: rgba(15, 23, 42, 0.9);
+				border: 1.5px solid rgba(248, 113, 113, 0.45);
+				display: inline-block;
+				transition: all 0.2s ease;
+			}
+			.gauntlet-strike-dot.is-strike {
+				background: #ef4444;
+				border-color: #fecaca;
+				box-shadow: 0 0 10px rgba(239, 68, 68, 0.85);
+			}
+			.gauntlet-summary-overlay {
+				position: absolute !important;
+				top: 50% !important;
+				left: 50% !important;
+				transform: translate(-50%, -50%) !important;
+				width: 820px;
+				max-height: 880px;
+				overflow-y: auto;
+				z-index: 95;
+				background: linear-gradient(180deg, rgba(11, 19, 41, 0.98) 0%, rgba(3, 7, 18, 0.99) 100%) !important;
+				border: 2px solid #fbbf24 !important;
+				border-radius: 16px !important;
+				padding: 30px 34px !important;
+				box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 45px rgba(251, 191, 36, 0.35) !important;
+				text-align: center !important;
+				font-family: system-ui, -apple-system, sans-serif !important;
+				color: #f8fafc !important;
+				font-variant-numeric: tabular-nums !important;
+			}
+			.gauntlet-summary-overlay table {
+				position: static !important;
+				width: 100% !important;
+				border-collapse: collapse !important;
+				font-size: 12.5px !important;
+				text-align: left !important;
+				table-layout: auto !important;
+			}
+			.gauntlet-summary-overlay thead,
+			.gauntlet-summary-overlay tbody {
+				display: table-row-group !important;
+				width: 100% !important;
+			}
+			.gauntlet-summary-overlay tr {
+				display: table-row !important;
+				position: static !important;
+				width: 100% !important;
+			}
+			.gauntlet-summary-overlay th,
+			.gauntlet-summary-overlay td {
+				display: table-cell !important;
+				position: static !important;
+				vertical-align: middle !important;
+				font-family: system-ui, -apple-system, sans-serif !important;
+				font-variant-numeric: tabular-nums !important;
+			}
+			.gauntlet-mode-grid {
+				display: grid !important;
+				grid-template-columns: 1fr 1fr !important;
+				gap: 20px !important;
+				width: 100% !important;
+				margin-bottom: 24px !important;
+				text-align: left !important;
+			}
+			.gauntlet-mode-card {
+				background: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(5, 11, 24, 0.95) 100%) !important;
+				border: 1.5px solid rgba(251, 191, 36, 0.38) !important;
+				border-radius: 14px !important;
+				padding: 22px 24px !important;
+				display: flex !important;
+				flex-direction: column !important;
+				justify-content: space-between !important;
+				gap: 14px !important;
+				box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55) !important;
+			}
+			.gauntlet-mode-card--gauntlet {
+				border-color: rgba(56, 189, 248, 0.52) !important;
+				background: linear-gradient(180deg, rgba(12, 24, 52, 0.9) 0%, rgba(4, 9, 22, 0.96) 100%) !important;
 			}
 
 			.confidence-meter-bg {
@@ -854,7 +1113,7 @@
 				font-weight: 700;
 				color: #fff;
 			}
-			/* Top Navigation Bar CSS Isolation (overrides global divStyles/pStyles/imgStyles) */
+			/* Top Navigation Bar CSS Isolation (sleek 3-zone broadcast header) */
 			#topAppBar,
 			#topAppBar * {
 				position: relative !important;
@@ -865,21 +1124,147 @@
 				right: auto !important;
 				margin: 0 !important;
 				letter-spacing: normal !important;
+				white-space: nowrap !important;
 			}
 			#topAppBar {
 				position: fixed !important;
-				top: 10px !important;
-				left: 50% !important;
-				transform: translateX(-50%) !important;
+				top: 0px !important;
+				left: 0px !important;
+				right: 0px !important;
+				width: 100% !important;
+				height: 46px !important;
+				padding: 0 18px !important;
+				z-index: 99999 !important;
 				display: flex !important;
-				flex-wrap: wrap !important;
-				gap: 8px !important;
+				flex-wrap: nowrap !important;
+				align-items: center !important;
+				justify-content: space-between !important;
+				gap: 16px !important;
+				background: linear-gradient(180deg, rgba(3, 9, 20, 0.88) 0%, rgba(4, 12, 24, 0.78) 100%) !important;
+				border-bottom: 1px solid rgba(251, 191, 36, 0.22) !important;
+				backdrop-filter: blur(14px) !important;
+				-webkit-backdrop-filter: blur(14px) !important;
+				box-shadow: 0 4px 22px rgba(0, 0, 0, 0.48) !important;
+				font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+				overflow-x: auto !important;
+				scrollbar-width: none !important;
 			}
-			#topAppBar > div {
+			#topAppBar::-webkit-scrollbar {
+				display: none !important;
+			}
+			.topbar-zone {
 				display: flex !important;
 				align-items: center !important;
-				flex-wrap: wrap !important;
+				flex-wrap: nowrap !important;
+				flex-shrink: 0 !important;
+			}
+			.topbar-brand-zone {
+				gap: 10px !important;
+			}
+			.topbar-brand-title {
+				font-family: 'Copperplate31bc', 'Copperplate Gothic', serif !important;
+				font-size: 13.5px !important;
+				font-weight: 800 !important;
+				color: #fde68a !important;
+				letter-spacing: 0.6px !important;
+				text-shadow: 0 1px 8px rgba(245, 158, 11, 0.35) !important;
+				display: inline-flex !important;
+				align-items: center !important;
 				gap: 8px !important;
+			}
+			.topbar-meta-sep {
+				color: rgba(148, 163, 184, 0.45) !important;
+				font-size: 12px !important;
+			}
+			.topbar-status-text {
+				font-size: 12px !important;
+				font-weight: 500 !important;
+				color: #94a3b8 !important;
+			}
+			.topbar-mode-segment {
+				display: flex !important;
+				align-items: center !important;
+				gap: 3px !important;
+				padding: 3px !important;
+				border-radius: 8px !important;
+				background: rgba(15, 23, 42, 0.72) !important;
+				border: 1px solid rgba(148, 163, 184, 0.18) !important;
+			}
+			.topbar-mode-btn {
+				background: transparent !important;
+				border: 1px solid transparent !important;
+				color: #94a3b8 !important;
+				padding: 5px 12px !important;
+				border-radius: 6px !important;
+				cursor: pointer !important;
+				font-weight: 600 !important;
+				font-size: 12px !important;
+				transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+			}
+			.topbar-mode-btn:hover {
+				color: #f8fafc !important;
+				background: rgba(255, 255, 255, 0.06) !important;
+			}
+			#topAppBar button.mode-active {
+				background: linear-gradient(135deg, rgba(16, 185, 129, 0.24) 0%, rgba(217, 119, 6, 0.28) 100%) !important;
+				border-color: rgba(251, 191, 36, 0.52) !important;
+				color: #fef3c7 !important;
+				box-shadow: 0 1px 10px rgba(245, 158, 11, 0.2) !important;
+				opacity: 1 !important;
+			}
+			#topAppBar button.mode-inactive {
+				opacity: 0.82 !important;
+			}
+			#topAppBar button.mode-inactive:hover {
+				opacity: 1 !important;
+			}
+			.topbar-actions-zone {
+				gap: 6px !important;
+			}
+			.topbar-action-btn {
+				background: rgba(15, 23, 42, 0.62) !important;
+				border: 1px solid rgba(148, 163, 184, 0.2) !important;
+				color: #cbd5e1 !important;
+				padding: 5px 10px !important;
+				border-radius: 6px !important;
+				cursor: pointer !important;
+				font-weight: 600 !important;
+				font-size: 11.5px !important;
+				display: inline-flex !important;
+				align-items: center !important;
+				gap: 5px !important;
+				transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+			}
+			.topbar-action-btn:hover {
+				background: rgba(30, 41, 59, 0.9) !important;
+				border-color: rgba(251, 191, 36, 0.45) !important;
+				color: #f8fafc !important;
+			}
+			.topbar-action-btn.is-active {
+				background: rgba(16, 185, 129, 0.2) !important;
+				border-color: rgba(52, 211, 153, 0.55) !important;
+				color: #d1fae5 !important;
+			}
+			.topbar-action-btn.is-muted {
+				border-color: rgba(248, 113, 113, 0.5) !important;
+				color: #fecaca !important;
+			}
+			.topbar-primary-btn {
+				background: linear-gradient(135deg, #0f766e 0%, #047857 100%) !important;
+				border: 1px solid rgba(110, 231, 183, 0.42) !important;
+				color: #ffffff !important;
+				padding: 5px 12px !important;
+				border-radius: 6px !important;
+				cursor: pointer !important;
+				font-weight: 700 !important;
+				font-size: 11.5px !important;
+				display: inline-flex !important;
+				align-items: center !important;
+				gap: 5px !important;
+				transition: filter 0.16s ease, transform 0.14s ease !important;
+			}
+			.topbar-primary-btn:hover {
+				filter: brightness(1.12);
 			}
 			#userAuthBtn img {
 				position: relative !important;
@@ -887,7 +1272,7 @@
 			}
 			#soundEnableHint {
 				position: fixed !important;
-				top: 64px !important;
+				top: 56px !important;
 				left: 50% !important;
 				transform: translateX(-50%) !important;
 				margin: 0 !important;
@@ -913,51 +1298,128 @@
 				width: 1920px !important;
 				height: 1080px !important;
 			}
+			#stageWelcomeOverlay button:hover {
+				transform: translateY(-2px);
+				filter: brightness(1.08);
+			}
+			#stageWelcomeOverlay button:active {
+				transform: translateY(0px) scale(0.985);
+			}
+			@media (prefers-reduced-motion: reduce) {
+				*, *::before, *::after {
+					animation-duration: 0.01ms !important;
+					animation-iteration-count: 1 !important;
+					transition-duration: 0.01ms !important;
+				}
+			}
 		</style>
 	</head>
 	<body>
+		<!-- Unified Full-Viewport Christmas Studio Backdrop (scales seamlessly across all aspect ratios) -->
+		<div id="studioStageBackdrop" aria-hidden="true">
+			<img src="/src/assets/images/christmas_stage_wallpaper_1796269302391.jpg" class="studio-backdrop-img" alt="" />
+			<div class="studio-backdrop-scrim"></div>
+			<svg class="xmas-stars-svg" viewBox="0 0 1920 340" preserveAspectRatio="xMidYMin slice">
+				<polygon class="xmas-star xmas-star-a" points="148,74 151,83 160,86 151,89 148,98 145,89 136,86 145,83" />
+				<polygon class="xmas-star xmas-star-b" points="286,128 288,134 294,136 288,138 286,144 284,138 278,136 284,134" />
+				<polygon class="xmas-star xmas-star-c" points="418,78 421,87 430,90 421,93 418,102 415,93 406,90 415,87" />
+				<polygon class="xmas-star xmas-star-b" points="545,152 547,157 552,159 547,161 545,166 543,161 538,159 543,157" />
+				<polygon class="xmas-star xmas-star-a" points="760,64 762,70 768,72 762,74 760,80 758,74 752,72 758,70" />
+				<polygon class="xmas-star xmas-star-c" points="1160,68 1162,74 1168,76 1162,78 1160,84 1158,78 1152,76 1158,74" />
+				<polygon class="xmas-star xmas-star-b" points="1374,148 1376,153 1381,155 1376,157 1374,162 1372,157 1367,155 1372,153" />
+				<polygon class="xmas-star xmas-star-a" points="1504,80 1507,89 1516,92 1507,95 1504,104 1501,95 1492,92 1501,89" />
+				<polygon class="xmas-star xmas-star-c" points="1638,132 1640,138 1646,140 1640,142 1638,148 1636,142 1630,140 1636,138" />
+				<polygon class="xmas-star xmas-star-b" points="1772,72 1775,81 1784,84 1775,87 1772,96 1769,87 1760,84 1769,81" />
+			</svg>
+			<div class="xmas-snow-layer">
+				<span class="xmas-snow-flake"></span><span class="xmas-snow-flake"></span><span class="xmas-snow-flake"></span><span class="xmas-snow-flake"></span>
+				<span class="xmas-snow-flake"></span><span class="xmas-snow-flake"></span><span class="xmas-snow-flake"></span><span class="xmas-snow-flake"></span>
+				<span class="xmas-snow-flake"></span><span class="xmas-snow-flake"></span><span class="xmas-snow-flake"></span><span class="xmas-snow-flake"></span>
+				<span class="xmas-snow-flake"></span><span class="xmas-snow-flake"></span><span class="xmas-snow-flake"></span><span class="xmas-snow-flake"></span>
+			</div>
+		</div>
+
 		<div class="stageContainerDiv">
-			<!-- On-Stage Welcome & Mode Selector Overlay -->
-			<div id="stageWelcomeOverlay" style="position:absolute;top:0;left:0;width:1920px;height:1080px;z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center, rgba(3,7,18,0.72) 0%, rgba(2,6,23,0.94) 80%);backdrop-filter:blur(4px);">
-				<div style="text-align:center;max-width:1040px;padding:40px 44px;background:linear-gradient(180deg, rgba(15,23,42,0.96) 0%, rgba(3,7,18,0.99) 100%);border:2px solid rgba(245,158,11,0.7);border-radius:20px;box-shadow:0 0 60px rgba(0,0,0,0.95), 0 0 40px rgba(245,158,11,0.35);position:relative;">
-					<div style="font-size:58px;margin-bottom:10px;filter:drop-shadow(0 0 20px rgba(245,158,11,0.6));">👑</div>
-					<h1 style="font-family:'Copperplate31bc', 'Copperplate Gothic', sans-serif;font-size:38px;font-weight:900;color:#fde68a;letter-spacing:2px;margin:0 0 10px;text-shadow:0 0 24px rgba(245,158,11,0.5);">
+			<!-- On-Stage Welcome & Main Menu Mode Selector Overlay -->
+			<div id="stageWelcomeOverlay" style="position:absolute;top:0;left:0;width:1920px;height:1080px;z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center, rgba(2,12,20,0.48) 0%, rgba(1,6,14,0.82) 82%);">
+				<div style="text-align:center;max-width:1120px;width:92%;padding:36px 42px;background:linear-gradient(180deg, rgba(8,20,34,0.94) 0%, rgba(4,10,20,0.97) 100%);border:1.5px solid rgba(251,191,36,0.55);border-radius:18px;box-shadow:0 24px 64px rgba(0,0,0,0.88), inset 0 1px 0 rgba(254,240,138,0.22);position:relative;overflow:hidden;">
+					<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:12px;">
+						<svg width="180" height="32" viewBox="0 0 180 32" aria-hidden="true" style="display:block;overflow:visible;">
+							<line x1="8" y1="16" x2="64" y2="16" stroke="rgba(253,224,71,0.45)" stroke-width="1"/>
+							<polygon points="90,2 93.6,12 104,12 95.6,18 98.8,28 90,22 81.2,28 84.4,18 76,12 86.4,12" fill="#fde047" opacity="0.95"/>
+							<circle cx="52" cy="16" r="2.4" fill="#dc2626" opacity="0.85"/>
+							<circle cx="128" cy="16" r="2.4" fill="#16a34a" opacity="0.9"/>
+							<line x1="116" y1="16" x2="172" y2="16" stroke="rgba(253,224,71,0.45)" stroke-width="1"/>
+						</svg>
+					</div>
+					<h1 style="font-family:'Copperplate31bc', 'Copperplate Gothic', sans-serif;font-size:36px;font-weight:900;color:#fde68a;letter-spacing:2px;margin:0 0 8px;text-shadow:0 2px 18px rgba(245,158,11,0.4);">
 						WHO WANTS TO BE A MILLIONAIRE
 					</h1>
-					<p style="font-family:system-ui, sans-serif;font-size:15px;color:#94a3b8;margin:0 0 32px;letter-spacing:0.5px;">
-						Authentic TV Broadcast Simulator • $1 Million Grand Prize • Solo, Tournament &amp; Rapid Fire
+					<p style="font-family:system-ui, sans-serif;font-size:14.5px;color:#cbd5e1;margin:0 0 24px;letter-spacing:0.4px;">
+						Select a Game Mode to Enter the Studio
 					</p>
 
-					<div style="display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:28px;">
-						<button onclick="window.launchSoloGame();" style="background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;border:none;padding:16px 28px;border-radius:10px;font-size:15px;font-weight:800;letter-spacing:0.8px;cursor:pointer;display:flex;align-items:center;gap:10px;box-shadow:0 0 25px rgba(2,132,199,0.5);transition:all 0.2s ease;">
-							<span style="font-size:19px;">▶</span>
-							<span>PLAY SOLO HOT SEAT ($1 MILLION)</span>
-						</button>
-						<button onclick="$('#stageWelcomeOverlay').stop(true,true).fadeOut(200, function(){$(this).hide();}); if(window.TournamentEngine){TournamentEngine.startTournamentGame();}" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;border:none;padding:16px 28px;border-radius:10px;font-size:15px;font-weight:800;letter-spacing:0.8px;cursor:pointer;display:flex;align-items:center;gap:10px;box-shadow:0 0 25px rgba(245,158,11,0.5);transition:all 0.2s ease;">
-							<span style="font-size:19px;">⚡</span>
-							<span>10-PLAYER TOURNAMENT GAME</span>
-						</button>
-						<button onclick="$('#stageWelcomeOverlay').stop(true,true).fadeOut(200, function(){$(this).hide();}); if(window.RapidFireEngine){RapidFireEngine.startRapidFireGame();}" style="background:linear-gradient(135deg,#e11d48,#f97316);color:#fff;border:none;padding:16px 28px;border-radius:10px;font-size:15px;font-weight:800;letter-spacing:0.8px;cursor:pointer;display:flex;align-items:center;gap:10px;box-shadow:0 0 25px rgba(225,29,72,0.5);transition:all 0.2s ease;">
-							<span style="font-size:19px;">🔥</span>
-							<span>RAPID FIRE (100 Q STREAK)</span>
-						</button>
+					<div class="gauntlet-mode-grid">
+						<!-- Mode 1: WHO WANTS TO BE A MILLIONAIRE? -->
+						<div class="gauntlet-mode-card">
+							<div>
+								<div style="font-size:11px;font-weight:800;color:#fbbf24;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px;">GAME MODE 1 · CLASSIC STUDIO</div>
+								<h2 style="font-family:'Copperplate31bc', 'Copperplate Gothic', sans-serif;font-size:21px;font-weight:900;color:#fde68a;margin:0 0 8px;line-height:1.2;">
+									WHO WANTS TO BE A MILLIONAIRE?
+								</h2>
+								<p style="font-size:13px;color:#cbd5e1;line-height:1.5;">
+									Climb the iconic 15-question Money Tree with lifelines, safety nets, and the $1,000,000 grand prize—or enter Tournament and Rapid Fire challenges.
+								</p>
+							</div>
+							<div style="display:flex;flex-direction:column;gap:10px;">
+								<button onclick="window.launchSoloGame();" style="width:100%;background:linear-gradient(135deg,#0f766e,#065f46);color:#fff;border:1px solid rgba(110,231,183,0.45);padding:14px 20px;border-radius:10px;font-size:15px;font-weight:800;letter-spacing:0.6px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 24px rgba(6,95,70,0.45);transition:all 0.18s ease;">
+									<span>Play Solo Hot Seat ($1M)</span>
+								</button>
+								<div style="display:flex;gap:8px;">
+									<button onclick="$('#stageWelcomeOverlay').data('dismissed', true).stop(true,true).fadeOut(200, function(){$(this).hide();}); if(window.TournamentEngine){TournamentEngine.startTournamentGame();}" style="flex:1;background:linear-gradient(135deg,#f59e0b,#b45309);color:#0f172a;border:1px solid rgba(254,240,138,0.55);padding:10px 12px;border-radius:8px;font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.18s ease;">
+										<span>10-Player Tournament</span>
+									</button>
+									<button onclick="$('#stageWelcomeOverlay').data('dismissed', true).stop(true,true).fadeOut(200, function(){$(this).hide();}); if(window.RapidFireEngine){RapidFireEngine.startRapidFireGame();}" style="flex:1;background:linear-gradient(135deg,#b91c1c,#991b1b);color:#fff;border:1px solid rgba(254,202,202,0.42);padding:10px 12px;border-radius:8px;font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.18s ease;">
+										<span>Rapid Fire (100Q)</span>
+									</button>
+								</div>
+							</div>
+						</div>
+
+						<!-- Mode 2: THE GAUNTLET -->
+						<div class="gauntlet-mode-card gauntlet-mode-card--gauntlet">
+							<div>
+								<div style="font-size:11px;font-weight:800;color:#38bdf8;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px;">GAME MODE 2 · 5-ROUND PROGRESSIVE TRIAL</div>
+								<h2 style="font-family:'Copperplate31bc', 'Copperplate Gothic', sans-serif;font-size:21px;font-weight:900;color:#ffffff;margin:0 0 8px;line-height:1.2;">
+									THE GAUNTLET
+								</h2>
+								<p style="font-size:13px;color:#cbd5e1;line-height:1.5;margin-bottom:10px;">
+									Conquer five escalating rounds with timed pressure, detailed explanations after every question, and an intense Elimination Round before the 1,000-pt Final Showdown.
+								</p>
+								<div style="font-size:11.5px;color:#93c5fd;line-height:1.45;background:rgba(15,23,42,0.75);border:1px solid rgba(56,189,248,0.25);border-radius:8px;padding:8px 10px;">
+									Warm Up (5Q·15s·100pts) → Speed (5Q·10s·200pts) → Brain Breaker (5Q·20s·300pts) → The Eliminator (5Q·15s·500pts·3 Strikes) → Final Showdown (1Q·30s·1,000pts)
+								</div>
+							</div>
+							<div>
+								<button onclick="$('#stageWelcomeOverlay').data('dismissed', true).stop(true,true).fadeOut(200, function(){$(this).hide();}); if(window.GauntletEngine){GauntletEngine.startGauntletGame();}" style="width:100%;background:linear-gradient(135deg,#1d4ed8,#0284c7);color:#ffffff;border:1px solid rgba(125,211,252,0.58);padding:14px 20px;border-radius:10px;font-size:15px;font-weight:800;letter-spacing:0.6px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 24px rgba(2,132,199,0.45);transition:all 0.18s ease;">
+									<span>Play The Gauntlet</span>
+								</button>
+							</div>
+						</div>
 					</div>
 
-					<div style="display:flex;align-items:center;justify-content:center;gap:24px;font-family:system-ui, sans-serif;font-size:12.5px;color:#cbd5e1;border-top:1px solid rgba(148,163,184,0.2);padding-top:18px;">
-						<span>🎯 <strong>Click on stage lozenges</strong> to answer</span>
-						<span>•</span>
-						<span>⌨️ <strong>Hotkeys 1, 2, 3, 4</strong> (or <strong>A–D</strong> in Tournament)</span>
-						<span>•</span>
-						<span>💰 <strong>50:50, Phone-A-Friend, Ask The Host</strong></span>
+					<div style="display:flex;align-items:center;justify-content:center;gap:20px;font-family:system-ui, sans-serif;font-size:12.5px;color:#94a3b8;border-top:1px solid rgba(148,163,184,0.18);padding-top:16px;">
+						<span>Click stage lozenges or press 1–4 / A–D to answer</span>
+						<span>·</span>
+						<span>Lifelines (Solo): 50:50 (F), Phone (P), Host (H), Audience (A)</span>
+						<span>·</span>
+						<span>Press Enter or Space to advance</span>
 					</div>
 				</div>
 			</div>
 
-			<video id="video" width="1920" height="1080" autoplay></video>
-			<!-- Stage Background Div -->
-			<div class="stageBackgroundDiv">
-				<img src="Images/Millionaire_Background.png" id="stageBackgroundImg" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
-			</div>
+			<!-- Transparent Stage Anchor (shares unified studio backdrop cleanly across all aspect ratios) -->
+			<div class="stageBackgroundDiv" style="pointer-events:none;"></div>
 			
 			<!-- Timer Strap Div -->
 			<div class="timerStrapDiv">
@@ -965,6 +1427,66 @@
 					<div class="timerSecondsDiv" id="timerSeconds">
 						<span>0</span>
 						<span>0</span>
+						<div class="timerWreathBorder" aria-hidden="true">
+							<svg class="timer-wreath-svg" viewBox="0 0 256 128" width="256" height="128" fill="none" xmlns="http://www.w3.org/2000/svg">
+								<defs>
+									<linearGradient id="timerWreathArchGrad" x1="0" y1="1" x2="1" y2="0">
+										<stop offset="0%" stop-color="#065f46" stop-opacity="0.9"/>
+										<stop offset="50%" stop-color="#15803d" stop-opacity="0.95"/>
+										<stop offset="100%" stop-color="#065f46" stop-opacity="0.9"/>
+									</linearGradient>
+								</defs>
+								<!-- Soft Green Glow Halo Ring behind Wreath -->
+								<path class="timer-wreath-glow-arc" d="M 19 124 A 109 109 0 0 1 237 124" stroke="#34d399" stroke-width="8" stroke-linecap="round" opacity="0.22"/>
+								<!-- Braided Evergreen Wreath Spine -->
+								<path class="timer-wreath-spine" d="M 19 124 A 109 109 0 0 1 237 124" stroke="url(#timerWreathArchGrad)" stroke-width="5.5" stroke-linecap="round"/>
+								<path d="M 21 124 A 107 107 0 0 1 235 124" stroke="#4ade80" stroke-width="1.2" stroke-dasharray="3 6" stroke-linecap="round" opacity="0.55"/>
+
+								<!-- Subtle Pine Leaf Sprigs hugging the semi-circular wreath border -->
+								<g class="timer-wreath-leaves">
+									<!-- Left side sprigs ascending -->
+									<path d="M 20 116 C 14 109 15 103 21 100 C 23 106 23 111 20 116 Z" fill="#14532d" stroke="#4ade80" stroke-width="0.55" stroke-opacity="0.55"/>
+									<path d="M 27 94 C 20 88 21 81 28 78 C 30 84 30 89 27 94 Z" fill="#166534" stroke="#4ade80" stroke-width="0.55" stroke-opacity="0.55"/>
+									<path d="M 38 72 C 30 68 30 61 37 56 C 40 62 41 67 38 72 Z" fill="#15803d" stroke="#4ade80" stroke-width="0.55" stroke-opacity="0.55"/>
+									<path d="M 54 52 C 46 49 46 42 53 37 C 56 42 56 47 54 52 Z" fill="#14532d" stroke="#4ade80" stroke-width="0.55" stroke-opacity="0.55"/>
+									<path d="M 75 36 C 68 34 69 27 76 23 C 78 28 78 32 75 36 Z" fill="#166534" stroke="#4ade80" stroke-width="0.55" stroke-opacity="0.55"/>
+									<path d="M 100 24 C 94 21 96 15 104 13 C 105 18 104 21 100 24 Z" fill="#15803d" stroke="#4ade80" stroke-width="0.55" stroke-opacity="0.55"/>
+
+									<!-- Right side sprigs descending (mirrored) -->
+									<path d="M 156 24 C 162 21 160 15 152 13 C 151 18 152 21 156 24 Z" fill="#15803d" stroke="#4ade80" stroke-width="0.55" stroke-opacity="0.55"/>
+									<path d="M 181 36 C 188 34 187 27 180 23 C 178 28 178 32 181 36 Z" fill="#166534" stroke="#4ade80" stroke-width="0.55" stroke-opacity="0.55"/>
+									<path d="M 202 52 C 210 49 210 42 203 37 C 200 42 200 47 202 52 Z" fill="#14532d" stroke="#4ade80" stroke-width="0.55" stroke-opacity="0.55"/>
+									<path d="M 218 72 C 226 68 226 61 219 56 C 216 62 215 67 218 72 Z" fill="#15803d" stroke="#4ade80" stroke-width="0.55" stroke-opacity="0.55"/>
+									<path d="M 229 94 C 236 88 235 81 228 78 C 226 84 226 89 229 94 Z" fill="#166534" stroke="#4ade80" stroke-width="0.55" stroke-opacity="0.55"/>
+									<path d="M 236 116 C 242 109 241 103 235 100 C 233 106 233 111 236 116 Z" fill="#14532d" stroke="#4ade80" stroke-width="0.55" stroke-opacity="0.55"/>
+								</g>
+
+								<!-- Delicate Crimson Holly Berries tucked into the Wreath -->
+								<g class="timer-wreath-berries">
+									<circle cx="33"  cy="84"  r="2.4" fill="#dc2626"/>
+									<circle cx="37"  cy="80"  r="2.0" fill="#ef4444"/>
+									<circle cx="67"  cy="41"  r="2.4" fill="#dc2626"/>
+									<circle cx="71"  cy="38"  r="2.0" fill="#ef4444"/>
+									<circle cx="123" cy="19"  r="2.4" fill="#dc2626"/>
+									<circle cx="133" cy="19"  r="2.4" fill="#ef4444"/>
+									<circle cx="189" cy="41"  r="2.4" fill="#dc2626"/>
+									<circle cx="185" cy="38"  r="2.0" fill="#ef4444"/>
+									<circle cx="223" cy="84"  r="2.4" fill="#dc2626"/>
+									<circle cx="219" cy="80"  r="2.0" fill="#ef4444"/>
+								</g>
+
+								<!-- Subtle Micro Lights & Crown Star -->
+								<g class="timer-wreath-lights">
+									<circle class="tw-bulb tw-bulb-emerald" cx="22"  cy="104" r="2.2"/>
+									<circle class="tw-bulb tw-bulb-gold"    cx="49"  cy="57"  r="2.2"/>
+									<circle class="tw-bulb tw-bulb-emerald" cx="89"  cy="27"  r="2.3"/>
+									<circle class="tw-bulb tw-bulb-emerald" cx="167" cy="27"  r="2.3"/>
+									<circle class="tw-bulb tw-bulb-gold"    cx="207" cy="57"  r="2.2"/>
+									<circle class="tw-bulb tw-bulb-emerald" cx="234" cy="104" r="2.2"/>
+									<path class="tw-crown-star" d="M128 7 L130 13.2 L136 15 L130 16.8 L128 23 L126 16.8 L120 15 L126 13.2 Z" fill="#fef08a"/>
+								</g>
+							</svg>
+						</div>
 					</div>
 					<img src="Images/timer/timer_base_fill.png" class="timerBarBaseFillImg"/>
 					<!-- Circular Timer Bar -->
@@ -1035,16 +1557,13 @@
 				<div class="timerBarGradientDiv"></div>
 			</div>
 			
-			<!-- Picture Question Broadcast Screen (Symmetrically aligned in upper arena) -->
-			<div id="questionImageFrame" style="display:none;position:absolute;top:105px;left:590px;z-index:85;width:740px;background:radial-gradient(ellipse at center, rgba(15,23,42,0.96) 0%, rgba(2,6,23,0.99) 100%);border:2px solid #0284c7;box-shadow:0 0 35px rgba(2,132,199,0.5), 0 20px 50px rgba(0,0,0,0.85);border-radius:12px;padding:12px;text-align:center;transform-origin:center center;">
-				<div style="font-family:'Copperplate31bc', 'Copperplate Gothic', sans-serif;font-size:13px;font-weight:700;color:#38bdf8;letter-spacing:1.5px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;border-bottom:1px solid rgba(56,189,248,0.25);padding-bottom:6px;position:relative;">
-					<span style="display:inline-flex;align-items:center;gap:6px;">
-						<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#38bdf8;box-shadow:0 0 8px #38bdf8;"></span>
-						PICTURE QUESTION
-					</span>
+			<!-- Picture Question Broadcast Screen (Symmetrically aligned in upper arena, clears side straps & timer) -->
+			<div id="questionImageFrame" style="display:none;position:absolute;top:132px;left:610px;z-index:85;width:700px;background:radial-gradient(ellipse at center, rgba(15,23,42,0.96) 0%, rgba(2,6,23,0.99) 100%);border:2px solid #0284c7;box-shadow:0 0 35px rgba(2,132,199,0.5), 0 20px 50px rgba(0,0,0,0.85);border-radius:12px;padding:12px;text-align:center;transform-origin:center center;transition:opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);">
+				<div style="font-family:'Copperplate31bc', 'Copperplate Gothic', sans-serif;font-size:13px;font-weight:700;color:#38bdf8;letter-spacing:1.5px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 6px;border-bottom:1px solid rgba(56,189,248,0.25);position:relative;">
+					<span>PICTURE QUESTION</span>
 					<span style="font-size:11px;color:#94a3b8;cursor:pointer;background:rgba(255,255,255,0.08);padding:3px 10px;border-radius:4px;border:1px solid rgba(255,255,255,0.15);letter-spacing:0.5px;" onclick="$('#pictureZoomModal').fadeIn(200);$('#zoomImageElem').attr('src',$('#questionImageElement').attr('src'));">🔍 Expand View</span>
 				</div>
-				<div style="position:relative;width:100%;height:360px;border-radius:8px;overflow:hidden;background:#030712;border:1px solid rgba(56,189,248,0.3);box-shadow:inset 0 0 30px rgba(0,0,0,0.95);display:flex;align-items:center;justify-content:center;">
+				<div style="position:relative;width:100%;height:310px;border-radius:8px;overflow:hidden;background:#030712;border:1px solid rgba(56,189,248,0.3);box-shadow:inset 0 0 30px rgba(0,0,0,0.95);display:flex;align-items:center;justify-content:center;">
 					<img id="questionImageElement" src="" style="position:relative !important;display:block !important;max-width:100% !important;max-height:100% !important;width:auto !important;height:auto !important;object-fit:contain !important;cursor:pointer;transition:transform 0.25s ease;margin:auto !important;" onclick="$('#pictureZoomModal').fadeIn(200);$('#zoomImageElem').attr('src',this.src);" title="Click to view full size" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'" />
 				</div>
 			</div>
@@ -1062,14 +1581,14 @@
 					<div style="display:flex;align-items:center;gap:8px;">
 						<div style="background:rgba(245,158,11,0.18);border:1px solid rgba(245,158,11,0.4);border-radius:5px;padding:3px 8px;display:flex;align-items:center;gap:5px;">
 							<span style="font-size:10px;color:#fde68a;">⏱️ Timer:</span>
-							<span id="tourneyStageTimerDisplay" style="font-family:monospace;font-size:12px;font-weight:800;color:#fbbf24;">0.00s</span>
+							<span id="tourneyStageTimerDisplay" style="font-family:monospace;font-size:12px;font-weight:800;color:#fbbf24;font-variant-numeric:tabular-nums;">0.00s</span>
 						</div>
 						<button onclick="TournamentEngine.exitToSoloMode();" style="background:rgba(239,68,68,0.2);border:1px solid rgba(239,68,68,0.4);color:#fca5a5;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:700;cursor:pointer;" title="Exit Tournament to Solo Hot Seat">✕ Exit</button>
 					</div>
 				</div>
 
-				<!-- Scrollable Leaderboard Table -->
-				<div style="max-height:310px;overflow-y:auto;border:1px solid rgba(148,163,184,0.15);border-radius:6px;background:rgba(15,23,42,0.65);">
+				<!-- Leaderboard Table (all 10 contestants fit cleanly without overflow) -->
+				<div style="max-height:420px;overflow-y:auto;border:1px solid rgba(148,163,184,0.15);border-radius:6px;background:rgba(15,23,42,0.65);">
 					<table style="width:100%;border-collapse:collapse;font-size:11px;">
 						<thead>
 							<tr style="background:rgba(30,41,59,0.9);color:#94a3b8;border-bottom:1px solid rgba(148,163,184,0.2);">
@@ -1091,27 +1610,30 @@
 				</div>
 			</div>
 
-			<!-- Tournament Stage Banner: Above Question Strap -->
+			<!-- Tournament Stage Interface: Left-Side Template Straps (matching $100 Strap) -->
 			<div id="tournamentStageBanner" class="tourney-stage-banner" style="display:none;">
-				<div class="tourney-stage-banner-inner">
-					<div style="display:flex;align-items:center;gap:12px;">
-						<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#f59e0b;box-shadow:0 0 10px #f59e0b;"></span>
-						<span id="tourneyStageBannerQText" style="font-size:12.5px;font-weight:800;color:#fde68a;letter-spacing:1px;text-transform:uppercase;">
-							QUESTION 1 OF 10 • INDIAN HERITAGE • SPEED BONUS ACTIVE
-						</span>
-					</div>
-					<div id="tourneyStageFeedback" style="font-size:13px;font-weight:600;color:#f8fafc;flex:1;text-align:center;padding:0 16px;">
-						<span style="color:#94a3b8;">Choose Answer A, B, C, or D on the stage lozenges below!</span>
-					</div>
-					<div style="display:flex;align-items:center;gap:12px;">
-						<div style="background:rgba(0,0,0,0.4);border:1px solid rgba(245,158,11,0.5);border-radius:6px;padding:3px 12px;font-family:monospace;font-size:14px;font-weight:800;color:#fbbf24;">
-							⏱️ <span id="tourneyStageBannerTimer">0.00s</span>
-						</div>
-						<button id="tourneyStageNextBtn" onclick="TournamentEngine.nextQuestion();" style="display:none;background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;border:none;padding:6px 16px;border-radius:6px;cursor:pointer;font-weight:800;font-size:12px;box-shadow:0 0 12px rgba(2,132,199,0.5);">
-							Next Question →
-						</button>
+				<div class="tourney-template-strap">
+					<span id="tourneyStageBannerQText" style="display:block;width:100%;font-size:10px;font-weight:800;color:#fde68a;letter-spacing:0.3px;text-transform:uppercase;text-shadow:1.5px 1.5px 0 #000;line-height:1.2;">
+						Q1/10 • GENERAL KNOWLEDGE • SPEED BONUS
+					</span>
+				</div>
+
+				<div class="tourney-template-strap">
+					<div id="tourneyStageFeedback" style="display:block;width:100%;font-size:10.5px;font-weight:700;color:#ffffff;text-shadow:1.5px 1.5px 0 #000;line-height:1.2;">
+						<span style="color:#cbd5e1;">Choose A, B, C, or D (or press 1-4)!</span>
 					</div>
 				</div>
+
+				<div class="tourney-template-strap">
+					<span style="display:inline-flex;align-items:center;gap:8px;font-family:'Copperplate31bc', 'Copperplate Gothic', monospace;font-size:22px;font-weight:900;color:#ffffff;text-shadow:2px 2px 0 #000;font-variant-numeric:tabular-nums;">
+						<span>⏱</span>
+						<span id="tourneyStageBannerTimer">0.00s</span>
+					</span>
+				</div>
+
+				<button id="tourneyStageNextBtn" class="tourney-btn-lozenge" onclick="TournamentEngine.nextQuestion();" style="display:none;">
+					Next Question →
+				</button>
 			</div>
 
 			<!-- Tournament Stage Coronation: Post-Q10 Victory Podium -->
@@ -1119,8 +1641,8 @@
 				<div style="font-size:56px;margin-bottom:12px;filter:drop-shadow(0 0 20px rgba(251,191,36,0.6));">👑</div>
 				<h2 id="stageCoronationTitle" style="font-size:26px;font-weight:800;color:#fbbf24;margin-bottom:12px;letter-spacing:0.5px;"></h2>
 				<p id="stageCoronationDesc" style="font-size:15px;color:#cbd5e1;max-width:720px;margin:0 auto 28px;line-height:1.6;"></p>
-				<div style="display:flex;justify-content:center;gap:16px;">
-					<button id="btnStageEnterHotSeat" onclick="TournamentEngine.launchFinaleHotSeat();" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;border:none;padding:14px 32px;border-radius:8px;cursor:pointer;font-weight:800;font-size:15px;box-shadow:0 0 25px rgba(245,158,11,0.6);">
+				<div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
+					<button id="btnStageEnterHotSeat" onclick="TournamentEngine.launchFinaleHotSeat();" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;border:none;padding:14px 30px;border-radius:8px;cursor:pointer;font-weight:800;font-size:14.5px;box-shadow:0 0 25px rgba(245,158,11,0.6);">
 						Enter $1 Million Hot Seat Grand Finale (10 Questions) →
 					</button>
 					<button onclick="TournamentEngine.startTournamentGame();" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.25);color:#fff;padding:14px 24px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">
@@ -1148,74 +1670,245 @@
 				<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
 					<div style="flex:1;background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.4);border-radius:10px;padding:10px 14px;text-align:center;">
 						<div style="font-size:10px;font-weight:800;color:#fda4af;text-transform:uppercase;letter-spacing:0.8px;">CURRENT STREAK</div>
-						<div id="rapidFireStreakDisplay" style="font-size:40px;font-weight:900;color:#fff;line-height:1.1;text-shadow:0 0 18px rgba(244,63,94,0.75);transition:transform 0.16s ease;">0</div>
+						<div id="rapidFireStreakDisplay" style="font-size:40px;font-weight:900;color:#fff;line-height:1.1;text-shadow:0 0 18px rgba(244,63,94,0.75);transition:transform 0.16s ease;font-variant-numeric:tabular-nums;">0</div>
 					</div>
-					<div style="display:flex;flex-direction:column;gap:8px;min-width:140px;">
+					<div style="display:flex;flex-direction:column;gap:8px;min-width:146px;">
 						<div style="background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.25);border-radius:8px;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;">
 							<span style="font-size:10.5px;color:#94a3b8;font-weight:700;">Question</span>
-							<span id="rapidFireQuestionCounter" style="font-size:13px;font-weight:800;color:#fde68a;">1 / 100</span>
+							<span id="rapidFireQuestionCounter" style="font-size:13px;font-weight:800;color:#fde68a;font-variant-numeric:tabular-nums;">1 / 100</span>
 						</div>
 						<div style="background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.25);border-radius:8px;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;">
 							<span style="font-size:10.5px;color:#94a3b8;font-weight:700;">Best Streak</span>
-							<span id="rapidFireBestDisplay" style="font-size:13px;font-weight:800;color:#38bdf8;">0</span>
+							<span id="rapidFireBestDisplay" style="font-size:13px;font-weight:800;color:#38bdf8;font-variant-numeric:tabular-nums;">0</span>
 						</div>
 					</div>
 				</div>
 
-				<div style="width:100%;height:8px;background:rgba(15,23,42,0.9);border-radius:99px;overflow:hidden;border:1px solid rgba(244,63,94,0.3);">
-					<div id="rapidFireProgressFill" style="width:0%;height:100%;background:linear-gradient(90deg,#e11d48,#f97316,#facc15);transition:width 0.25s ease;"></div>
+				<div style="width:100%;height:8px;background:rgba(15,23,42,0.9);border-radius:6px;overflow:hidden;border:1px solid rgba(244,63,94,0.3);">
+					<div id="rapidFireProgressFill" style="width:0%;height:100%;background:linear-gradient(90deg,#e11d48,#f97316,#facc15);transition:width 0.25s cubic-bezier(0.16, 1, 0.3, 1);"></div>
 				</div>
 			</div>
 
-			<!-- Rapid Fire Stage Banner -->
+			<!-- Rapid Fire Stage Interface: Left-Side Template Straps (matching $100 Strap) -->
 			<div id="rapidFireStageBanner" class="rapid-fire-banner" style="display:none;">
-				<div class="rapid-fire-banner-inner">
-					<div style="display:flex;align-items:center;gap:10px;">
-						<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#f43f5e;box-shadow:0 0 10px #f43f5e;"></span>
-						<span id="rapidFireBannerQText" style="font-size:12.5px;font-weight:800;color:#fda4af;letter-spacing:0.8px;text-transform:uppercase;">
-							RAPID FIRE • Q1 OF 100
-						</span>
+				<div class="tourney-template-strap">
+					<span id="rapidFireBannerQText" style="display:block;width:100%;font-size:10px;font-weight:800;color:#fda4af;letter-spacing:0.3px;text-transform:uppercase;text-shadow:1.5px 1.5px 0 #000;line-height:1.2;">
+						RAPID FIRE • Q1/100
+					</span>
+				</div>
+
+				<div class="tourney-template-strap">
+					<div id="rapidFireStageFeedback" style="display:block;width:100%;font-size:10.5px;font-weight:700;color:#ffffff;text-shadow:1.5px 1.5px 0 #000;line-height:1.2;">
+						<span style="color:#cbd5e1;">Click A–D or press 1–4</span>
 					</div>
-					<div id="rapidFireStageFeedback" style="font-size:13px;font-weight:600;color:#f8fafc;flex:1;text-align:center;padding:0 14px;">
-						<span style="color:#cbd5e1;">Answer until you miss — max 100 questions!</span>
-					</div>
-					<div style="display:flex;align-items:center;gap:10px;">
-						<div id="rapidFireBannerStreak" style="background:rgba(244,63,94,0.2);border:1px solid rgba(244,63,94,0.55);border-radius:6px;padding:4px 12px;font-size:13px;font-weight:800;color:#fde047;">
-							🔥 STREAK: 0
-						</div>
-					</div>
+				</div>
+
+				<div class="tourney-template-strap" style="margin-bottom:0 !important;">
+					<span id="rapidFireBannerStreak" style="display:inline-flex;align-items:center;gap:6px;font-family:'Copperplate31bc', 'Copperplate Gothic', monospace;font-size:18px;font-weight:900;color:#fde047;text-shadow:2px 2px 0 #000;font-variant-numeric:tabular-nums;">
+						🔥 STREAK: 0
+					</span>
 				</div>
 			</div>
 
 			<!-- Rapid Fire Summary Overlay -->
 			<div id="rapidFireSummaryOverlay" class="rapid-fire-summary-overlay" style="display:none;">
-				<div id="rfSummaryIcon" style="font-size:56px;margin-bottom:10px;filter:drop-shadow(0 0 20px rgba(244,63,94,0.6));">🔥</div>
-				<h2 id="rfSummaryTitle" style="font-size:26px;font-weight:800;color:#fda4af;margin-bottom:10px;">RAPID FIRE STREAK ENDED</h2>
-				<p id="rfSummarySubtitle" style="font-size:15px;color:#cbd5e1;max-width:680px;margin:0 auto 22px;line-height:1.55;"></p>
+				<div id="rfSummaryIcon" style="font-size:48px;line-height:1;margin:0 auto 10px;filter:drop-shadow(0 0 20px rgba(244,63,94,0.6));">🔥</div>
+				<h2 id="rfSummaryTitle" style="font-size:25px;font-weight:800;color:#fda4af;margin:0 0 8px;">RAPID FIRE STREAK ENDED</h2>
+				<p id="rfSummarySubtitle" style="font-size:14.5px;color:#cbd5e1;max-width:640px;margin:0 auto 22px;line-height:1.55;text-align:center;"></p>
 
-				<div style="display:flex;justify-content:center;gap:18px;margin-bottom:20px;">
-					<div style="background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.45);border-radius:10px;padding:12px 24px;min-width:165px;">
-						<div style="font-size:11px;font-weight:800;color:#fda4af;text-transform:uppercase;">FINAL STREAK</div>
-						<div id="rfSummaryStreak" style="font-size:26px;font-weight:900;color:#fff;margin-top:4px;">0 / 100</div>
+				<div style="display:flex;justify-content:center;align-items:stretch;gap:14px;width:100%;max-width:640px;margin:0 auto 20px;">
+					<div style="flex:1;background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.45);border-radius:10px;padding:12px 16px;text-align:center;">
+						<div style="font-size:10.5px;font-weight:800;color:#fda4af;text-transform:uppercase;">FINAL STREAK</div>
+						<div id="rfSummaryStreak" style="font-size:24px;font-weight:900;color:#fff;margin-top:4px;font-variant-numeric:tabular-nums;">0 / 100</div>
 					</div>
-					<div style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.4);border-radius:10px;padding:12px 24px;min-width:165px;">
-						<div style="font-size:11px;font-weight:800;color:#7dd3fc;text-transform:uppercase;">BEST STREAK</div>
-						<div id="rfSummaryBest" style="font-size:26px;font-weight:900;color:#38bdf8;margin-top:4px;">0 / 100</div>
+					<div style="flex:1;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.4);border-radius:10px;padding:12px 16px;text-align:center;">
+						<div style="font-size:10.5px;font-weight:800;color:#7dd3fc;text-transform:uppercase;">BEST STREAK</div>
+						<div id="rfSummaryBest" style="font-size:24px;font-weight:900;color:#38bdf8;margin-top:4px;font-variant-numeric:tabular-nums;">0 / 100</div>
 					</div>
-					<div style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.4);border-radius:10px;padding:12px 24px;min-width:150px;">
-						<div style="font-size:11px;font-weight:800;color:#fde68a;text-transform:uppercase;">ROUND TIME</div>
-						<div id="rfSummaryTime" style="font-size:26px;font-weight:900;color:#fbbf24;margin-top:4px;">0s</div>
+					<div style="flex:1;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.4);border-radius:10px;padding:12px 16px;text-align:center;">
+						<div style="font-size:10.5px;font-weight:800;color:#fde68a;text-transform:uppercase;">ROUND TIME</div>
+						<div id="rfSummaryTime" style="font-size:24px;font-weight:900;color:#fbbf24;margin-top:4px;font-variant-numeric:tabular-nums;">0s</div>
 					</div>
 				</div>
 
-				<div id="rfSummaryRecap" style="display:none;background:rgba(15,23,42,0.85);border:1px solid rgba(239,68,68,0.35);border-radius:10px;padding:14px 18px;margin:0 auto 22px;max-width:740px;"></div>
+				<div id="rfSummaryRecap" style="display:none;background:rgba(15,23,42,0.85);border:1px solid rgba(239,68,68,0.35);border-radius:10px;padding:14px 18px;margin:0 auto 22px;width:100%;max-width:640px;text-align:center;"></div>
 
-				<div style="display:flex;justify-content:center;gap:16px;">
-					<button onclick="RapidFireEngine.startRapidFireGame();" style="background:linear-gradient(135deg,#e11d48,#f97316);color:#fff;border:none;padding:14px 30px;border-radius:8px;cursor:pointer;font-weight:800;font-size:15px;box-shadow:0 0 24px rgba(225,29,72,0.55);">
+				<div style="display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;">
+					<button onclick="RapidFireEngine.startRapidFireGame();" style="background:linear-gradient(135deg,#e11d48,#f97316);color:#fff;border:none;padding:13px 28px;border-radius:8px;cursor:pointer;font-weight:800;font-size:14.5px;box-shadow:0 0 24px rgba(225,29,72,0.55);">
 						🔥 Play Rapid Fire Again
 					</button>
-					<button onclick="RapidFireEngine.exitToSoloMode();" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.25);color:#fff;padding:14px 24px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">
+					<button onclick="RapidFireEngine.exitToSoloMode();" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.25);color:#fff;padding:13px 24px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">
 						Exit to Solo Mode
+					</button>
+				</div>
+			</div>
+
+			<!-- THE GAUNTLET On-Stage Broadcast HUD (Right Side) -->
+			<div id="gauntletStageHUD" class="gauntlet-hud" style="display:none;">
+				<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(251,191,36,0.32);padding-bottom:10px;margin-bottom:12px;">
+					<div>
+						<div style="font-family:'Copperplate31bc', 'Copperplate Gothic', sans-serif;font-size:14px;font-weight:900;color:#fde68a;letter-spacing:0.8px;">THE GAUNTLET</div>
+						<div id="gauntletHudRoundName" style="font-size:11px;font-weight:700;color:#38bdf8;margin-top:2px;">R1/5 · WARM UP</div>
+					</div>
+					<div style="display:flex;gap:6px;">
+						<button onclick="GauntletEngine.returnToMainMenu();" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;padding:4px 9px;border-radius:5px;font-size:10.5px;font-weight:700;cursor:pointer;" title="Return to Main Menu">Main Menu</button>
+						<button onclick="GauntletEngine.exitToSoloMode();" style="background:rgba(239,68,68,0.18);border:1px solid rgba(239,68,68,0.45);color:#fca5a5;padding:4px 9px;border-radius:5px;font-size:10.5px;font-weight:700;cursor:pointer;" title="Exit to Classic WWTBAM">✕ Exit</button>
+					</div>
+				</div>
+
+				<div style="display:flex;align-items:stretch;gap:10px;margin-bottom:12px;">
+					<div style="flex:1;background:rgba(245,158,11,0.14);border:1px solid rgba(251,191,36,0.45);border-radius:10px;padding:10px 12px;text-align:center;">
+						<div style="font-size:10px;font-weight:800;color:#fde68a;text-transform:uppercase;">TOTAL SCORE</div>
+						<div id="gauntletHudScore" style="font-size:26px;font-weight:900;color:#fff;margin-top:2px;">0 PTS</div>
+					</div>
+					<div style="flex:1;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.28);border-radius:10px;padding:10px 12px;text-align:center;">
+						<div style="font-size:10px;font-weight:800;color:#94a3b8;text-transform:uppercase;">ACCURACY</div>
+						<div id="gauntletHudAccuracy" style="font-size:17px;font-weight:800;color:#4ade80;margin-top:6px;">0 / 0 (0%)</div>
+					</div>
+				</div>
+
+				<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;">
+					<div style="background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.22);border-radius:8px;padding:6px 8px;text-align:center;">
+						<div style="font-size:9.5px;color:#94a3b8;font-weight:700;">QUESTION</div>
+						<div id="gauntletHudQProgress" style="font-size:13px;font-weight:800;color:#f8fafc;margin-top:2px;">1 / 5</div>
+					</div>
+					<div style="background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.22);border-radius:8px;padding:6px 8px;text-align:center;">
+						<div style="font-size:9.5px;color:#94a3b8;font-weight:700;">TIMER</div>
+						<div id="gauntletHudTimer" style="font-size:13px;font-weight:800;color:#38bdf8;margin-top:2px;">15s</div>
+					</div>
+					<div style="background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.22);border-radius:8px;padding:6px 8px;text-align:center;">
+						<div style="font-size:9.5px;color:#94a3b8;font-weight:700;">VALUE</div>
+						<div id="gauntletHudPointsValue" style="font-size:13px;font-weight:800;color:#fbbf24;margin-top:2px;">+100 PTS</div>
+					</div>
+				</div>
+
+				<div style="font-size:9.5px;font-weight:800;color:#94a3b8;text-transform:uppercase;margin-bottom:6px;">5-ROUND PROGRESSION</div>
+				<div style="display:flex;gap:5px;margin-bottom:10px;">
+					<div id="gauntletStep1" class="gauntlet-step-box">R1<br/>100</div>
+					<div id="gauntletStep2" class="gauntlet-step-box">R2<br/>200</div>
+					<div id="gauntletStep3" class="gauntlet-step-box">R3<br/>300</div>
+					<div id="gauntletStep4" class="gauntlet-step-box">R4<br/>500</div>
+					<div id="gauntletStep5" class="gauntlet-step-box">R5<br/>1000</div>
+				</div>
+
+				<div id="gauntletEliminatorStrikes" style="display:none;background:rgba(127,29,29,0.35);border:1px solid rgba(248,113,113,0.5);border-radius:8px;padding:8px 12px;">
+					<div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+						<span id="gauntletStrikesText" style="font-size:11px;font-weight:800;color:#fecaca;">0 / 3 WRONG</span>
+						<div style="display:flex;gap:6px;align-items:center;">
+							<span id="gauntletStrikeDot1" class="gauntlet-strike-dot"></span>
+							<span id="gauntletStrikeDot2" class="gauntlet-strike-dot"></span>
+							<span id="gauntletStrikeDot3" class="gauntlet-strike-dot"></span>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- THE GAUNTLET Stage Interface: Left-Side Native WWTBAM Template Straps -->
+			<div id="gauntletStageBanner" class="gauntlet-banner" style="display:none;">
+				<div class="tourney-template-strap">
+					<span id="gauntletBannerRoundText" style="display:block;width:100%;font-size:10px;font-weight:800;color:#fde68a;text-transform:uppercase;text-shadow:1.5px 1.5px 0 #000;line-height:1.2;">
+						ROUND 1/5 · WARM UP
+					</span>
+				</div>
+				<div class="tourney-template-strap">
+					<span id="gauntletBannerCategoryText" style="display:block;width:100%;font-size:10.5px;font-weight:700;color:#ffffff;text-shadow:1.5px 1.5px 0 #000;line-height:1.2;">
+						GENERAL KNOWLEDGE · +100 PTS
+					</span>
+				</div>
+				<div class="tourney-template-strap">
+					<span id="gauntletBannerScoreText" style="display:block;width:100%;font-family:'Copperplate31bc', 'Copperplate Gothic', monospace;font-size:16px;font-weight:900;color:#fde047;text-shadow:2px 2px 0 #000;">
+						SCORE: 0 PTS
+					</span>
+				</div>
+				<button id="gauntletStageNextBtn" class="tourney-btn-lozenge" style="display:none;" onclick="GauntletEngine.advanceStep();">
+					Next Question →
+				</button>
+			</div>
+
+			<!-- THE GAUNTLET Round Intro Card (Center Stage) -->
+			<div id="gauntletRoundIntroCard" class="gauntlet-center-card gauntlet-center-card--intro" style="display:none;">
+				<div id="gauntletIntroBadge" style="display:inline-block;padding:4px 14px;border-radius:6px;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.5);color:#7dd3fc;font-size:11.5px;font-weight:800;text-transform:uppercase;margin-bottom:12px;">
+					ROUND 1 OF 5
+				</div>
+				<h2 id="gauntletIntroTitle" style="font-family:'Copperplate31bc', 'Copperplate Gothic', sans-serif;font-size:32px;font-weight:900;color:#fde68a;margin-bottom:10px;text-shadow:0 2px 16px rgba(245,158,11,0.4);">
+					WARM UP
+				</h2>
+				<div id="gauntletIntroMeta" style="font-size:15px;font-weight:700;color:#f8fafc;margin-bottom:10px;">
+					5 Questions · 15 Seconds Each · 100 Points Per Correct Answer
+				</div>
+				<p id="gauntletIntroDesc" style="font-size:13.5px;color:#cbd5e1;line-height:1.55;max-width:600px;margin:0 auto 24px !important;">
+					Build momentum with approachable trivia across multiple knowledge categories.
+				</p>
+				<button id="gauntletIntroStartBtn" onclick="GauntletEngine.beginActiveRound();" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);color:#fff;border:1px solid rgba(125,211,252,0.6);padding:14px 32px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(2,132,199,0.45);">
+					Start Round 1 →
+				</button>
+			</div>
+
+			<!-- THE GAUNTLET Post-Answer Detailed Explanation Card (Above Question Lozenge) -->
+			<div id="gauntletExplanationCard" class="gauntlet-center-card gauntlet-center-card--explanation" style="display:none;">
+				<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px;">
+					<span id="gauntletExpOutcomeBadge" style="display:inline-block;padding:5px 14px;border-radius:6px;border:1px solid rgba(52,211,153,0.65);font-size:12.5px;font-weight:800;">
+						CORRECT! +100 PTS
+					</span>
+				</div>
+				<div id="gauntletExpAnswerSummary" style="font-size:14px;color:#e2e8f0;margin-bottom:12px;"></div>
+				<div id="gauntletExpStrikeNotice" style="display:none;padding:7px 12px;border-radius:8px;border:1px solid rgba(251,191,36,0.55);font-size:12px;font-weight:800;margin-bottom:12px;"></div>
+				<div style="background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.28);border-radius:10px;padding:14px 18px;text-align:left;margin-bottom:16px;">
+					<div style="font-size:10.5px;font-weight:800;color:#38bdf8;text-transform:uppercase;margin-bottom:6px;">DETAILED EXPLANATION</div>
+					<p id="gauntletExpText" style="font-size:14px;color:#f8fafc;line-height:1.55;"></p>
+				</div>
+				<button id="gauntletExpNextBtn" onclick="GauntletEngine.advanceStep();" style="background:linear-gradient(135deg,#d97706,#b45309);color:#fffbeb;border:1px solid rgba(254,240,138,0.55);padding:12px 28px;border-radius:8px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(217,119,6,0.4);">
+					Next Question →
+				</button>
+			</div>
+
+			<!-- THE GAUNTLET Final Score, Accuracy & Performance Summary Overlay -->
+			<div id="gauntletSummaryOverlay" class="gauntlet-summary-overlay" style="display:none;">
+				<h2 id="gauntletSummaryTitle" style="font-family:'Copperplate31bc', 'Copperplate Gothic', sans-serif;font-size:28px;font-weight:900;color:#fde68a;margin-bottom:8px;">
+					THE GAUNTLET COMPLETE
+				</h2>
+				<p id="gauntletSummarySubtitle" style="font-size:14px;color:#cbd5e1;max-width:660px;margin:0 auto 20px !important;line-height:1.5;">
+				</p>
+
+				<div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:12px;margin-bottom:20px;">
+					<div style="background:rgba(245,158,11,0.14);border:1px solid rgba(251,191,36,0.45);border-radius:10px;padding:12px 10px;">
+						<div style="font-size:10px;font-weight:800;color:#fde68a;text-transform:uppercase;">FINAL SCORE</div>
+						<div id="gauntletSumScore" style="font-size:22px;font-weight:900;color:#fff;margin-top:4px;">0 PTS</div>
+					</div>
+					<div style="background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.42);border-radius:10px;padding:12px 10px;">
+						<div style="font-size:10px;font-weight:800;color:#6ee7b7;text-transform:uppercase;">ACCURACY</div>
+						<div id="gauntletSumAccuracy" style="font-size:19px;font-weight:900;color:#4ade80;margin-top:4px;">0%</div>
+					</div>
+					<div style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.42);border-radius:10px;padding:12px 10px;">
+						<div style="font-size:10px;font-weight:800;color:#7dd3fc;text-transform:uppercase;">ROUNDS CLEARED</div>
+						<div id="gauntletSumRounds" style="font-size:22px;font-weight:900;color:#38bdf8;margin-top:4px;">0 / 5</div>
+					</div>
+					<div style="background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.35);border-radius:10px;padding:12px 10px;">
+						<div style="font-size:10px;font-weight:800;color:#94a3b8;text-transform:uppercase;">PERFORMANCE</div>
+						<div id="gauntletSumRank" style="font-size:13.5px;font-weight:900;color:#fde047;margin-top:6px;">CHALLENGER</div>
+					</div>
+				</div>
+
+				<div style="background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.28);border-radius:10px;overflow:hidden;margin-bottom:22px;">
+					<table>
+						<thead>
+							<tr style="background:rgba(30,41,59,0.85);color:#94a3b8;border-bottom:1px solid rgba(148,163,184,0.2);">
+								<th style="padding:8px 10px;">Round</th>
+								<th style="padding:8px 10px;text-align:center;">Correct</th>
+								<th style="padding:8px 10px;text-align:right;">Points</th>
+								<th style="padding:8px 10px;text-align:right;">Status</th>
+							</tr>
+						</thead>
+						<tbody id="gauntletSummaryBreakdownBody"></tbody>
+					</table>
+				</div>
+
+				<div style="display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;">
+					<button onclick="GauntletEngine.startGauntletGame();" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);color:#fff;border:1px solid rgba(125,211,252,0.55);padding:13px 28px;border-radius:8px;cursor:pointer;font-weight:800;font-size:14.5px;box-shadow:0 0 22px rgba(2,132,199,0.5);">
+						Replay The Gauntlet
+					</button>
+					<button onclick="GauntletEngine.returnToMainMenu();" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.25);color:#fff;padding:13px 24px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">
+						Return to Main Menu
 					</button>
 				</div>
 			</div>
@@ -1223,7 +1916,78 @@
 			<!-- Question Strap Div -->
 			<div class="questionStrapDiv">
 				<img src="Images/Large_Strap_Gradient.png" />
-				<div class="questionLozengeGlint"><div class="questionLozengeGlintBeam"></div></div>
+				<div class="questionLozengeGlint"><div class="questionLozengeGlintMask"><div class="questionLozengeGlintBeam"></div></div></div>
+				<div class="questionLozengeXmasDecor" aria-hidden="true">
+					<svg class="ql-xmas-svg" viewBox="0 0 1920 192" width="1920" height="192" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<!-- Ultra-fine top-rim & bevel fairy light wire -->
+						<path class="ql-xmas-wire" d="M 164 80 Q 194 56 226 31 M 226 31 Q 290 36 355 31 Q 420 36 485 31 Q 550 36 615 31 Q 680 36 745 31 Q 810 36 875 31 Q 960 36 1045 31 Q 1110 36 1175 31 Q 1240 36 1305 31 Q 1370 36 1435 31 Q 1500 36 1565 31 Q 1630 36 1693 31 M 1693 31 Q 1726 56 1756 80" stroke="#1e3a2f" stroke-width="1.35" stroke-linecap="round" opacity="0.72"/>
+
+						<!-- Subtle corner evergreen pine & holly berries (left & right shoulders, clear of question text) -->
+						<g class="ql-xmas-holly" opacity="0.9">
+							<!-- Top-Left Shoulder (226, 31) -->
+							<path d="M 226 31 C 210 24 198 28 190 38 C 204 38 214 36 226 31 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.6" stroke-opacity="0.45"/>
+							<path d="M 228 31 C 222 18 232 14 242 22 C 236 27 233 30 228 31 Z" fill="#166534" stroke="#4ade80" stroke-width="0.55" stroke-opacity="0.45"/>
+							<path d="M 224 33 C 208 38 202 48 206 55 C 214 48 219 42 224 33 Z" fill="#15803d" stroke="#4ade80" stroke-width="0.5" stroke-opacity="0.4"/>
+							<circle cx="222" cy="30" r="3.1" fill="#dc2626"/>
+							<circle cx="228" cy="27" r="2.7" fill="#ef4444"/>
+							<circle cx="226" cy="34" r="2.6" fill="#b91c1c"/>
+							<circle cx="221" cy="29" r="0.8" fill="#fecaca"/>
+
+							<!-- Top-Right Shoulder (1693, 31) -->
+							<path d="M 1693 31 C 1709 24 1721 28 1729 38 C 1715 38 1705 36 1693 31 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.6" stroke-opacity="0.45"/>
+							<path d="M 1691 31 C 1697 18 1687 14 1677 22 C 1683 27 1686 30 1691 31 Z" fill="#166534" stroke="#4ade80" stroke-width="0.55" stroke-opacity="0.45"/>
+							<path d="M 1695 33 C 1711 38 1717 48 1713 55 C 1705 48 1700 42 1695 33 Z" fill="#15803d" stroke="#4ade80" stroke-width="0.5" stroke-opacity="0.4"/>
+							<circle cx="1697" cy="30" r="3.1" fill="#dc2626"/>
+							<circle cx="1691" cy="27" r="2.7" fill="#ef4444"/>
+							<circle cx="1693" cy="34" r="2.6" fill="#b91c1c"/>
+							<circle cx="1696" cy="29" r="0.8" fill="#fecaca"/>
+
+							<!-- Bottom-Left & Bottom-Right Micro Sprigs -->
+							<path d="M 226 160 C 213 156 204 161 199 169 C 210 167 218 164 226 160 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.5" stroke-opacity="0.38"/>
+							<circle cx="224" cy="160" r="2.3" fill="#dc2626"/>
+							<circle cx="228" cy="163" r="2" fill="#ef4444"/>
+							<path d="M 1693 160 C 1706 156 1715 161 1720 169 C 1709 167 1701 164 1693 160 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.5" stroke-opacity="0.38"/>
+							<circle cx="1695" cy="160" r="2.3" fill="#dc2626"/>
+							<circle cx="1691" cy="163" r="2" fill="#ef4444"/>
+						</g>
+
+						<!-- Subtle Micro Fairy Lights along the metallic top rim & bevels -->
+						<g class="ql-xmas-lights">
+							<circle class="ql-bulb ql-bulb-red"   cx="176"  cy="71" r="2.7"/>
+							<circle class="ql-bulb ql-bulb-gold"  cx="202"  cy="51" r="2.8"/>
+							<circle class="ql-bulb ql-bulb-green" cx="290"  cy="33" r="2.9"/>
+							<circle class="ql-bulb ql-bulb-gold"  cx="420"  cy="33" r="2.7"/>
+							<circle class="ql-bulb ql-bulb-red"   cx="550"  cy="33" r="2.9"/>
+							<circle class="ql-bulb ql-bulb-ice"   cx="680"  cy="33" r="2.6"/>
+							<circle class="ql-bulb ql-bulb-green" cx="810"  cy="33" r="2.9"/>
+							<circle class="ql-bulb ql-bulb-gold"  cx="960"  cy="33" r="3.1"/>
+							<circle class="ql-bulb ql-bulb-red"   cx="1110" cy="33" r="2.9"/>
+							<circle class="ql-bulb ql-bulb-ice"   cx="1240" cy="33" r="2.6"/>
+							<circle class="ql-bulb ql-bulb-green" cx="1370" cy="33" r="2.9"/>
+							<circle class="ql-bulb ql-bulb-gold"  cx="1500" cy="33" r="2.7"/>
+							<circle class="ql-bulb ql-bulb-red"   cx="1630" cy="33" r="2.9"/>
+							<circle class="ql-bulb ql-bulb-gold"  cx="1718" cy="51" r="2.8"/>
+							<circle class="ql-bulb ql-bulb-green" cx="1744" cy="71" r="2.7"/>
+						</g>
+
+						<!-- Delicate Twinkling Holiday Stars at apexes & shoulders -->
+						<g class="ql-xmas-stars">
+							<!-- Left Hex Apex Star (143, 96) -->
+							<path class="ql-star ql-star-gold ql-star-a" d="M143 85 L145.6 93.4 L154 96 L145.6 98.6 L143 107 L140.4 98.6 L132 96 L140.4 93.4 Z"/>
+							<!-- Right Hex Apex Star (1776, 96) -->
+							<path class="ql-star ql-star-gold ql-star-b" d="M1776 85 L1778.6 93.4 L1787 96 L1778.6 98.6 L1776 107 L1773.4 98.6 L1765 96 L1773.4 93.4 Z"/>
+							<!-- Subtle Upper Shoulder Stars -->
+							<path class="ql-star ql-star-ice ql-star-b" d="M188 30 L189.7 35.3 L195 37 L189.7 38.7 L188 44 L186.3 38.7 L181 37 L186.3 35.3 Z"/>
+							<path class="ql-star ql-star-ice ql-star-c" d="M1732 30 L1733.7 35.3 L1739 37 L1733.7 38.7 L1732 44 L1730.3 38.7 L1725 37 L1730.3 35.3 Z"/>
+							<!-- Subtle Center-Flank Rim Sparkle Stars -->
+							<path class="ql-star ql-star-gold ql-star-c" d="M885 18 L886.5 22.5 L891 24 L886.5 25.5 L885 30 L883.5 25.5 L879 24 L883.5 22.5 Z"/>
+							<path class="ql-star ql-star-gold ql-star-a" d="M1035 18 L1036.5 22.5 L1041 24 L1036.5 25.5 L1035 30 L1033.5 25.5 L1029 24 L1033.5 22.5 Z"/>
+							<!-- Subtle Lower Rim Micro Stars -->
+							<path class="ql-star ql-star-ice ql-star-a" d="M485 156 L486.3 159.7 L490 161 L486.3 162.3 L485 166 L483.7 162.3 L480 161 L483.7 159.7 Z"/>
+							<path class="ql-star ql-star-ice ql-star-c" d="M1435 156 L1436.3 159.7 L1440 161 L1436.3 162.3 L1435 166 L1433.7 162.3 L1430 161 L1433.7 159.7 Z"/>
+						</g>
+					</svg>
+				</div>
 				<table class="questionTable">
 					<tr>
 						<td class="questionTd">
@@ -1260,7 +2024,58 @@
 							<p class="ataPercentStrapP" id="ataPercentStrapB">100%</p>
 						</div>
 					</div>
-					<div class="answerRowGlint"><div class="answerRowGlintBeam"></div></div>
+					<div class="answerRowGlint"><div class="answerRowGlintMask"><div class="answerRowGlintBeam"></div></div></div>
+					<div class="answerLozengeXmasDecor" aria-hidden="true">
+						<svg class="al-xmas-svg" viewBox="0 0 1920 96" width="1920" height="96" fill="none" xmlns="http://www.w3.org/2000/svg">
+							<!-- Upper bevel evergreen garland wires -->
+							<path d="M 164 31 Q 181 21 198 13 Q 318 16 440 13 Q 560 16 680 13 Q 802 16 923 13 Q 939 29 954 45" stroke="#14532d" stroke-width="1.15" stroke-linecap="round" opacity="0.72"/>
+							<path d="M 966 45 Q 981 29 996 13 Q 1118 16 1240 13 Q 1360 16 1480 13 Q 1602 16 1721 13 Q 1739 21 1756 31" stroke="#14532d" stroke-width="1.15" stroke-linecap="round" opacity="0.72"/>
+							<!-- Left Option (A) & Right Option (B) Shoulder Holly & Bottom Micro Sprigs -->
+							<g opacity="0.9">
+								<path d="M 198 13 C 185 8 175 11 169 19 C 180 19 189 17 198 13 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.5" stroke-opacity="0.45"/>
+								<path d="M 200 13 C 204 5 213 5 219 11 C 212 13 206 14 200 13 Z" fill="#166534" stroke="#4ade80" stroke-width="0.45" stroke-opacity="0.45"/>
+								<circle cx="196" cy="13" r="2.5" fill="#dc2626"/>
+								<circle cx="201" cy="11" r="2.1" fill="#ef4444"/>
+								<path d="M 923 13 C 932 7 941 10 946 18 C 937 18 930 16 923 13 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.5" stroke-opacity="0.45"/>
+								<circle cx="922" cy="13" r="2.4" fill="#dc2626"/>
+								<circle cx="917" cy="11.5" r="2.0" fill="#ef4444"/>
+								<path d="M 200 83 C 189 80 181 83 176 89 C 186 88 193 86 200 83 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.45" stroke-opacity="0.38"/>
+								<circle cx="199" cy="83" r="2.0" fill="#dc2626"/>
+								<path d="M 996 13 C 987 7 978 10 973 18 C 982 18 989 16 996 13 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.5" stroke-opacity="0.45"/>
+								<circle cx="997" cy="13" r="2.4" fill="#dc2626"/>
+								<circle cx="1002" cy="11.5" r="2.0" fill="#ef4444"/>
+								<path d="M 1721 13 C 1734 8 1744 11 1750 19 C 1739 19 1730 17 1721 13 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.5" stroke-opacity="0.45"/>
+								<path d="M 1719 13 C 1715 5 1706 5 1700 11 C 1707 13 1713 14 1719 13 Z" fill="#166534" stroke="#4ade80" stroke-width="0.45" stroke-opacity="0.45"/>
+								<circle cx="1723" cy="13" r="2.5" fill="#dc2626"/>
+								<circle cx="1718" cy="11" r="2.1" fill="#ef4444"/>
+								<path d="M 1719 83 C 1730 80 1738 83 1743 89 C 1733 88 1726 86 1719 83 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.45" stroke-opacity="0.38"/>
+								<circle cx="1720" cy="83" r="2.0" fill="#dc2626"/>
+							</g>
+							<!-- Top-Rim Micro Fairy Bulbs (clear of option text) -->
+							<g class="ql-xmas-lights">
+								<circle class="ql-bulb ql-bulb-gold"  cx="265"  cy="13.5" r="2.1"/>
+								<circle class="ql-bulb ql-bulb-red"   cx="390"  cy="13.5" r="2.1"/>
+								<circle class="ql-bulb ql-bulb-green" cx="520"  cy="13.5" r="2.2"/>
+								<circle class="ql-bulb ql-bulb-ice"   cx="650"  cy="13.5" r="2.0"/>
+								<circle class="ql-bulb ql-bulb-gold"  cx="780"  cy="13.5" r="2.1"/>
+								<circle class="ql-bulb ql-bulb-green" cx="875"  cy="13.5" r="2.1"/>
+								<circle class="ql-bulb ql-bulb-green" cx="1045" cy="13.5" r="2.1"/>
+								<circle class="ql-bulb ql-bulb-gold"  cx="1140" cy="13.5" r="2.1"/>
+								<circle class="ql-bulb ql-bulb-ice"   cx="1270" cy="13.5" r="2.0"/>
+								<circle class="ql-bulb ql-bulb-red"   cx="1400" cy="13.5" r="2.2"/>
+								<circle class="ql-bulb ql-bulb-green" cx="1530" cy="13.5" r="2.1"/>
+								<circle class="ql-bulb ql-bulb-gold"  cx="1655" cy="13.5" r="2.1"/>
+							</g>
+							<!-- Delicate Twinkling Stars on Outer Apexes, Center Link & Bottom Rim -->
+							<g class="ql-xmas-stars">
+								<path class="ql-star ql-star-gold ql-star-a" d="M132 40 L134 46 L140 48 L134 50 L132 56 L130 50 L124 48 L130 46 Z"/>
+								<path class="ql-star ql-star-gold ql-star-b" d="M960 41 L961.8 46.2 L967 48 L961.8 49.8 L960 55 L958.2 49.8 L953 48 L958.2 46.2 Z"/>
+								<path class="ql-star ql-star-gold ql-star-c" d="M1787 40 L1789 46 L1795 48 L1789 50 L1787 56 L1785 50 L1779 48 L1785 46 Z"/>
+								<path class="ql-star ql-star-ice ql-star-b" d="M510 79 L511.3 82.7 L515 84 L511.3 85.3 L510 89 L508.7 85.3 L505 84 L508.7 82.7 Z"/>
+								<path class="ql-star ql-star-ice ql-star-a" d="M1410 79 L1411.3 82.7 L1415 84 L1411.3 85.3 L1410 89 L1408.7 85.3 L1405 84 L1408.7 82.7 Z"/>
+							</g>
+						</svg>
+					</div>
 					<img src="Images/Full_Answer_Strap_Gradient.png" />
 				</div>
 			</div>
@@ -1292,7 +2107,58 @@
 							<p class="ataPercentStrapP" id="ataPercentStrapD">100%</p>
 						</div>
 					</div>
-					<div class="answerRowGlint"><div class="answerRowGlintBeam"></div></div>
+					<div class="answerRowGlint"><div class="answerRowGlintMask"><div class="answerRowGlintBeam"></div></div></div>
+					<div class="answerLozengeXmasDecor" aria-hidden="true">
+						<svg class="al-xmas-svg" viewBox="0 0 1920 96" width="1920" height="96" fill="none" xmlns="http://www.w3.org/2000/svg">
+							<!-- Upper bevel evergreen garland wires -->
+							<path d="M 164 31 Q 181 21 198 13 Q 318 16 440 13 Q 560 16 680 13 Q 802 16 923 13 Q 939 29 954 45" stroke="#14532d" stroke-width="1.15" stroke-linecap="round" opacity="0.72"/>
+							<path d="M 966 45 Q 981 29 996 13 Q 1118 16 1240 13 Q 1360 16 1480 13 Q 1602 16 1721 13 Q 1739 21 1756 31" stroke="#14532d" stroke-width="1.15" stroke-linecap="round" opacity="0.72"/>
+							<!-- Left Option (C) & Right Option (D) Shoulder Holly & Bottom Micro Sprigs -->
+							<g opacity="0.9">
+								<path d="M 198 13 C 185 8 175 11 169 19 C 180 19 189 17 198 13 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.5" stroke-opacity="0.45"/>
+								<path d="M 200 13 C 204 5 213 5 219 11 C 212 13 206 14 200 13 Z" fill="#166534" stroke="#4ade80" stroke-width="0.45" stroke-opacity="0.45"/>
+								<circle cx="196" cy="13" r="2.5" fill="#dc2626"/>
+								<circle cx="201" cy="11" r="2.1" fill="#ef4444"/>
+								<path d="M 923 13 C 932 7 941 10 946 18 C 937 18 930 16 923 13 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.5" stroke-opacity="0.45"/>
+								<circle cx="922" cy="13" r="2.4" fill="#dc2626"/>
+								<circle cx="917" cy="11.5" r="2.0" fill="#ef4444"/>
+								<path d="M 200 83 C 189 80 181 83 176 89 C 186 88 193 86 200 83 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.45" stroke-opacity="0.38"/>
+								<circle cx="199" cy="83" r="2.0" fill="#dc2626"/>
+								<path d="M 996 13 C 987 7 978 10 973 18 C 982 18 989 16 996 13 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.5" stroke-opacity="0.45"/>
+								<circle cx="997" cy="13" r="2.4" fill="#dc2626"/>
+								<circle cx="1002" cy="11.5" r="2.0" fill="#ef4444"/>
+								<path d="M 1721 13 C 1734 8 1744 11 1750 19 C 1739 19 1730 17 1721 13 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.5" stroke-opacity="0.45"/>
+								<path d="M 1719 13 C 1715 5 1706 5 1700 11 C 1707 13 1713 14 1719 13 Z" fill="#166534" stroke="#4ade80" stroke-width="0.45" stroke-opacity="0.45"/>
+								<circle cx="1723" cy="13" r="2.5" fill="#dc2626"/>
+								<circle cx="1718" cy="11" r="2.1" fill="#ef4444"/>
+								<path d="M 1719 83 C 1730 80 1738 83 1743 89 C 1733 88 1726 86 1719 83 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.45" stroke-opacity="0.38"/>
+								<circle cx="1720" cy="83" r="2.0" fill="#dc2626"/>
+							</g>
+							<!-- Top-Rim Micro Fairy Bulbs (alternating color phase for Row C/D) -->
+							<g class="ql-xmas-lights">
+								<circle class="ql-bulb ql-bulb-green" cx="265"  cy="13.5" r="2.1"/>
+								<circle class="ql-bulb ql-bulb-ice"   cx="390"  cy="13.5" r="2.0"/>
+								<circle class="ql-bulb ql-bulb-gold"  cx="520"  cy="13.5" r="2.2"/>
+								<circle class="ql-bulb ql-bulb-red"   cx="650"  cy="13.5" r="2.1"/>
+								<circle class="ql-bulb ql-bulb-green" cx="780"  cy="13.5" r="2.1"/>
+								<circle class="ql-bulb ql-bulb-red"   cx="875"  cy="13.5" r="2.1"/>
+								<circle class="ql-bulb ql-bulb-red"   cx="1045" cy="13.5" r="2.1"/>
+								<circle class="ql-bulb ql-bulb-ice"   cx="1140" cy="13.5" r="2.0"/>
+								<circle class="ql-bulb ql-bulb-gold"  cx="1270" cy="13.5" r="2.2"/>
+								<circle class="ql-bulb ql-bulb-green" cx="1400" cy="13.5" r="2.1"/>
+								<circle class="ql-bulb ql-bulb-red"   cx="1530" cy="13.5" r="2.1"/>
+								<circle class="ql-bulb ql-bulb-ice"   cx="1655" cy="13.5" r="2.0"/>
+							</g>
+							<!-- Delicate Twinkling Stars on Outer Apexes, Center Link & Bottom Rim -->
+							<g class="ql-xmas-stars">
+								<path class="ql-star ql-star-gold ql-star-c" d="M132 40 L134 46 L140 48 L134 50 L132 56 L130 50 L124 48 L130 46 Z"/>
+								<path class="ql-star ql-star-gold ql-star-a" d="M960 41 L961.8 46.2 L967 48 L961.8 49.8 L960 55 L958.2 49.8 L953 48 L958.2 46.2 Z"/>
+								<path class="ql-star ql-star-gold ql-star-b" d="M1787 40 L1789 46 L1795 48 L1789 50 L1787 56 L1785 50 L1779 48 L1785 46 Z"/>
+								<path class="ql-star ql-star-ice ql-star-c" d="M510 79 L511.3 82.7 L515 84 L511.3 85.3 L510 89 L508.7 85.3 L505 84 L508.7 82.7 Z"/>
+								<path class="ql-star ql-star-ice ql-star-b" d="M1410 79 L1411.3 82.7 L1415 84 L1411.3 85.3 L1410 89 L1408.7 85.3 L1405 84 L1408.7 82.7 Z"/>
+							</g>
+						</svg>
+					</div>
 					<img src="Images/Full_Answer_Strap_Gradient.png" />
 				</div>
 			</div>
@@ -1306,7 +2172,75 @@
 			
 			<!-- Win Strap Div -->
 			<div class="winStrapDiv">
+				<div class="winStrapGoldFill"></div>
+				<div class="winStrapSparkleMask">
+					<canvas id="winStrapSparkleCanvas" width="1920" height="192"></canvas>
+					<div class="winCssSparkleDust winCssSparkleDustLeft"></div>
+					<div class="winCssSparkleDust winCssSparkleDustRight"></div>
+					<div class="winCssSparkleField" aria-hidden="true">
+						<span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span>
+						<span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span>
+						<span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span>
+						<span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span>
+						<span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span>
+						<span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span>
+						<span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span>
+					</div>
+					<div class="winBevelGlint winBevelGlintTop"></div>
+					<div class="winBevelGlint winBevelGlintBottom"></div>
+				</div>
+				<div class="winBorderGoldGlintMask">
+					<div class="winBorderGoldRimWash"></div>
+					<div class="winBorderGoldGlint"></div>
+				</div>
+				<div class="winLozengeXmasRim" aria-hidden="true">
+					<svg class="win-xmas-svg" viewBox="0 0 1920 192" width="1920" height="192" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<!-- Delicate top-rim & bevel lights hugging Large_Win_Strap_Gradient.png -->
+						<path d="M 168 77 Q 197 54 226 31 M 226 31 Q 320 35 420 31 Q 520 35 620 31 Q 720 35 820 31 Q 960 35 1100 31 Q 1200 35 1300 31 Q 1400 35 1500 31 Q 1600 35 1693 31 M 1693 31 Q 1723 54 1752 77" stroke="#14532d" stroke-width="1.2" opacity="0.68"/>
+						<!-- Subtle Corner Pine & Holly Accents -->
+						<g opacity="0.92">
+							<path d="M 226 31 C 210 24 198 28 190 38 C 204 38 214 36 226 31 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.6" stroke-opacity="0.5"/>
+							<path d="M 228 31 C 222 18 232 14 242 22 C 236 27 233 30 228 31 Z" fill="#166534" stroke="#4ade80" stroke-width="0.55" stroke-opacity="0.5"/>
+							<circle cx="222" cy="30" r="3" fill="#dc2626"/>
+							<circle cx="228" cy="27" r="2.6" fill="#ef4444"/>
+							<circle cx="226" cy="34" r="2.5" fill="#b91c1c"/>
+
+							<path d="M 1693 31 C 1709 24 1721 28 1729 38 C 1715 38 1705 36 1693 31 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.6" stroke-opacity="0.5"/>
+							<path d="M 1691 31 C 1697 18 1687 14 1677 22 C 1683 27 1686 30 1691 31 Z" fill="#166534" stroke="#4ade80" stroke-width="0.55" stroke-opacity="0.5"/>
+							<circle cx="1697" cy="30" r="3" fill="#dc2626"/>
+							<circle cx="1691" cy="27" r="2.6" fill="#ef4444"/>
+							<circle cx="1693" cy="34" r="2.5" fill="#b91c1c"/>
+						</g>
+						<!-- Micro Fairy Bulbs along top rim -->
+						<g>
+							<circle class="ql-bulb ql-bulb-green" cx="182"  cy="66" r="2.6"/>
+							<circle class="ql-bulb ql-bulb-red"   cx="206"  cy="48" r="2.7"/>
+							<circle class="ql-bulb ql-bulb-gold"  cx="320"  cy="32" r="2.7"/>
+							<circle class="ql-bulb ql-bulb-green" cx="460"  cy="32" r="2.8"/>
+							<circle class="ql-bulb ql-bulb-red"   cx="600"  cy="32" r="2.7"/>
+							<circle class="ql-bulb ql-bulb-ice"   cx="740"  cy="32" r="2.5"/>
+							<circle class="ql-bulb ql-bulb-green" cx="880"  cy="32" r="2.8"/>
+							<circle class="ql-bulb ql-bulb-gold"  cx="1040" cy="32" r="2.8"/>
+							<circle class="ql-bulb ql-bulb-red"   cx="1180" cy="32" r="2.7"/>
+							<circle class="ql-bulb ql-bulb-ice"   cx="1320" cy="32" r="2.5"/>
+							<circle class="ql-bulb ql-bulb-green" cx="1460" cy="32" r="2.8"/>
+							<circle class="ql-bulb ql-bulb-gold"  cx="1600" cy="32" r="2.7"/>
+							<circle class="ql-bulb ql-bulb-red"   cx="1714" cy="48" r="2.7"/>
+							<circle class="ql-bulb ql-bulb-green" cx="1738" cy="66" r="2.6"/>
+						</g>
+						<!-- Sparkling Stars on Diamond Tips & Rim -->
+						<g>
+							<path class="ql-star ql-star-gold ql-star-a" d="M143 84 L145.8 93.2 L155 96 L145.8 98.8 L143 108 L140.2 98.8 L131 96 L140.2 93.2 Z"/>
+							<path class="ql-star ql-star-gold ql-star-b" d="M1776 84 L1778.8 93.2 L1788 96 L1778.8 98.8 L1776 108 L1773.2 98.8 L1764 96 L1773.2 93.2 Z"/>
+							<path class="ql-star ql-star-ice ql-star-b" d="M190 29 L191.8 34.2 L197 36 L191.8 37.8 L190 43 L188.2 37.8 L183 36 L188.2 34.2 Z"/>
+							<path class="ql-star ql-star-ice ql-star-c" d="M1730 29 L1731.8 34.2 L1737 36 L1731.8 37.8 L1730 43 L1728.2 37.8 L1723 36 L1728.2 34.2 Z"/>
+							<path class="ql-star ql-star-gold ql-star-c" d="M530 155 L531.5 159.5 L536 161 L531.5 162.5 L530 167 L528.5 162.5 L524 161 L528.5 159.5 Z"/>
+							<path class="ql-star ql-star-gold ql-star-a" d="M1390 155 L1391.5 159.5 L1396 161 L1391.5 162.5 L1390 167 L1388.5 162.5 L1384 161 L1388.5 159.5 Z"/>
+						</g>
+					</svg>
+				</div>
 				<p class="winningsP">$250,000</p>
+				<div id="winStrapBonusBadge" class="winStrapBonusBadge" style="display:none;"></div>
 			</div>
 			
 			<!-- Fastest Finger Contestants Div -->
@@ -1447,7 +2381,98 @@
 			
 			<!-- Money Tree Div -->
 			<div class="moneyTreeDiv">
-				<button type="button" onclick="slideOutMoneyTree();" title="Close Money Tree" style="position:absolute;top:28px;right:40px;background:rgba(10,14,35,0.85);border:1.5px solid #FEAD13;color:#FEAD13;width:36px;height:36px;border-radius:50%;font-size:18px;font-weight:bold;cursor:pointer;z-index:99;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(0,0,0,0.8);" onmouseover="this.style.background='#FEAD13';this.style.color='#000';" onmouseout="this.style.background='rgba(10,14,35,0.85)';this.style.color='#FEAD13';">✕</button>
+				<div class="moneyTreeXmasDecor" aria-hidden="true">
+					<svg class="mt-xmas-svg" viewBox="0 0 760 1080" width="760" height="1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<defs>
+							<linearGradient id="mtGarlandGrad" x1="0" y1="0" x2="1" y2="0">
+								<stop offset="0%" stop-color="#064e3b" stop-opacity="0.72"/>
+								<stop offset="50%" stop-color="#14532d" stop-opacity="0.9"/>
+								<stop offset="100%" stop-color="#064e3b" stop-opacity="0.72"/>
+							</linearGradient>
+							<linearGradient id="mtTreeGrad" x1="0" y1="0" x2="0" y2="1">
+								<stop offset="0%" stop-color="#166534" stop-opacity="0.82"/>
+								<stop offset="100%" stop-color="#052e16" stop-opacity="0.92"/>
+							</linearGradient>
+						</defs>
+
+						<!-- Top Festive Evergreen Garland Crown (above lifelines) -->
+						<path d="M 48 16 Q 155 48 258 26 Q 372 52 486 26 Q 590 48 696 18" stroke="url(#mtGarlandGrad)" stroke-width="11" stroke-linecap="round"/>
+						<path d="M 48 16 Q 155 48 258 26 Q 372 52 486 26 Q 590 48 696 18" stroke="#22c55e" stroke-width="1.6" stroke-dasharray="4 7" stroke-linecap="round" opacity="0.55"/>
+						<path d="M 48 18 Q 155 52 258 30 Q 372 56 486 30 Q 590 52 696 22" stroke="#1e293b" stroke-width="1.1" opacity="0.65"/>
+
+						<!-- Garland Berries & Corner Holly -->
+						<g opacity="0.92">
+							<circle cx="145" cy="36" r="3.4" fill="#dc2626"/>
+							<circle cx="152" cy="39" r="2.8" fill="#ef4444"/>
+							<circle cx="258" cy="27" r="3.5" fill="#dc2626"/>
+							<circle cx="264" cy="32" r="2.8" fill="#ef4444"/>
+							<circle cx="486" cy="27" r="3.5" fill="#dc2626"/>
+							<circle cx="480" cy="32" r="2.8" fill="#ef4444"/>
+							<circle cx="595" cy="36" r="3.4" fill="#dc2626"/>
+							<circle cx="589" cy="39" r="2.8" fill="#ef4444"/>
+						</g>
+
+						<!-- Top Garland Fairy Lights -->
+						<g>
+							<circle class="ql-bulb ql-bulb-gold"  cx="86"  cy="27" r="3.3"/>
+							<circle class="ql-bulb ql-bulb-red"   cx="126" cy="37" r="3.2"/>
+							<circle class="ql-bulb ql-bulb-green" cx="182" cy="40" r="3.3"/>
+							<circle class="ql-bulb ql-bulb-ice"   cx="228" cy="33" r="3.0"/>
+							<circle class="ql-bulb ql-bulb-gold"  cx="298" cy="35" r="3.3"/>
+							<circle class="ql-bulb ql-bulb-red"   cx="340" cy="43" r="3.2"/>
+							<circle class="ql-bulb ql-bulb-red"   cx="404" cy="43" r="3.2"/>
+							<circle class="ql-bulb ql-bulb-gold"  cx="446" cy="35" r="3.3"/>
+							<circle class="ql-bulb ql-bulb-ice"   cx="516" cy="33" r="3.0"/>
+							<circle class="ql-bulb ql-bulb-green" cx="562" cy="40" r="3.3"/>
+							<circle class="ql-bulb ql-bulb-red"   cx="618" cy="37" r="3.2"/>
+							<circle class="ql-bulb ql-bulb-gold"  cx="658" cy="27" r="3.3"/>
+						</g>
+
+						<!-- Crown Center Christmas Star above the middle lifeline -->
+						<path class="ql-star ql-star-gold ql-star-a" d="M372 9 L375.5 20.5 L387 24 L375.5 27.5 L372 39 L368.5 27.5 L357 24 L368.5 20.5 Z"/>
+						<path class="ql-star ql-star-ice ql-star-b"  d="M322 14 L323.7 19.3 L329 21 L323.7 22.7 L322 28 L320.3 22.7 L315 21 L320.3 19.3 Z"/>
+						<path class="ql-star ql-star-ice ql-star-c"  d="M422 14 L423.7 19.3 L429 21 L423.7 22.7 L422 28 L420.3 22.7 L415 21 L420.3 19.3 Z"/>
+
+						<!-- Subtle Left Margin Winter Stars beside Milestone Tiers (clear of rung numbers at left:74px) -->
+						<g>
+							<path class="ql-star ql-star-gold ql-star-a" d="M40 226 L42.5 234.5 L51 237 L42.5 239.5 L40 248 L37.5 239.5 L29 237 L37.5 234.5 Z"/>
+							<path class="ql-star ql-star-ice ql-star-b"  d="M34 342 L35.8 347.2 L41 349 L35.8 350.8 L34 356 L32.2 350.8 L27 349 L32.2 347.2 Z"/>
+							<path class="ql-star ql-star-gold ql-star-c" d="M40 476 L42.3 483.7 L50 486 L42.3 488.3 L40 496 L37.7 488.3 L30 486 L37.7 483.7 Z"/>
+							<path class="ql-star ql-star-ice ql-star-a"  d="M34 602 L35.8 607.2 L41 609 L35.8 610.8 L34 616 L32.2 610.8 L27 609 L32.2 607.2 Z"/>
+							<path class="ql-star ql-star-gold ql-star-b" d="M40 726 L42.3 733.7 L50 736 L42.3 738.3 L40 746 L37.7 738.3 L30 736 L37.7 733.7 Z"/>
+							<path class="ql-star ql-star-ice ql-star-c"  d="M35 868 L36.8 873.2 L42 875 L36.8 876.8 L35 882 L33.2 876.8 L28 875 L33.2 873.2 Z"/>
+						</g>
+
+						<!-- Bottom Corner Pine Silhouettes & Center Holly Emblem (below moneyTreeTable y=963) -->
+						<g opacity="0.88">
+							<!-- Bottom-Left Evergreen Mini Tree -->
+							<polygon points="92,980 56,1022 72,1022 44,1054 64,1054 34,1080 150,1080 120,1054 140,1054 112,1022 128,1022" fill="url(#mtTreeGrad)"/>
+							<path class="ql-star ql-star-gold ql-star-a" d="M92 969 L94 975 L100 977 L94 979 L92 985 L90 979 L84 977 L90 975 Z"/>
+							<circle class="ql-bulb ql-bulb-red"  cx="86"  cy="1014" r="2.6"/>
+							<circle class="ql-bulb ql-bulb-gold" cx="103" cy="1038" r="2.6"/>
+							<circle class="ql-bulb ql-bulb-green" cx="76" cy="1058" r="2.6"/>
+							<circle class="ql-bulb ql-bulb-ice"  cx="112" cy="1064" r="2.4"/>
+
+							<!-- Bottom-Right Evergreen Mini Tree -->
+							<polygon points="642,980 606,1022 622,1022 594,1054 614,1054 584,1080 700,1080 670,1054 690,1054 662,1022 678,1022" fill="url(#mtTreeGrad)"/>
+							<path class="ql-star ql-star-gold ql-star-b" d="M642 969 L644 975 L650 977 L644 979 L642 985 L640 979 L634 977 L640 975 Z"/>
+							<circle class="ql-bulb ql-bulb-gold" cx="636" cy="1014" r="2.6"/>
+							<circle class="ql-bulb ql-bulb-red"  cx="652" cy="1038" r="2.6"/>
+							<circle class="ql-bulb ql-bulb-ice"  cx="624" cy="1058" r="2.4"/>
+							<circle class="ql-bulb ql-bulb-green" cx="660" cy="1064" r="2.6"/>
+
+							<!-- Bottom-Center Subtle Holly & Star Crest -->
+							<path d="M 366 1022 C 344 1012 326 1018 316 1030 C 334 1031 350 1028 366 1022 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.7" stroke-opacity="0.45"/>
+							<path d="M 378 1022 C 400 1012 418 1018 428 1030 C 410 1031 394 1028 378 1022 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.7" stroke-opacity="0.45"/>
+							<circle cx="367" cy="1021" r="3.6" fill="#dc2626"/>
+							<circle cx="377" cy="1021" r="3.6" fill="#ef4444"/>
+							<circle cx="372" cy="1026" r="3.2" fill="#b91c1c"/>
+							<path class="ql-star ql-star-gold ql-star-c" d="M250 1016 L251.8 1021.2 L257 1023 L251.8 1024.8 L250 1030 L248.2 1024.8 L243 1023 L248.2 1021.2 Z"/>
+							<path class="ql-star ql-star-gold ql-star-a" d="M494 1016 L495.8 1021.2 L501 1023 L495.8 1024.8 L494 1030 L492.2 1024.8 L487 1023 L492.2 1021.2 Z"/>
+						</g>
+					</svg>
+				</div>
+				<button type="button" onclick="slideOutMoneyTree();" title="Close Money Tree" style="position:absolute;top:66px;right:78px;background:rgba(10,14,35,0.9);border:1.5px solid #FEAD13;color:#FEAD13;width:36px;height:36px;border-radius:50%;font-size:18px;font-weight:bold;cursor:pointer;z-index:99;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(0,0,0,0.85);transition:background 0.15s ease, color 0.15s ease;" onmouseover="this.style.background='#FEAD13';this.style.color='#000';" onmouseout="this.style.background='rgba(10,14,35,0.9)';this.style.color='#FEAD13';">✕</button>
 				<div class="lifelineTreeHolderDiv pafLifeLine" style="top:100px;left:138px;transform:perspective(0px);cursor:pointer;" title="Phone A Friend" onclick="if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 80}));}else{pafPulseLifeLine();startGeneralSound('lifeline_1_on.mp3');}">
 					<div class="lifelineTreeDiv">
 						<img src="Images/paf.png" class="lifelineTreeImg"/>
@@ -1515,16 +2540,115 @@
 				</div>
 			</div>
 			
-			<!-- Ask The Audience Graph Div -->
-			<div class="ataGraphDiv">
-				<div class="ataGraphBarDiv" id="graphBarA" style="left:25px;"></div>
-				<div class="ataGraphBarDiv" id="graphBarB" style="left:105px;"></div>
-				<div class="ataGraphBarDiv" id="graphBarC" style="left:185px;"></div>
-				<div class="ataGraphBarDiv" id="graphBarD" style="left:265px;"></div>
-				<div class="ataGraphPercentDiv" id="graphPercentA" style="left:10px;"></div>
-				<div class="ataGraphPercentDiv" id="graphPercentB" style="left:90px;"></div>
-				<div class="ataGraphPercentDiv" id="graphPercentC" style="left:170px;"></div>
-				<div class="ataGraphPercentDiv" id="graphPercentD" style="left:250px;"></div>
+			<!-- Ask The Audience SVG Bar Graph Overlay Component -->
+			<div class="ataGraphDiv" id="ataSvgOverlay" role="region" aria-label="Ask the Audience Poll Results">
+				<div class="ata-overlay-header">
+					<div class="ata-header-title-wrap">
+						<span class="ata-header-diamond"></span>
+						<span class="ata-header-title">ASK THE AUDIENCE</span>
+					</div>
+					<div class="ata-header-right">
+						<span id="ataOverlayStatusBadge" class="ata-status-badge">READY</span>
+						<button type="button" id="ataOverlayCloseBtn" class="ata-close-btn" title="Close Audience Poll" onclick="event.stopPropagation(); if(typeof window.closeATAOverlay === 'function'){ window.closeATAOverlay(); }">&times;</button>
+					</div>
+				</div>
+
+				<div class="ata-overlay-chart-wrap">
+					<svg id="ataBarGraphSvg" class="ata-bar-graph-svg" viewBox="0 0 380 340" width="380" height="340" role="img" aria-label="Ask the Audience simulated voting percentages">
+						<defs>
+							<linearGradient id="ataBarGradDefault" x1="0" y1="0" x2="0" y2="1">
+								<stop offset="0%" stop-color="#7dd3fc" />
+								<stop offset="35%" stop-color="#0284c7" />
+								<stop offset="100%" stop-color="#172554" />
+							</linearGradient>
+							<linearGradient id="ataBarGradVoting" x1="0" y1="0" x2="0" y2="1">
+								<stop offset="0%" stop-color="#a5f3fc" />
+								<stop offset="40%" stop-color="#2563eb" />
+								<stop offset="100%" stop-color="#1e1b4b" />
+							</linearGradient>
+							<linearGradient id="ataBarGradLeader" x1="0" y1="0" x2="0" y2="1">
+								<stop offset="0%" stop-color="#fef9c3" />
+								<stop offset="28%" stop-color="#facc15" />
+								<stop offset="70%" stop-color="#d97706" />
+								<stop offset="100%" stop-color="#78350f" />
+							</linearGradient>
+							<filter id="ataBarGlow" x="-25%" y="-15%" width="150%" height="130%">
+								<feGaussianBlur stdDeviation="3.5" result="blur" />
+								<feMerge>
+									<feMergeNode in="blur" />
+									<feMergeNode in="SourceGraphic" />
+								</feMerge>
+							</filter>
+						</defs>
+
+						<!-- Horizontal Percentage Gridlines & Y-Axis Labels -->
+						<g class="ata-svg-grid">
+							<line x1="52" y1="52" x2="362" y2="52" stroke="rgba(148,163,184,0.22)" stroke-width="1" stroke-dasharray="4 4" />
+							<text x="44" y="56" text-anchor="end" class="ata-svg-axis-label">100%</text>
+
+							<line x1="52" y1="109.5" x2="362" y2="109.5" stroke="rgba(148,163,184,0.22)" stroke-width="1" stroke-dasharray="4 4" />
+							<text x="44" y="113.5" text-anchor="end" class="ata-svg-axis-label">75%</text>
+
+							<line x1="52" y1="167" x2="362" y2="167" stroke="rgba(148,163,184,0.26)" stroke-width="1" stroke-dasharray="4 4" />
+							<text x="44" y="171" text-anchor="end" class="ata-svg-axis-label">50%</text>
+
+							<line x1="52" y1="224.5" x2="362" y2="224.5" stroke="rgba(148,163,184,0.22)" stroke-width="1" stroke-dasharray="4 4" />
+							<text x="44" y="228.5" text-anchor="end" class="ata-svg-axis-label">25%</text>
+
+							<line x1="52" y1="282" x2="362" y2="282" stroke="rgba(226,232,240,0.55)" stroke-width="1.5" />
+							<text x="44" y="286" text-anchor="end" class="ata-svg-axis-label">0%</text>
+						</g>
+
+						<!-- Option A Column (center x=92) -->
+						<g id="ataSvgColA" class="ata-svg-col">
+							<rect x="68" y="52" width="48" height="230" rx="4" fill="rgba(15,23,42,0.55)" stroke="rgba(56,189,248,0.14)" stroke-width="1" />
+							<rect id="ataSvgBarA" class="ata-svg-bar" x="68" y="282" width="48" height="0" rx="3" fill="url(#ataBarGradDefault)" />
+							<rect id="ataSvgCapA" class="ata-svg-bar-cap" x="68" y="282" width="48" height="0" rx="2" fill="#e0f2fe" />
+							<text id="ataSvgPctA" class="ata-svg-pct-label" x="92" y="272" text-anchor="middle"></text>
+							<polygon points="92,294 110,310 92,326 74,310" class="ata-svg-diamond" />
+							<text x="92" y="315" text-anchor="middle" class="ata-svg-opt-letter">A</text>
+							<text id="ataSvgOutA" x="92" y="172" text-anchor="middle" class="ata-svg-out-label">OUT</text>
+						</g>
+
+						<!-- Option B Column (center x=168) -->
+						<g id="ataSvgColB" class="ata-svg-col">
+							<rect x="144" y="52" width="48" height="230" rx="4" fill="rgba(15,23,42,0.55)" stroke="rgba(56,189,248,0.14)" stroke-width="1" />
+							<rect id="ataSvgBarB" class="ata-svg-bar" x="144" y="282" width="48" height="0" rx="3" fill="url(#ataBarGradDefault)" />
+							<rect id="ataSvgCapB" class="ata-svg-bar-cap" x="144" y="282" width="48" height="0" rx="2" fill="#e0f2fe" />
+							<text id="ataSvgPctB" class="ata-svg-pct-label" x="168" y="272" text-anchor="middle"></text>
+							<polygon points="168,294 186,310 168,326 150,310" class="ata-svg-diamond" />
+							<text x="168" y="315" text-anchor="middle" class="ata-svg-opt-letter">B</text>
+							<text id="ataSvgOutB" x="168" y="172" text-anchor="middle" class="ata-svg-out-label">OUT</text>
+						</g>
+
+						<!-- Option C Column (center x=244) -->
+						<g id="ataSvgColC" class="ata-svg-col">
+							<rect x="220" y="52" width="48" height="230" rx="4" fill="rgba(15,23,42,0.55)" stroke="rgba(56,189,248,0.14)" stroke-width="1" />
+							<rect id="ataSvgBarC" class="ata-svg-bar" x="220" y="282" width="48" height="0" rx="3" fill="url(#ataBarGradDefault)" />
+							<rect id="ataSvgCapC" class="ata-svg-bar-cap" x="220" y="282" width="48" height="0" rx="2" fill="#e0f2fe" />
+							<text id="ataSvgPctC" class="ata-svg-pct-label" x="244" y="272" text-anchor="middle"></text>
+							<polygon points="244,294 262,310 244,326 226,310" class="ata-svg-diamond" />
+							<text x="244" y="315" text-anchor="middle" class="ata-svg-opt-letter">C</text>
+							<text id="ataSvgOutC" x="244" y="172" text-anchor="middle" class="ata-svg-out-label">OUT</text>
+						</g>
+
+						<!-- Option D Column (center x=320) -->
+						<g id="ataSvgColD" class="ata-svg-col">
+							<rect x="296" y="52" width="48" height="230" rx="4" fill="rgba(15,23,42,0.55)" stroke="rgba(56,189,248,0.14)" stroke-width="1" />
+							<rect id="ataSvgBarD" class="ata-svg-bar" x="296" y="282" width="48" height="0" rx="3" fill="url(#ataBarGradDefault)" />
+							<rect id="ataSvgCapD" class="ata-svg-bar-cap" x="296" y="282" width="48" height="0" rx="2" fill="#e0f2fe" />
+							<text id="ataSvgPctD" class="ata-svg-pct-label" x="320" y="272" text-anchor="middle"></text>
+							<polygon points="320,294 338,310 320,326 302,310" class="ata-svg-diamond" />
+							<text x="320" y="315" text-anchor="middle" class="ata-svg-opt-letter">D</text>
+							<text id="ataSvgOutD" x="320" y="172" text-anchor="middle" class="ata-svg-out-label">OUT</text>
+						</g>
+					</svg>
+				</div>
+
+				<div class="ata-overlay-footer">
+					<div id="ataOverlaySummary" class="ata-overlay-summary">Press [A] or Start Vote</div>
+					<button type="button" id="ataOverlayActionBtn" class="ata-overlay-action-btn" onclick="event.stopPropagation(); if(typeof window.handleATAOverlayAction === 'function'){ window.handleATAOverlayAction(); }">Start Vote</button>
+				</div>
 			</div>
 			
 			<!-- Phone a Friend Clock Div -->
@@ -1533,100 +2657,100 @@
 					<img src="Images/paf_clock_atom.png" style="top:0px;bottom:0px;" id="pafAtomImg"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_30.png" style="top:0px;bottom:0px;" id="pafBarTimer0Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_30.png" id="pafBarTimer0Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_29.png" style="top:0px;bottom:0px;" id="pafBarTimer1Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_29.png" id="pafBarTimer1Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_28.png" style="top:0px;bottom:0px;" id="pafBarTimer2Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_28.png" id="pafBarTimer2Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_27.png" style="top:0px;bottom:0px;" id="pafBarTimer3Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_27.png" id="pafBarTimer3Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_26.png" style="top:0px;bottom:0px;" id="pafBarTimer4Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_26.png" id="pafBarTimer4Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_25.png" style="top:0px;bottom:0px;" id="pafBarTimer5Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_25.png" id="pafBarTimer5Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_24.png" style="top:0px;bottom:0px;" id="pafBarTimer6Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_24.png" id="pafBarTimer6Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_23.png" style="top:0px;bottom:0px;" id="pafBarTimer7Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_23.png" id="pafBarTimer7Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_22.png" style="top:0px;bottom:0px;" id="pafBarTimer8Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_22.png" id="pafBarTimer8Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_21.png" style="top:0px;bottom:0px;" id="pafBarTimer9Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_21.png" id="pafBarTimer9Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_20.png" style="top:0px;bottom:0px;" id="pafBarTimer10Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_20.png" id="pafBarTimer10Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_19.png" style="top:0px;bottom:0px;" id="pafBarTimer11Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_19.png" id="pafBarTimer11Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_18.png" style="top:0px;bottom:0px;" id="pafBarTimer12Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_18.png" id="pafBarTimer12Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_17.png" style="top:0px;bottom:0px;" id="pafBarTimer13Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_17.png" id="pafBarTimer13Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_16.png" style="top:0px;bottom:0px;" id="pafBarTimer14Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_16.png" id="pafBarTimer14Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_15.png" style="top:0px;bottom:0px;" id="pafBarTimer15Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_15.png" id="pafBarTimer15Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_14.png" style="top:0px;bottom:0px;" id="pafBarTimer16Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_14.png" id="pafBarTimer16Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_13.png" style="top:0px;bottom:0px;" id="pafBarTimer17Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_13.png" id="pafBarTimer17Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_12.png" style="top:0px;bottom:0px;" id="pafBarTimer18Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_12.png" id="pafBarTimer18Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_11.png" style="top:0px;bottom:0px;" id="pafBarTimer19Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_11.png" id="pafBarTimer19Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_10.png" style="top:0px;bottom:0px;" id="pafBarTimer20Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_10.png" id="pafBarTimer20Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_9.png" style="top:0px;bottom:0px;" id="pafBarTimer21Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_9.png" id="pafBarTimer21Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_8.png" style="top:0px;bottom:0px;" id="pafBarTimer22Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_8.png" id="pafBarTimer22Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_7.png" style="top:0px;bottom:0px;" id="pafBarTimer23Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_7.png" id="pafBarTimer23Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_6.png" style="top:0px;bottom:0px;" id="pafBarTimer24Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_6.png" id="pafBarTimer24Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_5.png" style="top:0px;bottom:0px;" id="pafBarTimer25Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_5.png" id="pafBarTimer25Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_4.png" style="top:0px;bottom:0px;" id="pafBarTimer26Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_4.png" id="pafBarTimer26Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_3.png" style="top:0px;bottom:0px;" id="pafBarTimer27Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_3.png" id="pafBarTimer27Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_2.png" style="top:0px;bottom:0px;" id="pafBarTimer28Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_2.png" id="pafBarTimer28Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_1.png" style="top:0px;bottom:0px;" id="pafBarTimer29Img" style="opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_1.png" id="pafBarTimer29Img" style="top:0px;bottom:0px;opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 				</div>
 				<div style="width:400px;height:400px;left:0px;top:0px;bottom:0px;overflow:hidden;">
-					<img src="Images/paf_clock_bar/paf_clock_bar_0.png" style="top:0px;bottom:0px;" id="pafBarTimer30Img" style="opacity:1;-moz-opacity:0;-webkit-opacity:0;"/>
+					<img src="Images/paf_clock_bar/paf_clock_bar_0.png" id="pafBarTimer30Img" style="top:0px;bottom:0px;opacity:1;"/>
 				</div>
 				<div class="pafGradientDiv">
-					<img src="Images/paf_clock_gradient.png" style="top:0px;bottom:0px;" id="pafGradientImg" style="opacity:1;-moz-opacity:1;-webkit-opacity:1;"/>
+					<img src="Images/paf_clock_gradient.png" id="pafGradientImg" style="top:0px;bottom:0px;opacity:1;-moz-opacity:1;-webkit-opacity:1;"/>
 				</div>
 				<div class="pafClockTimeDiv">
 					<span>30</span>
@@ -1663,8 +2787,160 @@
 				<img src="Images/small_side_strap.png" />
 				<img src="Images/small_side_strap_gold.png" class="sideStrapGoldImg"/>
 				<img src="Images/small_side_strap_gold_fill.png" class="sideStrapGoldFillImg"/>
+				<div class="sideStrapXmasDecor" aria-hidden="true">
+					<svg class="side-xmas-svg" viewBox="0 0 504 55" width="504" height="55" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<path d="M 187 4 Q 245 7 305 4 Q 365 7 425 4 L 474 4" stroke="#14532d" stroke-width="1.1" opacity="0.72"/>
+						<!-- Upper-Left Shoulder Holly Sprig -->
+						<path d="M 187 4 C 175 1 167 4 162 11 C 172 11 180 8 187 4 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.5" stroke-opacity="0.48"/>
+						<path d="M 189 4 C 194 0 202 2 206 7 C 198 8 193 6 189 4 Z" fill="#166534" stroke="#4ade80" stroke-width="0.45" stroke-opacity="0.45"/>
+						<circle cx="185" cy="5" r="2.4" fill="#dc2626"/>
+						<circle cx="190" cy="4" r="2.1" fill="#ef4444"/>
+						<!-- Top-Rim Micro Fairy Bulbs -->
+						<circle class="ql-bulb ql-bulb-gold"  cx="232" cy="4.5" r="2.1"/>
+						<circle class="ql-bulb ql-bulb-red"   cx="292" cy="4.5" r="2.1"/>
+						<circle class="ql-bulb ql-bulb-green" cx="352" cy="4.5" r="2.1"/>
+						<circle class="ql-bulb ql-bulb-ice"   cx="412" cy="4.5" r="2.0"/>
+						<circle class="ql-bulb ql-bulb-red"   cx="464" cy="4.5" r="2.1"/>
+						<!-- Twinkling Tip & Bevel Stars -->
+						<path class="ql-star ql-star-gold ql-star-a" d="M497 19 L498.8 25.2 L504 27 L498.8 28.8 L497 35 L495.2 28.8 L490 27 L495.2 25.2 Z"/>
+						<path class="ql-star ql-star-ice ql-star-b"  d="M161 21 L162.3 25.7 L167 27 L162.3 28.3 L161 33 L159.7 28.3 L155 27 L159.7 25.7 Z"/>
+					</svg>
+				</div>
 				<div class="currentLevelStrapAmountDiv">
 					$1 MILLION
+				</div>
+			</div>
+
+			<!-- Current Category Strap Div (shown with Money Level Strap on 'M') -->
+			<div class="currentCategoryStrapDiv" style="opacity:1;">
+				<img src="Images/small_side_strap.png" />
+				<img src="Images/small_side_strap_gold.png" class="sideStrapGoldImg"/>
+				<img src="Images/small_side_strap_gold_fill.png" class="sideStrapGoldFillImg"/>
+				<div class="sideStrapXmasDecor" aria-hidden="true">
+					<svg class="side-xmas-svg" viewBox="0 0 504 55" width="504" height="55" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<path d="M 187 4 Q 245 7 305 4 Q 365 7 425 4 L 474 4" stroke="#14532d" stroke-width="1.1" opacity="0.72"/>
+						<!-- Upper-Left Shoulder Holly Sprig -->
+						<path d="M 187 4 C 175 1 167 4 162 11 C 172 11 180 8 187 4 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.5" stroke-opacity="0.48"/>
+						<path d="M 189 4 C 194 0 202 2 206 7 C 198 8 193 6 189 4 Z" fill="#166534" stroke="#4ade80" stroke-width="0.45" stroke-opacity="0.45"/>
+						<circle cx="185" cy="5" r="2.4" fill="#dc2626"/>
+						<circle cx="190" cy="4" r="2.1" fill="#ef4444"/>
+						<!-- Top-Rim Micro Fairy Bulbs -->
+						<circle class="ql-bulb ql-bulb-green" cx="232" cy="4.5" r="2.1"/>
+						<circle class="ql-bulb ql-bulb-gold"  cx="292" cy="4.5" r="2.1"/>
+						<circle class="ql-bulb ql-bulb-red"   cx="352" cy="4.5" r="2.1"/>
+						<circle class="ql-bulb ql-bulb-gold"  cx="412" cy="4.5" r="2.0"/>
+						<circle class="ql-bulb ql-bulb-green" cx="464" cy="4.5" r="2.1"/>
+						<!-- Twinkling Tip & Bevel Stars -->
+						<path class="ql-star ql-star-gold ql-star-b" d="M497 19 L498.8 25.2 L504 27 L498.8 28.8 L497 35 L495.2 28.8 L490 27 L495.2 25.2 Z"/>
+						<path class="ql-star ql-star-ice ql-star-c"  d="M161 21 L162.3 25.7 L167 27 L162.3 28.3 L161 33 L159.7 28.3 L155 27 L159.7 25.7 Z"/>
+					</svg>
+				</div>
+				<div class="currentCategoryStrapTextDiv">
+					GENERAL KNOWLEDGE
+				</div>
+			</div>
+
+			<!-- 2x Superpower (Dugnaastra) Left Side Strap Prompt (Q6-Q10 after question appears, before options) -->
+			<div id="superpowerPromptSideStrap" class="superpowerPromptSideStrap" onclick="if(typeof window.activateSuperpowerBuzzer === 'function'){ window.activateSuperpowerBuzzer(); }" title="Click or press [B] / [V] after the question appears (before options) to activate 2x Superpower">
+				<img src="Images/small_side_strap.png" class="sp-side-border" />
+				<img src="Images/small_side_strap_gold_fill.png" class="sp-side-gold-fill" />
+				<img src="Images/small_side_strap_gold.png" class="sp-side-gold-border" />
+				<div id="superpowerPromptText" class="superpowerPromptTextDiv">
+					PRESS B TO ACTIVATE<br/>SUPER POWER
+				</div>
+			</div>
+
+			<!-- Super Question Broadcast Stage Overlay (Uses native question lozenge + Large TPM typing strap) -->
+			<div id="superQuestionStageOverlay" style="display:none;">
+				<div id="sqQuestionStrap" class="sq-question-strap">
+					<img src="Images/Large_Strap_Gradient.png" class="sq-q-grad-img" />
+					<div class="questionLozengeGlint"><div class="questionLozengeGlintMask"><div class="questionLozengeGlintBeam"></div></div></div>
+					<div class="questionLozengeXmasDecor" aria-hidden="true">
+						<svg class="ql-xmas-svg" viewBox="0 0 1920 192" width="1920" height="192" fill="none" xmlns="http://www.w3.org/2000/svg">
+							<path class="ql-xmas-wire" d="M 164 80 Q 194 56 226 31 M 226 31 Q 290 36 355 31 Q 420 36 485 31 Q 550 36 615 31 Q 680 36 745 31 Q 810 36 875 31 Q 960 36 1045 31 Q 1110 36 1175 31 Q 1240 36 1305 31 Q 1370 36 1435 31 Q 1500 36 1565 31 Q 1630 36 1693 31 M 1693 31 Q 1726 56 1756 80" stroke="#1e3a2f" stroke-width="1.35" stroke-linecap="round" opacity="0.72"/>
+							<g class="ql-xmas-holly" opacity="0.9">
+								<path d="M 226 31 C 210 24 198 28 190 38 C 204 38 214 36 226 31 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.6" stroke-opacity="0.45"/>
+								<path d="M 228 31 C 222 18 232 14 242 22 C 236 27 233 30 228 31 Z" fill="#166534" stroke="#4ade80" stroke-width="0.55" stroke-opacity="0.45"/>
+								<path d="M 224 33 C 208 38 202 48 206 55 C 214 48 219 42 224 33 Z" fill="#15803d" stroke="#4ade80" stroke-width="0.5" stroke-opacity="0.4"/>
+								<circle cx="222" cy="30" r="3.1" fill="#dc2626"/>
+								<circle cx="228" cy="27" r="2.7" fill="#ef4444"/>
+								<circle cx="226" cy="34" r="2.6" fill="#b91c1c"/>
+								<circle cx="221" cy="29" r="0.8" fill="#fecaca"/>
+
+								<path d="M 1693 31 C 1709 24 1721 28 1729 38 C 1715 38 1705 36 1693 31 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.6" stroke-opacity="0.45"/>
+								<path d="M 1691 31 C 1697 18 1687 14 1677 22 C 1683 27 1686 30 1691 31 Z" fill="#166534" stroke="#4ade80" stroke-width="0.55" stroke-opacity="0.45"/>
+								<path d="M 1695 33 C 1711 38 1717 48 1713 55 C 1705 48 1700 42 1695 33 Z" fill="#15803d" stroke="#4ade80" stroke-width="0.5" stroke-opacity="0.4"/>
+								<circle cx="1697" cy="30" r="3.1" fill="#dc2626"/>
+								<circle cx="1691" cy="27" r="2.7" fill="#ef4444"/>
+								<circle cx="1693" cy="34" r="2.6" fill="#b91c1c"/>
+								<circle cx="1696" cy="29" r="0.8" fill="#fecaca"/>
+
+								<path d="M 226 160 C 213 156 204 161 199 169 C 210 167 218 164 226 160 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.5" stroke-opacity="0.38"/>
+								<circle cx="224" cy="160" r="2.3" fill="#dc2626"/>
+								<circle cx="228" cy="163" r="2" fill="#ef4444"/>
+								<path d="M 1693 160 C 1706 156 1715 161 1720 169 C 1709 167 1701 164 1693 160 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.5" stroke-opacity="0.38"/>
+								<circle cx="1695" cy="160" r="2.3" fill="#dc2626"/>
+								<circle cx="1691" cy="163" r="2" fill="#ef4444"/>
+							</g>
+							<g class="ql-xmas-lights">
+								<circle class="ql-bulb ql-bulb-red"   cx="176"  cy="71" r="2.7"/>
+								<circle class="ql-bulb ql-bulb-gold"  cx="202"  cy="51" r="2.8"/>
+								<circle class="ql-bulb ql-bulb-green" cx="290"  cy="33" r="2.9"/>
+								<circle class="ql-bulb ql-bulb-gold"  cx="420"  cy="33" r="2.7"/>
+								<circle class="ql-bulb ql-bulb-red"   cx="550"  cy="33" r="2.9"/>
+								<circle class="ql-bulb ql-bulb-ice"   cx="680"  cy="33" r="2.6"/>
+								<circle class="ql-bulb ql-bulb-green" cx="810"  cy="33" r="2.9"/>
+								<circle class="ql-bulb ql-bulb-gold"  cx="960"  cy="33" r="3.1"/>
+								<circle class="ql-bulb ql-bulb-red"   cx="1110" cy="33" r="2.9"/>
+								<circle class="ql-bulb ql-bulb-ice"   cx="1240" cy="33" r="2.6"/>
+								<circle class="ql-bulb ql-bulb-green" cx="1370" cy="33" r="2.9"/>
+								<circle class="ql-bulb ql-bulb-gold"  cx="1500" cy="33" r="2.7"/>
+								<circle class="ql-bulb ql-bulb-red"   cx="1630" cy="33" r="2.9"/>
+								<circle class="ql-bulb ql-bulb-gold"  cx="1718" cy="51" r="2.8"/>
+								<circle class="ql-bulb ql-bulb-green" cx="1744" cy="71" r="2.7"/>
+							</g>
+							<g class="ql-xmas-stars">
+								<path class="ql-star ql-star-gold ql-star-a" d="M143 85 L145.6 93.4 L154 96 L145.6 98.6 L143 107 L140.4 98.6 L132 96 L140.4 93.4 Z"/>
+								<path class="ql-star ql-star-gold ql-star-b" d="M1776 85 L1778.6 93.4 L1787 96 L1778.6 98.6 L1776 107 L1773.4 98.6 L1765 96 L1773.4 93.4 Z"/>
+								<path class="ql-star ql-star-ice ql-star-b" d="M188 30 L189.7 35.3 L195 37 L189.7 38.7 L188 44 L186.3 38.7 L181 37 L186.3 35.3 Z"/>
+								<path class="ql-star ql-star-ice ql-star-c" d="M1732 30 L1733.7 35.3 L1739 37 L1733.7 38.7 L1732 44 L1730.3 38.7 L1725 37 L1730.3 35.3 Z"/>
+								<path class="ql-star ql-star-gold ql-star-c" d="M885 18 L886.5 22.5 L891 24 L886.5 25.5 L885 30 L883.5 25.5 L879 24 L883.5 22.5 Z"/>
+								<path class="ql-star ql-star-gold ql-star-a" d="M1035 18 L1036.5 22.5 L1041 24 L1036.5 25.5 L1035 30 L1033.5 25.5 L1029 24 L1033.5 22.5 Z"/>
+								<path class="ql-star ql-star-ice ql-star-a" d="M485 156 L486.3 159.7 L490 161 L486.3 162.3 L485 166 L483.7 162.3 L480 161 L483.7 159.7 Z"/>
+								<path class="ql-star ql-star-ice ql-star-c" d="M1435 156 L1436.3 159.7 L1440 161 L1436.3 162.3 L1435 166 L1433.7 162.3 L1430 161 L1433.7 159.7 Z"/>
+							</g>
+						</svg>
+					</div>
+					<table class="questionTable">
+						<tr>
+							<td id="sqQuestionText" class="questionTd">
+								Loading Super Question...
+							</td>
+						</tr>
+					</table>
+				</div>
+
+				<div id="sqTpmInputStrap" class="sq-tpm-input-strap" onclick="if(typeof window.handleSuperQuestionStrapClick === 'function'){ window.handleSuperQuestionStrapClick(); }">
+					<img src="/public/assets/aistudio/Large_TPM_Strap_Background_28e7b502.png" class="sq-tpm-bg-img" />
+					<div class="sq-tpm-color-fill sq-tpm-orange-fill"></div>
+					<div class="sq-tpm-color-fill sq-tpm-green-fill"></div>
+					<div class="sq-tpm-color-fill sq-tpm-wrong-fill"></div>
+					<canvas id="sqTpmSparkleCanvas" class="sq-tpm-sparkle-canvas" width="1920" height="145"></canvas>
+					<img src="Images/Large_TPM_Strap_Gradient.png" class="sq-tpm-grad-img" />
+					<img src="Images/white_diagonal.png" class="sq-tpm-diag sq-tpm-diag-left" />
+					<img src="Images/white_diagonal.png" class="sq-tpm-diag sq-tpm-diag-right" />
+					<div class="sq-bottom-slot">
+						<input
+							id="sqAnswerInput"
+							class="sq-stage-answer-input"
+							type="text"
+							autocomplete="off"
+							spellcheck="false"
+							placeholder="Type your answer here..."
+							onkeydown="if(event.key === 'Enter'){ event.preventDefault(); event.stopPropagation(); if(typeof window.lockInSuperQuestionAnswer === 'function'){ window.lockInSuperQuestionAnswer(); } }"
+						/>
+						<div id="sqBottomResultDisplay" class="sq-bottom-result-display" style="display:none;"></div>
+					</div>
 				</div>
 			</div>
 			
@@ -1678,62 +2954,56 @@
 		</div>
 
 		<!-- Autoplay Sound Hint Banner -->
-		<div id="soundEnableHint" onclick="unlockAudioEngine(); if(window.GameVariables && window.GameVariables.IsInCommercial) { startGeneralSound('main_theme.mp3', true); }" style="display:none;position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:999999;background:linear-gradient(135deg, #1e3a8a, #2563eb);color:#fff;padding:10px 22px;border-radius:24px;font-family:sans-serif;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.6);cursor:pointer;align-items:center;gap:8px;border:1px solid rgba(255,255,255,0.4);letter-spacing:0.3px;">
-			🔊 Click anywhere to enable sound & music
+		<div id="soundEnableHint" onclick="unlockAudioEngine(); if(window.GameVariables && window.GameVariables.IsInCommercial) { startGeneralSound('main_theme.mp3', true); }" style="display:none;position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:999999;background:linear-gradient(135deg, #1e3a8a, #2563eb);color:#fff;padding:9px 20px;border-radius:10px;font-family:sans-serif;font-size:13.5px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.6);cursor:pointer;align-items:center;gap:8px;border:1px solid rgba(255,255,255,0.35);letter-spacing:0.3px;">
+			🔊 Click anywhere to enable sound &amp; music
 		</div>
 
-		<!-- Top Bar: Consolidated Broadcast Navigation Bar -->
-		<div id="topAppBar" style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;justify-content:space-between;width:calc(100% - 32px);max-width:1420px;padding:6px 16px;background:rgba(10,20,42,0.85);border:1px solid rgba(56,189,248,0.3);border-radius:30px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 4px 20px rgba(0,0,0,0.6);font-family:system-ui,-apple-system,sans-serif;">
-			<div style="display:flex;align-items:center;gap:12px;">
-				<div style="display:flex;align-items:center;gap:8px;font-family:'Copperplate31bc','Copperplate Gothic',sans-serif;font-size:13px;font-weight:900;color:#fde68a;letter-spacing:1px;text-shadow:0 0 10px rgba(245,158,11,0.5);">
-					<span style="font-size:16px;">🏆</span>
-					<span>WHO WANTS TO BE A MILLIONAIRE</span>
-				</div>
-				<div id="userStatusBadge" style="background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.3);color:#94a3b8;padding:3px 10px;border-radius:14px;font-size:11px;font-weight:600;display:flex;align-items:center;gap:6px;">
-					<span style="width:6px;height:6px;border-radius:50%;background:#10b981;display:inline-block;box-shadow:0 0 6px #10b981;"></span>
-					<span id="userStatusText">Live Studio</span>
-				</div>
+		<!-- Top Bar: Sleek 3-Zone Broadcast Studio Header -->
+		<header id="topAppBar">
+			<!-- Zone 1: Brand & Quiet Inline Status -->
+			<div class="topbar-zone topbar-brand-zone">
+				<span class="topbar-brand-title">
+					<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="display:block;flex-shrink:0;">
+						<polygon points="8,1 15,8 8,15 1,8" fill="none" stroke="#fbbf24" stroke-width="1.5"/>
+						<polygon points="8,4 12,8 8,12 4,8" fill="#fde68a"/>
+					</svg>
+					<span>Who Wants To Be A Millionaire</span>
+				</span>
+				<span class="topbar-meta-sep" aria-hidden="true">·</span>
+				<span id="userStatusText" class="topbar-status-text">Guest</span>
 			</div>
-			
-			<div style="display:flex;align-items:center;gap:8px;">
-				<button id="btnTopSolo" style="background:linear-gradient(135deg,#0284c7 0%,#2563eb 100%);border:1px solid #7dd3fc;color:#ffffff;padding:5px 12px;border-radius:6px;cursor:pointer;font-weight:800;font-size:11.5px;display:flex;align-items:center;gap:5px;box-shadow:0 0 12px rgba(2,132,199,0.4);">
-					<span>▶ Solo Mode</span>
-				</button>
-				<button id="btnTopTournament" style="background:linear-gradient(135deg,#f59e0b 0%,#d97706 100%);border:1px solid #fde68a;color:#1e1b4b;padding:5px 12px;border-radius:6px;cursor:pointer;font-weight:800;font-size:11.5px;display:flex;align-items:center;gap:5px;box-shadow:0 0 12px rgba(245,158,11,0.4);">
-					<span>⚡ Tournament Mode</span>
-				</button>
-				<button id="btnTopRapidFire" style="background:linear-gradient(135deg,#e11d48 0%,#f97316 100%);border:1px solid #fda4af;color:#ffffff;padding:5px 12px;border-radius:6px;cursor:pointer;font-weight:800;font-size:11.5px;display:flex;align-items:center;gap:5px;box-shadow:0 0 12px rgba(225,29,72,0.4);">
-					<span>🔥 Rapid Fire</span>
-				</button>
-				<button id="btnTopTree" onclick="if(typeof toggleMoneyTreeDisplay==='function')toggleMoneyTreeDisplay();else pressKey(37);" style="background:rgba(30,41,59,0.9);border:1px solid #38bdf8;color:#38bdf8;padding:5px 11px;border-radius:6px;cursor:pointer;font-weight:700;font-size:11.5px;display:flex;align-items:center;gap:5px;">
-					<span>💰 Money Tree</span>
-				</button>
-				<button id="btnTopNewGame" onclick="if(typeof resetAndStartNewGame==='function')resetAndStartNewGame();" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.3);color:#cbd5e1;padding:5px 11px;border-radius:6px;cursor:pointer;font-weight:600;font-size:11.5px;display:flex;align-items:center;gap:5px;">
-					<span>🔄 New Game</span>
-				</button>
-				<button id="btnTopRemixStudio" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.3);color:#cbd5e1;padding:5px 11px;border-radius:6px;cursor:pointer;font-weight:600;font-size:11.5px;display:flex;align-items:center;gap:5px;">
-					<span>🎧 Remix</span>
-				</button>
-				<button id="btnOpenHistory" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.3);color:#cbd5e1;padding:5px 11px;border-radius:6px;cursor:pointer;font-weight:600;font-size:11.5px;display:flex;align-items:center;gap:5px;">
-					<span>🏆 Records</span>
-				</button>
-				<button id="userAuthBtn" style="background:linear-gradient(180deg,#2563eb 0%,#1d4ed8 100%);border:1px solid #60a5fa;color:#ffffff;padding:5px 12px;border-radius:6px;cursor:pointer;font-weight:700;font-size:11.5px;display:flex;align-items:center;gap:5px;box-shadow:0 2px 6px rgba(37,99,235,0.4);">
-					<span>🔑 Sign In</span>
-				</button>
-				<button id="btnOpenShortcuts" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.3);color:#cbd5e1;padding:5px 9px;border-radius:6px;cursor:pointer;font-weight:700;font-size:11.5px;" title="Keyboard shortcuts guide">
-					<span>⌨️ ?</span>
-				</button>
-			</div>
-		</div>
 
-		<!-- Host Control Panel for easy play and broadcast control (minimized by default) -->
+			<!-- Zone 2: Clean Mode Segmented Switcher -->
+			<nav class="topbar-zone topbar-mode-segment" aria-label="Game modes">
+				<button id="btnTopSolo" class="topbar-mode-btn mode-active">Solo</button>
+				<button id="btnTopTournament" class="topbar-mode-btn mode-inactive">Tournament</button>
+				<button id="btnTopRapidFire" class="topbar-mode-btn mode-inactive">Rapid Fire</button>
+				<button id="btnTopGauntlet" class="topbar-mode-btn mode-inactive">The Gauntlet</button>
+			</nav>
+
+			<!-- Zone 3: Studio Actions & Primary Sign In -->
+			<div class="topbar-zone topbar-actions-zone">
+				<button id="btnTopTree" class="topbar-action-btn" onclick="if(typeof toggleMoneyTreeDisplay==='function')toggleMoneyTreeDisplay();else pressKey(37);" title="Toggle Money Tree (Left Arrow)">Money Tree</button>
+				<button id="btnTopNext" class="topbar-action-btn" title="Next step / Reveal options (Right Arrow / Enter)">Next →</button>
+				<button id="btnTopNewGame" class="topbar-action-btn" onclick="if(typeof resetAndStartNewGame==='function')resetAndStartNewGame();" title="Start a fresh game">New Game</button>
+				<button id="btnToggleDeckTop" class="topbar-action-btn" aria-expanded="false" title="Open Broadcast Control Deck">Host Deck</button>
+				<button id="btnTopRemixStudio" class="topbar-action-btn" title="Soundtrack Remix Studio">Audio</button>
+				<button id="btnChristmasSpecial" class="topbar-action-btn is-active" aria-pressed="true" title="Christmas Special Soundtrack ON (alternates Holiday Loop & Suspense Beds)">Christmas</button>
+				<button id="btnQuickMute" class="topbar-action-btn" aria-pressed="false" title="Mute / Unmute game sound"><span>Sound</span></button>
+				<button id="btnOpenHistory" class="topbar-action-btn" title="View game records">Records</button>
+				<button id="btnFullscreenToggle" class="topbar-action-btn" title="Toggle fullscreen view">Fullscreen</button>
+				<button id="btnOpenShortcuts" class="topbar-action-btn" title="Keyboard shortcuts guide (?)">?</button>
+				<button id="userAuthBtn" class="topbar-primary-btn">Sign In</button>
+			</div>
+		</header>
+
+		<!-- Host Control Panel (hidden off-screen until toggled from Host Deck button) -->
 		<div id="hostControlPanel" class="minimized">
 			<div class="hcp-header">
 				<div class="panel-title">
-					<span class="pulse-dot"></span>
-					<span>BROADCAST CONTROL DECK</span>
+					<span>Broadcast Control Deck</span>
 				</div>
-				<button class="toggle-btn" id="btnTogglePanel" title="Minimize / Expand controls">▲</button>
+				<button class="toggle-btn" id="btnTogglePanel" title="Close Broadcast Control Deck">Hide</button>
 			</div>
 			
 			<div class="hcp-body">
@@ -1752,6 +3022,10 @@
 						<button id="btnHostRapidFire" class="btn-gold" style="background:linear-gradient(135deg,#e11d48,#f97316);border-color:#fda4af;color:#fff;font-weight:800;" title="Launch Rapid Fire Streak Mode (Max 100 Questions)">
 							<span class="btn-icon">🔥</span>
 							<span class="btn-text">Rapid Fire</span>
+						</button>
+						<button id="btnHostGauntlet" class="btn-primary" title="Launch The Gauntlet (5 Progressive Rounds)">
+							<span class="btn-icon">⚔️</span>
+							<span class="btn-text">The Gauntlet</span>
 						</button>
 						<button id="btnFastestFinger" title="Activate or Step Fastest Finger First (Key: X)">
 							<span class="btn-key">X</span>
@@ -1829,6 +3103,10 @@
 						<button id="btnSTQ" class="btn-gold" title="Switch The Question (Key: S)">
 							<span class="btn-key">S</span>
 							<span class="btn-text">Switch</span>
+						</button>
+						<button id="btnSuperpowerBuzzer" class="btn-gold" style="display:none;border-color:#facc15;background:linear-gradient(135deg,#991b1b,#d97706);color:#fff;" title="2x Superpower Buzzer (Q6-Q10 before options, Key: B or V)">
+							<span class="btn-key">B / V</span>
+							<span class="btn-text">2x Buzzer</span>
 						</button>
 					</div>
 				</div>
@@ -1911,6 +3189,20 @@
 							<input id="remixMasterVolume" type="range" min="0" max="1" step="0.05" value="0.85" style="width:75px;cursor:pointer;accent-color:#38bdf8;" oninput="window.setRemixMasterVolume(this.value);" />
 							<span id="volumeDisplayVal" style="font-size:11px;color:#cbd5e1;font-weight:600;min-width:32px;">85%</span>
 						</div>
+					</div>
+				</div>
+
+				<!-- Christmas Special Alternating Soundtrack Control -->
+				<div id="btnModalChristmasSpecial" class="remix-card active" onclick="if(typeof window.setChristmasSpecialMode==='function')window.setChristmasSpecialMode();" style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+					<div>
+						<div class="remix-card-title" style="margin-bottom:3px;">
+							<span>🎄 Christmas Special Alternating Soundtrack</span>
+						</div>
+						<div class="remix-card-desc">Alternates the festive holiday background music loop with standard suspense beds during active gameplay.</div>
+					</div>
+					<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+						<span id="christmasSpecialStatusBadge" class="remix-tag">Active • Alternating</span>
+						<button type="button" onclick="event.stopPropagation();if(window.isFestiveHolidayMusicPlaying&&window.isFestiveHolidayMusicPlaying()){window.stopFestiveHolidayMusicLoop(250);}else if(window.playFestiveHolidayMusicLoop){window.playFestiveHolidayMusicLoop({fadeInMs:400});}if(typeof window.syncChristmasSpecialUI==='function')window.syncChristmasSpecialUI();" style="background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.5);color:#a7f3d0;padding:5px 10px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:700;">▶ Preview Holiday Loop</button>
 					</div>
 				</div>
 
@@ -2204,7 +3496,7 @@
 		<!-- Tournament is now played directly on stage (see #tournamentStageHUD, #tournamentStageBanner, #tournamentStageCoronation) -->
 
 		<!-- Ask The Host Lifeline Modal -->
-		<div id="askTheHostModal" class="custom-modal-overlay" onclick="$(this).fadeOut(200);">
+		<div id="askTheHostModal" class="custom-modal-overlay" onclick="if(typeof window.closeAskTheHostModal === 'function'){ window.closeAskTheHostModal(); } else { $(this).fadeOut(200); }">
 			<div class="custom-modal-card" style="max-width:540px;" onclick="event.stopPropagation();">
 				<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:12px;margin-bottom:16px;">
 					<div style="display:flex;align-items:center;gap:10px;">
@@ -2214,7 +3506,7 @@
 							<p style="margin:2px 0 0;font-size:11.5px;color:#94a3b8;">Charismatic Host analysis and probability estimation</p>
 						</div>
 					</div>
-					<button onclick="$('#askTheHostModal').fadeOut(200);" style="background:transparent;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
+					<button onclick="if(typeof window.closeAskTheHostModal === 'function'){ window.closeAskTheHostModal(); } else { $('#askTheHostModal').fadeOut(200); }" style="background:transparent;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
 				</div>
 				<div style="background:rgba(15,23,42,0.8);border:1px solid rgba(56,189,248,0.3);border-radius:8px;padding:16px;margin-bottom:14px;">
 					<div style="font-size:12px;font-weight:700;color:#38bdf8;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">HOST ADVICE:</div>
@@ -2229,7 +3521,7 @@
 					</div>
 				</div>
 				<div style="display:flex;justify-content:flex-end;">
-					<button onclick="$('#askTheHostModal').fadeOut(200);" style="background:#0284c7;color:#fff;border:none;padding:8px 20px;border-radius:6px;cursor:pointer;font-weight:700;font-size:12px;">Lock In Mind & Return</button>
+					<button onclick="if(typeof window.closeAskTheHostModal === 'function'){ window.closeAskTheHostModal(); } else { $('#askTheHostModal').fadeOut(200); }" style="background:#0284c7;color:#fff;border:none;padding:8px 20px;border-radius:6px;cursor:pointer;font-weight:700;font-size:12px;">Lock In Mind & Return</button>
 				</div>
 			</div>
 		</div>
@@ -2266,6 +3558,7 @@
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">P</kbd> Phone-A-Friend Lifeline</div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">H</kbd> Ask The Host Lifeline</div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">A</kbd> Ask The Audience Lifeline</div>
+							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">B / V</kbd> 2x Superpower Buzzer (Q6–Q10, before options)</div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">X</kbd> Activate Fastest Finger First</div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">Esc</kbd> Exit Tournament / Close Modal</div>
 						</div>
@@ -2278,22 +3571,223 @@
 		</div>
 
 		<script type="text/javascript">
-			// Responsive stage auto-scaler for 1920x1080 stage
+			// Dynamically update border glint colors to match active game-mode branding (Solo, Tournament, Rapid Fire)
+			window.updateBorderGlintByMode = function(mode, options) {
+				var resolvedMode = mode;
+				if (!resolvedMode) {
+					if (window.GauntletEngine && window.GauntletEngine.isActive) {
+						resolvedMode = 'gauntlet';
+					} else if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
+						resolvedMode = 'rapidfire';
+					} else if (window.TournamentEngine && window.TournamentEngine.isActive) {
+						resolvedMode = 'tournament';
+					} else {
+						resolvedMode = 'solo';
+					}
+				}
+
+				var isTenQ = (options && typeof options.isTenQuestionFormat === 'boolean')
+					? options.isTenQuestionFormat
+					: !!(window.GameVariables && ((window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length === 10) || window.GameVariables.IsTenQuestionFormat));
+
+				var themes = {
+					solo: {
+						sideGradient: 'linear-gradient(66deg, transparent 0%, transparent 24%, rgba(217, 119, 6, 0.25) 36%, rgba(245, 158, 11, 0.78) 44%, rgba(253, 224, 71, 0.96) 48%, rgba(255, 246, 180, 1) 50%, rgba(253, 224, 71, 0.96) 52%, rgba(245, 158, 11, 0.78) 56%, rgba(217, 119, 6, 0.25) 64%, transparent 76%, transparent 100%)',
+						sideBlend: 'normal',
+						sideShadow: 'drop-shadow(0 0 5px rgba(251, 191, 36, 0.9))',
+						stageGradient: 'linear-gradient(72deg, transparent 0%, transparent 15%, rgba(255, 255, 255, 0.01) 25%, rgba(180, 215, 255, 0.08) 36%, rgba(255, 255, 255, 0.22) 45%, rgba(255, 255, 255, 0.52) 50%, rgba(210, 235, 255, 0.28) 54%, rgba(255, 255, 255, 0.12) 60%, rgba(180, 215, 255, 0.04) 70%, transparent 82%, transparent 100%)',
+						stageShadow: 'blur(0.5px) drop-shadow(0 0 12px rgba(190, 230, 255, 0.45))'
+					},
+					tournament: {
+						sideGradient: 'linear-gradient(66deg, transparent 0%, transparent 26%, rgba(255, 255, 255, 0.25) 39%, rgba(255, 255, 255, 0.92) 48%, rgba(255, 255, 255, 1) 50%, rgba(255, 255, 255, 0.92) 52%, rgba(255, 255, 255, 0.25) 61%, transparent 74%, transparent 100%)',
+						sideBlend: 'screen',
+						sideShadow: 'drop-shadow(0 0 4px rgba(255, 255, 255, 0.85))',
+						stageGradient: 'linear-gradient(72deg, transparent 0%, transparent 15%, rgba(245, 158, 11, 0.02) 25%, rgba(251, 191, 36, 0.12) 36%, rgba(254, 240, 138, 0.28) 45%, rgba(255, 251, 220, 0.56) 50%, rgba(254, 240, 138, 0.3) 54%, rgba(251, 191, 36, 0.14) 60%, rgba(245, 158, 11, 0.04) 70%, transparent 82%, transparent 100%)',
+						stageShadow: 'blur(0.5px) drop-shadow(0 0 12px rgba(251, 191, 36, 0.48))'
+					},
+					rapidfire: {
+						sideGradient: 'linear-gradient(66deg, transparent 0%, transparent 24%, rgba(225, 29, 72, 0.25) 36%, rgba(249, 115, 22, 0.78) 44%, rgba(253, 164, 175, 0.96) 48%, rgba(255, 241, 242, 1) 50%, rgba(253, 164, 175, 0.96) 52%, rgba(249, 115, 22, 0.78) 56%, rgba(225, 29, 72, 0.25) 64%, transparent 76%, transparent 100%)',
+						sideBlend: 'screen',
+						sideShadow: 'drop-shadow(0 0 5px rgba(244, 63, 94, 0.9))',
+						stageGradient: 'linear-gradient(72deg, transparent 0%, transparent 15%, rgba(225, 29, 72, 0.02) 25%, rgba(244, 63, 94, 0.14) 36%, rgba(251, 146, 60, 0.3) 45%, rgba(255, 241, 242, 0.54) 50%, rgba(253, 164, 175, 0.28) 54%, rgba(244, 63, 94, 0.14) 60%, rgba(225, 29, 72, 0.04) 70%, transparent 82%, transparent 100%)',
+						stageShadow: 'blur(0.5px) drop-shadow(0 0 12px rgba(244, 63, 94, 0.46))'
+					}
+				};
+
+				var effectivePaletteKey = (resolvedMode === 'rapidfire')
+					? 'rapidfire'
+					: ((resolvedMode === 'tournament' || isTenQ) ? 'tournament' : 'solo');
+				var palette = themes[effectivePaletteKey] || themes.solo;
+
+				var rootStyle = document.documentElement.style;
+				rootStyle.setProperty('--side-strap-glint-gradient', palette.sideGradient);
+				rootStyle.setProperty('--side-strap-glint-blend', palette.sideBlend);
+				rootStyle.setProperty('--side-strap-glint-shadow', palette.sideShadow);
+				rootStyle.setProperty('--stage-strap-glint-gradient', palette.stageGradient);
+				rootStyle.setProperty('--stage-strap-glint-shadow', palette.stageShadow);
+
+				var stageEl = document.querySelector('.stageContainerDiv');
+				if (stageEl) {
+					stageEl.setAttribute('data-game-mode', resolvedMode);
+				}
+
+				$('.currentLevelStrapDiv, .currentCategoryStrapDiv').toggleClass('ten-question-format', isTenQ);
+				var qLevel = (window.GameVariables && window.GameVariables.QuestionLevel) ? window.GameVariables.QuestionLevel : 1;
+				if (isTenQ || qLevel >= 15) {
+					$('.sideStrapGoldImg').css('opacity', 1);
+				} else {
+					$('.sideStrapGoldImg').css('opacity', 0);
+				}
+
+				return palette;
+			};
+
+			// Active game-mode chrome synchronization across Top Bar & Host Deck
+			window.setActiveModeIndicator = function(mode) {
+				var $solo = $('#btnTopSolo');
+				var $tourney = $('#btnTopTournament');
+				var $rf = $('#btnTopRapidFire');
+				var $gauntlet = $('#btnTopGauntlet');
+				$solo.removeClass('mode-active mode-inactive');
+				$tourney.removeClass('mode-active mode-inactive');
+				$rf.removeClass('mode-active mode-inactive');
+				$gauntlet.removeClass('mode-active mode-inactive');
+
+				if (mode === 'tournament') {
+					$tourney.addClass('mode-active');
+					$solo.addClass('mode-inactive');
+					$rf.addClass('mode-inactive');
+					$gauntlet.addClass('mode-inactive');
+				} else if (mode === 'rapidfire') {
+					$rf.addClass('mode-active');
+					$solo.addClass('mode-inactive');
+					$tourney.addClass('mode-inactive');
+					$gauntlet.addClass('mode-inactive');
+				} else if (mode === 'gauntlet') {
+					$gauntlet.addClass('mode-active');
+					$solo.addClass('mode-inactive');
+					$tourney.addClass('mode-inactive');
+					$rf.addClass('mode-inactive');
+				} else {
+					$solo.addClass('mode-active');
+					$tourney.addClass('mode-inactive');
+					$rf.addClass('mode-inactive');
+					$gauntlet.addClass('mode-inactive');
+				}
+
+				if (typeof window.updateBorderGlintByMode === 'function') {
+					window.updateBorderGlintByMode(mode);
+				}
+			};
+
+			// Return cleanly to the Main Menu Mode Selector
+			window.showMainMenu = function() {
+				if (window.TournamentEngine && window.TournamentEngine.isActive) {
+					window.TournamentEngine.exitToSoloMode(false);
+				}
+				if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
+					window.RapidFireEngine.exitToSoloMode(false);
+				}
+				if (window.GauntletEngine && window.GauntletEngine.isActive) {
+					window.GauntletEngine.exitToSoloMode(false);
+				}
+				if (window.GameVariables) {
+					window.GameVariables.SoloRunId = (window.GameVariables.SoloRunId || 0) + 1;
+					window.GameVariables.QuestionInProgress = false;
+					window.GameVariables.IsPlayingFasestFinger = false;
+					window.GameVariables.IsSuperQuestionOpen = false;
+					window.GameVariables.IsExplainingRules = false;
+					window.GameVariables.IsInCommercial = false;
+					window.GameVariables.IsLogoShowing = false;
+					window.GameVariables.QuestionSequenceCounter = -1;
+					clearTimeout(window.GameVariables.ShowAnswerTimeout);
+					clearTimeout(window.GameVariables.ShowWinnerTimeout);
+					clearTimeout(window.GameVariables.ScaleTreeTimeout);
+					clearTimeout(window.GameVariables.PAFClockTimeout);
+				}
+				clearTimeout(window.__ataVoteTimeout);
+				clearTimeout(window.__ataDoneTimeout);
+				if (typeof window.stopChristmasAlternatingMusic === 'function') {
+					try { window.stopChristmasAlternatingMusic(200); } catch (e) {}
+				}
+				try { if (typeof pauseTimer === 'function') pauseTimer(); } catch (e) {}
+				try { if (typeof hideTimer === 'function') hideTimer(); } catch (e) {}
+				try { if (typeof stopLongPassiveSound === 'function') stopLongPassiveSound(); } catch (e) {}
+				try { if (typeof stopLongActiveSound === 'function') stopLongActiveSound(); } catch (e) {}
+				try { if (typeof stopShortActiveSound === 'function') stopShortActiveSound(); } catch (e) {}
+				try { if (typeof stopShortPassiveSound === 'function') stopShortPassiveSound(); } catch (e) {}
+				try { if (typeof stopLifelineActiveSound === 'function') stopLifelineActiveSound(); } catch (e) {}
+				try { if (typeof stopLifelinePassiveSound === 'function') stopLifelinePassiveSound(); } catch (e) {}
+				try { if (typeof stopGeneralSound === 'function') stopGeneralSound(); } catch (e) {}
+				$('#superQuestionStageOverlay, #stageRulesOverlay').stop(true, true).hide();
+				$('.ataGraphDiv').stop(true, true).css({ right: '-460px', opacity: 0 });
+				$('.pafClockDiv').stop(true, true).css('right', '-400px');
+				$('.fastestFingerContestantsDiv, #fastestContestant, .contestantNameAndLocationDiv, .lifeLinesLeftStrapDiv').stop(true, true).css('opacity', 0);
+				$('.fastestFingerRevealOrderDiv').stop(true, true).css('right', '-760px');
+				if (typeof hideQuestionAndAnswerStraps === 'function') hideQuestionAndAnswerStraps();
+				if (typeof resetAnswerStraps === 'function') resetAnswerStraps();
+				if (typeof slideOutMoneyTree === 'function') slideOutMoneyTree();
+				if (typeof hideAmountWon === 'function') hideAmountWon();
+				if (typeof hideTotalPrizeMoneyStrap === 'function') hideTotalPrizeMoneyStrap();
+				if (typeof hideMillionaireTitleStrap === 'function') hideMillionaireTitleStrap();
+				if (typeof hideLevelStrap === 'function') hideLevelStrap();
+				if (typeof hideLifeLineCentered === 'function') hideLifeLineCentered();
+				if (typeof hideMillionaireLogo === 'function') hideMillionaireLogo();
+				if (typeof window.setActiveModeIndicator === 'function') window.setActiveModeIndicator('solo');
+				$('#stageWelcomeOverlay').data('dismissed', false).stop(true, true).fadeIn(200);
+			};
+
+			// Responsive stage auto-scaler for 1920x1080 stage across any screen aspect ratio
 			function fitStage() {
 				var stage = document.querySelector('.stageContainerDiv');
 				if (!stage) return;
-				var w = window.innerWidth;
-				var h = window.innerHeight;
-				var scale = Math.min(w / 1920, h / 1080);
-				var left = (w - 1920 * scale) / 2;
-				var top = (h - 1080 * scale) / 2;
+				var topBar = document.getElementById('topAppBar');
+				var w = window.innerWidth || document.documentElement.clientWidth || 1920;
+				var h = window.innerHeight || document.documentElement.clientHeight || 1080;
+				var topSafe = topBar ? Math.ceil(topBar.getBoundingClientRect().height) + 4 : 50;
+				var bottomSafe = 8;
+				var availW = Math.max(320, w);
+				var availH = Math.max(240, h - topSafe - bottomSafe);
+				var scale = Math.min(availW / 1920, availH / 1080);
+				var scaledW = 1920 * scale;
+				var scaledH = 1080 * scale;
+				var left = Math.round((w - scaledW) / 2);
+				var top = Math.round(topSafe + (availH - scaledH) / 2);
+				stage.style.position = 'absolute';
+				stage.style.right = 'auto';
+				stage.style.bottom = 'auto';
+				stage.style.margin = '0';
 				stage.style.transformOrigin = '0 0';
 				stage.style.transform = 'scale(' + scale + ')';
 				stage.style.left = left + 'px';
 				stage.style.top = top + 'px';
 			}
+			window.fitStageToViewport = fitStage;
 			window.addEventListener('resize', fitStage);
-			window.addEventListener('DOMContentLoaded', fitStage);
+			window.addEventListener('orientationchange', function() {
+				setTimeout(fitStage, 80);
+			});
+			document.addEventListener('fullscreenchange', function() {
+				setTimeout(fitStage, 60);
+				var fsBtn = document.getElementById('btnFullscreenToggle');
+				if (fsBtn) {
+					var isFs = !!document.fullscreenElement;
+					fsBtn.classList.toggle('is-active', isFs);
+					fsBtn.textContent = isFs ? 'Exit Full' : 'Fullscreen';
+				}
+			});
+			if (typeof ResizeObserver !== 'undefined') {
+				try {
+					var stageResizeObserver = new ResizeObserver(fitStage);
+					stageResizeObserver.observe(document.documentElement);
+				} catch (e) {}
+			}
+			window.addEventListener('DOMContentLoaded', function() {
+				fitStage();
+				if (typeof window.updateBorderGlintByMode === 'function') {
+					window.updateBorderGlintByMode('solo');
+				}
+			});
 			window.addEventListener('load', fitStage);
 
 			// Wire Host Control Panel to trigger the keyboard event handlers
@@ -2345,6 +3839,14 @@
 			document.getElementById('btnPAF').addEventListener('click', function() { pressKey(80); });
 			document.getElementById('btnATA').addEventListener('click', function() { pressKey(65); });
 			document.getElementById('btnSTQ').addEventListener('click', function() { pressKey(83); });
+			var btnSPBuzzer = document.getElementById('btnSuperpowerBuzzer');
+			if (btnSPBuzzer) {
+				btnSPBuzzer.addEventListener('click', function() {
+					if (typeof window.activateSuperpowerBuzzer === 'function') {
+						window.activateSuperpowerBuzzer();
+					}
+				});
+			}
 			document.getElementById('btnTimer').addEventListener('click', function() { pressKey(48); });
 			document.getElementById('btnTPM').addEventListener('click', function() { pressKey(40); });
 
@@ -2411,6 +3913,21 @@
 			var btnHostRF = document.getElementById('btnHostRapidFire');
 			if (btnHostRF) btnHostRF.addEventListener('click', toggleRapidFireMode);
 
+			// The Gauntlet Mode Listeners
+			function toggleGauntletMode() {
+				if (window.GauntletEngine) {
+					if (window.GauntletEngine.isActive) {
+						window.GauntletEngine.exitToSoloMode();
+					} else {
+						window.GauntletEngine.startGauntletGame();
+					}
+				}
+			}
+			var btnTopGauntlet = document.getElementById('btnTopGauntlet');
+			if (btnTopGauntlet) btnTopGauntlet.addEventListener('click', toggleGauntletMode);
+			var btnHostGauntlet = document.getElementById('btnHostGauntlet');
+			if (btnHostGauntlet) btnHostGauntlet.addEventListener('click', toggleGauntletMode);
+
 			// Solo Mode Top Bar Listener
 			var btnTopSolo = document.getElementById('btnTopSolo');
 			if (btnTopSolo) {
@@ -2451,6 +3968,8 @@
 					window.TournamentEngine.handleStageAnswer('a');
 				} else if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 					window.RapidFireEngine.handleAnswer('a');
+				} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
+					window.GauntletEngine.handleAnswer('a');
 				} else {
 					pressKey(49);
 				}
@@ -2460,6 +3979,8 @@
 					window.TournamentEngine.handleStageAnswer('b');
 				} else if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 					window.RapidFireEngine.handleAnswer('b');
+				} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
+					window.GauntletEngine.handleAnswer('b');
 				} else {
 					pressKey(50);
 				}
@@ -2469,6 +3990,8 @@
 					window.TournamentEngine.handleStageAnswer('c');
 				} else if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 					window.RapidFireEngine.handleAnswer('c');
+				} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
+					window.GauntletEngine.handleAnswer('c');
 				} else {
 					pressKey(51);
 				}
@@ -2478,6 +4001,8 @@
 					window.TournamentEngine.handleStageAnswer('d');
 				} else if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 					window.RapidFireEngine.handleAnswer('d');
+				} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
+					window.GauntletEngine.handleAnswer('d');
 				} else {
 					pressKey(52);
 				}
@@ -2498,7 +4023,7 @@
 					unlockAudioEngine();
 				}
 				var clickedControlOrButton = !!(e && e.target && $(e.target).closest('button, a, #topAppBar, #hostControlPanel').length);
-				if (!clickedControlOrButton && !$('#stageWelcomeOverlay').data('dismissed') && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && $('#stageWelcomeOverlay').is(':visible') && window.GameVariables && window.GameVariables.IsInCommercial && (!window.GameVariables.GeneralSound || window.GameVariables.GeneralSound.paused)) {
+				if (!clickedControlOrButton && !$('#stageWelcomeOverlay').data('dismissed') && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive) && $('#stageWelcomeOverlay').is(':visible') && window.GameVariables && window.GameVariables.IsInCommercial && (!window.GameVariables.GeneralSound || window.GameVariables.GeneralSound.paused)) {
 					startGeneralSound("main_theme.mp3", true);
 				}
 			});
@@ -2517,20 +4042,53 @@
 				}
 			}
 
-			// Present current solo question cleanly onto stage
-			window.presentNextSoloQuestion = function() {
+			// Present current solo question cleanly onto stage with dynamic category tagging
+			window.presentNextSoloQuestion = function(options) {
 				if (!window.GameVariables) return;
 				var level = window.GameVariables.QuestionLevel || 1;
+				var opts = options || {};
+
+				if (typeof window.shouldTriggerSuperQuestionBeforeQ6 === 'function' && window.shouldTriggerSuperQuestionBeforeQ6()) {
+					window.openSuperQuestionMiniGame();
+					return;
+				}
+				if (typeof window.checkExpireSuperpowerAfterQ10 === 'function') {
+					window.checkExpireSuperpowerAfterQ10();
+				}
 
 				if (!window.GameVariables.QuestionsAndAnswers || window.GameVariables.QuestionsAndAnswers.length < level) {
 					var fetchRunId = window.GameVariables.SoloRunId;
 					if (typeof fetchAndLoadQuestions === 'function') {
 						fetchAndLoadQuestions(function() {
-							if (window.GameVariables.SoloRunId !== fetchRunId || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive)) return;
-							window.presentNextSoloQuestion();
+							if (window.GameVariables.SoloRunId !== fetchRunId || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive)) return;
+							window.presentNextSoloQuestion(opts);
 						});
 					}
 					return;
+				}
+
+				if (typeof window.tagQuestionsWithCategories === 'function') {
+					window.tagQuestionsWithCategories(window.GameVariables.QuestionsAndAnswers);
+					if (Array.isArray(window.GameVariables.SwitchQuestionsAndAnswers)) {
+						window.tagQuestionsWithCategories(window.GameVariables.SwitchQuestionsAndAnswers);
+					}
+				}
+
+				if (opts.category) {
+					var desiredCat = String(opts.category).trim().toLowerCase();
+					var currentItem = window.GameVariables.QuestionsAndAnswers[level - 1];
+					var currentCat = currentItem ? String(currentItem.CategoryTag || currentItem.Category || '').toLowerCase() : '';
+					if (currentCat.indexOf(desiredCat) === -1) {
+						for (var qi = level; qi < window.GameVariables.QuestionsAndAnswers.length; qi++) {
+							var cand = window.GameVariables.QuestionsAndAnswers[qi];
+							var candCat = cand ? String(cand.CategoryTag || cand.Category || '').toLowerCase() : '';
+							if (candCat.indexOf(desiredCat) !== -1) {
+								window.GameVariables.QuestionsAndAnswers[qi] = currentItem;
+								window.GameVariables.QuestionsAndAnswers[level - 1] = cand;
+								break;
+							}
+						}
+					}
 				}
 
 				if (window.TournamentEngine && window.TournamentEngine.isActive) {
@@ -2539,6 +4097,9 @@
 				if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 					window.RapidFireEngine.exitToSoloMode(false);
 				}
+				if (window.GauntletEngine && window.GauntletEngine.isActive) {
+					window.GauntletEngine.exitToSoloMode(false);
+				}
 				$('#stageWelcomeOverlay').stop(true, true).hide();
 				$('#tournamentStageHUD').stop(true, true).hide();
 				$('#tournamentStageBanner').stop(true, true).hide();
@@ -2546,6 +4107,7 @@
 				$('#rapidFireStageHUD').stop(true, true).hide();
 				$('#rapidFireStageBanner').stop(true, true).hide();
 				$('#rapidFireSummaryOverlay').stop(true, true).hide();
+				$('#gauntletStageHUD, #gauntletStageBanner, #gauntletRoundIntroCard, #gauntletExplanationCard, #gauntletSummaryOverlay').stop(true, true).hide();
 				$('.logoContainerDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
 
 				if (typeof pauseTimer === 'function') {
@@ -2569,6 +4131,14 @@
 				window.GameVariables.IsLevelStrapShowing = false;
 				window.GameVariables.pafLifeLineSequenceCounter = 0;
 				window.GameVariables.ataLifeLineSequenceCounter = 0;
+				window.GameVariables.PAFClockPaused = false;
+				window.__athLifelineActive = false;
+				window.__ffLifelineActive = false;
+				$('#btnPAF .btn-text').text('PAF');
+				$('#btnATA .btn-text').text('ATA');
+				if (typeof window.syncLifelineBorderGlint === 'function') {
+					window.syncLifelineBorderGlint();
+				}
 				window.GameVariables.commericalSequenceCounter = 0;
 
 				$('.answerGroupBDiv').stop(true, true).transition({ perspective: 4096, bottom: '-331px' }, 0);
@@ -2579,34 +4149,58 @@
 				var isTenQ = !!(window.GameVariables && ((window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length === 10) || window.GameVariables.IsTenQuestionFormat));
 				var hasLightsDownCue = !!(window.GameVariables.LightsDownSounds && window.GameVariables.LightsDownSounds[level - 1]);
 				setQuestion(false);
+				var activeCategory = window.GameVariables.CurrentQuestionCategory || "General Knowledge";
+				if (typeof window.updateQuestionStrapCategory === 'function') {
+					window.updateQuestionStrapCategory(activeCategory);
+				}
 				revealQuestionAndAnswerStraps();
-				if ((isTenQ || level >= 6) && hasLightsDownCue && typeof playLightsDownSound === 'function') {
+				if (!opts.skipLightsDown && (isTenQ || level >= 6) && hasLightsDownCue && typeof playLightsDownSound === 'function') {
 					playLightsDownSound();
 				} else if (typeof playBackgroundSound === 'function') {
 					playBackgroundSound();
 				}
 
 				var runIdRevealSolo = window.GameVariables.SoloRunId;
+				window.GameVariables.TimerReady = !window.GameVariables.IsSuperpowerActiveOnQuestion;
+				if (typeof window.resetSuperpowerPromptForNewQuestion === 'function') {
+					window.resetSuperpowerPromptForNewQuestion();
+				}
+				var waitingOnSuperpowerChoice = (typeof window.canActivateSuperpowerBuzzer === 'function' && window.canActivateSuperpowerBuzzer());
+				if (typeof window.updateSuperpowerHud === 'function') {
+					window.updateSuperpowerHud();
+				}
 				$('.questionStrapDiv').transition({ perspective: 4096, bottom: '62px' }, 700, 'cubic-bezier(0.5, 2, 0.5, 1)', function() {
-					if (window.GameVariables.SoloRunId !== runIdRevealSolo || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive)) return;
-					if (level < 11) {
+					if (window.GameVariables.SoloRunId !== runIdRevealSolo || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive)) return;
+					if (level < 11 && !window.GameVariables.IsSuperpowerActiveOnQuestion) {
 						initTierTimerForLevel(level);
 						$('.timerStrapDiv').show().transition({ perspective: 0, opacity: 1, bottom: '241px' }, 500, 'linear');
 					} else if (typeof hideTimer === 'function') {
 						hideTimer();
 					}
 				});
-
 				var prizeVal = (window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts[level - 1]) ? window.GameVariables.PrizeAmounts[level - 1] : 0;
 				var prizeLabel = typeof accounting !== 'undefined' ? accounting.formatMoney(prizeVal, (window.GameVariables.NumberPrefix || "$"), 0) : prizeVal;
 				if (typeof showToastNotification === 'function') {
-					showToastNotification("✨ Question " + level + " for " + prizeLabel + "! Press [→] Next to reveal options.");
+					if (waitingOnSuperpowerChoice) {
+						showToastNotification("⚡ Question " + level + " (" + activeCategory + ") for " + prizeLabel + " — Press [B] for 2x Superpower, or click Question / [Next →] to reveal options.");
+					} else {
+						showToastNotification("✨ Question " + level + " (" + activeCategory + ") for " + prizeLabel + " — Press [→] or [Next →] to reveal options.");
+					}
 				}
 			};
 
 			function restoreClassicSoloVariables() {
 				if (!window.GameVariables) return;
 				window.GameVariables.IsTenQuestionFormat = false;
+				if (typeof window.resetSuperQuestionAndSuperpowerState === 'function') {
+					window.resetSuperQuestionAndSuperpowerState();
+				}
+				if (typeof window.updateBorderGlintByMode === 'function') {
+					window.updateBorderGlintByMode('solo', { isTenQuestionFormat: false });
+				} else {
+					$('.currentLevelStrapDiv, .currentCategoryStrapDiv').removeClass('ten-question-format');
+					$('.sideStrapGoldImg').css('opacity', 0);
+				}
 				window.GameVariables.PrizeAmounts = [100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000];
 				window.GameVariables.NumberPrefix = "$";
 				window.GameVariables.TopPrizeQuestionNumber = 15;
@@ -2647,6 +4241,7 @@
 				var wasSpecialMode = !!(
 					(window.TournamentEngine && window.TournamentEngine.isActive) ||
 					(window.RapidFireEngine && window.RapidFireEngine.isActive) ||
+					(window.GauntletEngine && window.GauntletEngine.isActive) ||
 					(window.GameVariables && (window.GameVariables.IsTenQuestionFormat || (window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length !== 15) || window.GameVariables.QuestionInProgress || (window.GameVariables.QuestionLevel && window.GameVariables.QuestionLevel > 1)))
 				);
 				if (window.TournamentEngine && window.TournamentEngine.isActive) {
@@ -2654,6 +4249,12 @@
 				}
 				if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 					window.RapidFireEngine.exitToSoloMode(false);
+				}
+				if (window.GauntletEngine && window.GauntletEngine.isActive) {
+					window.GauntletEngine.exitToSoloMode(false);
+				}
+				if (typeof window.setActiveModeIndicator === 'function') {
+					window.setActiveModeIndicator('solo');
 				}
 				restoreClassicSoloVariables();
 				if (wasSpecialMode && typeof resetAndStartNewGame === 'function') {
@@ -2668,6 +4269,9 @@
 				$('#stageWelcomeOverlay').data('dismissed', true).stop(true, true).fadeOut(200, function() {
 					$(this).hide();
 				});
+				if (typeof window.setActiveModeIndicator === 'function') {
+					window.setActiveModeIndicator('solo');
+				}
 				if (typeof stopGeneralSound === 'function') {
 					stopGeneralSound();
 				}
@@ -2679,6 +4283,9 @@
 				}
 				if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 					window.RapidFireEngine.exitToSoloMode(false);
+				}
+				if (window.GauntletEngine && window.GauntletEngine.isActive) {
+					window.GauntletEngine.exitToSoloMode(false);
 				}
 				if (window.GameVariables) {
 					window.GameVariables.IsInCommercial = false;
@@ -2704,37 +4311,138 @@
 				if (!window.GameVariables.QuestionsAndAnswers || window.GameVariables.QuestionsAndAnswers.length === 0) {
 					if (typeof fetchAndLoadQuestions === 'function') {
 						fetchAndLoadQuestions(function() {
-							if (window.GameVariables.SoloRunId !== launchRunId || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive)) return;
+							if (window.GameVariables.SoloRunId !== launchRunId || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive)) return;
 							window.launchSoloGame();
 						});
 					}
 					return;
 				}
+				if (typeof window.resetSuperQuestionAndSuperpowerState === 'function') {
+					window.resetSuperQuestionAndSuperpowerState();
+				}
 				window.GameVariables.QuestionLevel = 1;
+				window.GameVariables.QuestionInProgress = false;
+				window.GameVariables.QuestionSequenceCounter = 0;
+				window.GameVariables.CurrentTargetAnswer = "";
+				window.GameVariables.CannotLockInFinalAnswer = false;
 				window.GameVariables.FirstTierBackgroundSoundPlaying = false;
 				window.GameVariables.IsWalkingAway = false;
+				if (typeof hideQuestionAndAnswerStraps === 'function') hideQuestionAndAnswerStraps();
+				if (typeof resetAnswerStraps === 'function') resetAnswerStraps();
+				if (typeof hideTimer === 'function') hideTimer();
 				if (typeof setLevelOnMoneyTree === 'function') {
 					setLevelOnMoneyTree(1);
 				}
-				window.presentNextSoloQuestion();
+				if (typeof window.updateSuperpowerHud === 'function') {
+					window.updateSuperpowerHud();
+				}
+				if (typeof showToastNotification === 'function') {
+					showToastNotification("🎄 Solo Mode Ready! Press [→] or [Next →] for Lights Down & Question 1.");
+				}
 			};
 
 			var isPanelMinimized = true;
+			var panelEl = document.getElementById('hostControlPanel');
 			var hcpHeader = document.querySelector('#hostControlPanel .hcp-header');
 			var btnTogglePanel = document.getElementById('btnTogglePanel');
-			if (hcpHeader && btnTogglePanel) {
+			var btnToggleDeckTop = document.getElementById('btnToggleDeckTop');
+			function setHostDeckOpen(open) {
+				isPanelMinimized = !open;
+				if (panelEl) {
+					panelEl.classList.toggle('minimized', isPanelMinimized);
+				}
+				if (btnTogglePanel) {
+					btnTogglePanel.textContent = isPanelMinimized ? 'Show' : 'Hide';
+				}
+				if (btnToggleDeckTop) {
+					btnToggleDeckTop.classList.toggle('is-active', !isPanelMinimized);
+					btnToggleDeckTop.setAttribute('aria-expanded', isPanelMinimized ? 'false' : 'true');
+				}
+			}
+			window.setHostDeckOpen = setHostDeckOpen;
+			if (hcpHeader) {
 				hcpHeader.addEventListener('click', function() {
-					var panel = document.getElementById('hostControlPanel');
-					isPanelMinimized = !isPanelMinimized;
-					if (isPanelMinimized) {
-						panel.classList.add('minimized');
-						btnTogglePanel.textContent = '▲';
-					} else {
-						panel.classList.remove('minimized');
-						btnTogglePanel.textContent = '▼';
+					setHostDeckOpen(isPanelMinimized);
+				});
+			}
+			if (btnToggleDeckTop) {
+				btnToggleDeckTop.addEventListener('click', function() {
+					setHostDeckOpen(isPanelMinimized);
+				});
+			}
+			var btnChristmasSpecial = document.getElementById('btnChristmasSpecial');
+			if (btnChristmasSpecial) {
+				btnChristmasSpecial.addEventListener('click', function() {
+					if (typeof window.setChristmasSpecialMode === 'function') {
+						window.setChristmasSpecialMode();
 					}
 				});
 			}
+			if (typeof window.syncChristmasSpecialUI === 'function') {
+				window.syncChristmasSpecialUI();
+			}
+			var btnQuickMute = document.getElementById('btnQuickMute');
+			if (btnQuickMute) {
+				btnQuickMute.addEventListener('click', function() {
+					if (typeof window.toggleGameMute === 'function') {
+						window.toggleGameMute();
+					}
+				});
+			}
+			var btnFullscreenToggle = document.getElementById('btnFullscreenToggle');
+			if (btnFullscreenToggle) {
+				btnFullscreenToggle.addEventListener('click', function() {
+					if (!document.fullscreenElement) {
+						if (document.documentElement.requestFullscreen) {
+							document.documentElement.requestFullscreen().catch(function() {});
+						}
+					} else if (document.exitFullscreen) {
+						document.exitFullscreen().catch(function() {});
+					}
+				});
+			}
+			var btnTopNext = document.getElementById('btnTopNext');
+			if (btnTopNext) {
+				btnTopNext.addEventListener('click', function() {
+					if (window.GameVariables && window.GameVariables.IsSuperQuestionOpen && typeof window.advanceSuperQuestionStep === 'function') {
+						window.advanceSuperQuestionStep();
+					} else if (window.TournamentEngine && window.TournamentEngine.isActive) {
+						window.TournamentEngine.advanceStageStep();
+					} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
+						window.GauntletEngine.advanceStep();
+					} else {
+						pressKey(39);
+					}
+				});
+			}
+			$('.questionStrapDiv').on('click', function() {
+				if (window.GauntletEngine && window.GauntletEngine.isActive) {
+					if (window.GauntletEngine.phase === 'question_prompt') {
+						window.GauntletEngine.revealOptions();
+					}
+					return;
+				}
+				if (window.TournamentEngine && window.TournamentEngine.isActive) {
+					if (window.TournamentEngine.stageStep === 'question') {
+						window.TournamentEngine.revealStageOptions();
+					}
+					return;
+				}
+				if (window.GameVariables && window.GameVariables.QuestionInProgress && window.GameVariables.QuestionSequenceCounter === 2 && !(window.RapidFireEngine && window.RapidFireEngine.isActive)) {
+					pressKey(39);
+				}
+			});
+			$('.winStrapDiv').on('click', function() {
+				if (window.GameVariables && (window.GameVariables.QuestionSequenceCounter === 8 || window.GameVariables.QuestionSequenceCounter === 9) && !(window.TournamentEngine && window.TournamentEngine.isActive) && !(window.RapidFireEngine && window.RapidFireEngine.isActive) && !(window.GauntletEngine && window.GauntletEngine.isActive)) {
+					pressKey(39);
+				}
+			});
+			document.addEventListener('keydown', function(e) {
+				if (e.key === 'Escape' && !isPanelMinimized) {
+					e._hostPanelClosedByEsc = true;
+					setHostDeckOpen(false);
+				}
+			});
 		</script>
 	</body>
 </html>

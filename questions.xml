@@ -1,135 +1,135 @@
 <questions>
 	<fastest difficulty="0">
-		<text>Put the following letters in order to spell a popular man's name.</text>
-		<a>N</a>
-		<b>O</b>
-		<c>R</c>
-		<d>M</d>
+		<text>Starting with the earliest, arrange these iconic Christmas works in chronological order by year of release.</text>
+		<a>"White Christmas" recorded by Bing Crosby</a>
+		<b>"Home Alone" film release</b>
+		<c>"A Christmas Carol" by Charles Dickens</c>
+		<d>"Rudolph the Red-Nosed Reindeer" TV special</d>
 		<correctOrder>
-			<one>a</one>
-			<two>b</two>
-			<three>c</three>
-			<four>d</four>
+			<one>c</one>
+			<two>a</two>
+			<three>d</three>
+			<four>b</four>
 		</correctOrder>
 	</fastest>
 	<question>
-		<category>Quotes</category>
-		<text>Contestants on the "Price Is Right" game show are commonly told to do what just after their name is called from the audience to play?</text>
-		<a correct="yes">Come on down!</a>
-		<b correct="no">Go on up!</b>
-		<c correct="no">Stand up!</c>
-		<d correct="no">Go sit down!</d>
+		<category>Holiday Classics</category>
+		<text>Which reindeer famously leads Santa Claus's sleigh with a glowing red nose?</text>
+		<a correct="no">Blitzen</a>
+		<b correct="yes">Rudolph</b>
+		<c correct="no">Dasher</c>
+		<d correct="no">Comet</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text>What animated television character can be most credited with the phrase "I'm ready, I'm ready, I'm ready...?"</text>
-		<a correct="no">Stewie Griffin</a>
-		<b correct="no">Maggie Simpson</b>
-		<c correct="no">Charlie Brown</c>
-		<d correct="yes">Spongebob Squarepants</d>
+		<category>Geometry</category>
+		<text>How many flat faces does a standard six-sided cube have?</text>
+		<a correct="no">Four</a>
+		<b correct="no">Five</b>
+		<c correct="yes">Six</c>
+		<d correct="no">Eight</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text>"Bazinga!" is often used as the catch-all response to which of these television character's joke zingers?</text>
-		<a correct="no">Leonard Hofstadter</a>
-		<b correct="yes">Sheldon Cooper</b>
-		<c correct="no">Howard Wolowitz</c>
-		<d correct="no">Amy Farrah Fowler</d>
+		<category>Winter Traditions</category>
+		<text>Hanging a sprig of which white-berried evergreen plant above a doorway invites a traditional holiday kiss?</text>
+		<a correct="yes">Mistletoe</a>
+		<b correct="no">Rosemary</b>
+		<c correct="no">Lavender</c>
+		<d correct="no">Basil</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text>The phrase "and many more" can be closely associated with what commonly sung tune?</text>
-		<a correct="no">Jolly Good Fellow</a>
-		<b correct="yes">Happy Birthday</b>
-		<c correct="no">Ring Around The Rosie</c>
-		<d correct="no">Mary Had A Little Lamb</d>
+		<category>Chemistry</category>
+		<text>What is the chemical symbol for Iron on the periodic table?</text>
+		<a correct="no">Ir</a>
+		<b correct="no">In</b>
+		<c correct="no">Io</c>
+		<d correct="yes">Fe</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text>In the movie "The Wizard of OZ" what must Dorothy say repeatedly while tapping her heels together to return home from the land of Oz?</text>
-		<a correct="yes">There's no place like home</a>
-		<b correct="no">Somewhere over the rainbow</b>
-		<c correct="no">The wicked witch is dead</c>
-		<d correct="no">I'll get you my pretty</d>
+		<category>Holiday Literature</category>
+		<text>In Charles Dickens' "A Christmas Carol", what is the surname of the miser visited by three spirits on Christmas Eve?</text>
+		<a correct="no">Marley</a>
+		<b correct="yes">Scrooge</b>
+		<c correct="no">Cratchit</c>
+		<d correct="no">Fezziwig</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text>What element is used to complete the following saying, "All that glitters is not" what?</text>
-		<a correct="no">Silver</a>
-		<b correct="no">Bronze</b>
-		<c correct="yes">Gold</c>
-		<d correct="no">Platinum</d>
+		<category>World Geography</category>
+		<text>Which North Atlantic island nation is home to the world's northernmost national capital, Reykjavik?</text>
+		<a correct="no">Greenland</a>
+		<b correct="no">Norway</b>
+		<c correct="yes">Iceland</c>
+		<d correct="no">Finland</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text>"To be, or not to be" is an oft-quoted line that can be associated with what playwright?</text>
-		<a correct="no">Christopher Marlowe</a>
-		<b correct="yes">William Shakespeare</b>
-		<c correct="no">Andrew Lloyd Webber</c>
-		<d correct="no">Tennessee Williams</d>
+		<category>Classical Music</category>
+		<text>Which Russian composer wrote the festive holiday ballet "The Nutcracker"?</text>
+		<a correct="no">Sergei Rachmaninoff</a>
+		<b correct="no">Igor Stravinsky</b>
+		<c correct="no">Nikolai Rimsky-Korsakov</c>
+		<d correct="yes">Pyotr Ilyich Tchaikovsky</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text>"Remember, remember the fifth of November, the Gunpowder treason and plot" is a line from which of the following movies?</text>
-		<a correct="no">Watchmen</a>
-		<b correct="yes">V for Vendetta</b>
-		<c correct="no">The Matrix</c>
-		<d correct="no">The Dark Knight Rises</d>
+		<category>Astronomy</category>
+		<text>Which bright star in the constellation Ursa Minor aligns closely with Earth's north celestial pole?</text>
+		<a correct="no">Sirius</a>
+		<b correct="yes">Polaris</b>
+		<c correct="no">Betelgeuse</c>
+		<d correct="no">Vega</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text>"The tree of liberty must be refreshed from time to time with the blood of patriots and tyrants" is a quote from which former United States president?</text>
-		<a correct="yes">Thomas Jefferson</a>
-		<b correct="no">George Washington</b>
-		<c correct="no">Richard Nixon</c>
-		<d correct="no">Andrew Jackson</d>
+		<category>Cultural History</category>
+		<text>In which European country did the modern tradition of bringing a decorated evergreen Christmas tree indoors originate?</text>
+		<a correct="no">Switzerland</a>
+		<b correct="no">Austria</b>
+		<c correct="yes">Germany</c>
+		<d correct="no">Sweden</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text>"Make everything as simple as possible, but not simpler" is a quote by which of the following scientists?</text>
-		<a correct="no">Galileo Galilei</a>
-		<b correct="no">Bill Nye</b>
-		<c correct="yes">Albert Einstein</c>
-		<d correct="no">Isaac Newton</d>
+		<category>Physics</category>
+		<text>On which temperature scale does pure water freeze at 32 degrees and boil at 212 degrees at standard pressure?</text>
+		<a correct="no">Celsius</a>
+		<b correct="no">Kelvin</b>
+		<c correct="no">Rankine</c>
+		<d correct="yes">Fahrenheit</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text>"A Date Which Will Live in Infamy" is a quote by which United States president in response to the attacks by Japanese forces on December 7th, 1941?</text>
-		<a correct="no">Jimmy Carter</a>
-		<b correct="no">John F. Kennedy</b>
-		<c correct="yes">Franklin D. Roosevelt</c>
-		<d correct="no">Theodore Roosevelt</d>
+		<category>World History</category>
+		<text>In which year of World War I did opposing soldiers lay down weapons along parts of the Western Front for the Christmas Truce?</text>
+		<a correct="yes">1914</a>
+		<b correct="no">1915</b>
+		<c correct="no">1916</c>
+		<d correct="no">1917</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text>The quote "do not go where the path may lead, go instead where there is no path and leave a trail" can be attributed to what author?</text>
-		<a correct="no">Robert Frost</a>
-		<b correct="yes">Ralph Waldo Emerson</b>
-		<c correct="no">R.L. Stine</c>
-		<d correct="no">James Patterson</d>
+		<category>Botany</category>
+		<text>Native to Mexico, which vibrant red-bracted plant became an iconic Christmas houseplant worldwide?</text>
+		<a correct="no">Amaryllis</a>
+		<b correct="yes">Poinsettia</b>
+		<c correct="no">Hydrangea</c>
+		<d correct="no">Camellia</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text>"Is man merely a mistake of God's? Or God merely a mistake of man?" is a quote that comes from what known atheist?</text>
-		<a correct="no">Richard Dawkins</a>
-		<b correct="no">Voltaire</b>
-		<c correct="no">Martin Buber</c>
-		<d correct="yes">Friedrich Nietzsche</d>
+		<category>Oceanography</category>
+		<text>Which warm ocean current keeps winter harbors along Norway's coast largely ice-free despite high northern latitudes?</text>
+		<a correct="no">Labrador Current</a>
+		<b correct="no">Humboldt Current</b>
+		<c correct="yes">North Atlantic Drift</c>
+		<d correct="no">Oyashio Current</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text>Referring to Helen of Troy, the oft-quoted line "Was this the face that launched a thousand ships" was written by whom?</text>
-		<a correct="no">Alexander Pope</a>
-		<b correct="no">Dante Alighieri</b>
-		<c correct="yes">Christopher Marlowe</c>
-		<d correct="no">John Milton</d>
+		<category>American Literature</category>
+		<text>In O. Henry's Christmas classic "The Gift of the Magi", what does Della sell to buy a platinum fob chain for Jim's watch?</text>
+		<a correct="no">Her silver locket</a>
+		<b correct="no">Her family heirloom ring</b>
+		<c correct="no">Her winter coat</c>
+		<d correct="yes">Her long hair</d>
 	</question>
 	<question>
-		<category>Quotes</category>
-		<text>While mostly abbreviated to the phrase "hell hath no fury like a woman scorned", the complete quote from "The Mourning Bride" is attributed to which playwright?</text>
-		<a correct="no">Oscar Wilde</a>
-		<b correct="no">Anton Chekhov</b>
-		<c correct="no">William Shakespeare</c>
-		<d correct="yes">William Congreve</d>
+		<category>1 MILLION Grand Finale</category>
+		<text>In 1843, Sir Henry Cole commissioned artist John Callcott Horsley in London to produce the world's first commercial what?</text>
+		<a correct="no">Snow globe</a>
+		<b correct="yes">Christmas card</b>
+		<c correct="no">Electric tree light strand</c>
+		<d correct="no">Glass tree ornament</d>
 	</question>
 </questions>

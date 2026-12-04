@@ -92,6 +92,14 @@
 	gameVariables.FirstTierBackgroundSoundPlaying = false;
 	gameVariables.TimerPaused = true;
 	gameVariables.TimerReady = false;
+	gameVariables.SuperQuestionCompleted = false;
+	gameVariables.IsSuperQuestionOpen = false;
+	gameVariables.IsSuperpowerUnlocked = false;
+	gameVariables.IsSuperpowerActiveOnQuestion = false;
+	gameVariables.IsSuperpowerConsumed = false;
+	gameVariables.IsSuperpowerExpired = false;
+	gameVariables.IsChristmasSpecialMode = true;
+	gameVariables.ChristmasMusicPhase = 'suspense';
 
 	/* Number Variables */
 	gameVariables.AnswerAPercent = 0;
@@ -115,6 +123,11 @@
 	gameVariables.ScaleTreeCounter = 0;
 	gameVariables.LifeLineAnimationCounter = 0;
 	gameVariables.STQUnlockedLevel = 11;
+	gameVariables.SuperpowerPendingBonus = 0;
+	gameVariables.SuperpowerEarnedBonus = 0;
+	gameVariables.SuperpowerEarnedOnLevel = 0;
+	gameVariables.SuperpowerSavedTimerSeconds = 0;
+	gameVariables.SuperpowerSavedTimerWasActive = false;
 		
 	/* String and Char Variables */
 	gameVariables.CurrentCorrectAnswer = "";

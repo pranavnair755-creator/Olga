@@ -1,3 +1,87 @@
+window.resolveQuestionCategoryTag = function(rawCategory, questionText){
+	var cat = String(rawCategory || '').replace(/<[^>]*>/g, '').trim();
+	cat = cat.replace(/^Entertainment:\s*|^Science:\s*/i, '').trim();
+
+	var genericMap = {
+		'': true,
+		'quotes': true,
+		'general': true,
+		'general knowledge': true,
+		'trivia': true,
+		'misc': true,
+		'miscellaneous': true,
+		'uncategorized': true
+	};
+
+	var text = String(questionText || '').replace(/<[^>]*>/g, ' ').toLowerCase();
+
+	// Normalize common noisy categories into crisp broadcast tags
+	if (/^science\s*&\s*nature$/i.test(cat) || /^general science$/i.test(cat)) {
+		cat = 'Science';
+	} else if (/^computers$/i.test(cat)) {
+		cat = 'Technology';
+	} else if (/^film$/i.test(cat) || /^television$/i.test(cat) || /^video games$/i.test(cat) || /^comics$/i.test(cat) || /^celebrities$/i.test(cat) || /^cartoon/i.test(cat)) {
+		cat = 'Pop Culture';
+	} else if (/^books$/i.test(cat)) {
+		cat = 'Literature';
+	}
+
+	if (!genericMap[cat.toLowerCase()]) {
+		return cat;
+	}
+
+	// Dynamic keyword-based category inference when category is missing or generic
+	var rules = [
+		{ tag: 'Science', re: /\b(atom|atomic|element|chemical|chemistry|periodic table|molecule|physics|biology|gravity|dna|cell|photosynthesis|oxygen|nitrogen|carbon dioxide|hydrogen|neutron|proton|electron|scientist|newton|einstein|enzyme|boiling point|magnet|radiation|all that glitters|gold|silver)\b/i },
+		{ tag: 'Astronomy', re: /\b(planet|solar system|galaxy|telescope|orbit|asteroid|comet|lunar|mars|jupiter|saturn|venus|mercury|neptune|uranus|constellation|nebula|eclipse|astronaut|nasa|spacecraft)\b/i },
+		{ tag: 'History', re: /\b(century|war|emperor|king|queen|president|revolution|treaty|ancient|empire|dynasty|battle|independence|colonial|medieval|pharaoh|monarch|historical|founded in|constitution|world war|civil war)\b/i },
+		{ tag: 'Geography', re: /\b(capital|continent|ocean|river|mountain|country|countries|island|desert|city|border|sea|lake|peninsula|hemisphere|equator|glacier|volcano|highest peak|longest river)\b/i },
+		{ tag: 'Pop Culture', re: /\b(movie|film|television|tv|show|animated|cartoon|sitcom|song|album|singer|band|actor|actress|superhero|comic|video game|oscar|academy award|grammy|celebrity|bazinga|spongebob|batman|wizard of oz|price is right|happy birthday|hollywood|broadway)\b/i },
+		{ tag: 'Literature', re: /\b(novel|book|author|poet|poem|shakespeare|play|playwright|literary|chapter|fiction|trilogy|saying|proverb|idiom|phrase|tune)\b/i },
+		{ tag: 'Sports', re: /\b(cricket|football|soccer|olympic|olympics|tennis|basketball|baseball|championship|world cup|stadium|athlete|goal|runs|medal|tournament|grand slam|marathon|fifa|nba|ipl)\b/i },
+		{ tag: 'Technology', re: /\b(computer|internet|software|hardware|programming|algorithm|cpu|kilobyte|megabyte|gigabyte|terabyte|digital|robot|invented|invention|patent|microchip|browser|smartphone)\b/i },
+		{ tag: 'Arts & Music', re: /\b(painting|painter|museum|symphony|opera|orchestra|composer|sculpture|classical dance|kathakali|artist|gallery|portrait|beethoven|mozart|picasso|da vinci)\b/i }
+	];
+
+	for (var i = 0; i < rules.length; i++) {
+		if (rules[i].re.test(text)) {
+			return rules[i].tag;
+		}
+	}
+
+	return cat && !genericMap[cat.toLowerCase()] ? cat : 'General Knowledge';
+};
+
+window.tagQuestionsWithCategories = function(questionList){
+	if (!Array.isArray(questionList)) return questionList;
+	for (var i = 0; i < questionList.length; i++) {
+		var item = questionList[i];
+		if (!item) continue;
+		var rawCat = item.Category !== undefined ? item.Category : item.category;
+		var qText = item.Question !== undefined ? item.Question : item.question;
+		var resolved = window.resolveQuestionCategoryTag(rawCat, qText);
+		if (item.Category !== undefined || item.Question !== undefined) {
+			item.Category = resolved;
+			item.CategoryTag = resolved;
+		} else {
+			item.category = resolved;
+			item.categoryTag = resolved;
+		}
+	}
+	return questionList;
+};
+
+window.updateQuestionStrapCategory = function(categoryText){
+	$('.questionStrapDiv').removeClass('has-category');
+	var $sideText = $('.currentCategoryStrapTextDiv');
+	if (!$sideText.length) return;
+
+	var clean = String(categoryText || '').replace(/<[^>]*>/g, '').trim();
+	var label = (clean || 'General Knowledge').toUpperCase();
+	var fontSize = label.length > 22 ? '13.5px' : (label.length > 17 ? '15.5px' : '18px');
+	$sideText.css('font-size', fontSize).text(label);
+};
+
 function setQuestion(isSettingSwitchQuestion){
 	var targetQuestion = null;
 	var idx = (window.GameVariables.QuestionLevel || 1) - 1;
@@ -13,9 +97,14 @@ function setQuestion(isSettingSwitchQuestion){
 	}
 	
 	if(!targetQuestion) return;
-	
+
+	var resolvedCategory = window.resolveQuestionCategoryTag(targetQuestion.Category, targetQuestion.Question);
+	targetQuestion.Category = resolvedCategory;
+	targetQuestion.CategoryTag = resolvedCategory;
+	window.GameVariables.CurrentQuestionCategory = resolvedCategory;
 	window.GameVariables.CurrentCorrectAnswer = targetQuestion.CorrectAnswer;
 	
+	window.updateQuestionStrapCategory(resolvedCategory);
 	$('.questionTd').html(targetQuestion.Question);
 	$('#answerA .answerP').html(targetQuestion.AnswerA);
 	$('#answerB .answerP').html(targetQuestion.AnswerB);

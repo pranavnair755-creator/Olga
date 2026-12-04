@@ -32,17 +32,13 @@
     if (!$frame.length) return;
 
     if (imageUrl) {
+      clearTimeout(window.__imgHideTimeout);
       $('#questionImageElement').attr('src', imageUrl);
-      $frame.stop(true, true).css({ opacity: 0, transform: 'scale(0.92)' }).show().animate({
-        opacity: 1
-      }, {
-        duration: 350,
-        step: function(now, fx) {
-          if (fx.prop === 'opacity') {
-            var scale = 0.92 + (0.08 * now);
-            $frame.css('transform', 'scale(' + scale + ')');
-          }
-        }
+      $frame.css({ opacity: 0, transform: 'scale(0.94)', display: 'block' });
+      requestAnimationFrame(function() {
+        requestAnimationFrame(function() {
+          $frame.css({ opacity: 1, transform: 'scale(1)' });
+        });
       });
     } else {
       window.hideQuestionImage();
@@ -52,18 +48,24 @@
   window.hideQuestionImage = function() {
     var $frame = $('#questionImageFrame');
     if ($frame.is(':visible')) {
-      $frame.stop(true, true).animate({
-        opacity: 0
-      }, {
-        duration: 250,
-        complete: function() {
-          $frame.hide();
-        }
-      });
+      clearTimeout(window.__imgHideTimeout);
+      $frame.css({ opacity: 0, transform: 'scale(0.95)' });
+      window.__imgHideTimeout = setTimeout(function() {
+        $frame.hide();
+      }, 280);
     }
   };
 
   window.generateAIPictureQuestion = function() {
+    if ((window.TournamentEngine && window.TournamentEngine.isActive) ||
+        (window.RapidFireEngine && window.RapidFireEngine.isActive) ||
+        (window.GauntletEngine && window.GauntletEngine.isActive) ||
+        (window.GameVariables && (window.GameVariables.IsPlayingFasestFinger || window.GameVariables.IsSuperQuestionOpen))) {
+      if (typeof showToastNotification === 'function') {
+        showToastNotification("🎨 AI Picture Questions are only available in Classic Solo Hot Seat mode.");
+      }
+      return;
+    }
     if (typeof showToastNotification === 'function') {
       showToastNotification("🎨 Generating AI Picture Question via Gemini Nano Banana...");
     }
@@ -239,17 +241,17 @@
    * 2b. QUESTION SUSPENSE BEDS & LIVE CUES SOUNDBOARD (Q1 – Q10 / FINALE)
    * ========================================================================= */
   var questionBeds = [
-    { level: 1, file: 'q1_to_q5_bed.mp3', prize: '₹1K – ₹10K', tier: 'Q1–Q5 Continuous Flow (60s)', desc: 'Uninterrupted Tier 1 flow bed across Q1 to Q5 — no lights down breaks.' },
-    { level: 6, file: '/public/assets/aistudio/q6_bed_f9e5384c.mp3', prize: '₹20,000', tier: 'Q6 • Tier 2 Entry (90s)', desc: 'Authentic Q6 suspense bed as Tier 2 begins.' },
-    { level: 7, file: '/public/assets/aistudio/q7_bed_009125c9.mp3', prize: '₹40,000', tier: 'Q7 • Tier 2 (90s)', desc: 'Authentic Q7 suspense bed with deepening tension.' },
-    { level: 8, file: '/public/assets/aistudio/q8_bed_1535e743.mp3', prize: '₹80,000', tier: 'Q8 • Tier 2 (90s)', desc: 'Authentic Q8 rising suspense bed.' },
-    { level: 9, file: '/public/assets/aistudio/q9_bed_37107a78.mp3', prize: '₹1,60,000', tier: 'Q9 • Pre-Milestone (90s)', desc: 'One step from the ₹3,20,000 safe haven.' },
-    { level: 10, file: '/public/assets/aistudio/q10_bed_c1cab28e.mp3', prize: '₹3,20,000', tier: 'Q10 • Safety Net 2 (90s)', desc: 'Authentic Q10 milestone suspense bed.' },
-    { level: 11, file: '/public/assets/aistudio/q11_bed_543a1f07.mp3', prize: '₹6,40,000', tier: 'Q11 • Tier 3 High Stakes', desc: 'Authentic Q11 high-stakes suspense bed.' },
-    { level: 12, file: '/public/assets/aistudio/q12_bed_72a87fa8.mp3', prize: '₹12,50,000', tier: 'Q12 • Tier 3', desc: 'Authentic Q12 intense suspense bed.' },
-    { level: 13, file: '/public/assets/aistudio/q13_bed_16cf28f1.mp3', prize: '₹25,00,000', tier: 'Q13 • Quarter-Crore', desc: 'Authentic Q13 quarter-crore tension bed.' },
-    { level: 14, file: '/public/assets/aistudio/q14_bed_7dac6280.mp3', prize: '₹50,00,000', tier: 'Q14 • Penultimate Climax', desc: 'Authentic Q14 ₹50 Lakh climax bed.' },
-    { level: 15, file: '/public/assets/aistudio/q15_bed_73e371bb.mp3', prize: '₹1 CRORE', tier: 'Q15 • ₹1 Crore Grand Finale', desc: 'Authentic Q15 ultimate ₹1 Crore suspense bed.' }
+    { level: 1, file: 'q1_to_q5_bed.mp3', prize: '$100 – $1,000', tier: 'Q1–Q5 Continuous Flow (60s)', desc: 'Uninterrupted Tier 1 flow bed across Q1 to Q5 — no lights down breaks.' },
+    { level: 6, file: '/public/assets/aistudio/q6_bed_f9e5384c.mp3', prize: '$2,000', tier: 'Q6 • Tier 2 Entry (90s)', desc: 'Authentic Q6 suspense bed as Tier 2 begins.' },
+    { level: 7, file: '/public/assets/aistudio/q7_bed_009125c9.mp3', prize: '$4,000', tier: 'Q7 • Tier 2 (90s)', desc: 'Authentic Q7 suspense bed with deepening tension.' },
+    { level: 8, file: '/public/assets/aistudio/q8_bed_1535e743.mp3', prize: '$8,000', tier: 'Q8 • Tier 2 (90s)', desc: 'Authentic Q8 rising suspense bed.' },
+    { level: 9, file: '/public/assets/aistudio/q9_bed_37107a78.mp3', prize: '$16,000', tier: 'Q9 • Pre-Milestone (90s)', desc: 'One step from the $32,000 safe haven.' },
+    { level: 10, file: '/public/assets/aistudio/q10_bed_c1cab28e.mp3', prize: '$32,000', tier: 'Q10 • Safety Net 2 (90s)', desc: 'Authentic Q10 milestone suspense bed.' },
+    { level: 11, file: '/public/assets/aistudio/q11_bed_543a1f07.mp3', prize: '$64,000', tier: 'Q11 • Tier 3 High Stakes', desc: 'Authentic Q11 high-stakes suspense bed.' },
+    { level: 12, file: '/public/assets/aistudio/q12_bed_72a87fa8.mp3', prize: '$125,000', tier: 'Q12 • Tier 3', desc: 'Authentic Q12 intense suspense bed.' },
+    { level: 13, file: '/public/assets/aistudio/q13_bed_16cf28f1.mp3', prize: '$250,000', tier: 'Q13 • Quarter-Million', desc: 'Authentic Q13 quarter-million tension bed.' },
+    { level: 14, file: '/public/assets/aistudio/q14_bed_7dac6280.mp3', prize: '$500,000', tier: 'Q14 • Penultimate Climax', desc: 'Authentic Q14 $500,000 climax bed.' },
+    { level: 15, file: '/public/assets/aistudio/q15_bed_73e371bb.mp3', prize: '$1 MILLION', tier: 'Q15 • $1 Million Grand Finale', desc: 'Authentic Q15 ultimate $1 Million suspense bed.' }
   ];
 
   window.playQuestionBed = function(level) {
@@ -268,9 +270,10 @@
     if (typeof startLongPassiveSound === 'function') {
       startLongPassiveSound(bed.file, true);
     } else {
-      window.MillionaireFeatures.currentRemixAudio = new Audio("Sounds/" + bed.file);
+      var bedSrc = (typeof resolveAudioSrc === 'function') ? resolveAudioSrc(bed.file) : ("Sounds/" + bed.file);
+      window.MillionaireFeatures.currentRemixAudio = new Audio(bedSrc);
       window.MillionaireFeatures.currentRemixAudio.loop = true;
-      window.MillionaireFeatures.currentRemixAudio.volume = window.MillionaireFeatures.masterVolume || 0.85;
+      window.MillionaireFeatures.currentRemixAudio.volume = window.isGameMuted ? 0 : (window.MillionaireFeatures.masterVolume || 0.85);
       window.MillionaireFeatures.currentRemixAudio.play();
     }
 
@@ -297,9 +300,10 @@
     if (typeof startGeneralSound === 'function') {
       startGeneralSound(filename, !!loop);
     } else {
-      var audio = new Audio("Sounds/" + filename);
+      var cueSrc = (typeof resolveAudioSrc === 'function') ? resolveAudioSrc(filename) : ("Sounds/" + filename);
+      var audio = new Audio(cueSrc);
       audio.loop = !!loop;
-      audio.volume = window.MillionaireFeatures.masterVolume || 0.85;
+      audio.volume = window.isGameMuted ? 0 : (window.MillionaireFeatures.masterVolume || 0.85);
       audio.play();
     }
     $('#nowPlayingTitle').text(label || filename);
@@ -328,7 +332,17 @@
       }
     }
 
-    // 2. Check engine LongPassiveSound (Question beds)
+    // 2. Check festive holiday loop if active in Christmas Special mode
+    if (typeof window.isFestiveHolidayMusicPlaying === 'function' && window.isFestiveHolidayMusicPlaying()) {
+      if (typeof window.stopChristmasAlternatingMusic === 'function') {
+        window.stopChristmasAlternatingMusic(200);
+      }
+      $btn.html('<span>▶️ Play</span>');
+      $('#waveformVisualizer').removeClass('active');
+      return;
+    }
+
+    // 3. Check engine LongPassiveSound (Question beds)
     if (window.GameVariables && window.GameVariables.LongPassiveSound) {
       if (!window.GameVariables.LongPassiveSound.paused) {
         window.GameVariables.LongPassiveSound.pause();
@@ -342,7 +356,7 @@
       return;
     }
 
-    // 3. Check engine GeneralSound
+    // 4. Check engine GeneralSound
     if (window.GameVariables && window.GameVariables.GeneralSound) {
       if (window.GameVariables.GeneralSound.paused) {
         window.GameVariables.GeneralSound.play();
@@ -358,16 +372,23 @@
 
   window.setRemixMasterVolume = function(val) {
     var volume = Math.max(0, Math.min(1, parseFloat(val)));
+    if (isNaN(volume)) volume = 0.85;
     window.MillionaireFeatures.masterVolume = volume;
+    var effectiveVolume = window.isGameMuted ? 0 : volume;
     if (window.MillionaireFeatures.currentRemixAudio) {
-      window.MillionaireFeatures.currentRemixAudio.volume = volume;
+      window.MillionaireFeatures.currentRemixAudio.volume = effectiveVolume;
+    }
+    if (typeof window.syncChristmasHolidayMusicVolume === 'function') {
+      window.syncChristmasHolidayMusicVolume();
     }
     if (window.GameVariables) {
-      if (window.GameVariables.GeneralSound) window.GameVariables.GeneralSound.volume = volume;
-      if (window.GameVariables.LongPassiveSound) window.GameVariables.LongPassiveSound.volume = volume;
-      if (window.GameVariables.ShortPassiveSound) window.GameVariables.ShortPassiveSound.volume = volume;
-      if (window.GameVariables.LongActiveSound) window.GameVariables.LongActiveSound.volume = volume;
-      if (window.GameVariables.ShortActiveSound) window.GameVariables.ShortActiveSound.volume = volume;
+      if (window.GameVariables.GeneralSound) window.GameVariables.GeneralSound.volume = effectiveVolume;
+      if (window.GameVariables.LongPassiveSound) window.GameVariables.LongPassiveSound.volume = effectiveVolume;
+      if (window.GameVariables.ShortPassiveSound) window.GameVariables.ShortPassiveSound.volume = effectiveVolume;
+      if (window.GameVariables.LongActiveSound) window.GameVariables.LongActiveSound.volume = effectiveVolume;
+      if (window.GameVariables.ShortActiveSound) window.GameVariables.ShortActiveSound.volume = effectiveVolume;
+      if (window.GameVariables.LifelineActiveSound) window.GameVariables.LifelineActiveSound.volume = effectiveVolume;
+      if (window.GameVariables.LifelinePassiveSound) window.GameVariables.LifelinePassiveSound.volume = effectiveVolume;
     }
     $('#volumeDisplayVal').text(Math.round(volume * 100) + '%');
   };
@@ -597,12 +618,30 @@
 
   window.saveGameplaySession = async function(isFinished, isWalkAway) {
     if (!window.MillionaireFeatures.firebase.isReady || !window.MillionaireFeatures.firebase.user) return;
+    if ((window.TournamentEngine && window.TournamentEngine.isActive) ||
+        (window.RapidFireEngine && window.RapidFireEngine.isActive) ||
+        (window.GauntletEngine && window.GauntletEngine.isActive)) {
+      return;
+    }
     var user = window.MillionaireFeatures.firebase.user;
     var db = window.MillionaireFeatures.firebase.db;
-    var level = (window.GameVariables && window.GameVariables.QuestionLevel) || 1;
-    var prize = (window.GameVariables && window.GameVariables.PrizeAmounts) ? window.GameVariables.PrizeAmounts[Math.max(0, level - 2)] : 0;
-    if (level === 15 && isFinished && !isWalkAway) {
-      prize = 10000000;
+    var gv = window.GameVariables || {};
+    var level = gv.QuestionLevel || 1;
+    var amounts = Array.isArray(gv.PrizeAmounts) ? gv.PrizeAmounts : [];
+    var maxQ = gv.TopPrizeQuestionNumber || amounts.length || 15;
+    var earnedBonus = (!gv.IsTenQuestionFormat && gv.SuperpowerEarnedBonus) ? gv.SuperpowerEarnedBonus : 0;
+
+    var prize = 0;
+    if (level === maxQ && isFinished && !isWalkAway) {
+      prize = (amounts[maxQ - 1] || 1000000) + earnedBonus;
+    } else if (isFinished && !isWalkAway) {
+      var q5Safe = amounts[4] || 1000;
+      var q10Safe = amounts[9] || 32000;
+      prize = (level <= 5) ? 0 : ((level <= 10) ? q5Safe : q10Safe);
+    } else if (isWalkAway) {
+      prize = (level > 1 && amounts.length) ? ((amounts[level - 2] || 0) + earnedBonus) : 0;
+    } else {
+      prize = (level >= 1 && amounts.length) ? ((amounts[level - 1] || 0) + (gv.SuperpowerEarnedOnLevel === level ? earnedBonus : 0)) : 0;
     }
 
     try {
@@ -617,7 +656,7 @@
         currentPrize: prize || 0,
         isGameOver: !!isFinished,
         isWalkAway: !!isWalkAway,
-        score: level - 1,
+        score: isFinished ? (isWalkAway ? Math.max(0, level - 1) : (level === maxQ ? maxQ : Math.max(0, level - 1))) : level,
         updatedAt: new Date().toISOString()
       };
 
@@ -688,15 +727,16 @@
     });
 
     games.slice(0, 10).forEach(function(g, idx) {
-      var prizeStr = g.currentPrize >= 10000000 ? 'Rs. 1 CRORE' : 'Rs. ' + (g.currentPrize || 0).toLocaleString('en-IN');
-      var statusStr = g.currentPrize >= 10000000 ? '🏆 MILLIONAIRE' : (g.isWalkAway ? '🚶 Walked Away' : (g.isGameOver ? '❌ Game Over' : '⏳ In Progress'));
+      var prizeStr = g.currentPrize >= 1000000 ? '$1 MILLION' : '$' + (Number(g.currentPrize) || 0).toLocaleString('en-US');
+      var statusStr = g.currentPrize >= 1000000 ? '🏆 MILLIONAIRE' : (g.isWalkAway ? '🚶 Walked Away' : (g.isGameOver ? '❌ Game Over' : '⏳ In Progress'));
       var dateStr = g.updatedAt ? new Date(g.updatedAt).toLocaleDateString() : 'Today';
+      var qNum = Number(g.currentQuestionIndex) || 1;
 
       $tbody.append(
         '<tr>' +
           '<td style="padding:8px 12px;color:#f8fafc;font-weight:600;">' + (idx + 1) + '</td>' +
           '<td style="padding:8px 12px;color:#fbbf24;font-weight:700;">' + prizeStr + '</td>' +
-          '<td style="padding:8px 12px;color:#cbd5e1;">Q' + g.currentQuestionIndex + ' (' + statusStr + ')</td>' +
+          '<td style="padding:8px 12px;color:#cbd5e1;">Q' + qNum + ' (' + statusStr + ')</td>' +
           '<td style="padding:8px 12px;color:#94a3b8;font-size:11px;">' + dateStr + '</td>' +
         '</tr>'
       );
@@ -726,14 +766,25 @@
     }
   };
 
+  function escHtmlSafe(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function updateUserUI(user) {
     if (user && !user.isAnonymous) {
-      $('#userAuthBtn').html('<img src="' + (user.photoURL || 'follower.png') + '" class="user-avatar-mini" /> ' + (user.displayName || 'Player')).attr('title', 'Click to view Cloud History & Sign Out');
+      var safePhoto = escHtmlSafe(user.photoURL || 'follower.png');
+      var safeName = escHtmlSafe(user.displayName || 'Player');
+      $('#userAuthBtn').html('<img src="' + safePhoto + '" class="user-avatar-mini" /> ' + safeName).attr('title', 'Click to view Cloud History & Sign Out');
       $('#userStatusText').text('Cloud Saved ☁️');
       $('#userStatusBadge').addClass('synced');
     } else {
-      $('#userAuthBtn').html('🔑 Sign in with Google').attr('title', 'Connect Google account to sync gameplay history');
-      $('#userStatusText').text('Guest Mode (Local)');
+      $('#userAuthBtn').html('🔑 Sign In').attr('title', 'Sign in with Google to sync gameplay history');
+      $('#userStatusText').text('Guest Mode');
       $('#userStatusBadge').removeClass('synced');
     }
   }

@@ -49,12 +49,10 @@ function showFastestFingerContestants(){
 	}
 	
 	$('.fastestFingerContestantsDiv').css('opacity', 1);
-	$('#stageBackgroundImg').css('opacity', 1);
 }
 
 function hideFastestFingerContestants(){
 	$('.fastestFingerContestantsDiv').css('opacity', 0);
-	$('#stageBackgroundImg').css('opacity', 0);
 }
 
 function revealFastestFingerWinnersAndTimes(){
@@ -88,7 +86,6 @@ function flashFastestTimeStep2(){
 
 function showTheFastestFingerWinner(){
 	$('.fastestFingerContestantsDiv').css('opacity', 0);
-	$('#stageBackgroundImg').css('opacity', 0);
 	$('#fastestContestant').css('opacity', 1);
 	clearTimeout(window.GameVariables.ShowWinnerTimeout);
 	$('#fastestContestant .fastestContestantNameP').html(window.GameVariables.FastestFingerContestants[window.GameVariables.FastestFingerConstestantWinner - 1].FirstName + ' ' + window.GameVariables.FastestFingerContestants[window.GameVariables.FastestFingerConstestantWinner - 1].LastName);
@@ -102,66 +99,180 @@ function hideTheFastestFingerWinner(){
 	$('#fastestContestant').css('opacity', 0);
 }
 
+var lastFastestFingerIdx = -1;
+
 var fastestFingerQuestionsList = [
 	{
-		question: "Starting with the earliest, arrange these historic Indian milestones in chronological order:",
-		a: "Battle of Plassey",
-		b: "First War of Independence",
-		c: "Quit India Movement",
-		d: "India's Independence",
+		question: "Starting with the earliest theatrical release, arrange these beloved holiday films chronologically:",
+		a: "Home Alone",
+		b: "It's a Wonderful Life",
+		c: "Elf",
+		d: "The Nightmare Before Christmas",
 		order: [
-			{ letter: "A:", text: "Battle of Plassey (1757)" },
-			{ letter: "B:", text: "First War of Independence (1857)" },
-			{ letter: "C:", text: "Quit India Movement (1942)" },
-			{ letter: "D:", text: "India's Independence (1947)" }
+			{ letter: "B:", text: "It's a Wonderful Life (1946)" },
+			{ letter: "A:", text: "Home Alone (1990)" },
+			{ letter: "D:", text: "The Nightmare Before Christmas (1993)" },
+			{ letter: "C:", text: "Elf (2003)" }
 		]
 	},
 	{
-		question: "Arrange these Indian monuments from North to South by geographic location:",
-		a: "India Gate",
-		b: "Taj Mahal",
-		c: "Charminar",
-		d: "Meenakshi Temple",
-		order: [
-			{ letter: "A:", text: "India Gate (New Delhi)" },
-			{ letter: "B:", text: "Taj Mahal (Agra)" },
-			{ letter: "C:", text: "Charminar (Hyderabad)" },
-			{ letter: "D:", text: "Meenakshi Temple (Madurai)" }
-		]
-	},
-	{
-		question: "Starting with the closest to the Sun, arrange these planets in order of orbital distance:",
+		question: "Starting with the smallest, arrange these planets in our solar system by equatorial diameter:",
 		a: "Earth",
-		b: "Venus",
+		b: "Neptune",
 		c: "Mercury",
 		d: "Mars",
 		order: [
-			{ letter: "C:", text: "Mercury" },
-			{ letter: "B:", text: "Venus" },
-			{ letter: "A:", text: "Earth" },
-			{ letter: "D:", text: "Mars" }
+			{ letter: "C:", text: "Mercury (~4,879 km)" },
+			{ letter: "D:", text: "Mars (~6,779 km)" },
+			{ letter: "A:", text: "Earth (~12,742 km)" },
+			{ letter: "B:", text: "Neptune (~49,244 km)" }
 		]
 	},
 	{
-		question: "Starting from the smallest, arrange these units of computer digital storage in ascending order:",
-		a: "Gigabyte",
-		b: "Kilobyte",
-		c: "Terabyte",
-		d: "Megabyte",
+		question: "Starting on December 24, arrange these festive year-end dates in strict calendar order:",
+		a: "New Year's Day",
+		b: "Christmas Eve",
+		c: "New Year's Eve",
+		d: "Christmas Day",
 		order: [
-			{ letter: "B:", text: "Kilobyte" },
-			{ letter: "D:", text: "Megabyte" },
-			{ letter: "A:", text: "Gigabyte" },
-			{ letter: "C:", text: "Terabyte" }
+			{ letter: "B:", text: "Christmas Eve (Dec 24)" },
+			{ letter: "D:", text: "Christmas Day (Dec 25)" },
+			{ letter: "C:", text: "New Year's Eve (Dec 31)" },
+			{ letter: "A:", text: "New Year's Day (Jan 1)" }
+		]
+	},
+	{
+		question: "Starting with the earliest birth year, arrange these pioneering physicists chronologically:",
+		a: "Michael Faraday",
+		b: "Galileo Galilei",
+		c: "Albert Einstein",
+		d: "Isaac Newton",
+		order: [
+			{ letter: "B:", text: "Galileo Galilei (1564)" },
+			{ letter: "D:", text: "Isaac Newton (1643)" },
+			{ letter: "A:", text: "Michael Faraday (1791)" },
+			{ letter: "C:", text: "Albert Einstein (1879)" }
+		]
+	},
+	{
+		question: "Starting with the shortest, arrange these world rivers by approximate total length:",
+		a: "Amazon River",
+		b: "River Thames",
+		c: "Nile River",
+		d: "Danube River",
+		order: [
+			{ letter: "B:", text: "River Thames (~346 km)" },
+			{ letter: "D:", text: "Danube River (~2,850 km)" },
+			{ letter: "A:", text: "Amazon River (~6,400 km)" },
+			{ letter: "C:", text: "Nile River (~6,650 km)" }
+		]
+	},
+	{
+		question: "Starting from the softest volume, arrange these Italian musical dynamics from quietest to loudest:",
+		a: "Forte (f)",
+		b: "Pianissimo (pp)",
+		c: "Fortissimo (ff)",
+		d: "Piano (p)",
+		order: [
+			{ letter: "B:", text: "Pianissimo (pp)" },
+			{ letter: "D:", text: "Piano (p)" },
+			{ letter: "A:", text: "Forte (f)" },
+			{ letter: "C:", text: "Fortissimo (ff)" }
+		]
+	},
+	{
+		question: "Starting closest to Earth's surface, arrange these layers of Earth's atmosphere upward:",
+		a: "Mesosphere",
+		b: "Troposphere",
+		c: "Thermosphere",
+		d: "Stratosphere",
+		order: [
+			{ letter: "B:", text: "Troposphere" },
+			{ letter: "D:", text: "Stratosphere" },
+			{ letter: "A:", text: "Mesosphere" },
+			{ letter: "C:", text: "Thermosphere" }
+		]
+	},
+	{
+		question: "Starting with the smallest, arrange these continents by total land area:",
+		a: "Europe",
+		b: "Asia",
+		c: "Australia",
+		d: "North America",
+		order: [
+			{ letter: "C:", text: "Australia" },
+			{ letter: "A:", text: "Europe" },
+			{ letter: "D:", text: "North America" },
+			{ letter: "B:", text: "Asia" }
+		]
+	},
+	{
+		question: "Starting with the earliest, arrange these Winter Olympic host cities chronologically:",
+		a: "Nagano",
+		b: "Innsbruck",
+		c: "PyeongChang",
+		d: "Sarajevo",
+		order: [
+			{ letter: "B:", text: "Innsbruck (1964)" },
+			{ letter: "D:", text: "Sarajevo (1984)" },
+			{ letter: "A:", text: "Nagano (1998)" },
+			{ letter: "C:", text: "PyeongChang (2018)" }
+		]
+	},
+	{
+		question: "Arrange these Indian-origin Nobel Prize laureates chronologically by the year they won:",
+		a: "Amartya Sen",
+		b: "Rabindranath Tagore",
+		c: "Kailash Satyarthi",
+		d: "C. V. Raman",
+		order: [
+			{ letter: "B:", text: "Rabindranath Tagore (1913)" },
+			{ letter: "D:", text: "C. V. Raman (1930)" },
+			{ letter: "A:", text: "Amartya Sen (1998)" },
+			{ letter: "C:", text: "Kailash Satyarthi (2014)" }
+		]
+	},
+	{
+		question: "Starting with the longest wavelength, arrange these regions of the electromagnetic spectrum:",
+		a: "Visible light",
+		b: "Radio waves",
+		c: "Gamma rays",
+		d: "Infrared",
+		order: [
+			{ letter: "B:", text: "Radio waves" },
+			{ letter: "D:", text: "Infrared" },
+			{ letter: "A:", text: "Visible light" },
+			{ letter: "C:", text: "Gamma rays" }
+		]
+	},
+	{
+		question: "Starting with the earliest opening, arrange these famous bridges chronologically:",
+		a: "Golden Gate Bridge",
+		b: "Brooklyn Bridge",
+		c: "Millau Viaduct",
+		d: "Tower Bridge",
+		order: [
+			{ letter: "B:", text: "Brooklyn Bridge (1883)" },
+			{ letter: "D:", text: "Tower Bridge (1894)" },
+			{ letter: "A:", text: "Golden Gate Bridge (1937)" },
+			{ letter: "C:", text: "Millau Viaduct (2004)" }
 		]
 	}
 ];
 
 function prepareFastestFingerQuestion(){
-	var q = fastestFingerQuestionsList[Math.floor(Math.random() * fastestFingerQuestionsList.length)];
+	var idx = Math.floor(Math.random() * fastestFingerQuestionsList.length);
+	if(fastestFingerQuestionsList.length > 1 && idx === lastFastestFingerIdx){
+		idx = (idx + 1) % fastestFingerQuestionsList.length;
+	}
+	lastFastestFingerIdx = idx;
+	var q = fastestFingerQuestionsList[idx];
 	window.GameVariables.CurrentFastestFingerQ = q;
 
 	// Populate question strap
+	if(typeof window.updateQuestionStrapCategory === 'function'){
+		window.updateQuestionStrapCategory('');
+	}
 	$('.questionTd').html(q.question);
 	$('#answerA .answerP').html(q.a);
 	$('#answerB .answerP').html(q.b);
@@ -179,8 +290,14 @@ function prepareFastestFingerQuestion(){
 }
 
 function activateFastestFinger(){
+	if(window.RapidFireEngine && window.RapidFireEngine.isActive){
+		window.RapidFireEngine.exitToSoloMode(false);
+	}
 	if(window.TournamentEngine && window.TournamentEngine.isActive){
 		window.TournamentEngine.exitToSoloMode(false);
+	}
+	if(typeof window.setActiveModeIndicator === 'function'){
+		window.setActiveModeIndicator('solo');
 	}
 	$('#stageWelcomeOverlay').stop(true, true).hide();
 	if(window.GameVariables){

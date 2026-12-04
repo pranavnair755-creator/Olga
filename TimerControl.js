@@ -8,6 +8,10 @@ let tierSetting = 0;
 let timerInterval;
 let timerBarInterval;
 let timerBottomBarInterval;
+let soloTimerStartMs = 0;
+let soloTimerTotalMs = 0;
+let soloTimerStartRemainingMs = 0;
+let soloTimerExactRemainingMs = 0;
 
 function countTimer(){
 	if(milliseconds < 1){
@@ -31,8 +35,11 @@ function countBarFrame(){
 }
 
 function countBottomBarLength(){
-	let progressPercentage = (0 - (timerBottomBarLength / timerBottomBarMilliseconds)) * 101;
-	document.querySelector('.timerBarFillDiv').style.scale = progressPercentage + '% 1';
+	let progressPercentage = timerBottomBarMilliseconds > 0
+		? Math.min(100, Math.max(0, (0 - (timerBottomBarLength / timerBottomBarMilliseconds)) * 100))
+		: 0;
+	let fillEl = document.querySelector('.timerBarFillDiv');
+	if (fillEl) fillEl.style.scale = progressPercentage + '% 1';
 }
 
 function subtractMilliSecond(){
@@ -40,27 +47,35 @@ function subtractMilliSecond(){
 	timerBottomBarLength -= 1;
 }
 
+function triggerSoloTimeout(){
+	clearInterval(timerInterval);
+	clearInterval(timerBarInterval);
+	clearInterval(timerBottomBarInterval);
+	seconds = 0;
+	soloTimerExactRemainingMs = 0;
+	$('.timerSecondsDiv>span').text(new Intl.NumberFormat('en', { numberingSystem: (window.GameVariables && window.GameVariables.TimerNumberingSystem) || 'latn' }).format(0));
+	$('#timerBar59Img').css('opacity', 0);
+	$('#timerBar60Img').css('opacity', 1);
+	let fillEl = document.querySelector('.timerBarFillDiv');
+	if (fillEl) fillEl.style.scale = '100% 1';
+	stopLifelineActiveSound();
+	startGeneralSound("time_up.mp3", false);
+	fadeOutLongPassiveSound(1);
+	$('.timerSecondsDiv').removeClass('timer-countdown-active');
+	window.GameVariables.TimerPaused = true;
+	window.GameVariables.IsWalkingAway = true;
+	window.GameVariables.QuestionSequenceCounter = 10;
+	var runIdAtTimeout = window.GameVariables.SoloRunId;
+	setTimeout(function(){
+		if(window.GameVariables.SoloRunId === runIdAtTimeout && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive) && window.GameVariables.QuestionSequenceCounter == 10 && window.GameVariables.QuestionInProgress){
+			$(document).trigger($.Event('keydown', { keyCode: 39, fromControlDeck: true }));
+		}
+	}, 600);
+}
+
 function subtractSecond(){
 	if(seconds < 2){
-		clearInterval(timerInterval);
-		clearInterval(timerBarInterval);
-		clearInterval(timerBottomBarInterval);
-		$('.timerSecondsDiv>span').text(new Intl.NumberFormat('en', { numberingSystem: window.GameVariables.TimerNumberingSystem || 'latn' }).format(0));
-		$('#timerBar59Img').css('opacity', 0);
-		$('#timerBar60Img').css('opacity', 1);
-		document.querySelector('.timerBarFillDiv').style.scale = '100% 1';
-		stopLifelineActiveSound();
-		startGeneralSound("time_up.mp3", false);
-		fadeOutLongPassiveSound(1);
-		window.GameVariables.TimerPaused = true;
-		window.GameVariables.IsWalkingAway = true;
-		window.GameVariables.QuestionSequenceCounter = 10;
-		var runIdAtTimeout = window.GameVariables.SoloRunId;
-		setTimeout(function(){
-			if(window.GameVariables.SoloRunId === runIdAtTimeout && (!window.TournamentEngine || !window.TournamentEngine.isActive) && window.GameVariables.QuestionSequenceCounter == 10 && window.GameVariables.QuestionInProgress){
-				$(document).trigger($.Event('keydown', { keyCode: 39, fromControlDeck: true }));
-			}
-		}, 600);
+		triggerSoloTimeout();
 	}
 	else{
 		$('.timerSecondsDiv>span').text(new Intl.NumberFormat('en', { numberingSystem: window.GameVariables.TimerNumberingSystem || 'latn' }).format(seconds -= 1));
@@ -81,7 +96,10 @@ function subtractTimerBarSecond(){
 }
 
 function startTimer(){
-	if(window.TournamentEngine && window.TournamentEngine.isActive){
+	if((window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive)){
+		return;
+	}
+	if(window.GameVariables && window.GameVariables.IsSuperpowerActiveOnQuestion){
 		return;
 	}
 	var level = (window.GameVariables && window.GameVariables.QuestionLevel) ? window.GameVariables.QuestionLevel : 1;
@@ -104,29 +122,86 @@ function startTimer(){
 		else if(level < 6) tier3Timer();
 		else tier4Timer();
 	}
-	$('.timerStrapDiv').stop(true, true).show();
+	soloTimerTotalMs = timerBottomBarMilliseconds > 0 ? (timerBottomBarMilliseconds * 10) : (seconds * 1000);
+	soloTimerStartRemainingMs = (soloTimerExactRemainingMs > 0) ? Math.min(soloTimerTotalMs, soloTimerExactRemainingMs) : (seconds * 1000);
+	soloTimerExactRemainingMs = soloTimerStartRemainingMs;
+	soloTimerStartMs = Date.now();
+
+	$('.timerStrapDiv').stop(true, true).show().css({ perspective: 0, opacity: 1 });
+	$('.timerSecondsDiv').addClass('timer-countdown-active');
+
 	timerInterval = setInterval(function (){
-		countTimer();
-	}, 10);
-	timerBarInterval = setInterval(function (){
-		countBarFrame();
-	}, 10);
-	timerBottomBarInterval = setInterval(function (){
+		var elapsedSinceStart = Date.now() - soloTimerStartMs;
+		var remainingMs = Math.max(0, soloTimerStartRemainingMs - elapsedSinceStart);
+		soloTimerExactRemainingMs = remainingMs;
+
+		var displaySec = Math.ceil(remainingMs / 1000);
+		if(displaySec !== seconds && remainingMs > 0){
+			seconds = displaySec;
+			$('.timerSecondsDiv>span').text(new Intl.NumberFormat('en', { numberingSystem: (window.GameVariables && window.GameVariables.TimerNumberingSystem) || 'latn' }).format(seconds));
+		}
+
+		var totalElapsedMs = Math.max(0, soloTimerTotalMs - remainingMs);
+		timerBottomBarLength = -(totalElapsedMs / 10);
 		countBottomBarLength();
-	}, 10);
+
+		var targetBarSec = Math.max(0, Math.min(60, Math.ceil((remainingMs / soloTimerTotalMs) * 60)));
+		while(timerBarSeconds > targetBarSec && timerBarSeconds > 0){
+			timerBarSeconds -= 1;
+			timerBarUpdate();
+		}
+
+		if(remainingMs <= 0){
+			triggerSoloTimeout();
+		}
+	}, 35);
+
 	startLifelineActiveSound("timer_bed.mp3");
 	window.GameVariables.TimerPaused = false;
 }
+
+window.getTimerRemainingSeconds = function(){
+	return seconds > 0 ? seconds : 0;
+};
+
+window.restoreTimerSeconds = function(targetSeconds){
+	var level = (window.GameVariables && window.GameVariables.QuestionLevel) ? window.GameVariables.QuestionLevel : 6;
+	var setting = level < 6
+		? (window.GameVariables ? window.GameVariables.FirstTierTimer : 3)
+		: (window.GameVariables ? window.GameVariables.SecondTierTimer : 4);
+	if(setting == 1) tier1Timer();
+	else if(setting == 2) tier2Timer();
+	else if(setting == 3) tier3Timer();
+	else if(setting == 4) tier4Timer();
+	else if(setting == 5) tier5Timer();
+	else if(level < 6) tier3Timer();
+	else tier4Timer();
+
+	var totalSec = seconds || 60;
+	var clamped = Math.max(1, Math.min(totalSec, Math.round(Number(targetSeconds) || totalSec)));
+	seconds = clamped;
+	soloTimerExactRemainingMs = clamped * 1000;
+	var elapsedSec = Math.max(0, totalSec - clamped);
+	timerBottomBarLength = -(elapsedSec * 100);
+	timerBarSeconds = Math.max(0, Math.min(60, Math.round((clamped / totalSec) * 60)));
+	countBottomBarLength();
+	timerBarUpdate();
+	$('.timerSecondsDiv>span').text(new Intl.NumberFormat('en', { numberingSystem: (window.GameVariables && window.GameVariables.TimerNumberingSystem) || 'latn' }).format(seconds));
+	$('.timerSecondsDiv').removeClass('timer-countdown-active');
+	window.GameVariables.TimerPaused = true;
+};
 
 function pauseTimer(){
 	clearInterval(timerInterval);
 	clearInterval(timerBarInterval);
 	clearInterval(timerBottomBarInterval);
 	stopLifelineActiveSound();
-	window.GameVariables.TimerPaused = true;
+	$('.timerSecondsDiv').removeClass('timer-countdown-active');
+	if(window.GameVariables) window.GameVariables.TimerPaused = true;
 }
 
 function hideTimer(){
+	$('.timerSecondsDiv').removeClass('timer-countdown-active');
 	$('.timerStrapDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
 }
 
@@ -143,10 +218,13 @@ function slideTimerUp(){
 }
 
 function resetTimer(){
+	$('.timerSecondsDiv').removeClass('timer-countdown-active');
 	milliseconds = 99.5;
 	timerBarSeconds = 60;
 	timerBottomBarLength = 0;
-	document.querySelector('.timerBarFillDiv').style.scale = '0% 1';
+	soloTimerExactRemainingMs = 0;
+	let fillEl = document.querySelector('.timerBarFillDiv');
+	if (fillEl) fillEl.style.scale = '0% 1';
 	$('#timerBar60Img').css('opacity', 0);
 	$('#timerBar59Img').css('opacity', 0);
 	$('#timerBar58Img').css('opacity', 0);

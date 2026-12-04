@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# AI Studio & editor artifacts
+.aistudio/
+.DS_Store
+Thumbs.db
+
+# Build & logs
+dist/
+build/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+bun.log*
+
+# GIMP working source files
+*.xcf

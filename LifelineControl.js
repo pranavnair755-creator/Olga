@@ -1,4 +1,38 @@
 /****************************************************************************************************************/
+/* Border Glint Brightness & Lifeline Active Sync */
+/****************************************************************************************************************/
+
+window.syncLifelineBorderGlint = function(){
+	var gv = window.GameVariables || {};
+	var isLifelineInUse = !!(
+		(gv.pafLifeLineSequenceCounter && gv.pafLifeLineSequenceCounter > 0) ||
+		(gv.ataLifeLineSequenceCounter && gv.ataLifeLineSequenceCounter > 0) ||
+		(gv.stqLifeLineSequenceCounter && gv.stqLifeLineSequenceCounter > 0) ||
+		window.__athLifelineActive ||
+		window.__ffLifelineActive
+	);
+	$('.stageContainerDiv').toggleClass('lifeline-glint-active', isLifelineInUse);
+};
+
+window.triggerTemporaryLifelineGlint = function(durationMs){
+	clearTimeout(window.__ffGlintTimeout);
+	window.__ffLifelineActive = true;
+	window.syncLifelineBorderGlint();
+	window.__ffGlintTimeout = setTimeout(function(){
+		window.__ffLifelineActive = false;
+		window.syncLifelineBorderGlint();
+	}, durationMs || 2200);
+};
+
+window.closeAskTheHostModal = function(){
+	window.__athLifelineActive = false;
+	if (typeof window.syncLifelineBorderGlint === 'function') {
+		window.syncLifelineBorderGlint();
+	}
+	$('#askTheHostModal').fadeOut(200);
+};
+
+/****************************************************************************************************************/
 /* Phone a Friend Life Line Functions */
 /****************************************************************************************************************/
 
@@ -42,49 +76,62 @@ function pafAnimateAtom(){
 	});
 }
 
-function pafRevealClock(){
-	$('#pafBarTimer0Img').css('opacity', 0);
-	$('#pafBarTimer1Img').css('opacity', 0);
-	$('#pafBarTimer2Img').css('opacity', 0);
-	$('#pafBarTimer3Img').css('opacity', 0);
-	$('#pafBarTimer4Img').css('opacity', 0);
-	$('#pafBarTimer5Img').css('opacity', 0);
-	$('#pafBarTimer6Img').css('opacity', 0);
-	$('#pafBarTimer7Img').css('opacity', 0);
-	$('#pafBarTimer8Img').css('opacity', 0);
-	$('#pafBarTimer9Img').css('opacity', 0);
-	$('#pafBarTimer10Img').css('opacity', 0);
-	$('#pafBarTimer11Img').css('opacity', 0);
-	$('#pafBarTimer12Img').css('opacity', 0);
-	$('#pafBarTimer13Img').css('opacity', 0);
-	$('#pafBarTimer14Img').css('opacity', 0);
-	$('#pafBarTimer15Img').css('opacity', 0);
-	$('#pafBarTimer16Img').css('opacity', 0);
-	$('#pafBarTimer17Img').css('opacity', 0);
-	$('#pafBarTimer18Img').css('opacity', 0);
-	$('#pafBarTimer19Img').css('opacity', 0);
-	$('#pafBarTimer20Img').css('opacity', 0);
-	$('#pafBarTimer21Img').css('opacity', 0);
-	$('#pafBarTimer22Img').css('opacity', 0);
-	$('#pafBarTimer23Img').css('opacity', 0);
-	$('#pafBarTimer24Img').css('opacity', 0);
-	$('#pafBarTimer25Img').css('opacity', 0);
-	$('#pafBarTimer26Img').css('opacity', 0);
-	$('#pafBarTimer27Img').css('opacity', 0);
-	$('#pafBarTimer28Img').css('opacity', 0);
-	$('#pafBarTimer29Img').css('opacity', 0);
+function pafRevealClock(autoStart){
+	clearTimeout(window.GameVariables.PAFClockTimeout);
+	window.GameVariables.PAFTimeConsumed = 0;
+	window.GameVariables.PAFClockPaused = false;
+	$('.pafClockTimeDiv>span').html(new Intl.NumberFormat('en', { numberingSystem: window.GameVariables.PaFNumberingSystem }).format(30));
+	for(var barIdx = 0; barIdx < 30; barIdx++){
+		$('#pafBarTimer' + barIdx + 'Img').css('opacity', 0);
+	}
 	$('#pafBarTimer30Img').css('opacity', 1);
 	pafAnimateAtom();
-	$('.pafClockDiv').transition({perspective:0, right:'52px'}, 750, 'ease-out', function(){
-		setTimeout(function(){
-			pafCountDownClock(0);
-			startLifelinePassiveSound("paf_countdown.mp3");
-			setTimeout(stopLifelineActiveSound, 200);
-		});
+	$('.pafClockDiv').stop(true, true).transition({perspective:0, right:'52px'}, 750, 'ease-out', function(){
+		if(autoStart === true){
+			pafStartCountdown();
+		}
 	});
 }
 
+function pafStartCountdown(){
+	clearTimeout(window.GameVariables.PAFClockTimeout);
+	window.GameVariables.PAFClockPaused = false;
+	window.GameVariables.PAFTimeConsumed = 0;
+	pafCountDownClock(0);
+	startLifelinePassiveSound("paf_countdown.mp3");
+	setTimeout(stopLifelineActiveSound, 200);
+}
+
+function pafPauseCountdown(){
+	clearTimeout(window.GameVariables.PAFClockTimeout);
+	window.GameVariables.PAFClockPaused = true;
+	if(window.GameVariables && window.GameVariables.LifelinePassiveSound){
+		try { window.GameVariables.LifelinePassiveSound.pause(); } catch(e){}
+	}
+}
+
+function pafResumeCountdown(){
+	if(!window.GameVariables || window.GameVariables.pafLifeLineSequenceCounter < 2) return;
+	clearTimeout(window.GameVariables.PAFClockTimeout);
+	window.GameVariables.PAFClockPaused = false;
+	if(window.GameVariables.LifelinePassiveSound){
+		try {
+			var p = window.GameVariables.LifelinePassiveSound.play();
+			if(p && typeof p.catch === 'function') p.catch(function(){});
+		} catch(e){}
+	}
+	var nextTick = (typeof window.GameVariables.PAFTimeConsumed === 'number') ? window.GameVariables.PAFTimeConsumed + 1 : 0;
+	if(nextTick > 30){
+		pafHideClock();
+	} else {
+		pafCountDownClock(nextTick);
+	}
+}
+
 function pafCountDownClock(timeConsumed){
+	if(!window.GameVariables || window.GameVariables.PAFClockPaused) return;
+	window.GameVariables.PAFTimeConsumed = timeConsumed;
+
 	if(timeConsumed == 30){
 		$('.pafClockTimeDiv>span').html(new Intl.NumberFormat('en', { numberingSystem: window.GameVariables.PaFNumberingSystem }).format(0));
 	}
@@ -93,39 +140,12 @@ function pafCountDownClock(timeConsumed){
 	}
 
 	if(timeConsumed == 0){
-		$('#pafBarTimer0Img').css('opacity', 0);
-		$('#pafBarTimer1Img').css('opacity', 0);
-		$('#pafBarTimer2Img').css('opacity', 0);
-		$('#pafBarTimer3Img').css('opacity', 0);
-		$('#pafBarTimer4Img').css('opacity', 0);
-		$('#pafBarTimer5Img').css('opacity', 0);
-		$('#pafBarTimer6Img').css('opacity', 0);
-		$('#pafBarTimer7Img').css('opacity', 0);
-		$('#pafBarTimer8Img').css('opacity', 0);
-		$('#pafBarTimer9Img').css('opacity', 0);
-		$('#pafBarTimer10Img').css('opacity', 0);
-		$('#pafBarTimer11Img').css('opacity', 0);
-		$('#pafBarTimer12Img').css('opacity', 0);
-		$('#pafBarTimer13Img').css('opacity', 0);
-		$('#pafBarTimer14Img').css('opacity', 0);
-		$('#pafBarTimer15Img').css('opacity', 0);
-		$('#pafBarTimer16Img').css('opacity', 0);
-		$('#pafBarTimer17Img').css('opacity', 0);
-		$('#pafBarTimer18Img').css('opacity', 0);
-		$('#pafBarTimer19Img').css('opacity', 0);
-		$('#pafBarTimer20Img').css('opacity', 0);
-		$('#pafBarTimer21Img').css('opacity', 0);
-		$('#pafBarTimer22Img').css('opacity', 0);
-		$('#pafBarTimer23Img').css('opacity', 0);
-		$('#pafBarTimer24Img').css('opacity', 0);
-		$('#pafBarTimer25Img').css('opacity', 0);
-		$('#pafBarTimer26Img').css('opacity', 0);
-		$('#pafBarTimer27Img').css('opacity', 0);
-		$('#pafBarTimer28Img').css('opacity', 0);
-		$('#pafBarTimer29Img').css('opacity', 0);
+		for(var i = 0; i < 30; i++){
+			$('#pafBarTimer' + i + 'Img').css('opacity', 0);
+		}
 		$('#pafBarTimer30Img').css('opacity', 1);
 	}
-	else if(1 <= timeConsumed <= 30){
+	else if(1 <= timeConsumed && timeConsumed <= 30){
 		$('#pafBarTimer' + (31 - timeConsumed) + 'Img').css('opacity',0);
 		if(timeConsumed != 30){
 			$('#pafBarTimer' + (30 - timeConsumed) + 'Img').css('opacity',1);
@@ -143,26 +163,37 @@ function pafCountDownClock(timeConsumed){
 	}
 }
 
-function pafEndClockEarly(){
+function pafEndClockEarly(silent){
 	clearTimeout(window.GameVariables.PAFClockTimeout);
-	pafHideClock();
-	startLifelineActiveSound("paf_end_call_early.mp3");
+	window.GameVariables.PAFClockPaused = false;
+	if(!silent){
+		startLifelineActiveSound("paf_end_call_early.mp3");
+	}
+	pafHideClock(silent);
 }
 
-function pafHideClock(){
-	$('.pafClockDiv').transition({perspective:0, right:'-400px'}, 750, 'ease-in', function(){
+function pafHideClock(silent){
+	clearTimeout(window.GameVariables.PAFClockTimeout);
+	window.GameVariables.PAFClockPaused = false;
+	window.GameVariables.pafLifeLineSequenceCounter = 0;
+	window.GameVariables.CannotLockInFinalAnswer = false;
+	$('#btnPAF .btn-text').text('PAF');
+	if (typeof window.syncLifelineBorderGlint === 'function') {
+		window.syncLifelineBorderGlint();
+	}
+	$('.pafClockDiv').stop(true, true).transition({perspective:0, right:'-400px'}, 750, 'ease-in', function(){
 		$('.pafClockTimeDiv>span').html(new Intl.NumberFormat('en', { numberingSystem: window.GameVariables.PaFNumberingSystem }).format(30));
 		$('#pafBarTimer0Img').css('opacity', 0);
-		window.GameVariables.pafLifeLineSequenceCounter = 0;
-		window.GameVariables.CannotLockInFinalAnswer = false;
 		pafLifeLineDisable();
 	});
 	
-	setTimeout(function(){
-		if(window.GameVariables && window.GameVariables.QuestionInProgress && (!window.TournamentEngine || !window.TournamentEngine.isActive)){
-			playBackgroundSound();
-		}
-	}, 500);
+	if(!silent){
+		setTimeout(function(){
+			if(window.GameVariables && window.GameVariables.QuestionInProgress && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive)){
+				playBackgroundSound();
+			}
+		}, 500);
+	}
 }
 
 /****************************************************************************************************************/
@@ -222,37 +253,37 @@ function ffRemoveTwoWrongAnswers(){
 			var randomAnswerValue = Math.ceil(Math.random() * 4);
 			
 			if(randomAnswerValue == 1 && window.GameVariables.AnswerAIsOut == false && window.GameVariables.CurrentCorrectAnswer != "a"){
+				$('#answerA').css('pointer-events', 'none');
 				$('#answerA .letterP').css('opacity', 0);
 				$('#answerA .answerP').css('opacity', 0);
 				$('#answerA .diagonalImg').css('opacity', 0);
-				$('#answerA').css('pointer-events', 'none');
 				window.GameVariables.AnswerAIsOut = true;
 				counter++;
 			}
 			
 			if(randomAnswerValue == 2 && window.GameVariables.AnswerBIsOut == false && window.GameVariables.CurrentCorrectAnswer != "b"){
+				$('#answerB').css('pointer-events', 'none');
 				$('#answerB .letterP').css('opacity', 0);
 				$('#answerB .answerP').css('opacity', 0);
 				$('#answerB .diagonalImg').css('opacity', 0);
-				$('#answerB').css('pointer-events', 'none');
 				window.GameVariables.AnswerBIsOut = true;
 				counter++;
 			}
 			
 			if(randomAnswerValue == 3 && window.GameVariables.AnswerCIsOut == false && window.GameVariables.CurrentCorrectAnswer != "c"){
+				$('#answerC').css('pointer-events', 'none');
 				$('#answerC .letterP').css('opacity', 0);
 				$('#answerC .answerP').css('opacity', 0);
 				$('#answerC .diagonalImg').css('opacity', 0);
-				$('#answerC').css('pointer-events', 'none');
 				window.GameVariables.AnswerCIsOut = true;
 				counter++;
 			}
 			
 			if(randomAnswerValue == 4 && window.GameVariables.AnswerDIsOut == false && window.GameVariables.CurrentCorrectAnswer != "d"){
+				$('#answerD').css('pointer-events', 'none');
 				$('#answerD .letterP').css('opacity', 0);
 				$('#answerD .answerP').css('opacity', 0);
 				$('#answerD .diagonalImg').css('opacity', 0);
-				$('#answerD').css('pointer-events', 'none');
 				window.GameVariables.AnswerDIsOut = true;
 				counter++;
 			}
@@ -299,156 +330,251 @@ function ataLifeLineDisable(){
 	$('.ataStrapLifeLine .lifelineStrapImg').css('opacity', 1);
 }
 
+var ataVotingIntervalId = null;
+
+function setSvgBarValue(letter, percent) {
+	var pct = Math.max(0, Math.min(100, Number(percent) || 0));
+	var plotBottom = 282;
+	var maxHeight = 230;
+	var barHeight = Math.round((maxHeight * pct / 100) * 10) / 10;
+	var barY = Math.round((plotBottom - barHeight) * 10) / 10;
+
+	var barEl = document.getElementById('ataSvgBar' + letter);
+	var capEl = document.getElementById('ataSvgCap' + letter);
+	if (barEl) {
+		barEl.setAttribute('y', String(barY));
+		barEl.setAttribute('height', String(barHeight));
+	}
+	if (capEl) {
+		var capH = barHeight > 3 ? 3 : 0;
+		capEl.setAttribute('y', String(barY));
+		capEl.setAttribute('height', String(capH));
+	}
+	return barY;
+}
+
+function stopATAVotingSimulation() {
+	if (ataVotingIntervalId !== null) {
+		clearInterval(ataVotingIntervalId);
+		ataVotingIntervalId = null;
+	}
+}
+
+function startATAVotingSimulation() {
+	stopATAVotingSimulation();
+	var gv = window.GameVariables || {};
+	var $overlay = $('.ataGraphDiv');
+	$overlay.removeClass('ata-revealed').addClass('ata-voting');
+	$('#ataOverlayStatusBadge').text('VOTING LIVE');
+	$('#ataOverlaySummary').text('Studio audience voting live...');
+	$('#ataOverlayActionBtn').text('Reveal Results');
+
+	var tick = function () {
+		var letters = ['A', 'B', 'C', 'D'];
+		for (var i = 0; i < letters.length; i++) {
+			var l = letters[i];
+			var isOut = !!gv['Answer' + l + 'IsOut'];
+			if (isOut) {
+				setSvgBarValue(l, 0);
+			} else {
+				var simPct = Math.floor(14 + Math.random() * 68);
+				setSvgBarValue(l, simPct);
+			}
+		}
+	};
+	tick();
+	ataVotingIntervalId = setInterval(tick, 130);
+}
+
+window.startATAVotingSimulation = startATAVotingSimulation;
+
+window.handleATAOverlayAction = function () {
+	if (window.GameVariables && window.GameVariables.QuestionInProgress) {
+		$(document).trigger($.Event('keydown', { keyCode: 65 }));
+	}
+};
+
+window.closeATAOverlay = function () {
+	stopATAVotingSimulation();
+	if (typeof stopLifelinePassiveSound === 'function') stopLifelinePassiveSound();
+	if (typeof stopLifelineActiveSound === 'function') stopLifelineActiveSound();
+	var hadRevealed = !!(window.GameVariables && window.GameVariables.ataLifeLineSequenceCounter >= 3);
+	slideOutATAGraph(hadRevealed);
+	if (window.GameVariables) {
+		window.GameVariables.ataLifeLineSequenceCounter = 0;
+		window.GameVariables.CannotLockInFinalAnswer = false;
+	}
+	$('#btnATA .btn-text').text('ATA');
+	if (typeof window.syncLifelineBorderGlint === 'function') {
+		window.syncLifelineBorderGlint();
+	}
+	if (window.GameVariables && window.GameVariables.QuestionInProgress && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive)) {
+		if (typeof playBackgroundSound === 'function') {
+			playBackgroundSound();
+		}
+	}
+};
+
 function slideInATAGraph(){
-	$('.ataGraphDiv').transition({perspective:0, right:"300px"}, 750, 'linear');
+	stopATAVotingSimulation();
+	var gv = window.GameVariables || {};
+	var $overlay = $('.ataGraphDiv');
+	$overlay.removeClass('ata-voting ata-revealed');
+	$('#ataOverlayStatusBadge').text('READY');
+	$('#ataOverlaySummary').text('Press [A] or Start Vote');
+	$('#ataOverlayActionBtn').text('Start Vote');
+
+	var letters = ['A', 'B', 'C', 'D'];
+	for (var i = 0; i < letters.length; i++) {
+		var l = letters[i];
+		var isOut = !!gv['Answer' + l + 'IsOut'];
+		$('#ataSvgCol' + l).removeClass('ata-is-leader').toggleClass('ata-is-out', isOut);
+		$('#ataSvgPct' + l).text('');
+		setSvgBarValue(l, 0);
+	}
+
+	$overlay.stop(true, true).css('opacity', 1).transition({perspective:0, right:"90px"}, 650, 'ease-out');
 }
 
 function generateGraphPercentanges(){
-	var percentageOfDifficulty = (window.GameVariables.QuestionLevel - 1) * 5;
-	var beDevious = (Math.random() * 100) > 90 ? true : false;
+	var gv = window.GameVariables;
+	var qLevel = Math.max(1, Math.min(15, Number(gv.QuestionLevel) || 1));
+	var percentageOfDifficulty = (qLevel - 1) * 5;
+	var beDevious = (Math.random() * 100) > 90;
+	var correctLower = String(gv.CurrentCorrectAnswer || '').trim().toLowerCase();
 
-	if(window.GameVariables.AnswerAIsOut == true){
-		window.GameVariables.AnswerAPercent = 0;
+	gv.AnswerAPercent = 0;
+	gv.AnswerBPercent = 0;
+	gv.AnswerCPercent = 0;
+	gv.AnswerDPercent = 0;
+
+	var active = [];
+	if (!gv.AnswerAIsOut) active.push('A');
+	if (!gv.AnswerBIsOut) active.push('B');
+	if (!gv.AnswerCIsOut) active.push('C');
+	if (!gv.AnswerDIsOut) active.push('D');
+
+	if (active.length === 0) return;
+	if (active.length === 1) {
+		gv['Answer' + active[0] + 'Percent'] = 100;
+		return;
 	}
-	
-	if(window.GameVariables.AnswerBIsOut == true){
-		window.GameVariables.AnswerBPercent = 0;
+
+	var leadLetter = correctLower ? correctLower.toUpperCase() : active[0];
+	if (gv['Answer' + leadLetter + 'IsOut'] || beDevious) {
+		var altPool = active.filter(function (l) { return l !== leadLetter; });
+		leadLetter = altPool.length ? altPool[Math.floor(Math.random() * altPool.length)] : active[0];
 	}
-	
-	if(window.GameVariables.AnswerCIsOut == true){
-		window.GameVariables.AnswerCPercent = 0;
-	}
-	
-	if(window.GameVariables.AnswerDIsOut == true){
-		window.GameVariables.AnswerDPercent = 0;
-	}
-	
-	if(beDevious != true){
-		if(window.GameVariables.CurrentCorrectAnswer == "a" && window.GameVariables.AnswerAIsOut == false){
-			window.GameVariables.AnswerAPercent = Math.ceil(Math.random() * ((100 - (percentageOfDifficulty / 1.5)) - (95 - percentageOfDifficulty)) + (95 - percentageOfDifficulty));
-			window.GameVariables.AnswerBPercent = window.GameVariables.AnswerBIsOut == true ? 0 : Math.ceil(Math.random() * (100 - window.GameVariables.AnswerAPercent));
-			window.GameVariables.AnswerCPercent = window.GameVariables.AnswerCIsOut == true ? 0 : Math.ceil(Math.random() * (100 - window.GameVariables.AnswerAPercent - window.GameVariables.AnswerBPercent));
-			window.GameVariables.AnswerDPercent = window.GameVariables.AnswerDIsOut == true ? 0 : 100 - window.GameVariables.AnswerAPercent - window.GameVariables.AnswerBPercent  - window.GameVariables.AnswerCPercent;
-		}
-		
-		if(window.GameVariables.CurrentCorrectAnswer == "b" && window.GameVariables.AnswerBIsOut == false){
-			window.GameVariables.AnswerBPercent = Math.ceil(Math.random() * ((100 - (percentageOfDifficulty / 1.5)) - (95 - percentageOfDifficulty)) + (95 - percentageOfDifficulty));
-			window.GameVariables.AnswerCPercent = window.GameVariables.AnswerCIsOut == true ? 0 : Math.ceil(Math.random() * (100 - window.GameVariables.AnswerBPercent));
-			window.GameVariables.AnswerDPercent = window.GameVariables.AnswerDIsOut == true ? 0 : Math.ceil(Math.random() * (100 - window.GameVariables.AnswerBPercent - window.GameVariables.AnswerCPercent));
-			window.GameVariables.AnswerAPercent = window.GameVariables.AnswerAIsOut == true ? 0 : 100 - window.GameVariables.AnswerBPercent - window.GameVariables.AnswerCPercent  - window.GameVariables.AnswerDPercent;
-		}
-		
-		if(window.GameVariables.CurrentCorrectAnswer == "c" && window.GameVariables.AnswerCIsOut == false){
-			window.GameVariables.AnswerCPercent = Math.ceil(Math.random() * ((100 - (percentageOfDifficulty / 1.5)) - (95 - percentageOfDifficulty)) + (95 - percentageOfDifficulty));
-			window.GameVariables.AnswerDPercent = window.GameVariables.AnswerDIsOut == true ? 0 : Math.ceil(Math.random() * (100 - window.GameVariables.AnswerCPercent));
-			window.GameVariables.AnswerAPercent = window.GameVariables.AnswerAIsOut == true ? 0 : Math.ceil(Math.random() * (100 - window.GameVariables.AnswerCPercent - window.GameVariables.AnswerDPercent));
-			window.GameVariables.AnswerBPercent = window.GameVariables.AnswerBIsOut == true ? 0 : 100 - window.GameVariables.AnswerCPercent - window.GameVariables.AnswerDPercent  - window.GameVariables.AnswerAPercent;
-		}
-		
-		if(window.GameVariables.CurrentCorrectAnswer == "d" && window.GameVariables.AnswerDIsOut == false){
-			window.GameVariables.AnswerDPercent = Math.ceil(Math.random() * ((100 - (percentageOfDifficulty / 1.5)) - (95 - percentageOfDifficulty)) + (95 - percentageOfDifficulty));
-			window.GameVariables.AnswerAPercent = window.GameVariables.AnswerAIsOut == true ? 0 : Math.ceil(Math.random() * (100 - window.GameVariables.AnswerDPercent));
-			window.GameVariables.AnswerBPercent = window.GameVariables.AnswerBIsOut == true ? 0 : Math.ceil(Math.random() * (100 - window.GameVariables.AnswerDPercent - window.GameVariables.AnswerAPercent));
-			window.GameVariables.AnswerCPercent = window.GameVariables.AnswerCIsOut == true ? 0 : 100 - window.GameVariables.AnswerDPercent - window.GameVariables.AnswerAPercent  - window.GameVariables.AnswerBPercent;
-		}
-	}
-	else{
-		if(window.GameVariables.AnswerAIsOut == false){
-			window.GameVariables.AnswerAPercent = Math.ceil(Math.random() * ((100 - (percentageOfDifficulty / 1.5)) - (95 - percentageOfDifficulty)) + (95 - percentageOfDifficulty));
-			window.GameVariables.AnswerBPercent = window.GameVariables.AnswerBIsOut == true ? 0 : Math.ceil(Math.random() * (100 - window.GameVariables.AnswerAPercent));
-			window.GameVariables.AnswerCPercent = window.GameVariables.AnswerCIsOut == true ? 0 : Math.ceil(Math.random() * (100 - window.GameVariables.AnswerAPercent - window.GameVariables.AnswerBPercent));
-			window.GameVariables.AnswerDPercent = window.GameVariables.AnswerDIsOut == true ? 0 : 100 - window.GameVariables.AnswerAPercent - window.GameVariables.AnswerBPercent  - window.GameVariables.AnswerCPercent;
-		}
-		
-		if(window.GameVariables.AnswerBIsOut == false){
-			window.GameVariables.AnswerBPercent = Math.ceil(Math.random() * ((100 - (percentageOfDifficulty / 1.5)) - (95 - percentageOfDifficulty)) + (95 - percentageOfDifficulty));
-			window.GameVariables.AnswerCPercent = window.GameVariables.AnswerCIsOut == true ? 0 : Math.ceil(Math.random() * (100 - window.GameVariables.AnswerBPercent));
-			window.GameVariables.AnswerDPercent = window.GameVariables.AnswerDIsOut == true ? 0 : Math.ceil(Math.random() * (100 - window.GameVariables.AnswerBPercent - window.GameVariables.AnswerCPercent));
-			window.GameVariables.AnswerAPercent = window.GameVariables.AnswerAIsOut == true ? 0 : 100 - window.GameVariables.AnswerBPercent - window.GameVariables.AnswerCPercent  - window.GameVariables.AnswerDPercent;
-		}
-		
-		if(window.GameVariables.AnswerCIsOut == false){
-			window.GameVariables.AnswerCPercent = Math.ceil(Math.random() * ((100 - (percentageOfDifficulty / 1.5)) - (95 - percentageOfDifficulty)) + (95 - percentageOfDifficulty));
-			window.GameVariables.AnswerDPercent = window.GameVariables.AnswerDIsOut == true ? 0 : Math.ceil(Math.random() * (100 - window.GameVariables.AnswerCPercent));
-			window.GameVariables.AnswerAPercent = window.GameVariables.AnswerAIsOut == true ? 0 : Math.ceil(Math.random() * (100 - window.GameVariables.AnswerCPercent - window.GameVariables.AnswerDPercent));
-			window.GameVariables.AnswerBPercent = window.GameVariables.AnswerBIsOut == true ? 0 : 100 - window.GameVariables.AnswerCPercent - window.GameVariables.AnswerDPercent  - window.GameVariables.AnswerAPercent;
-		}
-		
-		if(window.GameVariables.AnswerDIsOut == false){
-			window.GameVariables.AnswerDPercent = Math.ceil(Math.random() * ((100 - (percentageOfDifficulty / 1.5)) - (95 - percentageOfDifficulty)) + (95 - percentageOfDifficulty));
-			window.GameVariables.AnswerAPercent = window.GameVariables.AnswerAIsOut == true ? 0 : Math.ceil(Math.random() * (100 - window.GameVariables.AnswerDPercent));
-			window.GameVariables.AnswerBPercent = window.GameVariables.AnswerBIsOut == true ? 0 : Math.ceil(Math.random() * (100 - window.GameVariables.AnswerDPercent - window.GameVariables.AnswerAPercent));
-			window.GameVariables.AnswerCPercent = window.GameVariables.AnswerCIsOut == true ? 0 : 100 - window.GameVariables.AnswerDPercent - window.GameVariables.AnswerAPercent  - window.GameVariables.AnswerBPercent;
-		}
-	}
-	
-	var sumOfAllPercents = window.GameVariables.AnswerAPercent + window.GameVariables.AnswerBPercent + window.GameVariables.AnswerCPercent + window.GameVariables.AnswerDPercent;
-		
-	if(sumOfAllPercents < 100){
-		if(window.GameVariables.CurrentCorrectAnswer == "a" && window.GameVariables.AnswerAIsOut == false){
-			window.GameVariables.AnswerAPercent += 100 - sumOfAllPercents;
-		}
-		
-		if(window.GameVariables.CurrentCorrectAnswer == "b" && window.GameVariables.AnswerBIsOut == false){
-			window.GameVariables.AnswerBPercent += 100 - sumOfAllPercents;
-		}
-		
-		if(window.GameVariables.CurrentCorrectAnswer == "c" && window.GameVariables.AnswerCIsOut == false){
-			window.GameVariables.AnswerCPercent += 100 - sumOfAllPercents;
-		}
-		
-		if(window.GameVariables.CurrentCorrectAnswer == "d" && window.GameVariables.AnswerDIsOut == false){
-			window.GameVariables.AnswerDPercent += 100 - sumOfAllPercents;
+
+	var minLead = Math.max(34, Math.round(92 - percentageOfDifficulty));
+	var maxLead = Math.max(minLead + 6, Math.round(98 - percentageOfDifficulty / 1.5));
+	var leadPct = Math.min(98, Math.max(30, Math.round(minLead + Math.random() * (maxLead - minLead))));
+	gv['Answer' + leadLetter + 'Percent'] = leadPct;
+
+	var remaining = 100 - leadPct;
+	var others = active.filter(function (l) { return l !== leadLetter; });
+	for (var i = 0; i < others.length; i++) {
+		if (i === others.length - 1) {
+			gv['Answer' + others[i] + 'Percent'] = Math.max(0, remaining);
+		} else {
+			var slice = Math.floor(Math.random() * (remaining + 1));
+			gv['Answer' + others[i] + 'Percent'] = slice;
+			remaining -= slice;
 		}
 	}
 }
 
 function revealGraphPercentages(){
-	var barAHeight = (396 * (window.GameVariables.AnswerAPercent) / 100) + "px";
-	var barBHeight = (396 * (window.GameVariables.AnswerBPercent) / 100) + "px";
-	var barCHeight = (396 * (window.GameVariables.AnswerCPercent) / 100) + "px";
-	var barDHeight = (396 * (window.GameVariables.AnswerDPercent) / 100) + "px";
-	
-	$('#graphBarA').css('height', barAHeight);
-	$('#graphPercentA').html(new Intl.NumberFormat('en', { style: "percent", numberingSystem: window.GameVariables.AtANumberingSystem }).format(window.GameVariables.AnswerAPercent / 100));
-	$('#ataPercentStrapA').html(new Intl.NumberFormat('en', { style: "percent", numberingSystem: window.GameVariables.AtANumberingSystem }).format(window.GameVariables.AnswerAPercent / 100));
-	
-	setTimeout(function(){
-		$('#graphBarB').css('height', barBHeight);
-		$('#graphPercentB').html(new Intl.NumberFormat('en', { style: "percent", numberingSystem: window.GameVariables.AtANumberingSystem }).format(window.GameVariables.AnswerBPercent / 100));
-		$('#ataPercentStrapB').html(new Intl.NumberFormat('en', { style: "percent", numberingSystem: window.GameVariables.AtANumberingSystem }).format(window.GameVariables.AnswerBPercent / 100));
-	}, 50);
-	
-	setTimeout(function(){
-		$('#graphBarC').css('height', barCHeight);
-		$('#graphPercentC').html(new Intl.NumberFormat('en', { style: "percent", numberingSystem: window.GameVariables.AtANumberingSystem }).format(window.GameVariables.AnswerCPercent / 100));
-		$('#ataPercentStrapC').html(new Intl.NumberFormat('en', { style: "percent", numberingSystem: window.GameVariables.AtANumberingSystem }).format(window.GameVariables.AnswerCPercent / 100));
-	}, 100);
-	
-	setTimeout(function(){
-		$('#graphBarD').css('height', barDHeight);
-		$('#graphPercentD').html(new Intl.NumberFormat('en', { style: "percent", numberingSystem: window.GameVariables.AtANumberingSystem }).format(window.GameVariables.AnswerDPercent / 100));
-		$('#ataPercentStrapD').html(new Intl.NumberFormat('en', { style: "percent", numberingSystem: window.GameVariables.AtANumberingSystem }).format(window.GameVariables.AnswerDPercent / 100));
-	}, 150);
+	stopATAVotingSimulation();
+	var gv = window.GameVariables || {};
+	var $overlay = $('.ataGraphDiv');
+	$overlay.removeClass('ata-voting').addClass('ata-revealed');
+
+	var letters = ['A', 'B', 'C', 'D'];
+	var pcts = {
+		A: gv.AnswerAIsOut ? 0 : Math.max(0, Math.min(100, Number(gv.AnswerAPercent) || 0)),
+		B: gv.AnswerBIsOut ? 0 : Math.max(0, Math.min(100, Number(gv.AnswerBPercent) || 0)),
+		C: gv.AnswerCIsOut ? 0 : Math.max(0, Math.min(100, Number(gv.AnswerCPercent) || 0)),
+		D: gv.AnswerDIsOut ? 0 : Math.max(0, Math.min(100, Number(gv.AnswerDPercent) || 0))
+	};
+
+	var maxPct = -1;
+	var leaders = [];
+	for (var i = 0; i < letters.length; i++) {
+		var key = letters[i];
+		if (!gv['Answer' + key + 'IsOut'] && pcts[key] > maxPct) {
+			maxPct = pcts[key];
+			leaders = [key];
+		} else if (!gv['Answer' + key + 'IsOut'] && pcts[key] === maxPct) {
+			leaders.push(key);
+		}
+	}
+
+	var fmt = function (pct) {
+		try {
+			return new Intl.NumberFormat('en', { style: "percent", numberingSystem: gv.AtANumberingSystem }).format(pct / 100);
+		} catch (e) {
+			return pct + "%";
+		}
+	};
+
+	letters.forEach(function (letter, idx) {
+		var pct = pcts[letter];
+		var isOut = !!gv['Answer' + letter + 'IsOut'];
+		var isLeader = !isOut && leaders.indexOf(letter) !== -1 && maxPct > 0;
+		var labelStr = fmt(pct);
+
+		setTimeout(function () {
+			var $col = $('#ataSvgCol' + letter);
+			$col.toggleClass('ata-is-leader', isLeader).toggleClass('ata-is-out', isOut);
+			var barY = setSvgBarValue(letter, pct);
+			var pctEl = document.getElementById('ataSvgPct' + letter);
+			if (pctEl) {
+				pctEl.setAttribute('y', String(Math.max(26, barY - 10)));
+				pctEl.textContent = isOut ? '0%' : labelStr;
+			}
+			$('#ataPercentStrap' + letter).html(labelStr);
+		}, idx * 55);
+	});
+
+	$('#ataOverlayStatusBadge').text('FINAL RESULTS');
+	if (leaders.length === 1) {
+		$('#ataOverlaySummary').text('Leading: Option ' + leaders[0] + ' (' + fmt(maxPct) + ')');
+	} else if (leaders.length > 1) {
+		$('#ataOverlaySummary').text('Tied: ' + leaders.join(' & ') + ' (' + fmt(maxPct) + ')');
+	} else {
+		$('#ataOverlaySummary').text('Audience Poll Complete');
+	}
+	$('#ataOverlayActionBtn').text('Close Poll');
 }
 
-function slideOutATAGraph(){
-	$('.ataGraphDiv').transition({perspective:0, right:"-330px"}, 750, 'linear', function(){
-		$('#graphBarA').css('height', "0px");
-		$('#graphBarB').css('height', "0px");
-		$('#graphBarC').css('height', "0px");
-		$('#graphBarD').css('height', "0px");
-		$('#graphPercentA').html("");
-		$('#graphPercentB').html("");
-		$('#graphPercentC').html("");
-		$('#graphPercentD').html("");
+function slideOutATAGraph(showAnswerStraps){
+	stopATAVotingSimulation();
+	if(window.GameVariables){
+		window.GameVariables.ataLifeLineSequenceCounter = 0;
+	}
+	$('#btnATA .btn-text').text('ATA');
+	if (typeof window.syncLifelineBorderGlint === 'function') {
+		window.syncLifelineBorderGlint();
+	}
+	$('.ataGraphDiv').stop(true, true).transition({perspective:0, right:"-460px", opacity:0}, 650, 'ease-in', function(){
+		$(this).removeClass('ata-voting ata-revealed');
+		var letters = ['A', 'B', 'C', 'D'];
+		for (var i = 0; i < letters.length; i++) {
+			var l = letters[i];
+			setSvgBarValue(l, 0);
+			$('#ataSvgCol' + l).removeClass('ata-is-leader ata-is-out');
+			$('#ataSvgPct' + l).text('');
+		}
 		ataLifeLineDisable();
 	});
 	
-	$('#ataPercentStrapA').parent().transition({perspective:0, opacity:1}, 250, 'linear');
-	$('#ataPercentStrapB').parent().transition({perspective:0, opacity:1}, 250, 'linear');
-	$('#ataPercentStrapC').parent().transition({perspective:0, opacity:1}, 250, 'linear');
-	$('#ataPercentStrapD').parent().transition({perspective:0, opacity:1}, 250, 'linear');
+	if(showAnswerStraps !== false){
+		$('#ataPercentStrapA').parent().transition({perspective:0, opacity:1}, 250, 'linear');
+		$('#ataPercentStrapB').parent().transition({perspective:0, opacity:1}, 250, 'linear');
+		$('#ataPercentStrapC').parent().transition({perspective:0, opacity:1}, 250, 'linear');
+		$('#ataPercentStrapD').parent().transition({perspective:0, opacity:1}, 250, 'linear');
+	}
 }
 
 /****************************************************************************************************************/
@@ -527,6 +653,7 @@ function switchOutToNewQuestion(){
 		hideTimer();
 	}
 	$('.questionStrapDiv').transition({perspective:4096, 'bottom':'62px'}, 700, 'cubic-bezier(0.5, 2, 0.5, 1)', function(){
+		if(window.GameVariables && window.GameVariables.IsSuperpowerActiveOnQuestion) return;
 		if(window.GameVariables.QuestionLevel < 6){
 			if(window.GameVariables.FirstTierTimer == 1) tier1Timer();
 			else if(window.GameVariables.FirstTierTimer == 2) tier2Timer();
@@ -614,12 +741,12 @@ function escapeHtml(string) {
 function showToastNotification(text){
 	var toast = $('#gameToast');
 	if(toast.length === 0){
-		$('body').append('<div id="gameToast" style="position:fixed !important;top:68px;left:50%;transform:translateX(-50%);margin:0 !important;background:rgba(15,23,42,0.95);border:1px solid #38bdf8;box-shadow:0 0 20px rgba(56,189,248,0.4);color:#fff;padding:10px 20px;border-radius:8px;font-family:sans-serif;font-size:13px;font-weight:600;z-index:999999;transition:opacity 0.3s ease;pointer-events:none;white-space:nowrap;"></div>');
+		$('body').append('<div id="gameToast" style="position:fixed !important;top:66px;left:50%;transform:translateX(-50%) translateY(-6px);margin:0 !important;background:rgba(10,18,38,0.95);border:1px solid rgba(56,189,248,0.65);box-shadow:0 8px 24px rgba(0,0,0,0.65),0 0 18px rgba(56,189,248,0.35);color:#f8fafc;padding:9px 20px;border-radius:10px;font-family:system-ui,-apple-system,sans-serif;font-size:13px;font-weight:600;z-index:999999;opacity:0;transition:opacity 0.25s ease,transform 0.25s cubic-bezier(0.16,1,0.3,1);pointer-events:none;white-space:nowrap;backdrop-filter:blur(8px);"></div>');
 		toast = $('#gameToast');
 	}
-	toast.text(text).css('opacity', 1);
+	toast.text(text).css({ opacity: 1, transform: 'translateX(-50%) translateY(0px)' });
 	clearTimeout(window.__toastTimeout);
 	window.__toastTimeout = setTimeout(function(){
-		toast.css('opacity', 0);
+		toast.css({ opacity: 0, transform: 'translateX(-50%) translateY(-6px)' });
 	}, 3000);
 }

@@ -59,6 +59,28 @@ function playBackgroundSound(){
 	var isTenQ = !!(window.GameVariables && ((window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length === 10) || window.GameVariables.IsTenQuestionFormat));
 	clearTimeout(window._lightsDownStopTimeout);
 	clearTimeout(window._bgStopActiveTimeout);
+
+	var targetTrack = (window.GameVariables && window.GameVariables.RoundBackgroundSounds && window.GameVariables.RoundBackgroundSounds[level - 1])
+		? window.GameVariables.RoundBackgroundSounds[level - 1]
+		: ((level < 6 && !isTenQ) ? "q1_to_q5_bed.mp3" : "timer_bed.mp3");
+
+	if(typeof window.isChristmasSpecialModeActive === 'function' && window.isChristmasSpecialModeActive() && typeof window.startChristmasAlternatingMusic === 'function'){
+		var isHolidayActive = (typeof window.isFestiveHolidayMusicPlaying === 'function' && window.isFestiveHolidayMusicPlaying());
+		var isStdActive = !!(window.GameVariables && window.GameVariables.LongPassiveSound && !window.GameVariables.LongPassiveSound.paused);
+		var isNewLevel = (window.GameVariables && window.GameVariables._christmasLastBedLevel !== level);
+		if(isNewLevel || (!isHolidayActive && !isStdActive)){
+			if(window.GameVariables){
+				window.GameVariables._christmasLastBedLevel = level;
+				window.GameVariables.FirstTierBackgroundSoundPlaying = (level < 6 && !isTenQ);
+			}
+			window.startChristmasAlternatingMusic(targetTrack);
+		}
+		if(level >= 6 || isTenQ){
+			window._bgStopActiveTimeout = setTimeout(stopLongActiveSound, 200);
+		}
+		return;
+	}
+
 	if(level < 6 && !isTenQ){
 		if(window.GameVariables.FirstTierBackgroundSoundPlaying == false || !window.GameVariables.LongPassiveSound || window.GameVariables.LongPassiveSound.paused){
 			window.GameVariables.FirstTierBackgroundSoundPlaying = true;
@@ -67,7 +89,6 @@ function playBackgroundSound(){
 	}
 	else {
 		window.GameVariables.FirstTierBackgroundSoundPlaying = false;
-		var targetTrack = window.GameVariables.RoundBackgroundSounds[level - 1] || "timer_bed.mp3";
 		var currentSrc = (window.GameVariables.LongPassiveSound && window.GameVariables.LongPassiveSound.src) || "";
 		var resolvedTarget = (typeof resolveAudioSrc === 'function') ? resolveAudioSrc(targetTrack) : ("Sounds/" + targetTrack);
 		if(!window.GameVariables.LongPassiveSound || window.GameVariables.LongPassiveSound.paused || currentSrc.indexOf(resolvedTarget) === -1){
@@ -104,6 +125,9 @@ function playCorrectAnswerSound(){
 	var soundFile = "q1_to_q4_correct.mp3";
 	if(window.GameVariables && window.GameVariables.CorrectAnswerSounds && window.GameVariables.CorrectAnswerSounds[level - 1]){
 		soundFile = window.GameVariables.CorrectAnswerSounds[level - 1];
+	}
+	if(!isTenQ && window.GameVariables && window.GameVariables.SuperpowerEarnedOnLevel === level && window.GameVariables.SuperpowerEarnedBonus > 0){
+		soundFile = "q5_correct.mp3";
 	}
 
 	// Play win stinger once (never loop)

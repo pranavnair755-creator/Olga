@@ -69,6 +69,7 @@ function init(){
 
 function QuestionAndAnswer(){
 	this.Category = null;
+	this.CategoryTag = null;
 	this.Question = null;
 	this.AnswerA = null;
 	this.AnswerB = null;
@@ -85,7 +86,7 @@ function setStartingQuestionLevel(level){
 function getAllQuestionsForGame(){
 	var initRunId = window.GameVariables.SoloRunId;
 	fetchAndLoadQuestions(function(){
-		if(window.GameVariables.SoloRunId === initRunId && (!window.TournamentEngine || !window.TournamentEngine.isActive)){
+		if(window.GameVariables.SoloRunId === initRunId && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive)){
 			setQuestion(false);
 		}
 	});
@@ -108,8 +109,13 @@ function fetchAndLoadQuestions(callback){
 			if(data && Array.isArray(data.questions) && data.questions.length >= 10){
 				window.GameVariables.QuestionsAndAnswers = data.questions.map(function(q){
 					var qAndA = new QuestionAndAnswer();
-					qAndA.Category = q.category || "General Knowledge";
-					qAndA.Question = (q.question || "").replace(/\\n/g, "<br />");
+					var qText = (q.question || "").replace(/\\n/g, "<br />");
+					var catTag = (typeof window.resolveQuestionCategoryTag === 'function')
+						? window.resolveQuestionCategoryTag(q.category, qText)
+						: (q.category || "General Knowledge");
+					qAndA.Category = catTag;
+					qAndA.CategoryTag = catTag;
+					qAndA.Question = qText;
 					qAndA.AnswerA = q.a || "";
 					qAndA.AnswerB = q.b || "";
 					qAndA.AnswerC = q.c || "";
@@ -122,8 +128,13 @@ function fetchAndLoadQuestions(callback){
 				if(Array.isArray(data.switchQuestions) && data.switchQuestions.length >= 1){
 					window.GameVariables.SwitchQuestionsAndAnswers = data.switchQuestions.map(function(q){
 						var qAndA = new QuestionAndAnswer();
-						qAndA.Category = q.category || "General Knowledge";
-						qAndA.Question = (q.question || "").replace(/\\n/g, "<br />");
+						var qText = (q.question || "").replace(/\\n/g, "<br />");
+						var catTag = (typeof window.resolveQuestionCategoryTag === 'function')
+							? window.resolveQuestionCategoryTag(q.category, qText)
+							: (q.category || "General Knowledge");
+						qAndA.Category = catTag;
+						qAndA.CategoryTag = catTag;
+						qAndA.Question = qText;
 						qAndA.AnswerA = q.a || "";
 						qAndA.AnswerB = q.b || "";
 						qAndA.AnswerC = q.c || "";
@@ -155,8 +166,14 @@ function getAllQuestionsFromXmlFallback(){
 			window.GameVariables.QuestionsAndAnswers = [];
 			$(xml).find('question').each(function(){
 				var qAndA = new QuestionAndAnswer();
-				qAndA.Category = $(this).find('category')[0].textContent;
-				qAndA.Question = $(this).find('text')[0].textContent.replace("++++","<br />");
+				var rawCat = ($(this).find('category')[0] && $(this).find('category')[0].textContent) || "";
+				var qText = ($(this).find('text')[0] && $(this).find('text')[0].textContent || "").replace("++++","<br />");
+				var catTag = (typeof window.resolveQuestionCategoryTag === 'function')
+					? window.resolveQuestionCategoryTag(rawCat, qText)
+					: (rawCat || "General Knowledge");
+				qAndA.Category = catTag;
+				qAndA.CategoryTag = catTag;
+				qAndA.Question = qText;
 				qAndA.AnswerA = $(this).find('a')[0].textContent;
 				qAndA.AnswerB = $(this).find('b')[0].textContent;
 				qAndA.AnswerC = $(this).find('c')[0].textContent;
@@ -188,8 +205,14 @@ function getAllQuestionsFromXmlFallback(){
 			window.GameVariables.SwitchQuestionsAndAnswers = [];
 			$(xml).find('question').each(function(){
 				var qAndA = new QuestionAndAnswer();
-				qAndA.Category = $(this).find('category')[0].textContent;
-				qAndA.Question = $(this).find('text')[0].textContent.replace("++++","<br />");
+				var rawCat = ($(this).find('category')[0] && $(this).find('category')[0].textContent) || "";
+				var qText = ($(this).find('text')[0] && $(this).find('text')[0].textContent || "").replace("++++","<br />");
+				var catTag = (typeof window.resolveQuestionCategoryTag === 'function')
+					? window.resolveQuestionCategoryTag(rawCat, qText)
+					: (rawCat || "General Knowledge");
+				qAndA.Category = catTag;
+				qAndA.CategoryTag = catTag;
+				qAndA.Question = qText;
 				qAndA.AnswerA = $(this).find('a')[0].textContent;
 				qAndA.AnswerB = $(this).find('b')[0].textContent;
 				qAndA.AnswerC = $(this).find('c')[0].textContent;
@@ -263,6 +286,9 @@ function resetAndStartNewGame(onComplete){
 	if(window.RapidFireEngine && window.RapidFireEngine.isActive){
 		window.RapidFireEngine.exitToSoloMode(false);
 	}
+	if(window.GauntletEngine && window.GauntletEngine.isActive){
+		window.GauntletEngine.exitToSoloMode(false);
+	}
 
 	$('#stageWelcomeOverlay').stop(true, true).hide();
 	$('.logoContainerDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
@@ -277,6 +303,9 @@ function resetAndStartNewGame(onComplete){
 	window.GameVariables.pafLifeLineSequenceCounter = 0;
 	window.GameVariables.ataLifeLineSequenceCounter = 0;
 	window.GameVariables.stqLifeLineSequenceCounter = 0;
+	window.GameVariables.PAFClockPaused = false;
+	window.__athLifelineActive = false;
+	window.__ffLifelineActive = false;
 	window.GameVariables.walkAwaySequenceCounter = 0;
 	window.GameVariables.IsPlayingFasestFinger = false;
 	window.GameVariables.IsLogoShowing = false;
@@ -296,6 +325,11 @@ function resetAndStartNewGame(onComplete){
 	window.GameVariables.AnswerCIsOut = false;
 	window.GameVariables.AnswerDIsOut = false;
 
+	// Reset Super Question & 2x Superpower state
+	if(typeof window.resetSuperQuestionAndSuperpowerState === 'function'){
+		window.resetSuperQuestionAndSuperpowerState();
+	}
+
 	// Reset all lifelines
 	window.GameVariables.IsPAFLifeLineUsed = false;
 	window.GameVariables.IsFFLifeLineUsed = false;
@@ -307,7 +341,10 @@ function resetAndStartNewGame(onComplete){
 	$('.lifelineUsedImg').css('opacity', 0);
 	$('.lifelineUsedStrapImg').css('opacity', 0);
 	$('#btn5050, #btnPAF, #btnATA, #btnSTQ').removeClass('btn-used');
-	$('.ataGraphDiv').stop(true, true).css('right', '-330px');
+	$('#btnPAF .btn-text').text('PAF');
+	$('#btnATA .btn-text').text('ATA');
+	if(typeof window.syncLifelineBorderGlint === 'function') window.syncLifelineBorderGlint();
+	$('.ataGraphDiv').stop(true, true).css({ right: '-460px', opacity: 0 });
 	$('.pafClockDiv').stop(true, true).css('right', '-400px');
 
 	// Reset money tree & winnings
@@ -317,6 +354,7 @@ function resetAndStartNewGame(onComplete){
 	setLevelOnMoneyTree(1);
 	$('.totalPrizeMoneyWonDiv').html("$0");
 	$('.winningsP').html("$0");
+	if(typeof hideAmountWon === 'function') hideAmountWon();
 	hideTotalPrizeMoneyStrap();
 	hideMillionaireTitleStrap();
 	hideLevelStrap();
@@ -326,7 +364,7 @@ function resetAndStartNewGame(onComplete){
 
 	// Fetch fresh questions from backend API
 	fetchAndLoadQuestions(function(){
-		if(window.GameVariables.SoloRunId !== resetRunId || (window.TournamentEngine && window.TournamentEngine.isActive)){
+		if(window.GameVariables.SoloRunId !== resetRunId || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive)){
 			return;
 		}
 		if(typeof window.launchSoloGame === 'function'){

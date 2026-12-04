@@ -23,54 +23,79 @@
 
   var TOURNAMENT_QUESTIONS = [
     {
-      q: "Which 19th-century Treaty, signed in 1809 between Maharaja Ranjit Singh and the British East India Company, fixed the Sutlej River as the boundary of the Sikh Empire?",
-      a: "Treaty of Amritsar", b: "Treaty of Lahore", c: "Treaty of Sugauli", d: "Treaty of Salbai",
-      correct: "a", category: "Indian History"
+      q: "Which festive baked sweet is traditionally built into miniature houses held together with royal icing?",
+      a: "Shortbread", b: "Gingerbread", c: "Marzipan", d: "Puff pastry",
+      correct: "b", category: "Holiday Traditions"
     },
     {
-      q: "In quantum mechanics, which principle states that no two identical fermions can simultaneously occupy the same quantum state within a quantum system?",
-      a: "Heisenberg Uncertainty Principle", b: "Pauli Exclusion Principle", c: "Hund's Rule of Maximum Multiplicity", d: "Aufbau Principle",
-      correct: "b", category: "Theoretical Physics"
+      q: "Which continent experiences summer rather than winter during December?",
+      a: "Europe", b: "North America", c: "Australia", d: "Asia",
+      correct: "c", category: "Earth Science"
     },
     {
-      q: "Which strait separates the North and South Islands of New Zealand?",
-      a: "Bass Strait", b: "Torres Strait", c: "Cook Strait", d: "Foveaux Strait",
-      correct: "c", category: "World Geography"
+      q: "How many edges meet at each vertex of a standard triangular pyramid (tetrahedron)?",
+      a: "2", b: "3", c: "4", d: "6",
+      correct: "b", category: "Geometry"
     },
     {
-      q: "Who was the first Indian woman to preside over the Indian National Congress at its Kanpur session in 1925?",
-      a: "Annie Besant", b: "Sarojini Naidu", c: "Nellie Sengupta", d: "Vijaya Lakshmi Pandit",
-      correct: "b", category: "Freedom Movement"
+      q: "Which classical music piece by George Frideric Handel features the choral 'Hallelujah' movement?",
+      a: "Water Music", b: "Messiah", c: "Zadok the Priest", d: "The Creation",
+      correct: "b", category: "Classical Music"
     },
     {
-      q: "Which element, with atomic number 74, has the highest melting point of all pure metals and is denoted by the chemical symbol 'W'?",
-      a: "Osmium", b: "Rhenium", c: "Tungsten", d: "Tantalum",
+      q: "Which element is represented by the chemical symbol 'Na' on the periodic table?",
+      a: "Nitrogen", b: "Neon", c: "Sodium", d: "Nickel",
       correct: "c", category: "Chemistry"
     },
     {
-      q: "Which ancient Indian treatise on statecraft, economic policy, and military strategy was discovered in manuscript form by R. Shamasastry in 1905?",
-      a: "Arthashastra", b: "Manusmriti", c: "Nitisara", d: "Rajatarangini",
-      correct: "a", category: "Classical Literature"
+      q: "Which country celebrates St. Lucia's Day on December 13 with candlelit crowns and saffron buns?",
+      a: "Sweden", b: "Belgium", c: "Portugal", d: "Hungary",
+      correct: "a", category: "World Culture"
     },
     {
-      q: "In international finance, the 'Bretton Woods Conference' of 1944 led to the creation of the IMF and which other major global institution?",
-      a: "World Trade Organization", b: "International Bank for Reconstruction and Development", c: "Bank for International Settlements", d: "Asian Development Bank",
-      correct: "b", category: "Global Economics"
+      q: "Who served as the chief architect of India's Constitution as Chairman of the Drafting Committee?",
+      a: "Dr. Rajendra Prasad", b: "Dr. B. R. Ambedkar", c: "Sardar Patel", d: "Maulana Abul Kalam Azad",
+      correct: "b", category: "Indian History"
     },
     {
-      q: "Which spacecraft became the first human-made object to enter interstellar space in August 2012?",
-      a: "Pioneer 10", b: "New Horizons", c: "Voyager 1", d: "Voyager 2",
-      correct: "c", category: "Space Exploration"
+      q: "Which blood vessels carry oxygen-rich blood directly away from the heart toward the body's tissues?",
+      a: "Veins", b: "Arteries", c: "Capillaries", d: "Venules",
+      correct: "b", category: "Human Biology"
     },
     {
-      q: "Which Chola king launched a historic naval expedition across the Bay of Bengal in 1025 CE against the Srivijaya Empire in Southeast Asia?",
-      a: "Raja Raja Chola I", b: "Kulothunga Chola I", c: "Rajendra Chola I", d: "Parantaka Chola I",
-      correct: "c", category: "Medieval History"
+      q: "Which 19th-century Russian author wrote both 'War and Peace' and 'Anna Karenina'?",
+      a: "Fyodor Dostoevsky", b: "Anton Chekhov", c: "Leo Tolstoy", d: "Ivan Turgenev",
+      correct: "c", category: "World Literature"
     },
     {
-      q: "Which mathematician proved Fermat's Last Theorem in 1994, solving a 358-year-old conjecture in number theory?",
-      a: "Andrew Wiles", b: "Grigori Perelman", c: "Terence Tao", d: "Srinivasa Ramanujan",
-      correct: "a", category: "Mathematics"
+      q: "What phenomenon explains why a skater spins faster when pulling their arms inward toward their torso?",
+      a: "Conservation of angular momentum", b: "Bernoulli's principle", c: "Doppler effect", d: "Pascal's law",
+      correct: "a", category: "Physics"
+    },
+    {
+      q: "Which mountain pass connects Himachal Pradesh's Kullu Valley to the Lahaul and Spiti valleys via the Atal Tunnel?",
+      a: "Nathu La", b: "Rohtang Pass", c: "Zoji La", d: "Shipki La",
+      correct: "b", category: "Indian Geography"
+    },
+    {
+      q: "Which 1951 opera by Gian Carlo Menotti was the first opera composed specifically for television, set on Christmas Eve?",
+      a: "Amahl and the Night Visitors", b: "The Medium", c: "Peter Grimes", d: "Albert Herring",
+      correct: "a", category: "Opera & Television"
+    },
+    {
+      q: "Which Austrian physicist formulated the famous uncertainty principle in quantum mechanics in 1927?",
+      a: "Max Born", b: "Werner Heisenberg", c: "Wolfgang Pauli", d: "Paul Dirac",
+      correct: "b", category: "Quantum Physics"
+    },
+    {
+      q: "Which UNESCO-listed 11th-century Chola temple in Thanjavur is crowned by a massive monolithic granite dome?",
+      a: "Shore Temple", b: "Brihadisvara Temple", c: "Meenakshi Temple", d: "Virupaksha Temple",
+      correct: "b", category: "Indian Architecture"
+    },
+    {
+      q: "Which strait connects the Arctic Ocean with the Pacific Ocean between eastern Siberia and western Alaska?",
+      a: "Davis Strait", b: "Fram Strait", c: "Bering Strait", d: "Denmark Strait",
+      correct: "c", category: "Physical Geography"
     }
   ];
 
@@ -125,6 +150,9 @@
       if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
         window.RapidFireEngine.exitToSoloMode(false);
       }
+      if (window.GauntletEngine && window.GauntletEngine.isActive) {
+        window.GauntletEngine.exitToSoloMode(false);
+      }
       // Cancel any pending Solo mode async timeouts or fetches
       if (window.GameVariables) {
         window.GameVariables.SoloRunId = (window.GameVariables.SoloRunId || 0) + 1;
@@ -170,8 +198,9 @@
       $('#stageWelcomeOverlay').stop(true, true).hide();
       $('.logoContainerDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
       $('.timerStrapDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
-      $('.winStrapDiv').stop(true, true).css('opacity', 0);
-      $('.ataGraphDiv').stop(true, true).css('right', '-330px');
+      if (typeof hideAmountWon === 'function') hideAmountWon();
+      $('.winStrapDiv').stop(true, true).removeClass('win-sparkle-active win-superpower-gold').css('opacity', 0);
+      $('.ataGraphDiv').stop(true, true).css({ right: '-460px', opacity: 0 });
       $('.pafClockDiv').stop(true, true).css('right', '-400px');
       $('.fastestFingerContestantsDiv').stop(true, true).css('opacity', 0);
       $('.fastestFingerRevealOrderDiv').stop(true, true).css('right', '-760px');
@@ -240,6 +269,7 @@
       $('#tournamentStageCoronation').hide();
 
       // Update Host Control Panel & Top Bar UI indicator
+      if (typeof window.setActiveModeIndicator === 'function') window.setActiveModeIndicator('tournament');
       $('#btnHostTournament').addClass('active').html('<span class="btn-icon">⚡</span><span class="btn-text">Tournament: ON</span>');
       $('#btnTopTournament').html('<span>⚡ Exit Tournament</span>');
 
@@ -249,8 +279,8 @@
 
       this.activeQuestions = [];
       this.stageStep = 'loading';
-      $('#tourneyStageBannerQText').html('ELIMINATION ROUND • GENERATING BRAND NEW PROGRESSIVE QUESTIONS...');
-      $('#tourneyStageFeedback').html('<span style="color:#7dd3fc;">Preparing a fresh set of 10 escalating tournament questions...</span>');
+      $('#tourneyStageBannerQText').html('ELIMINATION ROUND • GENERATING QUESTIONS...');
+      $('#tourneyStageFeedback').html('<span style="color:#7dd3fc;">Preparing 10 escalating tournament questions...</span>');
       $('#tourneyStageNextBtn').hide();
       this.updateLeaderboardUI();
 
@@ -308,6 +338,9 @@
       $('#tournamentStageCoronation').hide();
 
       // Reset stage answer lozenge styling & hide options off-screen first
+      if (window.GameVariables) {
+        clearTimeout(window.GameVariables.ShowAnswerTimeout);
+      }
       if (typeof resetAnswerStraps === 'function') {
         resetAnswerStraps();
       }
@@ -321,6 +354,13 @@
       $('.questionStrapDiv').stop(true, true).transition({ perspective: 4096, bottom: '-192px', rotateX: '0deg' }, 0);
 
       // Populate stage question & answers
+      var resolvedCat = (typeof window.resolveQuestionCategoryTag === 'function')
+        ? window.resolveQuestionCategoryTag(q.category, q.q)
+        : (q.category || 'General Knowledge');
+      q.category = resolvedCat;
+      if (typeof window.updateQuestionStrapCategory === 'function') {
+        window.updateQuestionStrapCategory(resolvedCat);
+      }
       $('.questionTd').html(q.q);
       $('#answerA .answerP').html(q.a);
       $('#answerB .answerP').html(q.b);
@@ -336,8 +376,8 @@
       $('.questionStrapDiv').transition({ perspective: 4096, bottom: '62px' }, 700, 'cubic-bezier(0.5, 2, 0.5, 1)');
 
       // Update stage tournament banner & let user control when to reveal options
-      $('#tourneyStageBannerQText').html('ELIMINATION ROUND • QUESTION ' + (index + 1) + ' OF 10 • ' + q.category.toUpperCase() + ' • SPEED BONUS ACTIVE');
-      $('#tourneyStageFeedback').html('<span style="color:#7dd3fc;">Press <strong>→ (Next)</strong> or click <strong>Reveal Options</strong> when ready!</span>');
+      $('#tourneyStageBannerQText').html('Q' + (index + 1) + '/10 • ' + q.category.toUpperCase() + ' • SPEED BONUS');
+      $('#tourneyStageFeedback').html('<span style="color:#7dd3fc;">Press <strong>→</strong> or click <strong>Reveal Options</strong>!</span>');
       $('#tourneyStageNextBtn').show().text('Reveal Options →');
       $('#tourneyStageTimerDisplay').text('0.00s');
       $('#tourneyStageBannerTimer').text('0.00s');
@@ -345,8 +385,15 @@
       // Ensure solo timer remains hidden during Tournament questions
       $('.timerStrapDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
 
-      // Play 30sec UK cue for every question in the Elimination Round until answer is revealed
-      if (typeof startLongPassiveSound === 'function') {
+      // Play alternating festive holiday / 30sec UK cue when Christmas Special mode is active
+      if (typeof window.isChristmasSpecialModeActive === 'function' && window.isChristmasSpecialModeActive() && typeof window.startChristmasAlternatingMusic === 'function') {
+        var isHolidayRunning = (typeof window.isFestiveHolidayMusicPlaying === 'function' && window.isFestiveHolidayMusicPlaying());
+        var curSrcXmas = (window.GameVariables && window.GameVariables.LongPassiveSound && window.GameVariables.LongPassiveSound.src) || '';
+        var isCueRunning = curSrcXmas.indexOf('30sec_UK_41885c7f.wav') !== -1 && window.GameVariables.LongPassiveSound && !window.GameVariables.LongPassiveSound.paused;
+        if (!isHolidayRunning && !isCueRunning) {
+          window.startChristmasAlternatingMusic(TOURNAMENT_ELIMINATION_CUE);
+        }
+      } else if (typeof startLongPassiveSound === 'function') {
         var curSrc = (window.GameVariables && window.GameVariables.LongPassiveSound && window.GameVariables.LongPassiveSound.src) || '';
         var isPlayingCue = curSrc.indexOf('30sec_UK_41885c7f.wav') !== -1 && !window.GameVariables.LongPassiveSound.paused;
         if (!isPlayingCue) {
@@ -378,7 +425,7 @@
         $('.answerP, .letterP, .diagonalImg').css('opacity', 1);
       }
 
-      $('#tourneyStageFeedback').html('<span style="color:#94a3b8;">Choose Answer A, B, C, or D (or press 1-4)!</span>');
+      $('#tourneyStageFeedback').html('<span style="color:#cbd5e1;">Choose A, B, C, or D (or press 1-4)!</span>');
       $('#tourneyStageNextBtn').hide();
 
       // Start reaction timer once options are revealed
@@ -446,7 +493,7 @@
 
       // Wait for user to manually trigger the answer reveal via controls
       this.pendingReveal = { optUpper: optUpper, isCorrect: isCorrect, q: q, elapsed: elapsed };
-      $('#tourneyStageFeedback').html('<span style="color:#fbbf24;font-weight:700;">🔒 Option (' + optUpper + ') locked! Press <strong>→ (Next)</strong> or click <strong>Reveal Answer</strong>.</span>');
+      $('#tourneyStageFeedback').html('<span style="color:#fbbf24;font-weight:700;">🔒 Option (' + optUpper + ') locked! Press <strong>→</strong> or <strong>Reveal Answer</strong>.</span>');
       $('#tourneyStageNextBtn').show().text('Reveal Answer →');
     },
 
@@ -462,6 +509,9 @@
       if (typeof stopLongPassiveSound === 'function') {
         stopLongPassiveSound();
       }
+      if (typeof stopShortActiveSound === 'function') {
+        stopShortActiveSound();
+      }
 
       if (isCorrect) {
         // Flash answer green (correct); play right answer cue in Round 2 (Q6-Q10)
@@ -473,7 +523,7 @@
         if (audioSpecRes.correct && typeof startGeneralSound === 'function') {
           startGeneralSound(audioSpecRes.correct, false);
         }
-        $('#tourneyStageFeedback').html('<span style="color:#10b981;font-weight:700;">✨ CORRECT! Response Time: ' + elapsed.toFixed(2) + 's. Points awarded!</span>');
+        $('#tourneyStageFeedback').html('<span style="color:#10b981;font-weight:700;">✨ CORRECT! (' + elapsed.toFixed(2) + 's) Points awarded!</span>');
       } else {
         // Flash correct answer green, keep user wrong answer highlighted
         if (typeof revealNormalToCorrectAnswerStep1 === 'function') {
@@ -484,14 +534,14 @@
         if (typeof startGeneralSound === 'function') {
           startGeneralSound(audioSpecRes.lose || "q1_to_q5_lose.mp3", false);
         }
-        $('#tourneyStageFeedback').html('<span style="color:#ef4444;font-weight:700;">❌ INCORRECT! Correct answer was (' + correctUpper + '). Speed counts!</span>');
+        $('#tourneyStageFeedback').html('<span style="color:#ef4444;font-weight:700;">❌ INCORRECT! Answer was (' + correctUpper + ').</span>');
       }
 
       // Check Knockout Cuts
       var cutNotice = '';
       if (this.currentQuestionIndex === 4) { // End of Q5 (First cut)
         this.performEliminationCut(3, "KNOCKOUT CUT #1 (After Question 5): Bottom 3 contestants are eliminated!");
-        cutNotice = ' <span style="color:#f87171;font-weight:700;">• 🚨 KNOCKOUT CUT 1: Bottom 3 eliminated!</span>';
+        cutNotice = ' <span style="color:#f87171;font-weight:700;">• 🚨 CUT 1: Bottom 3 out!</span>';
       } else if (this.currentQuestionIndex === 9) { // End of Q10 (Second cut)
         this.performEliminationCut(3, "KNOCKOUT CUT #2 (After Question 10): Another 3 contestants eliminated!");
         cutNotice = ' <span style="color:#facc15;font-weight:700;">• ⚡ FINAL CUT: Top 4 qualify!</span>';
@@ -508,7 +558,7 @@
       if (this.currentQuestionIndex < 9) {
         $('#tourneyStageNextBtn').show().text('Next Question (Q' + (this.currentQuestionIndex + 2) + ') →');
       } else {
-        $('#tourneyStageNextBtn').show().text('CROWN TOURNAMENT CHAMPION 🏆 →');
+        $('#tourneyStageNextBtn').show().text('Crown Champion 🏆 →');
       }
     },
 
@@ -569,8 +619,8 @@
           '<tr class="' + rowClass + '">' +
             '<td style="text-align:center;font-weight:800;color:' + (i === 0 ? '#fbbf24' : '#94a3b8') + ';">#' + rankStr + '</td>' +
             '<td style="font-weight:600;">' + nameDisplay + '<br/><span style="font-size:9.5px;color:#94a3b8;">' + p.location + '</span></td>' +
-            '<td style="text-align:right;font-weight:700;color:#fbbf24;">' + p.score + '</td>' +
-            '<td style="text-align:right;font-family:monospace;font-size:10.5px;color:#cbd5e1;">' + p.totalTime.toFixed(2) + 's</td>' +
+            '<td style="text-align:right;font-weight:700;color:#fbbf24;font-variant-numeric:tabular-nums;">' + p.score + '</td>' +
+            '<td style="text-align:right;font-family:monospace;font-size:10.5px;color:#cbd5e1;font-variant-numeric:tabular-nums;">' + p.totalTime.toFixed(2) + 's</td>' +
             '<td style="text-align:center;">' + statusHtml + '</td>' +
           '</tr>'
         );
@@ -629,6 +679,11 @@
       // Configure game variables for 10-Question Finale Money Tree in USD ($)
       if (window.GameVariables) {
         window.GameVariables.IsTenQuestionFormat = true;
+        if (typeof window.updateBorderGlintByMode === 'function') {
+          window.updateBorderGlintByMode('tournament', { isTenQuestionFormat: true });
+        } else {
+          $('.currentLevelStrapDiv, .currentCategoryStrapDiv').addClass('ten-question-format');
+        }
         window.GameVariables.PrizeAmounts = [
           1000, 2000, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000
         ];
@@ -684,8 +739,9 @@
       $('#tournamentStageCoronation').stop(true, true).hide();
       $('#tournamentModal').removeClass('open').hide();
 
+      if (typeof window.setActiveModeIndicator === 'function') window.setActiveModeIndicator('solo');
       $('#btnHostTournament').removeClass('active').html('<span class="btn-icon">⚡</span><span class="btn-text">Tournament</span>');
-      $('#btnTopTournament').html('<span>⚡ Tournament Mode</span>');
+      $('#btnTopTournament').html('<span>⚡ Tournament</span>');
 
       if (resetGame !== false && typeof resetAndStartNewGame === 'function') {
         resetAndStartNewGame();
@@ -719,6 +775,12 @@
         : TOURNAMENT_QUESTIONS;
       currentQ = tList[window.TournamentEngine.currentQuestionIndex];
     } else if (window.GameVariables && window.GameVariables.QuestionInProgress && window.GameVariables.QuestionsAndAnswers && window.GameVariables.QuestionLevel) {
+      if (window.GameVariables.IsSuperpowerActiveOnQuestion) {
+        if (typeof showToastNotification === 'function') {
+          showToastNotification("⛔ Cannot use Ask The Host while 2x Superpower is active!");
+        }
+        return;
+      }
       currentQ = window.GameVariables.QuestionsAndAnswers[window.GameVariables.QuestionLevel - 1];
     } else {
       if (typeof showToastNotification === 'function') {
@@ -739,6 +801,10 @@
     $('#hostAdviceText').html(hostCommentary);
     $('#hostConfidenceBar').css('width', confidence + '%').text(confidence + '% Confident');
 
+    window.__athLifelineActive = true;
+    if (typeof window.syncLifelineBorderGlint === 'function') {
+      window.syncLifelineBorderGlint();
+    }
     $modal.css('display', 'flex').hide().fadeIn(200);
 
     if (typeof startLifelineActiveSound === 'function') {

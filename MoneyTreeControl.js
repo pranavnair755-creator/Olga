@@ -53,17 +53,22 @@ function slideInMoneyTree(){
 	$('.moneyTreeDiv').css('opacity', 1);
 	$('.moneyTreeDiv').transition({perspective:0, 'right': '-52px'}, 750, 'ease-out');
 	window.GameVariables.IsMoneyTreeShowing = true;
+	if(typeof window.updateSuperpowerHud === 'function') window.updateSuperpowerHud();
 }
 
 function slideOutMoneyTree(){
 	$('.moneyTreeDiv').transition({perspective:0, 'right': '-760px', opacity: 0}, 600, 'ease-in');
 	window.GameVariables.IsMoneyTreeShowing = false;
+	if(typeof window.updateSuperpowerHud === 'function') window.updateSuperpowerHud();
 }
 
 function toggleMoneyTreeDisplay(){
-	if(window.TournamentEngine && window.TournamentEngine.isActive){
+	if((window.TournamentEngine && window.TournamentEngine.isActive) ||
+	   (window.RapidFireEngine && window.RapidFireEngine.isActive) ||
+	   (window.GauntletEngine && window.GauntletEngine.isActive) ||
+	   (window.GameVariables && (window.GameVariables.IsSuperQuestionOpen || window.GameVariables.IsPlayingFasestFinger))){
 		if(typeof showToastNotification === 'function'){
-			showToastNotification("💰 Money Tree is for Solo Hot Seat Mode (Exit Tournament first).");
+			showToastNotification("💰 Money Tree is only available in Classic Solo Hot Seat Mode.");
 		}
 		return;
 	}
@@ -108,6 +113,12 @@ function setLevelOnMoneyTree(level){
 }
 
 function scaleTreeLevels(level){
+	if((window.TournamentEngine && window.TournamentEngine.isActive) ||
+	   (window.RapidFireEngine && window.RapidFireEngine.isActive) ||
+	   (window.GauntletEngine && window.GauntletEngine.isActive)){
+		clearTimeout(window.GameVariables.ScaleTreeTimeout);
+		return;
+	}
 	var targetId = '#moneyTreeTr' + level;
 	
 	var previousTargetId = '#moneyTreeTr' + (level - 1);
@@ -170,7 +181,7 @@ function hideMoneyTree(){
 }
 
 function hideLevelStrap(){
-	$('.currentLevelStrapDiv').transition({perspective:0, 'left':'-504px'}, 400, 'ease-in');
+	$('.currentLevelStrapDiv, .currentCategoryStrapDiv').transition({perspective:0, 'left':'-504px'}, 400, 'ease-in');
 }
 
 function showLevelStrap(){
@@ -195,10 +206,32 @@ function showLevelStrap(){
 	else{
 		$('.currentLevelStrapAmountDiv').html(window.GameVariables.NumberPrefix + new Intl.NumberFormat(window.GameVariables.LocaleCode, window.GameVariables.FormatOptions).format(window.GameVariables.PrizeAmounts[window.GameVariables.QuestionLevel - 1]).replace(window.GameVariables.ReplaceCharacterBefore, window.GameVariables.ReplaceCharacterAfter).trim() + window.GameVariables.NumberSuffix);
 	}
-	if(window.GameVariables.QuestionLevel >= 15){
-		$('.sideStrapGoldImg').css('opacity', 1);
+
+	var activeCat = window.GameVariables && window.GameVariables.CurrentQuestionCategory;
+	if (!activeCat && window.GameVariables && Array.isArray(window.GameVariables.QuestionsAndAnswers)) {
+		var curQ = window.GameVariables.QuestionsAndAnswers[(window.GameVariables.QuestionLevel || 1) - 1];
+		if (curQ) {
+			activeCat = typeof window.resolveQuestionCategoryTag === 'function'
+				? window.resolveQuestionCategoryTag(curQ.Category, curQ.Question)
+				: (curQ.Category || 'General Knowledge');
+		}
 	}
-	$('.currentLevelStrapDiv').transition({perspective:0, 'left':'0px'}, 400, 'ease-out');
+	if (typeof window.updateQuestionStrapCategory === 'function') {
+		window.updateQuestionStrapCategory(activeCat || 'General Knowledge');
+	}
+
+	var isTenQ = !!(window.GameVariables && ((window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length === 10) || window.GameVariables.IsTenQuestionFormat));
+	if (typeof window.updateBorderGlintByMode === 'function') {
+		window.updateBorderGlintByMode(undefined, { isTenQuestionFormat: isTenQ });
+	} else {
+		$('.currentLevelStrapDiv, .currentCategoryStrapDiv').toggleClass('ten-question-format', isTenQ);
+		if(window.GameVariables.QuestionLevel >= 15 || isTenQ){
+			$('.sideStrapGoldImg').css('opacity', 1);
+		} else {
+			$('.sideStrapGoldImg').css('opacity', 0);
+		}
+	}
+	$('.currentLevelStrapDiv, .currentCategoryStrapDiv').transition({perspective:0, 'left':'0px'}, 400, 'ease-out');
 }
 
 function animateLevelStrapGlow(){
