@@ -567,6 +567,12 @@
 		superpowerPromptActiveTimeout = null;
 		stopSqTpmSparkleBurst();
 		slideOutSuperpowerPromptStrap(true);
+		if (typeof window.clearWrongAnswerLighting === 'function') {
+			window.clearWrongAnswerLighting();
+		}
+		if (typeof window.clearLightsDownLighting === 'function') {
+			window.clearLightsDownLighting();
+		}
 
 		var $overlay = $('#superQuestionStageOverlay');
 		if ($overlay.length) {
@@ -665,6 +671,9 @@
 		setSuperQuestionSideStraps('SUPER QUESTION', catLabel, false);
 
 		// Play Q6 Lights Down cue; let host/user press [→] manually to reveal question + side straps together
+		if (typeof window.triggerLightsDownLighting === 'function') {
+			window.triggerLightsDownLighting({ preset: 'lights-down-2' });
+		}
 		if (typeof startLongActiveSound === 'function') {
 			startLongActiveSound('lights_down_1.mp3');
 		}
@@ -680,6 +689,9 @@
 	function revealSuperQuestionStrap() {
 		if (!window.GameVariables || !window.GameVariables.IsSuperQuestionOpen || superQuestionStage !== 'lights_down') return;
 		superQuestionStage = 'question';
+		if (typeof window.clearLightsDownLighting === 'function') {
+			window.clearLightsDownLighting();
+		}
 
 		if (typeof startLongPassiveSound === 'function') {
 			startLongPassiveSound('/public/assets/aistudio/q10_bed_c1cab28e.mp3', true);
@@ -830,6 +842,9 @@
 			window.GameVariables.IsSuperpowerConsumed = false;
 			window.GameVariables.IsSuperpowerActiveOnQuestion = false;
 
+			if (typeof window.triggerWrongAnswerLighting === 'function') {
+				window.triggerWrongAnswerLighting();
+			}
 			$overlay.removeClass('sq-state-locked').addClass('sq-state-wrong');
 			$overlay.find('.sq-tpm-green-fill').css('opacity', 0);
 			$bottomResult.html(
@@ -920,6 +935,12 @@
 		clearTimeout(superQuestionBlinkTimeout);
 		clearTimeout(superQuestionBedTimeout);
 		stopSqTpmSparkleBurst();
+		if (typeof window.clearWrongAnswerLighting === 'function') {
+			window.clearWrongAnswerLighting();
+		}
+		if (typeof window.clearLightsDownLighting === 'function') {
+			window.clearLightsDownLighting();
+		}
 
 		if (typeof hideLevelStrap === 'function') {
 			hideLevelStrap();

@@ -320,6 +320,8 @@ function resetAndStartNewGame(onComplete){
 	window.GameVariables.PAFClockPaused = false;
 	window.__athLifelineActive = false;
 	window.__ffLifelineActive = false;
+	window.__wrongAnswerLightingActive = false;
+	window.__lightsDownLightingTheme = null;
 	window.GameVariables.walkAwaySequenceCounter = 0;
 	window.GameVariables.IsPlayingFasestFinger = false;
 	window.GameVariables.IsLogoShowing = false;
@@ -385,7 +387,7 @@ function resetAndStartNewGame(onComplete){
 			window.launchSoloGame();
 		} else {
 			setQuestion(false);
-			showToastNotification("✨ New game loaded with fresh questions! Ready for Question 1 ($100)");
+			showToastNotification("✨ New game loaded with fresh questions! Ready for Question 1 ($500)");
 		}
 		if(typeof onComplete === 'function') onComplete();
 	});

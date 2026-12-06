@@ -40,6 +40,9 @@ function playLightsDownSound(){
 	clearTimeout(window._lightsDownStopTimeout);
 	if(!isTenQ && (level == 1 || window.GameVariables.IsFirstQuestionOfGame == true)){
 		window.GameVariables.IsFirstQuestionOfGame = false;
+		if(typeof window.triggerLightsDownLighting === 'function'){
+			window.triggerLightsDownLighting({ level: level, isTenQuestionFormat: isTenQ });
+		}
 		startGeneralSound(cue, false);
 		window._lightsDownStopTimeout = setTimeout(stopLongPassiveSound, 1000);
 	}
@@ -49,16 +52,25 @@ function playLightsDownSound(){
 	}
 	else if(isTenQ || level == 6 || level == 11){
 		window.GameVariables.IsFirstQuestionOfGame = false;
+		if(typeof window.triggerLightsDownLighting === 'function'){
+			window.triggerLightsDownLighting({ level: level, isTenQuestionFormat: isTenQ });
+		}
 		startLongActiveSound(cue);
 		window._lightsDownStopTimeout = setTimeout(stopLongPassiveSound, (level == 1 || level == 6 || level == 11) ? 1000 : 200);
 	}
 	else{
+		if(typeof window.triggerLightsDownLighting === 'function'){
+			window.triggerLightsDownLighting({ level: level, isTenQuestionFormat: isTenQ });
+		}
 		startLongActiveSound(cue);
 		window._lightsDownStopTimeout = setTimeout(stopLongPassiveSound, 200);
 	}
 }
 
 function playBackgroundSound(){
+	if(typeof window.clearLightsDownLighting === 'function'){
+		window.clearLightsDownLighting();
+	}
 	var level = (window.GameVariables && window.GameVariables.QuestionLevel) ? window.GameVariables.QuestionLevel : 1;
 	var isTenQ = !!(window.GameVariables && ((window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length === 10) || window.GameVariables.IsTenQuestionFormat));
 	clearTimeout(window._lightsDownStopTimeout);
@@ -148,6 +160,9 @@ function playWrongAnswerSound(){
 	stopShortActiveSound();
 	if(window.MillionaireFeatures && window.MillionaireFeatures.currentRemixAudio){
 		try { window.MillionaireFeatures.currentRemixAudio.pause(); } catch(e){}
+	}
+	if(typeof window.triggerWrongAnswerLighting === 'function'){
+		window.triggerWrongAnswerLighting();
 	}
 
 	var level = (window.GameVariables && window.GameVariables.QuestionLevel) ? window.GameVariables.QuestionLevel : 1;

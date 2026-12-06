@@ -110,6 +110,9 @@ function setLevelOnMoneyTree(level){
 			$(targetId + ' .moneyTreeDiagonalTd').css('background-image','url(' + 'Images/white_diagonal_money_tree_highlight.png' +')');
 		}
 	}
+	if (typeof window.updateStudioLighting === 'function' && (!window.GameVariables || !window.GameVariables.IsPlayingFasestFinger)) {
+		window.updateStudioLighting({ questionLevel: Number(level) || 1 });
+	}
 }
 
 function scaleTreeLevels(level){

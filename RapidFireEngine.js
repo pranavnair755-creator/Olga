@@ -212,6 +212,8 @@
       $('#rapidFireStageBanner').stop(true, true).fadeIn(220);
 
       // Update Top Bar & Host Deck indicators
+      window.__wrongAnswerLightingActive = false;
+      window.__lightsDownLightingTheme = null;
       if (typeof window.setActiveModeIndicator === 'function') window.setActiveModeIndicator('rapidfire');
       $('#btnTopRapidFire').html('<span>🔥 Exit Rapid Fire</span>');
       $('#btnHostRapidFire').addClass('active').html('<span class="btn-icon">🔥</span><span class="btn-text">Rapid: ON</span>');
@@ -385,6 +387,11 @@
 
       // Keep Rapid Fire bed cue playing
       this.ensureBedMusicPlaying();
+      window.__wrongAnswerLightingActive = false;
+      window.__lightsDownLightingTheme = null;
+      if (typeof window.updateStudioLighting === 'function') {
+        window.updateStudioLighting();
+      }
 
       this.updateStreakUI(false);
       $('#rapidFireBannerQText').html(
@@ -468,7 +475,10 @@
           }, 650);
         }
       } else {
-        // Wrong answer: highlight chosen answer orange, reveal correct answer green
+        // Wrong answer: highlight chosen answer orange, reveal correct answer green, and flash studio lights bright red
+        if (typeof window.triggerWrongAnswerLighting === 'function') {
+          window.triggerWrongAnswerLighting();
+        }
         $('#answer' + optUpper + ' .finalImg').css('opacity', 1);
         $('#answer' + optUpper + ' .letterP, #answer' + optUpper + ' .answerP').css({ 'color': '#000000', 'text-shadow': 'none' });
 
@@ -566,6 +576,8 @@
       $('#rapidFireStageBanner').stop(true, true).hide();
       $('#rapidFireSummaryOverlay').stop(true, true).hide();
 
+      window.__wrongAnswerLightingActive = false;
+      window.__lightsDownLightingTheme = null;
       if (typeof window.setActiveModeIndicator === 'function') window.setActiveModeIndicator('solo');
       $('#btnTopRapidFire').html('<span>🔥 Rapid Fire</span>');
       $('#btnHostRapidFire').removeClass('active').html('<span class="btn-icon">🔥</span><span class="btn-text">Rapid Fire</span>');

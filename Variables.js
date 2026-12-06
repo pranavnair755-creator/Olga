@@ -146,7 +146,7 @@
 	gameVariables.QuestionsAndAnswers = [];
 	gameVariables.SwitchQuestionsAndAnswers = [];
 	gameVariables.AskTheAudienceVotingPercents = [];
-	gameVariables.PrizeAmounts = [100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000];
+	gameVariables.PrizeAmounts = [500,1000,1500,2000,2500,5000,10000,20000,30000,50000,75000,125000,250000,500000,1000000];
 	gameVariables.FastestFingerContestantWinners = [false,false,true,false,false,false,true,false,false,false];
 	gameVariables.FastestFingerContestantTimes = [2.541,4.541,5.541,6.541,9.541,13.541,15.541,16.541,7.541,19.541];
 	gameVariables.FastestFingerContestants = []

@@ -451,7 +451,7 @@ div {
 	background-repeat:no-repeat;
 	background-position:-220px 0px;
 	opacity:0;
-	animation:smallSideStrapGlintAnim 8s linear infinite;
+	animation:smallSideStrapGlintAnim 14s linear infinite;
 	background-image:var(--side-strap-glint-gradient, linear-gradient(
 		66deg,
 		transparent 0%,
@@ -504,9 +504,9 @@ div {
 
 @keyframes smallSideStrapGlintAnim {
 	0%   { background-position:-220px 0px; opacity:0; }
-	3%   { opacity:1; }
-	24%  { opacity:0.95; }
-	28%  { background-position:520px 0px; opacity:0; }
+	4%   { opacity:1; }
+	31%  { opacity:0.95; }
+	36%  { background-position:520px 0px; opacity:0; }
 	100% { background-position:520px 0px; opacity:0; }
 }
 
@@ -539,7 +539,7 @@ div {
 }
 
 .logoContainerDiv {
-	background:radial-gradient(ellipse at center, rgba(2, 10, 22, 0.72) 0%, rgba(1, 4, 12, 0.92) 100%);
+	background:radial-gradient(ellipse 66% 66% at 50% 50%, rgba(2, 10, 22, 0.74) 0%, rgba(1, 4, 12, 0.38) 56%, transparent 92%);
 	width:1920px;
 	height:1080px;
 	top:0px;
@@ -1280,7 +1280,7 @@ div {
 }
 
 .totalPrizeMoneyDiv.tpm-won.tpm-reveal-active .tpm-gold-rim-wash {
-	animation:tpmGoldRimWashAnim 3.2s ease-out 0.15s 1 forwards;
+	animation:tpmGoldRimWashAnim 4.8s ease-out 0.15s 1 forwards;
 }
 
 .tpm-gold-sheen-beam {
@@ -1306,7 +1306,7 @@ div {
 }
 
 .totalPrizeMoneyDiv.tpm-won.tpm-reveal-active .tpm-gold-sheen-beam {
-	animation:tpmGoldSheenSweep 2.4s cubic-bezier(0.22, 0.61, 0.36, 1) 0.25s 1 forwards;
+	animation:tpmGoldSheenSweep 4.2s cubic-bezier(0.22, 0.61, 0.36, 1) 0.25s 1 forwards;
 }
 
 .totalPrizeMoneyDiv.tpm-won.tpm-reveal-active .totalPrizeMoneyWonDiv {
@@ -1449,7 +1449,7 @@ div {
 }
 
 .winStrapDiv.win-superpower-gold.win-sparkle-active .winStrapGoldFill::after {
-	animation:winGoldLozengeSheenAnim 2s cubic-bezier(0.35, 0.05, 0.25, 1) 0.1s 1 forwards;
+	animation:winGoldLozengeSheenAnim 2.1s cubic-bezier(0.35, 0.05, 0.25, 1) 0.1s 1 forwards;
 }
 
 @keyframes winGoldLozengeSheenAnim {
@@ -1553,11 +1553,11 @@ div {
 }
 
 .winStrapDiv.win-sparkle-active .winBevelGlintTop {
-	animation:winBevelGlintTopSweepAnim 2s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.1s 1 forwards;
+	animation:winBevelGlintTopSweepAnim 2.1s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.1s 1 forwards;
 }
 
 .winStrapDiv.win-sparkle-active .winBevelGlintBottom {
-	animation:winBevelGlintBottomSweepAnim 2s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.1s 1 forwards;
+	animation:winBevelGlintBottomSweepAnim 2.1s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.1s 1 forwards;
 }
 
 @keyframes winBevelGlintTopSweepAnim {
@@ -1636,7 +1636,7 @@ div {
 }
 
 .winStrapDiv.win-sparkle-active .winBorderGoldGlint {
-	animation:winBorderGoldGlintSweepAnim 2s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.1s 1 forwards;
+	animation:winBorderGoldGlintSweepAnim 2.1s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.1s 1 forwards;
 }
 
 .winStrapDiv.win-sparkle-active .winBorderGoldRimWash {
@@ -1678,15 +1678,15 @@ div {
 }
 
 .winStrapDiv.win-superpower-gold.win-sparkle-active .winBevelGlintTop {
-	animation:winBevelGlintTopSweepAnim 2s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.1s 1 forwards;
+	animation:winBevelGlintTopSweepAnim 2.1s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.1s 1 forwards;
 }
 
 .winStrapDiv.win-superpower-gold.win-sparkle-active .winBevelGlintBottom {
-	animation:winBevelGlintBottomSweepAnim 2s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.1s 1 forwards;
+	animation:winBevelGlintBottomSweepAnim 2.1s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.1s 1 forwards;
 }
 
 .winStrapDiv.win-superpower-gold.win-sparkle-active .winBorderGoldGlint {
-	animation:winBorderGoldGlintSweepAnim 2s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.1s 1 forwards;
+	animation:winBorderGoldGlintSweepAnim 2.1s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.1s 1 forwards;
 }
 
 @keyframes winBorderGoldRimWashAnim {
@@ -1820,7 +1820,7 @@ div {
 	background-repeat:no-repeat;
 	background-position:-220px 0px;
 	opacity:0;
-	animation:smallSideStrapGlintAnim 8s linear infinite;
+	animation:smallSideStrapGlintAnim 14s linear infinite;
 	background-image:linear-gradient(
 		66deg,
 		transparent 0%,
@@ -2144,8 +2144,8 @@ div {
 #studioStageBackdrop {
 	position:fixed;
 	inset:0;
-	width:100vw;
-	height:100vh;
+	width:100%;
+	height:100%;
 	margin:0;
 	pointer-events:none;
 	z-index:0;
@@ -2161,14 +2161,60 @@ div {
 	margin:0;
 	object-fit:cover;
 	object-position:center center;
-	filter:brightness(0.84) saturate(0.92);
+	filter:brightness(0.86) saturate(0.94);
 }
 
 .studio-backdrop-scrim {
 	position:absolute;
 	inset:0;
 	margin:0;
-	background:radial-gradient(ellipse 78% 70% at 50% 46%, rgba(4, 14, 28, 0.12) 0%, rgba(2, 8, 20, 0.54) 64%, rgba(1, 4, 11, 0.88) 100%);
+	background:radial-gradient(ellipse 98% 88% at 50% 46%, rgba(4, 14, 28, 0.04) 0%, rgba(2, 8, 20, 0.28) 68%, rgba(1, 4, 11, 0.54) 100%);
+}
+
+@property --studio-beam-left-top {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgba(56, 189, 248, 0.48);
+}
+@property --studio-beam-left-mid {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgba(37, 99, 235, 0.22);
+}
+@property --studio-beam-right-top {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgba(52, 211, 153, 0.46);
+}
+@property --studio-beam-right-mid {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgba(16, 185, 129, 0.20);
+}
+@property --studio-beam-center-top {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgba(125, 211, 252, 0.36);
+}
+@property --studio-beam-center-mid {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgba(16, 185, 129, 0.14);
+}
+@property --studio-horizon-primary {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgba(14, 116, 144, 0.46);
+}
+@property --studio-horizon-secondary {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgba(16, 185, 129, 0.32);
+}
+@property --studio-ambient-tint {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgba(37, 99, 235, 0.20);
 }
 
 .studio-lighting-rig {
@@ -2177,69 +2223,265 @@ div {
 	margin:0;
 	pointer-events:none;
 	overflow:hidden;
+	--studio-beam-left-top: rgba(56, 189, 248, 0.48);
+	--studio-beam-left-mid: rgba(37, 99, 235, 0.22);
+	--studio-beam-right-top: rgba(52, 211, 153, 0.46);
+	--studio-beam-right-mid: rgba(16, 185, 129, 0.20);
+	--studio-beam-center-top: rgba(125, 211, 252, 0.36);
+	--studio-beam-center-mid: rgba(16, 185, 129, 0.14);
+	--studio-horizon-primary: rgba(14, 116, 144, 0.46);
+	--studio-horizon-secondary: rgba(16, 185, 129, 0.32);
+	--studio-ambient-tint: rgba(37, 99, 235, 0.20);
+	transition:
+		--studio-beam-left-top 0.9s ease,
+		--studio-beam-left-mid 0.9s ease,
+		--studio-beam-right-top 0.9s ease,
+		--studio-beam-right-mid 0.9s ease,
+		--studio-beam-center-top 0.9s ease,
+		--studio-beam-center-mid 0.9s ease,
+		--studio-horizon-primary 0.9s ease,
+		--studio-horizon-secondary 0.9s ease,
+		--studio-ambient-tint 0.9s ease;
+}
+
+.studio-lighting-rig::before {
+	content:"";
+	position:absolute;
+	inset:0;
+	margin:0;
+	pointer-events:none;
+	background:radial-gradient(ellipse 92% 72% at 50% 18%, var(--studio-ambient-tint) 0%, transparent 76%);
+	mix-blend-mode:screen;
+	transition:opacity 0.6s ease;
 }
 
 .studio-spot-beam {
 	position:absolute;
-	top:-14%;
-	width:38vw;
-	height:118vh;
+	top:-20%;
+	left:-24%;
+	width:148%;
+	height:140%;
 	margin:0;
-	transform-origin:top center;
-	opacity:0.34;
+	opacity:0.72;
 	will-change:transform, opacity;
 	mix-blend-mode:screen;
-	filter:blur(18px);
+	filter:blur(22px) brightness(1.22) saturate(1.18);
+	-webkit-mask-image:linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.96) 14%, rgba(0, 0, 0, 0.78) 54%, rgba(0, 0, 0, 0.24) 80%, transparent 94%);
+	mask-image:linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.96) 14%, rgba(0, 0, 0, 0.78) 54%, rgba(0, 0, 0, 0.24) 80%, transparent 94%);
+	transition:opacity 0.6s ease, filter 0.6s ease;
 }
 
 .studio-spot-beam--left {
-	left:8%;
-	background:linear-gradient(180deg, rgba(125, 211, 252, 0.24) 0%, rgba(56, 189, 248, 0.08) 48%, transparent 86%);
-	clip-path:polygon(44% 0%, 56% 0%, 96% 100%, 4% 100%);
+	transform-origin:38% 10%;
+	background:conic-gradient(
+		from 142deg at 38% 10%,
+		transparent 0deg,
+		var(--studio-beam-left-mid) 12deg,
+		var(--studio-beam-left-top) 26deg,
+		var(--studio-beam-left-top) 38deg,
+		var(--studio-beam-left-mid) 50deg,
+		transparent 64deg,
+		transparent 360deg
+	);
 	animation:studioBeamDriftLeft 11s ease-in-out infinite;
 }
 
 .studio-spot-beam--right {
-	right:8%;
-	background:linear-gradient(180deg, rgba(253, 224, 71, 0.18) 0%, rgba(56, 189, 248, 0.08) 50%, transparent 86%);
-	clip-path:polygon(44% 0%, 56% 0%, 96% 100%, 4% 100%);
+	transform-origin:62% 10%;
+	background:conic-gradient(
+		from 154deg at 62% 10%,
+		transparent 0deg,
+		var(--studio-beam-right-mid) 14deg,
+		var(--studio-beam-right-top) 26deg,
+		var(--studio-beam-right-top) 38deg,
+		var(--studio-beam-right-mid) 52deg,
+		transparent 64deg,
+		transparent 360deg
+	);
 	animation:studioBeamDriftRight 13s ease-in-out infinite;
 }
 
 .studio-spot-beam--center {
-	left:50%;
-	width:52vw;
-	margin-left:-26vw;
-	opacity:0.22;
-	background:radial-gradient(ellipse 55% 65% at 50% 0%, rgba(186, 230, 253, 0.24) 0%, rgba(59, 130, 246, 0.06) 55%, transparent 82%);
+	left:-10%;
+	width:120%;
+	top:-12%;
+	height:124%;
+	transform-origin:50% 10%;
+	opacity:0.50;
+	-webkit-mask-image:none;
+	mask-image:none;
+	background:radial-gradient(ellipse 46% 68% at 50% 10%, var(--studio-beam-center-top) 0%, var(--studio-beam-center-mid) 46%, transparent 78%);
 	animation:studioCenterBreath 9s ease-in-out infinite;
 }
 
 .studio-horizon-glow {
 	position:absolute;
-	left:10%;
-	right:10%;
-	bottom:-8%;
-	height:34vh;
+	left:-18%;
+	right:-18%;
+	bottom:-16%;
+	height:48%;
 	margin:0;
-	background:radial-gradient(ellipse 68% 72% at 50% 80%, rgba(14, 116, 144, 0.22) 0%, rgba(245, 158, 11, 0.07) 48%, transparent 78%);
+	background:radial-gradient(ellipse 50% 68% at 50% 78%, var(--studio-horizon-primary) 0%, var(--studio-horizon-secondary) 44%, transparent 74%);
 	mix-blend-mode:screen;
-	opacity:0.8;
+	opacity:0.94;
+	transition:opacity 0.6s ease;
+}
+
+.studio-lighting-rig[data-lighting-theme^="lifeline-"] .studio-spot-beam {
+	opacity:0.80;
+	filter:blur(22px) brightness(1.32) saturate(1.22);
+}
+
+.studio-lighting-rig[data-lighting-theme^="lifeline-"] .studio-spot-beam--center {
+	opacity:0.58;
+}
+
+.studio-lighting-rig[data-lighting-theme^="lifeline-"] .studio-horizon-glow {
+	opacity:0.98;
+}
+
+.studio-lighting-rig[data-lighting-theme^="lights-down"] {
+	transition:
+		--studio-beam-left-top 0.55s ease,
+		--studio-beam-left-mid 0.55s ease,
+		--studio-beam-right-top 0.55s ease,
+		--studio-beam-right-mid 0.55s ease,
+		--studio-beam-center-top 0.55s ease,
+		--studio-beam-center-mid 0.55s ease,
+		--studio-horizon-primary 0.55s ease,
+		--studio-horizon-secondary 0.55s ease,
+		--studio-ambient-tint 0.55s ease;
+}
+
+.studio-lighting-rig[data-lighting-theme^="lights-down"] .studio-spot-beam {
+	opacity:0.86;
+	filter:blur(20px) brightness(1.36) saturate(1.25);
+	transition:opacity 0.55s ease, filter 0.55s ease;
+}
+
+.studio-lighting-rig[data-lighting-theme^="lights-down"] .studio-spot-beam--center {
+	opacity:0.64;
+}
+
+.studio-lighting-rig[data-lighting-theme^="lights-down"] .studio-horizon-glow {
+	opacity:0.98;
+	transition:opacity 0.55s ease;
+}
+
+.studio-lighting-rig[data-lighting-theme="wrong-answer"] {
+	transition:
+		--studio-beam-left-top 0.38s ease,
+		--studio-beam-left-mid 0.38s ease,
+		--studio-beam-right-top 0.38s ease,
+		--studio-beam-right-mid 0.38s ease,
+		--studio-beam-center-top 0.38s ease,
+		--studio-beam-center-mid 0.38s ease,
+		--studio-horizon-primary 0.38s ease,
+		--studio-horizon-secondary 0.38s ease,
+		--studio-ambient-tint 0.38s ease;
+}
+
+.studio-lighting-rig[data-lighting-theme="wrong-answer"] .studio-spot-beam {
+	opacity:0.95;
+	filter:blur(20px) brightness(1.55) saturate(1.32);
+	transition:opacity 0.38s ease, filter 0.38s ease;
+}
+
+.studio-lighting-rig[data-lighting-theme="wrong-answer"] .studio-spot-beam--center {
+	opacity:0.74;
+}
+
+.studio-lighting-rig[data-lighting-theme="wrong-answer"] .studio-horizon-glow {
+	opacity:1;
+	transition:opacity 0.38s ease;
 }
 
 @keyframes studioBeamDriftLeft {
-	0%, 100% { transform:rotate(-16deg) scaleX(0.96); opacity:0.26; }
-	50%      { transform:rotate(-11deg) scaleX(1.04); opacity:0.4; }
+	0%, 100% { transform:rotate(-3.5deg); }
+	50%      { transform:rotate(2.8deg); }
 }
 
 @keyframes studioBeamDriftRight {
-	0%, 100% { transform:rotate(16deg) scaleX(0.96); opacity:0.24; }
-	50%      { transform:rotate(11deg) scaleX(1.04); opacity:0.38; }
+	0%, 100% { transform:rotate(3.5deg); }
+	50%      { transform:rotate(-2.8deg); }
 }
 
 @keyframes studioCenterBreath {
-	0%, 100% { transform:scale(0.96); opacity:0.18; }
-	50%      { transform:scale(1.04); opacity:0.3; }
+	0%, 100% { transform:scale(0.97); }
+	50%      { transform:scale(1.04); }
+}
+
+/* Full-Viewport Horizontal Wing Extension Overlay for Ultrawide Aspect Ratios */
+#stageWingOverlay {
+	position:fixed;
+	left:0px;
+	right:0px;
+	top:0px;
+	height:100%;
+	margin:0;
+	pointer-events:none;
+	z-index:1;
+	overflow:hidden;
+	display:none;
+}
+
+.stage-wing-band {
+	position:absolute;
+	top:0px;
+	bottom:0px;
+	margin:0;
+	overflow:hidden;
+}
+
+.stage-wing-rail {
+	position:absolute;
+	left:0px;
+	right:0px;
+	margin:0;
+	opacity:0;
+	pointer-events:none;
+	will-change:transform, opacity;
+}
+
+.stage-wing-rail--lg6 {
+	background:linear-gradient(180deg,
+		rgba(181, 181, 181, 0.725) 0%,
+		rgba(170, 170, 170, 1) 20%,
+		rgba(154, 154, 154, 1) 40%,
+		rgba(143, 143, 143, 1) 60%,
+		rgba(136, 136, 136, 1) 80%,
+		rgba(133, 133, 134, 0.725) 100%
+	);
+}
+
+.stage-wing-rail--ans4 {
+	background:linear-gradient(180deg,
+		rgba(173, 173, 173, 0.46) 0%,
+		rgba(157, 157, 157, 0.95) 33%,
+		rgba(139, 139, 139, 0.93) 67%,
+		rgba(131, 131, 131, 0.33) 100%
+	);
+}
+
+.stage-wing-rail--tpm5 {
+	background:linear-gradient(180deg,
+		rgba(147, 144, 156, 1) 0%,
+		rgba(137, 135, 147, 1) 25%,
+		rgba(112, 110, 121, 1) 50%,
+		rgba(85, 83, 92, 1) 75%,
+		rgba(60, 58, 66, 1) 100%
+	);
+}
+
+.stage-wing-rail--cname6 {
+	background:linear-gradient(180deg,
+		rgba(184, 184, 184, 0.34) 0%,
+		rgba(176, 176, 176, 0.99) 20%,
+		rgba(158, 158, 158, 0.97) 40%,
+		rgba(141, 141, 141, 0.97) 60%,
+		rgba(132, 132, 132, 0.99) 80%,
+		rgba(129, 129, 129, 0.34) 100%
+	);
 }
 
 .stageBackgroundDiv {

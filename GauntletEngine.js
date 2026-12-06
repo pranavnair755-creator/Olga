@@ -512,6 +512,8 @@
       this._startGameTime = Date.now();
 
       if (typeof unlockAudioEngine === 'function') unlockAudioEngine();
+      window.__wrongAnswerLightingActive = false;
+      window.__lightsDownLightingTheme = null;
       if (typeof window.setActiveModeIndicator === 'function') window.setActiveModeIndicator('gauntlet');
       $('#btnTopGauntlet').html('<span>Exit Gauntlet</span>');
       $('#btnHostGauntlet').addClass('active').html('<span class="btn-icon">⚔️</span><span class="btn-text">Gauntlet: ON</span>');
@@ -649,6 +651,11 @@
 
       var r = ROUNDS[rIdx];
       this.updateHUD();
+      window.__wrongAnswerLightingActive = false;
+      window.__lightsDownLightingTheme = null;
+      if (typeof window.updateStudioLighting === 'function') {
+        window.updateStudioLighting({ gauntletRound: r.id });
+      }
       $('#gauntletBannerCategoryText').text(r.name + ' · +' + r.points + ' PTS / Q');
 
       var diffFilter = (window.GameVariables && window.GameVariables.QuestionDifficultyFilter) || 'progressive';
@@ -698,6 +705,9 @@
       this.questionInRoundIndex = qIdxInRound;
       this.phase = 'question_prompt';
       this.pendingOutcome = null;
+      if (typeof window.clearWrongAnswerLighting === 'function') {
+        window.clearWrongAnswerLighting();
+      }
       this._lastTimerSecDisplay = r.timeSec;
       this._questionToken = (this._questionToken || 0) + 1;
       var runId = this._runId;
@@ -746,6 +756,9 @@
       if (cues.isContinuousTier) {
         // Round 1 (Classic Solo Q1-Q5 style): Lights Down on Q1 only; Q2-Q5 keep Q1-Q5 bed flowing continuously
         if (qIdxInRound === 0 && cues.lightsDown) {
+          if (typeof window.triggerLightsDownLighting === 'function') {
+            window.triggerLightsDownLighting({ preset: 'lights-down-1' });
+          }
           if (typeof stopLongActiveSound === 'function') stopLongActiveSound();
           if (typeof startGeneralSound === 'function') {
             startGeneralSound(cues.lightsDown, false);
@@ -758,6 +771,9 @@
         // Rounds 2, 3, 4, 5: per-question Lights Down cue + crisp broadcast cut of prior passive bed
         if (typeof stopGeneralSound === 'function') stopGeneralSound();
         if (cues.lightsDown && typeof startLongActiveSound === 'function') {
+          if (typeof window.triggerLightsDownLighting === 'function') {
+            window.triggerLightsDownLighting({ preset: (this.roundIndex >= 3 ? 'lights-down-3' : 'lights-down-2') });
+          }
           startLongActiveSound(cues.lightsDown);
           var cutDelay = (qIdxInRound === 0) ? 1000 : 200;
           this._lightsDownCutTimeout = setTimeout(function() {
@@ -778,6 +794,9 @@
       if (!q) return;
 
       this.phase = 'question';
+      if (typeof window.clearLightsDownLighting === 'function') {
+        window.clearLightsDownLighting();
+      }
       var runId = this._runId;
       var qToken = this._questionToken;
       var self = this;
@@ -914,6 +933,9 @@
       this.phase = 'locked';
       this.clearAudioCutTimeouts();
       if (typeof stopLongPassiveSound === 'function') stopLongPassiveSound();
+      if (typeof window.triggerWrongAnswerLighting === 'function') {
+        window.triggerWrongAnswerLighting();
+      }
       if (typeof startGeneralSound === 'function') {
         startGeneralSound("time_up.mp3", false);
       }
@@ -1003,6 +1025,9 @@
           this.finalShowdownWon = true;
         }
       } else {
+        if (typeof window.triggerWrongAnswerLighting === 'function') {
+          window.triggerWrongAnswerLighting();
+        }
         if (typeof revealNormalToCorrectAnswerStep1 === 'function') {
           revealNormalToCorrectAnswerStep1(correctUpper);
         } else {
@@ -1183,6 +1208,7 @@
       var elapsedSec = Math.max(1, Math.round((Date.now() - (this._startGameTime || Date.now())) / 1000));
 
       if (this.eliminated) {
+        if (typeof window.triggerWrongAnswerLighting === 'function') window.triggerWrongAnswerLighting();
         if (typeof startGeneralSound === 'function') startGeneralSound('game_over.mp3', false);
         if (window.AudienceAudio && typeof window.AudienceAudio.playGasp === 'function') {
           window.AudienceAudio.playGasp({ intensity: 0.86 });
@@ -1190,6 +1216,7 @@
         $('#gauntletSummaryTitle').text('ELIMINATED IN ROUND 4');
         $('#gauntletSummarySubtitle').text('Three incorrect answers in THE ELIMINATOR ended your Gauntlet run. Review your performance below and try again!');
       } else if (this.finalShowdownWon) {
+        if (typeof window.clearWrongAnswerLighting === 'function') window.clearWrongAnswerLighting();
         if (typeof startGeneralSound === 'function') startGeneralSound('q15_correct.mp3', false);
         if (window.AudienceAudio && typeof window.AudienceAudio.playApplause === 'function') {
           window.AudienceAudio.playApplause({ durationMs: 3600, intensity: 0.96 });
@@ -1197,6 +1224,7 @@
         $('#gauntletSummaryTitle').text('THE GAUNTLET CONQUERED!');
         $('#gauntletSummarySubtitle').text('You survived all five progressive rounds and nailed the 1,000-point Final Showdown!');
       } else {
+        if (typeof window.clearWrongAnswerLighting === 'function') window.clearWrongAnswerLighting();
         if (typeof startGeneralSound === 'function') startGeneralSound('q10_correct.mp3', false);
         if (window.AudienceAudio && typeof window.AudienceAudio.playApplause === 'function') {
           window.AudienceAudio.playApplause({ durationMs: 2800, intensity: 0.85 });
@@ -1264,6 +1292,8 @@
       if (typeof hideQuestionAndAnswerStraps === 'function') hideQuestionAndAnswerStraps();
       if (typeof resetAnswerStraps === 'function') resetAnswerStraps();
 
+      window.__wrongAnswerLightingActive = false;
+      window.__lightsDownLightingTheme = null;
       if (typeof window.setActiveModeIndicator === 'function') window.setActiveModeIndicator('solo');
       $('#btnTopGauntlet').html('<span>The Gauntlet</span>');
       $('#btnHostGauntlet').removeClass('active').html('<span class="btn-icon">⚔️</span><span class="btn-text">The Gauntlet</span>');

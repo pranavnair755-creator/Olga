@@ -1754,7 +1754,7 @@
 				flex-direction: column !important;
 				align-items: center !important;
 				justify-content: center !important;
-				background: radial-gradient(ellipse at 50% 42%, rgba(4, 16, 36, 0.56) 0%, rgba(2, 7, 18, 0.88) 78%, rgba(1, 4, 12, 0.94) 100%) !important;
+				background: radial-gradient(ellipse 72% 68% at 50% 44%, rgba(4, 16, 36, 0.62) 0%, rgba(2, 7, 18, 0.36) 58%, transparent 94%) !important;
 			}
 			.welcome-studio-shell {
 				width: 92% !important;
@@ -1988,7 +1988,7 @@
 				height: 100% !important;
 				background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.2) 50%, transparent 100%) !important;
 				transform: skewX(-20deg) !important;
-				transition: transform 0.55s ease !important;
+				transition: transform 0.95s ease !important;
 				pointer-events: none !important;
 			}
 			.welcome-btn-primary:hover::after {
@@ -2178,6 +2178,8 @@
 				<span class="xmas-snow-flake"></span><span class="xmas-snow-flake"></span><span class="xmas-snow-flake"></span><span class="xmas-snow-flake"></span>
 			</div>
 		</div>
+
+		<div id="stageWingOverlay" aria-hidden="true"></div>
 
 		<div class="stageContainerDiv">
 			<!-- On-Stage Welcome & Main Menu Mode Selector Overlay -->
@@ -3873,6 +3875,7 @@
 				<button id="btnTopMenu" class="topbar-action-btn" onclick="if(typeof window.showMainMenu==='function')window.showMainMenu();" title="Return to Main Menu / Mode Selector">Menu</button>
 				<button id="btnTopTree" class="topbar-action-btn" onclick="if(typeof toggleMoneyTreeDisplay==='function')toggleMoneyTreeDisplay();else pressKey(37);" title="Toggle Money Tree (Left Arrow)">Money Tree</button>
 				<button id="btnTopNext" class="topbar-action-btn" title="Next step / Reveal options (Right Arrow / Enter)">Next →</button>
+				<button id="btnTopLightsDown" class="topbar-action-btn" title="Lights Down cue & shift studio light colours">Lights Down</button>
 				<button id="btnTopNewGame" class="topbar-action-btn" onclick="if(typeof resetAndStartNewGame==='function')resetAndStartNewGame();" title="Start a fresh game">New Game</button>
 				<button id="btnToggleDeckTop" class="topbar-action-btn" aria-expanded="false" title="Open Broadcast Control Deck & Difficulty Settings">Host Deck</button>
 				<button id="btnTopRemixStudio" class="topbar-action-btn" title="Soundtrack Remix Studio">Audio</button>
@@ -3955,6 +3958,10 @@
 						<button id="btnNext" class="btn-primary" title="Advance question sequence (Key: Right Arrow)">
 							<span class="btn-key">→</span>
 							<span class="btn-text">Next Action</span>
+						</button>
+						<button id="btnLightsDown" title="Trigger Lights Down & shift studio light colours">
+							<span class="btn-icon">💡</span>
+							<span class="btn-text">Lights Down</span>
 						</button>
 						<button id="btnTree" title="Show or hide money tree (Key: Left Arrow)">
 							<span class="btn-key">←</span>
@@ -4280,7 +4287,7 @@
 					<div class="bed-card" id="bed-card-1" onclick="window.playQuestionBed(1);">
 						<div class="bed-header">
 							<span class="bed-level">Q1–Q5</span>
-							<span class="bed-prize">$100–$1,000</span>
+							<span class="bed-prize">$500–$2,500</span>
 						</div>
 						<div class="bed-title">Tier 1 Continuous Flow</div>
 						<div class="bed-desc">45s timer • No lights down Q2–Q5</div>
@@ -4290,7 +4297,7 @@
 					<div class="bed-card" id="bed-card-6" onclick="window.playQuestionBed(6);">
 						<div class="bed-header">
 							<span class="bed-level">Q6</span>
-							<span class="bed-prize">$2,000</span>
+							<span class="bed-prize">$5,000</span>
 						</div>
 						<div class="bed-title">Tier 2 Entry Bed</div>
 						<div class="bed-desc">60s timer • Studio tension</div>
@@ -4300,7 +4307,7 @@
 					<div class="bed-card" id="bed-card-7" onclick="window.playQuestionBed(7);">
 						<div class="bed-header">
 							<span class="bed-level">Q7</span>
-							<span class="bed-prize">$4,000</span>
+							<span class="bed-prize">$10,000</span>
 						</div>
 						<div class="bed-title">Clock Pressure Bed</div>
 						<div class="bed-desc">60s timer • Driving pulse</div>
@@ -4310,9 +4317,9 @@
 					<div class="bed-card" id="bed-card-8" onclick="window.playQuestionBed(8);">
 						<div class="bed-header">
 							<span class="bed-level">Q8</span>
-							<span class="bed-prize">$8,000</span>
+							<span class="bed-prize">$20,000</span>
 						</div>
-						<div class="bed-title">Eight Thousand Tension</div>
+						<div class="bed-title">Twenty Thousand Tension</div>
 						<div class="bed-desc">60s timer • High stakes</div>
 						<button class="bed-play-btn" onclick="event.stopPropagation(); window.playQuestionBed(8);">▶ Play Bed</button>
 					</div>
@@ -4320,9 +4327,9 @@
 					<div class="bed-card" id="bed-card-9" onclick="window.playQuestionBed(9);">
 						<div class="bed-header">
 							<span class="bed-level" style="background:rgba(239,68,68,0.2);color:#f87171;border:1px solid rgba(239,68,68,0.4);">Q9 🔥</span>
-							<span class="bed-prize" style="color:#fca5a5;">$16,000</span>
+							<span class="bed-prize" style="color:#fca5a5;">$30,000</span>
 						</div>
-						<div class="bed-title" style="color:#fca5a5;">Sixteen Thousand Climax</div>
+						<div class="bed-title" style="color:#fca5a5;">Thirty Thousand Climax</div>
 						<div class="bed-desc">60s timer • 1 step from Safety Net</div>
 						<button class="bed-play-btn" onclick="event.stopPropagation(); window.playQuestionBed(9);">▶ Play Bed</button>
 					</div>
@@ -4330,7 +4337,7 @@
 					<div class="bed-card milestone" id="bed-card-10" onclick="window.playQuestionBed(10);">
 						<div class="bed-header">
 							<span class="bed-level" style="background:rgba(245,158,11,0.2);color:#f59e0b;border:1px solid rgba(245,158,11,0.4);">Q10 🛡️</span>
-							<span class="bed-prize" style="color:#fef08a;">$32,000</span>
+							<span class="bed-prize" style="color:#fef08a;">$50,000</span>
 						</div>
 						<div class="bed-title" style="color:#fef08a;">Safety Net 2 Bed</div>
 						<div class="bed-desc">Authentic Q10 bed</div>
@@ -4340,7 +4347,7 @@
 					<div class="bed-card" id="bed-card-11" onclick="window.playQuestionBed(11);">
 						<div class="bed-header">
 							<span class="bed-level">Q11</span>
-							<span class="bed-prize">$64,000</span>
+							<span class="bed-prize">$75,000</span>
 						</div>
 						<div class="bed-title">Tier 3 Entry Bed</div>
 						<div class="bed-desc">No timer • Authentic Q11 bed</div>
@@ -4634,7 +4641,433 @@
 					$('.sideStrapGoldImg').css('opacity', 0);
 				}
 
+				if (typeof window.updateStudioLighting === 'function') {
+					window.updateStudioLighting({ isTenQuestionFormat: isTenQ });
+				}
+
 				return palette;
+			};
+
+			window.__wrongAnswerLightingActive = false;
+			window.__lightsDownLightingTheme = null;
+			window.__lightsDownCycleIndex = 0;
+
+			window.triggerWrongAnswerLighting = function() {
+				window.__wrongAnswerLightingActive = true;
+				if (typeof window.updateStudioLighting === 'function') {
+					window.updateStudioLighting();
+				}
+			};
+
+			window.clearWrongAnswerLighting = function() {
+				if (!window.__wrongAnswerLightingActive) return;
+				window.__wrongAnswerLightingActive = false;
+				if (typeof window.updateStudioLighting === 'function') {
+					window.updateStudioLighting();
+				}
+			};
+
+			window.triggerLightsDownLighting = function(options) {
+				var opts = options || {};
+				var presets = ['lights-down-1', 'lights-down-2', 'lights-down-3'];
+				var chosen = null;
+
+				if (opts.cycle) {
+					chosen = presets[window.__lightsDownCycleIndex % presets.length];
+					window.__lightsDownCycleIndex = (window.__lightsDownCycleIndex + 1) % presets.length;
+				} else if (opts.preset && presets.indexOf(opts.preset) !== -1) {
+					if (opts.cycleIfSame && window.__lightsDownLightingTheme === opts.preset) {
+						var idx = (presets.indexOf(opts.preset) + 1) % presets.length;
+						chosen = presets[idx];
+						window.__lightsDownCycleIndex = (idx + 1) % presets.length;
+					} else {
+						chosen = opts.preset;
+						window.__lightsDownCycleIndex = (presets.indexOf(chosen) + 1) % presets.length;
+					}
+				} else {
+					var gv = window.GameVariables || {};
+					var lvl = (typeof opts.level === 'number') ? opts.level : (Number(gv.QuestionLevel) || 1);
+					var isTenQ = (typeof opts.isTenQuestionFormat === 'boolean')
+						? opts.isTenQuestionFormat
+						: !!((gv.PrizeAmounts && gv.PrizeAmounts.length === 10) || gv.IsTenQuestionFormat);
+					if (isTenQ) {
+						chosen = (lvl <= 5) ? 'lights-down-2' : 'lights-down-3';
+					} else if (lvl <= 5) {
+						chosen = 'lights-down-1';
+					} else if (lvl <= 10) {
+						chosen = 'lights-down-2';
+					} else {
+						chosen = 'lights-down-3';
+					}
+					window.__lightsDownCycleIndex = (presets.indexOf(chosen) + 1) % presets.length;
+				}
+
+				window.__lightsDownLightingTheme = chosen;
+				if (typeof window.updateStudioLighting === 'function') {
+					window.updateStudioLighting();
+				}
+				return chosen;
+			};
+
+			window.clearLightsDownLighting = function() {
+				if (!window.__lightsDownLightingTheme) return;
+				window.__lightsDownLightingTheme = null;
+				if (typeof window.updateStudioLighting === 'function') {
+					window.updateStudioLighting();
+				}
+			};
+
+			window.handleLightsDownButtonClick = function() {
+				var theme = window.triggerLightsDownLighting({ cycle: true });
+				var cueMap = {
+					'lights-down-1': 'q1_to_q5_lights_down.mp3',
+					'lights-down-2': 'lights_down_1.mp3',
+					'lights-down-3': 'lights_down_5.mp3'
+				};
+				var gv = window.GameVariables || {};
+				var lvl = Number(gv.QuestionLevel) || 1;
+				var lvlCue = (gv.LightsDownSounds && gv.LightsDownSounds[lvl - 1]) ? gv.LightsDownSounds[lvl - 1] : '';
+				var cue = lvlCue || cueMap[theme] || 'lights_down_1.mp3';
+				if (typeof unlockAudioEngine === 'function') {
+					try { unlockAudioEngine(); } catch (e) {}
+				}
+				if (typeof startLongActiveSound === 'function') {
+					startLongActiveSound(cue);
+				} else if (typeof startGeneralSound === 'function') {
+					startGeneralSound(cue, false);
+				}
+				var labelMap = {
+					'lights-down-1': 'Sapphire & Cyan',
+					'lights-down-2': 'Violet & Gold',
+					'lights-down-3': 'Crimson & Ice Blue'
+				};
+				if (typeof showToastNotification === 'function') {
+					showToastNotification('💡 Lights Down — ' + (labelMap[theme] || 'Active'));
+				}
+			};
+
+			// Dynamically update studio backdrop spotlight beams & horizon glow by mode, format, and question/round tier
+			window.updateStudioLighting = function(options) {
+				var rig = document.querySelector('#studioStageBackdrop .studio-lighting-rig');
+				if (!rig) return null;
+
+				var gv = window.GameVariables || {};
+				var qLevel = (options && typeof options.questionLevel === 'number')
+					? options.questionLevel
+					: (Number(gv.QuestionLevel) || 1);
+				var isTenQ = (options && typeof options.isTenQuestionFormat === 'boolean')
+					? options.isTenQuestionFormat
+					: !!((gv.PrizeAmounts && gv.PrizeAmounts.length === 10) || gv.IsTenQuestionFormat);
+
+				var welcomeVisible = false;
+				var welcomeEl = document.getElementById('stageWelcomeOverlay');
+				if (welcomeEl && welcomeEl.style.display !== 'none' && typeof window.getComputedStyle === 'function') {
+					welcomeVisible = (window.getComputedStyle(welcomeEl).display !== 'none');
+				}
+
+				var activeLifelineKey = null;
+				if (!welcomeVisible) {
+					if (window.__ffLifelineActive) {
+						activeLifelineKey = 'lifeline-ff';
+					} else if (gv.pafLifeLineSequenceCounter && gv.pafLifeLineSequenceCounter > 0) {
+						activeLifelineKey = 'lifeline-paf';
+					} else if (gv.ataLifeLineSequenceCounter && gv.ataLifeLineSequenceCounter > 0) {
+						activeLifelineKey = 'lifeline-ata';
+					} else if (gv.stqLifeLineSequenceCounter && gv.stqLifeLineSequenceCounter > 0) {
+						activeLifelineKey = 'lifeline-stq';
+					} else if (window.__athLifelineActive) {
+						activeLifelineKey = 'lifeline-ath';
+					}
+				}
+
+				var key = 'solo-q1-5';
+				if (window.__wrongAnswerLightingActive) {
+					key = 'wrong-answer';
+				} else if (activeLifelineKey) {
+					key = activeLifelineKey;
+				} else if (window.__lightsDownLightingTheme) {
+					key = window.__lightsDownLightingTheme;
+				} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
+					var gRound = (options && typeof options.gauntletRound === 'number')
+						? options.gauntletRound
+						: ((Number(window.GauntletEngine.roundIndex) || 0) + 1);
+					gRound = Math.max(1, Math.min(5, gRound));
+					key = 'gauntlet-r' + gRound;
+				} else if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
+					key = 'rapidfire';
+				} else if (window.TournamentEngine && window.TournamentEngine.isActive) {
+					key = 'elimination';
+				} else if (welcomeVisible) {
+					key = 'solo-q1-5';
+				} else if (isTenQ) {
+					key = (qLevel <= 5) ? 'tenq-q1-5' : 'tenq-q6-10';
+				} else {
+					if (qLevel <= 5) key = 'solo-q1-5';
+					else if (qLevel <= 10) key = 'solo-q6-10';
+					else key = 'solo-q11-15';
+				}
+
+				var lightingThemes = {
+					// Wrong Answer: unmistakable bright vivid red
+					'wrong-answer': {
+						leftTop: 'rgba(255, 32, 32, 0.85)',
+						leftMid: 'rgba(239, 68, 68, 0.46)',
+						rightTop: 'rgba(255, 32, 32, 0.85)',
+						rightMid: 'rgba(220, 38, 38, 0.46)',
+						centerTop: 'rgba(255, 82, 82, 0.68)',
+						centerMid: 'rgba(239, 68, 68, 0.34)',
+						horizonPrimary: 'rgba(255, 28, 28, 0.74)',
+						horizonSecondary: 'rgba(220, 38, 38, 0.50)',
+						ambient: 'rgba(255, 36, 36, 0.42)'
+					},
+					// Lights Down button & cue themes: vivid contrasting spotlight sweeps
+					'lights-down-1': {
+						leftTop: 'rgba(59, 130, 246, 0.62)',
+						leftMid: 'rgba(37, 99, 235, 0.28)',
+						rightTop: 'rgba(34, 211, 238, 0.60)',
+						rightMid: 'rgba(6, 182, 212, 0.26)',
+						centerTop: 'rgba(147, 197, 253, 0.46)',
+						centerMid: 'rgba(56, 189, 248, 0.20)',
+						horizonPrimary: 'rgba(37, 99, 235, 0.54)',
+						horizonSecondary: 'rgba(6, 182, 212, 0.40)',
+						ambient: 'rgba(56, 189, 248, 0.28)'
+					},
+					'lights-down-2': {
+						leftTop: 'rgba(168, 85, 247, 0.64)',
+						leftMid: 'rgba(126, 34, 206, 0.28)',
+						rightTop: 'rgba(250, 204, 21, 0.58)',
+						rightMid: 'rgba(234, 179, 8, 0.26)',
+						centerTop: 'rgba(216, 180, 254, 0.46)',
+						centerMid: 'rgba(253, 224, 71, 0.20)',
+						horizonPrimary: 'rgba(147, 51, 234, 0.54)',
+						horizonSecondary: 'rgba(234, 179, 8, 0.38)',
+						ambient: 'rgba(168, 85, 247, 0.28)'
+					},
+					'lights-down-3': {
+						leftTop: 'rgba(244, 63, 94, 0.64)',
+						leftMid: 'rgba(225, 29, 72, 0.28)',
+						rightTop: 'rgba(56, 189, 248, 0.62)',
+						rightMid: 'rgba(2, 132, 199, 0.28)',
+						centerTop: 'rgba(253, 164, 175, 0.44)',
+						centerMid: 'rgba(125, 211, 252, 0.22)',
+						horizonPrimary: 'rgba(225, 29, 72, 0.54)',
+						horizonSecondary: 'rgba(14, 165, 233, 0.42)',
+						ambient: 'rgba(244, 63, 94, 0.28)'
+					},
+					// Lifelines Activated: bright broadcast spotlight combinations
+					'lifeline-ff': {
+						leftTop: 'rgba(45, 212, 191, 0.58)',
+						leftMid: 'rgba(13, 148, 136, 0.26)',
+						rightTop: 'rgba(167, 139, 250, 0.56)',
+						rightMid: 'rgba(124, 58, 237, 0.24)',
+						centerTop: 'rgba(94, 234, 212, 0.42)',
+						centerMid: 'rgba(167, 139, 250, 0.18)',
+						horizonPrimary: 'rgba(20, 184, 166, 0.48)',
+						horizonSecondary: 'rgba(139, 92, 246, 0.36)',
+						ambient: 'rgba(45, 212, 191, 0.24)'
+					},
+					'lifeline-paf': {
+						leftTop: 'rgba(251, 191, 36, 0.58)',
+						leftMid: 'rgba(217, 119, 6, 0.26)',
+						rightTop: 'rgba(34, 211, 238, 0.56)',
+						rightMid: 'rgba(8, 145, 178, 0.24)',
+						centerTop: 'rgba(253, 224, 71, 0.42)',
+						centerMid: 'rgba(56, 189, 248, 0.18)',
+						horizonPrimary: 'rgba(245, 158, 11, 0.48)',
+						horizonSecondary: 'rgba(6, 182, 212, 0.36)',
+						ambient: 'rgba(245, 158, 11, 0.24)'
+					},
+					'lifeline-ata': {
+						leftTop: 'rgba(52, 211, 153, 0.58)',
+						leftMid: 'rgba(5, 150, 105, 0.26)',
+						rightTop: 'rgba(56, 189, 248, 0.58)',
+						rightMid: 'rgba(2, 132, 199, 0.26)',
+						centerTop: 'rgba(110, 231, 183, 0.42)',
+						centerMid: 'rgba(125, 211, 252, 0.20)',
+						horizonPrimary: 'rgba(16, 185, 129, 0.48)',
+						horizonSecondary: 'rgba(14, 165, 233, 0.38)',
+						ambient: 'rgba(16, 185, 129, 0.24)'
+					},
+					'lifeline-stq': {
+						leftTop: 'rgba(244, 114, 182, 0.58)',
+						leftMid: 'rgba(219, 39, 119, 0.26)',
+						rightTop: 'rgba(250, 204, 21, 0.56)',
+						rightMid: 'rgba(202, 138, 4, 0.24)',
+						centerTop: 'rgba(249, 168, 212, 0.42)',
+						centerMid: 'rgba(253, 224, 71, 0.18)',
+						horizonPrimary: 'rgba(236, 72, 153, 0.46)',
+						horizonSecondary: 'rgba(234, 179, 8, 0.36)',
+						ambient: 'rgba(236, 72, 153, 0.24)'
+					},
+					'lifeline-ath': {
+						leftTop: 'rgba(250, 204, 21, 0.60)',
+						leftMid: 'rgba(202, 138, 4, 0.26)',
+						rightTop: 'rgba(96, 165, 250, 0.58)',
+						rightMid: 'rgba(37, 99, 235, 0.26)',
+						centerTop: 'rgba(254, 240, 138, 0.44)',
+						centerMid: 'rgba(147, 197, 253, 0.20)',
+						horizonPrimary: 'rgba(234, 179, 8, 0.48)',
+						horizonSecondary: 'rgba(59, 130, 246, 0.38)',
+						ambient: 'rgba(250, 204, 21, 0.24)'
+					},
+					// Solo Mode Q1-Q5: bright subtle blue and green
+					'solo-q1-5': {
+						leftTop: 'rgba(56, 189, 248, 0.48)',
+						leftMid: 'rgba(37, 99, 235, 0.22)',
+						rightTop: 'rgba(52, 211, 153, 0.46)',
+						rightMid: 'rgba(16, 185, 129, 0.20)',
+						centerTop: 'rgba(125, 211, 252, 0.36)',
+						centerMid: 'rgba(16, 185, 129, 0.14)',
+						horizonPrimary: 'rgba(14, 116, 144, 0.46)',
+						horizonSecondary: 'rgba(16, 185, 129, 0.32)',
+						ambient: 'rgba(37, 99, 235, 0.20)'
+					},
+					// Solo Mode Q6-Q10: bright purple and yellow
+					'solo-q6-10': {
+						leftTop: 'rgba(168, 85, 247, 0.50)',
+						leftMid: 'rgba(126, 34, 206, 0.22)',
+						rightTop: 'rgba(250, 204, 21, 0.46)',
+						rightMid: 'rgba(234, 179, 8, 0.20)',
+						centerTop: 'rgba(192, 132, 252, 0.36)',
+						centerMid: 'rgba(250, 204, 21, 0.16)',
+						horizonPrimary: 'rgba(126, 34, 206, 0.46)',
+						horizonSecondary: 'rgba(250, 204, 21, 0.32)',
+						ambient: 'rgba(147, 51, 234, 0.22)'
+					},
+					// Solo Mode Q11-Q15: bright red and blue
+					'solo-q11-15': {
+						leftTop: 'rgba(239, 68, 68, 0.52)',
+						leftMid: 'rgba(185, 28, 28, 0.22)',
+						rightTop: 'rgba(59, 130, 246, 0.52)',
+						rightMid: 'rgba(29, 78, 216, 0.22)',
+						centerTop: 'rgba(248, 113, 113, 0.36)',
+						centerMid: 'rgba(59, 130, 246, 0.18)',
+						horizonPrimary: 'rgba(185, 28, 28, 0.48)',
+						horizonSecondary: 'rgba(37, 99, 235, 0.38)',
+						ambient: 'rgba(185, 28, 28, 0.22)'
+					},
+					// Elimination Round (Tournament): bright red and green
+					'elimination': {
+						leftTop: 'rgba(239, 68, 68, 0.50)',
+						leftMid: 'rgba(185, 28, 28, 0.22)',
+						rightTop: 'rgba(34, 197, 94, 0.48)',
+						rightMid: 'rgba(21, 128, 61, 0.20)',
+						centerTop: 'rgba(248, 113, 113, 0.34)',
+						centerMid: 'rgba(52, 211, 153, 0.16)',
+						horizonPrimary: 'rgba(185, 28, 28, 0.46)',
+						horizonSecondary: 'rgba(16, 185, 129, 0.34)',
+						ambient: 'rgba(220, 38, 38, 0.20)'
+					},
+					// 10-Question Format Q1-Q5: bright blue and purple
+					'tenq-q1-5': {
+						leftTop: 'rgba(59, 130, 246, 0.52)',
+						leftMid: 'rgba(37, 99, 235, 0.22)',
+						rightTop: 'rgba(168, 85, 247, 0.50)',
+						rightMid: 'rgba(126, 34, 206, 0.22)',
+						centerTop: 'rgba(96, 165, 250, 0.36)',
+						centerMid: 'rgba(168, 85, 247, 0.16)',
+						horizonPrimary: 'rgba(37, 99, 235, 0.46)',
+						horizonSecondary: 'rgba(147, 51, 234, 0.36)',
+						ambient: 'rgba(79, 70, 229, 0.22)'
+					},
+					// 10-Question Format Q6-Q10: bright green and red
+					'tenq-q6-10': {
+						leftTop: 'rgba(34, 197, 94, 0.48)',
+						leftMid: 'rgba(21, 128, 61, 0.20)',
+						rightTop: 'rgba(239, 68, 68, 0.52)',
+						rightMid: 'rgba(185, 28, 28, 0.22)',
+						centerTop: 'rgba(74, 222, 128, 0.34)',
+						centerMid: 'rgba(239, 68, 68, 0.16)',
+						horizonPrimary: 'rgba(21, 128, 61, 0.44)',
+						horizonSecondary: 'rgba(185, 28, 28, 0.40)',
+						ambient: 'rgba(21, 128, 61, 0.20)'
+					},
+					// Rapid Fire Round: bright red and purple
+					'rapidfire': {
+						leftTop: 'rgba(244, 63, 94, 0.52)',
+						leftMid: 'rgba(190, 18, 60, 0.24)',
+						rightTop: 'rgba(168, 85, 247, 0.50)',
+						rightMid: 'rgba(107, 33, 168, 0.24)',
+						centerTop: 'rgba(251, 113, 133, 0.36)',
+						centerMid: 'rgba(168, 85, 247, 0.16)',
+						horizonPrimary: 'rgba(190, 18, 60, 0.48)',
+						horizonSecondary: 'rgba(126, 34, 206, 0.38)',
+						ambient: 'rgba(190, 24, 93, 0.22)'
+					},
+					// The Gauntlet Round 1 (Warm Up): bright cyan and emerald
+					'gauntlet-r1': {
+						leftTop: 'rgba(34, 211, 238, 0.50)',
+						leftMid: 'rgba(8, 145, 178, 0.20)',
+						rightTop: 'rgba(16, 185, 129, 0.48)',
+						rightMid: 'rgba(5, 150, 105, 0.20)',
+						centerTop: 'rgba(103, 232, 249, 0.36)',
+						centerMid: 'rgba(52, 211, 153, 0.16)',
+						horizonPrimary: 'rgba(8, 145, 178, 0.46)',
+						horizonSecondary: 'rgba(16, 185, 129, 0.34)',
+						ambient: 'rgba(6, 182, 212, 0.20)'
+					},
+					// The Gauntlet Round 2 (Speed Round): bright amber orange and sky blue
+					'gauntlet-r2': {
+						leftTop: 'rgba(249, 115, 22, 0.52)',
+						leftMid: 'rgba(194, 65, 12, 0.22)',
+						rightTop: 'rgba(56, 189, 248, 0.50)',
+						rightMid: 'rgba(2, 132, 199, 0.20)',
+						centerTop: 'rgba(251, 146, 60, 0.36)',
+						centerMid: 'rgba(56, 189, 248, 0.16)',
+						horizonPrimary: 'rgba(234, 88, 12, 0.46)',
+						horizonSecondary: 'rgba(14, 165, 233, 0.34)',
+						ambient: 'rgba(249, 115, 22, 0.20)'
+					},
+					// The Gauntlet Round 3 (Brain Breaker): bright indigo and magenta
+					'gauntlet-r3': {
+						leftTop: 'rgba(99, 102, 241, 0.52)',
+						leftMid: 'rgba(67, 56, 202, 0.22)',
+						rightTop: 'rgba(236, 72, 153, 0.50)',
+						rightMid: 'rgba(190, 24, 93, 0.20)',
+						centerTop: 'rgba(129, 140, 248, 0.36)',
+						centerMid: 'rgba(244, 114, 182, 0.16)',
+						horizonPrimary: 'rgba(67, 56, 202, 0.46)',
+						horizonSecondary: 'rgba(219, 39, 119, 0.36)',
+						ambient: 'rgba(99, 102, 241, 0.22)'
+					},
+					// The Gauntlet Round 4 (The Eliminator): bright crimson red and molten gold
+					'gauntlet-r4': {
+						leftTop: 'rgba(239, 68, 68, 0.54)',
+						leftMid: 'rgba(153, 27, 27, 0.24)',
+						rightTop: 'rgba(245, 158, 11, 0.50)',
+						rightMid: 'rgba(180, 83, 9, 0.22)',
+						centerTop: 'rgba(248, 113, 113, 0.36)',
+						centerMid: 'rgba(251, 191, 36, 0.18)',
+						horizonPrimary: 'rgba(185, 28, 28, 0.50)',
+						horizonSecondary: 'rgba(217, 119, 6, 0.36)',
+						ambient: 'rgba(220, 38, 38, 0.22)'
+					},
+					// The Gauntlet Round 5 (Final Showdown): bright royal gold and violet
+					'gauntlet-r5': {
+						leftTop: 'rgba(250, 204, 21, 0.54)',
+						leftMid: 'rgba(202, 138, 4, 0.24)',
+						rightTop: 'rgba(168, 85, 247, 0.52)',
+						rightMid: 'rgba(107, 33, 168, 0.22)',
+						centerTop: 'rgba(254, 240, 138, 0.38)',
+						centerMid: 'rgba(192, 132, 252, 0.18)',
+						horizonPrimary: 'rgba(234, 179, 8, 0.48)',
+						horizonSecondary: 'rgba(147, 51, 234, 0.36)',
+						ambient: 'rgba(234, 179, 8, 0.22)'
+					}
+				};
+
+				var light = lightingThemes[key] || lightingThemes['solo-q1-5'];
+				rig.style.setProperty('--studio-beam-left-top', light.leftTop);
+				rig.style.setProperty('--studio-beam-left-mid', light.leftMid);
+				rig.style.setProperty('--studio-beam-right-top', light.rightTop);
+				rig.style.setProperty('--studio-beam-right-mid', light.rightMid);
+				rig.style.setProperty('--studio-beam-center-top', light.centerTop);
+				rig.style.setProperty('--studio-beam-center-mid', light.centerMid);
+				rig.style.setProperty('--studio-horizon-primary', light.horizonPrimary);
+				rig.style.setProperty('--studio-horizon-secondary', light.horizonSecondary);
+				rig.style.setProperty('--studio-ambient-tint', light.ambient);
+				rig.setAttribute('data-lighting-theme', key);
+				return key;
 			};
 
 			// Active game-mode chrome synchronization across Top Bar & Host Deck
@@ -4734,11 +5167,202 @@
 				if (typeof hideLevelStrap === 'function') hideLevelStrap();
 				if (typeof hideLifeLineCentered === 'function') hideLifeLineCentered();
 				if (typeof hideMillionaireLogo === 'function') hideMillionaireLogo();
+				window.__wrongAnswerLightingActive = false;
+				window.__lightsDownLightingTheme = null;
 				if (typeof window.setActiveModeIndicator === 'function') window.setActiveModeIndicator('solo');
 				$('#stageWelcomeOverlay').data('dismissed', false).stop(true, true).css({ display: 'flex', opacity: 0 }).animate({ opacity: 1 }, 200);
+				if (typeof window.updateStudioLighting === 'function') window.updateStudioLighting();
 			};
 
 			// Responsive stage auto-scaler for 1920x1080 stage across any screen aspect ratio
+			var __stageScaleState = { scale: 1, left: 0, top: 0, scaledW: 1920, scaledH: 1080, winW: 1920, winH: 1080 };
+			var __wingSyncCache = null;
+			var __wingRafId = 0;
+			var __wingBurstUntil = 0;
+
+			function initWingSyncCache() {
+				if (__wingSyncCache) return __wingSyncCache;
+				var overlay = document.getElementById('stageWingOverlay');
+				var stage = document.querySelector('.stageContainerDiv');
+				if (!overlay || !stage) return null;
+
+				var leftBand = document.createElement('div');
+				leftBand.className = 'stage-wing-band stage-wing-band--left';
+				var rightBand = document.createElement('div');
+				rightBand.className = 'stage-wing-band stage-wing-band--right';
+				overlay.innerHTML = '';
+				overlay.appendChild(leftBand);
+				overlay.appendChild(rightBand);
+
+				var specs = [
+					{ sel: '.questionStrapDiv', nativeH: 192, yCenter: 95.5, barH: 6, variant: 'lg6', z: 20 },
+					{ sel: '.answerGroupADiv .answerStrapDiv', nativeH: 96, yCenter: 47.5, barH: 4, variant: 'ans4', z: 22 },
+					{ sel: '.answerGroupBDiv .answerStrapDiv', nativeH: 96, yCenter: 47.5, barH: 4, variant: 'ans4', z: 22 },
+					{ sel: '.winStrapDiv', nativeH: 192, yCenter: 95.5, barH: 6, variant: 'lg6', z: 30 },
+					{ sel: '.totalPrizeMoneyDiv', nativeH: 387, yCenter: 254.0, barH: 5, variant: 'tpm5', z: 46 },
+					{ sel: '.millionaireWinnerTitleDiv', nativeH: 387, yCenter: 254.0, barH: 5, variant: 'tpm5', z: 46 },
+					{ sel: '.contestantNameAndLocationDiv', nativeH: 244, yCenter: 95.5, barH: 6, variant: 'cname6', z: 45 },
+					{ sel: '#sqQuestionStrap', nativeH: 192, yCenter: 95.5, barH: 6, variant: 'lg6', z: 48 },
+					{ sel: '#sqTpmInputStrap', nativeH: 145, yCenter: 72.0, barH: 5, variant: 'tpm5', z: 48 },
+					{ sel: '#fastestContestant', nativeH: 96, yCenter: 47.5, barH: 4, variant: 'ans4', z: 38 },
+					{ sel: '.fastestFingerContestantsDiv .fastestContestantDiv', nativeH: 96, yCenter: 47.5, barH: 4, variant: 'ans4', z: 35, multi: true }
+				];
+
+				var items = [];
+				for (var i = 0; i < specs.length; i++) {
+					var s = specs[i];
+					var els = s.multi ? stage.querySelectorAll(s.sel) : [stage.querySelector(s.sel)];
+					for (var j = 0; j < els.length; j++) {
+						var el = els[j];
+						if (!el) continue;
+						var leftRail = document.createElement('div');
+						leftRail.className = 'stage-wing-rail stage-wing-rail--' + s.variant;
+						leftRail.style.zIndex = String(s.z);
+						var rightRail = document.createElement('div');
+						rightRail.className = 'stage-wing-rail stage-wing-rail--' + s.variant;
+						rightRail.style.zIndex = String(s.z);
+						leftBand.appendChild(leftRail);
+						rightBand.appendChild(rightRail);
+						items.push({
+							el: el,
+							nativeH: s.nativeH,
+							yCenter: s.yCenter,
+							barH: s.barH,
+							z: s.z,
+							leftRail: leftRail,
+							rightRail: rightRail
+						});
+					}
+				}
+
+				__wingSyncCache = {
+					overlay: overlay,
+					stage: stage,
+					leftBand: leftBand,
+					rightBand: rightBand,
+					items: items
+				};
+				return __wingSyncCache;
+			}
+
+			function getEffectiveStageOpacity(el, stageRoot) {
+				var op = 1;
+				var cur = el;
+				while (cur && cur !== stageRoot && cur.nodeType === 1) {
+					var cs = window.getComputedStyle(cur);
+					if (cs.display === 'none' || cs.visibility === 'hidden') return 0;
+					var val = parseFloat(cs.opacity);
+					if (!isNaN(val)) op *= val;
+					if (op <= 0.01) return 0;
+					cur = cur.parentElement;
+				}
+				return op;
+			}
+
+			function syncStageWingExtensions() {
+				var cache = initWingSyncCache();
+				if (!cache) return;
+				var st = __stageScaleState;
+				var marginLeft = st.left;
+				var marginRight = st.winW - (st.left + st.scaledW);
+
+				if (marginLeft <= 1.5 && marginRight <= 1.5) {
+					cache.overlay.style.display = 'none';
+					return;
+				}
+
+				cache.overlay.style.display = 'block';
+				cache.overlay.style.top = st.top + 'px';
+				cache.overlay.style.height = Math.round(st.scaledH) + 'px';
+
+				cache.leftBand.style.left = '0px';
+				cache.leftBand.style.width = Math.max(0, Math.ceil(marginLeft + 1.5)) + 'px';
+
+				var rightStart = Math.max(0, Math.floor(st.left + st.scaledW - 1.5));
+				cache.rightBand.style.left = rightStart + 'px';
+				cache.rightBand.style.width = Math.max(0, st.winW - rightStart) + 'px';
+
+				var stageTop = st.top;
+				var stageBottom = st.top + st.scaledH;
+				var stageRight = st.left + st.scaledW;
+
+				var welcome = document.getElementById('stageWelcomeOverlay');
+				var welcomeActive = false;
+				if (welcome) {
+					var wCs = window.getComputedStyle(welcome);
+					if (wCs.display !== 'none' && parseFloat(wCs.opacity) > 0.5) {
+						welcomeActive = true;
+					}
+				}
+
+				var rightPanelCoversEdge = false;
+				var panelSelectors = ['.moneyTreeDiv', '.fastestFingerRevealOrderDiv'];
+				for (var pIdx = 0; pIdx < panelSelectors.length; pIdx++) {
+					var panel = cache.stage.querySelector(panelSelectors[pIdx]);
+					if (!panel) continue;
+					var pCs = window.getComputedStyle(panel);
+					if (pCs.display === 'none' || parseFloat(pCs.opacity) < 0.1) continue;
+					var pRect = panel.getBoundingClientRect();
+					if (pRect.width > 10 && pRect.left < stageRight - 16 && pRect.right > stageRight - 4) {
+						rightPanelCoversEdge = true;
+						break;
+					}
+				}
+
+				for (var i = 0; i < cache.items.length; i++) {
+					var item = cache.items[i];
+					if (welcomeActive) {
+						item.leftRail.style.opacity = '0';
+						item.rightRail.style.opacity = '0';
+						continue;
+					}
+					var effOp = getEffectiveStageOpacity(item.el, cache.stage);
+					if (effOp <= 0.01) {
+						item.leftRail.style.opacity = '0';
+						item.rightRail.style.opacity = '0';
+						continue;
+					}
+					var rect = item.el.getBoundingClientRect();
+					if (rect.height < 2 || rect.bottom <= stageTop || rect.top >= stageBottom) {
+						item.leftRail.style.opacity = '0';
+						item.rightRail.style.opacity = '0';
+						continue;
+					}
+					var yRatio = item.yCenter / item.nativeH;
+					var scaledBarH = Math.max(1.5, item.barH * (rect.height / item.nativeH));
+					var localTop = (rect.top - stageTop) + (yRatio * rect.height) - (scaledBarH / 2);
+
+					var topStr = localTop.toFixed(2) + 'px';
+					var hStr = scaledBarH.toFixed(2) + 'px';
+					item.leftRail.style.top = topStr;
+					item.leftRail.style.height = hStr;
+					item.leftRail.style.opacity = String(effOp);
+
+					item.rightRail.style.top = topStr;
+					item.rightRail.style.height = hStr;
+					item.rightRail.style.opacity = (item.z < 44 && rightPanelCoversEdge) ? '0' : String(effOp);
+				}
+			}
+
+			function scheduleWingSyncBurst(durationMs) {
+				var st = __stageScaleState;
+				if ((st.winW - st.scaledW) <= 2) return;
+				var now = (window.performance && performance.now) ? performance.now() : Date.now();
+				__wingBurstUntil = Math.max(__wingBurstUntil, now + (durationMs || 700));
+				if (__wingRafId) return;
+				var tick = function() {
+					syncStageWingExtensions();
+					var t = (window.performance && performance.now) ? performance.now() : Date.now();
+					if (t < __wingBurstUntil) {
+						__wingRafId = window.requestAnimationFrame(tick);
+					} else {
+						__wingRafId = 0;
+					}
+				};
+				__wingRafId = window.requestAnimationFrame(tick);
+			}
+			window.syncStageWingExtensions = syncStageWingExtensions;
+
 			function fitStage() {
 				var stage = document.querySelector('.stageContainerDiv');
 				if (!stage) return;
@@ -4764,6 +5388,14 @@
 				stage.style.transform = 'scale(' + scale + ')';
 				stage.style.left = left + 'px';
 				stage.style.top = top + 'px';
+				__stageScaleState.scale = scale;
+				__stageScaleState.left = left;
+				__stageScaleState.top = top;
+				__stageScaleState.scaledW = scaledW;
+				__stageScaleState.scaledH = scaledH;
+				__stageScaleState.winW = w;
+				__stageScaleState.winH = h;
+				syncStageWingExtensions();
 			}
 			window.fitStageToViewport = fitStage;
 			window.addEventListener('resize', fitStage);
@@ -4787,6 +5419,19 @@
 			}
 			window.addEventListener('DOMContentLoaded', function() {
 				fitStage();
+				var stageEl = document.querySelector('.stageContainerDiv');
+				if (stageEl && typeof MutationObserver !== 'undefined') {
+					try {
+						var wingMutationObs = new MutationObserver(function() {
+							scheduleWingSyncBurst(1200);
+						});
+						wingMutationObs.observe(stageEl, {
+							attributes: true,
+							attributeFilter: ['style', 'class'],
+							subtree: true
+						});
+					} catch (e) {}
+				}
 				if (typeof window.updateBorderGlintByMode === 'function') {
 					window.updateBorderGlintByMode('solo');
 				}
@@ -4825,6 +5470,22 @@
 			});
 			document.getElementById('btnComm').addEventListener('click', function() { pressKey(67); });
 			document.getElementById('btnNext').addEventListener('click', function() { pressKey(39); });
+			var btnLightsDownDeck = document.getElementById('btnLightsDown');
+			if (btnLightsDownDeck) {
+				btnLightsDownDeck.addEventListener('click', function() {
+					if (typeof window.handleLightsDownButtonClick === 'function') {
+						window.handleLightsDownButtonClick();
+					}
+				});
+			}
+			var btnTopLightsDown = document.getElementById('btnTopLightsDown');
+			if (btnTopLightsDown) {
+				btnTopLightsDown.addEventListener('click', function() {
+					if (typeof window.handleLightsDownButtonClick === 'function') {
+						window.handleLightsDownButtonClick();
+					}
+				});
+			}
 			document.getElementById('btnTree').addEventListener('click', function() {
 				if(window.GameVariables && window.GameVariables.IsPlayingFasestFinger) {
 					pressKey(37);
@@ -5145,10 +5806,14 @@
 				window.GameVariables.PAFClockPaused = false;
 				window.__athLifelineActive = false;
 				window.__ffLifelineActive = false;
+				window.__wrongAnswerLightingActive = false;
 				$('#btnPAF .btn-text').text('PAF');
 				$('#btnATA .btn-text').text('ATA');
 				if (typeof window.syncLifelineBorderGlint === 'function') {
 					window.syncLifelineBorderGlint();
+				}
+				if (typeof window.updateStudioLighting === 'function') {
+					window.updateStudioLighting({ questionLevel: level });
 				}
 				window.GameVariables.commericalSequenceCounter = 0;
 
@@ -5212,7 +5877,12 @@
 					$('.currentLevelStrapDiv, .currentCategoryStrapDiv').removeClass('ten-question-format');
 					$('.sideStrapGoldImg').css('opacity', 0);
 				}
-				window.GameVariables.PrizeAmounts = [100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000];
+				window.__wrongAnswerLightingActive = false;
+				window.__lightsDownLightingTheme = null;
+				if (typeof window.updateStudioLighting === 'function') {
+					window.updateStudioLighting({ isTenQuestionFormat: false });
+				}
+				window.GameVariables.PrizeAmounts = [500,1000,1500,2000,2500,5000,10000,20000,30000,50000,75000,125000,250000,500000,1000000];
 				window.GameVariables.NumberPrefix = "$";
 				window.GameVariables.TopPrizeQuestionNumber = 15;
 				window.GameVariables.STQUnlockedLevel = 11;
@@ -5344,6 +6014,11 @@
 				if (typeof hideTimer === 'function') hideTimer();
 				if (typeof setLevelOnMoneyTree === 'function') {
 					setLevelOnMoneyTree(1);
+				}
+				window.__wrongAnswerLightingActive = false;
+				window.__lightsDownLightingTheme = null;
+				if (typeof window.updateStudioLighting === 'function') {
+					window.updateStudioLighting({ questionLevel: 1 });
 				}
 				if (typeof window.updateSuperpowerHud === 'function') {
 					window.updateSuperpowerHud();

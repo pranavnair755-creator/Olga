@@ -38,7 +38,7 @@ function startWinStrapSparkleBurst(isSuperpowerGold){
 	if(!ctx) return;
 
 	var isGold = !!isSuperpowerGold;
-	var TOTAL_DURATION = isGold ? 2250 : 2100;
+	var TOTAL_DURATION = 2000;
 	var PARTICLE_COUNT = isGold ? 210 : 180;
 	var COLORS = [
 		{ r: 255, g: 255, b: 255 }, // Brilliant white-gold core
@@ -52,9 +52,9 @@ function startWinStrapSparkleBurst(isSuperpowerGold){
 	var particles = [];
 	for(var i = 0; i < PARTICLE_COUNT; i++){
 		var dir = (i % 2 === 0) ? -1 : 1; // Equal symmetric outward flow left & right from center
-		var spawnDelay = Math.random() * 240;
-		var maxLife = Math.max(850, TOTAL_DURATION - spawnDelay);
-		var life = Math.min(maxLife, 1400 + Math.random() * 620);
+		var spawnDelay = Math.random() * 200;
+		var maxLife = Math.max(700, TOTAL_DURATION - spawnDelay);
+		var life = Math.min(maxLife, 1150 + Math.random() * 650);
 		var color = COLORS[Math.floor(Math.random() * COLORS.length)];
 		var isStar = (i % 5 < 2);
 
@@ -62,8 +62,8 @@ function startWinStrapSparkleBurst(isSuperpowerGold){
 			dir: dir,
 			x: 960 + dir * (3 + Math.random() * 34),
 			y: 96 + (Math.random() - 0.5) * 86,
-			vx: dir * (460 + Math.pow(Math.random(), 0.78) * (isGold ? 760 : 720)),
-			vy: (Math.random() - 0.5) * 44,
+			vx: dir * (480 + Math.pow(Math.random(), 0.78) * (isGold ? 680 : 620)),
+			vy: (Math.random() - 0.5) * 32,
 			isStar: isStar,
 			arm: (isGold ? 5.2 : 4.8) + Math.random() * 5.0,
 			size: 1.2 + Math.random() * 1.3,
@@ -164,7 +164,7 @@ function startWinStrapSparkleBurst(isSuperpowerGold){
 function showAmountWon(){
 	var gv = window.GameVariables || {};
 	var level = gv.QuestionLevel || 1;
-	var baseAmount = (gv.PrizeAmounts && gv.PrizeAmounts[level - 1]) ? gv.PrizeAmounts[level - 1] : 100;
+	var baseAmount = (gv.PrizeAmounts && gv.PrizeAmounts[level - 1]) ? gv.PrizeAmounts[level - 1] : 500;
 	var isSuperpowerLevel = (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive)
 		&& gv.SuperpowerEarnedOnLevel === level && (gv.SuperpowerEarnedBonus || 0) > 0;
 	var bonusAmount = isSuperpowerLevel ? (gv.SuperpowerEarnedBonus || 0) : 0;
@@ -211,8 +211,8 @@ function reduceAmountWon(){
 	var gv = window.GameVariables || {};
 	var level = gv.QuestionLevel || 1;
 	var amounts = (gv && gv.PrizeAmounts) ? gv.PrizeAmounts : [];
-	var q5Safe = amounts[4] || 1000;
-	var q10Safe = amounts[9] || 32000;
+	var q5Safe = amounts[4] || 2500;
+	var q10Safe = amounts[9] || 50000;
 	var baseWon = 0;
 	if(level <= 5){
 		baseWon = 0;
@@ -431,7 +431,7 @@ function showTotalPrizeMoneyStrap(){
 
 		window.__tpmRevealTimeout = setTimeout(function(){
 			$tpm.removeClass('tpm-reveal-active');
-		}, 3800);
+		}, 5400);
 	}
 }
 

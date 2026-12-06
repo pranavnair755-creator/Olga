@@ -424,7 +424,7 @@ $(document).ready(function(){
 							setLevelOnMoneyTree(1);
 						}
 						if(typeof showToastNotification === 'function'){
-							showToastNotification("🎉 Contestant in Hot Seat! Press [→ Next Action] to play Question 1 ($100)");
+							showToastNotification("🎉 Contestant in Hot Seat! Press [→ Next Action] to play Question 1 ($500)");
 						}
 					}
 
@@ -1357,6 +1357,9 @@ $(document).ready(function(){
 		{
 			if(window.GameVariables.QuestionSequenceCounter == 7 || window.GameVariables.IsWalkingAway == true){
 				undoFinaledAnswer();
+				if(typeof window.clearWrongAnswerLighting === 'function'){
+					window.clearWrongAnswerLighting();
+				}
 				setTimeout(stopLongActiveSound, 200);
 				window.GameVariables.IsWalkingAway = false;
 				window.GameVariables.walkAwaySequenceCounter = 0;

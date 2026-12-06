@@ -276,6 +276,8 @@
       $('#tournamentStageCoronation').hide();
 
       // Update Host Control Panel & Top Bar UI indicator
+      window.__wrongAnswerLightingActive = false;
+      window.__lightsDownLightingTheme = null;
       if (typeof window.setActiveModeIndicator === 'function') window.setActiveModeIndicator('tournament');
       $('#btnHostTournament').addClass('active').html('<span class="btn-icon">⚡</span><span class="btn-text">Tournament: ON</span>');
       $('#btnTopTournament').html('<span>⚡ Exit Tournament</span>');
@@ -409,6 +411,11 @@
         }
       }
 
+      window.__wrongAnswerLightingActive = false;
+      window.__lightsDownLightingTheme = null;
+      if (typeof window.updateStudioLighting === 'function') {
+        window.updateStudioLighting();
+      }
       this.updateLeaderboardUI();
     },
 
@@ -543,6 +550,9 @@
         $('#tourneyStageFeedback').html('<span style="color:#10b981;font-weight:700;">✨ CORRECT! (' + elapsed.toFixed(2) + 's) Points awarded!</span>');
       } else {
         // Flash correct answer green, keep user wrong answer highlighted
+        if (typeof window.triggerWrongAnswerLighting === 'function') {
+          window.triggerWrongAnswerLighting();
+        }
         if (typeof revealNormalToCorrectAnswerStep1 === 'function') {
           revealNormalToCorrectAnswerStep1(correctUpper);
         } else {
@@ -659,6 +669,9 @@
 
     finishTournament: function() {
       clearInterval(this.timerInterval);
+      if (typeof window.clearWrongAnswerLighting === 'function') {
+        window.clearWrongAnswerLighting();
+      }
       var sorted = this.players.filter(function(p) { return !p.isEliminated; }).sort(function(a, b) {
         if (b.score !== a.score) return b.score - a.score;
         return a.totalTime - b.totalTime;
@@ -765,6 +778,8 @@
       $('#tournamentStageCoronation').stop(true, true).hide();
       $('#tournamentModal').removeClass('open').hide();
 
+      window.__wrongAnswerLightingActive = false;
+      window.__lightsDownLightingTheme = null;
       if (typeof window.setActiveModeIndicator === 'function') window.setActiveModeIndicator('solo');
       $('#btnHostTournament').removeClass('active').html('<span class="btn-icon">⚡</span><span class="btn-text">Tournament</span>');
       $('#btnTopTournament').html('<span>⚡ Tournament</span>');

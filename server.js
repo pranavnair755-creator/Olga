@@ -871,13 +871,13 @@ Return a JSON object with a "questions" array of exactly 21 items.`;
           expectedMin = 15;
           prompt = `Round Session ID: ${roundNonce}
 Generate a BRAND NEW Christmas Special set of 15 Who Wants To Be A Millionaire Solo Hot Seat questions and 15 alternative switch questions for the "Switch the Question" lifeline.
-The game is played in US Dollars (from $100 up to $1,000,000).
+The game is played in US Dollars (from $500 up to $1,000,000).
 Include a festive mix (roughly 30%) of Christmas, winter, and holiday traditions/history/music alongside diverse trivia: world & Indian history, geography, science & technology, cinema & arts, sports, literature, economics, and nature.
 STRICTLY ESCALATING DIFFICULTY as the player climbs the money tree:
-- Q1 to Q3 ($100 – $300): Easy, fun, accessible trivia.
-- Q4 to Q5 ($500 – $1,000): Moderate general knowledge.
-- Q6 to Q8 ($2,000 – $8,000): Challenging intermediate trivia.
-- Q9 to Q11 ($16,000 – $64,000): Hard specialist knowledge.
+- Q1 to Q3 ($500 – $1,500): Easy, fun, accessible trivia.
+- Q4 to Q5 ($2,000 – $2,500): Moderate general knowledge.
+- Q6 to Q8 ($5,000 – $20,000): Challenging intermediate trivia.
+- Q9 to Q11 ($30,000 – $75,000): Hard specialist knowledge.
 - Q12 to Q15 ($125,000 – $1,000,000): Very hard to brutal grandmaster / $1 MILLION difficulty.${diffDirective}${avoidInstruction}
 Return a JSON object with "questions" (15 items) and "switchQuestions" (15 items).`;
         }

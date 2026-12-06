@@ -17,6 +17,9 @@ window.syncLifelineBorderGlint = function(){
 	if(isLifelineInUse && !wasActive && typeof window.triggerOneTimeStrapGlint === 'function'){
 		window.triggerOneTimeStrapGlint('.questionStrapDiv, .answerStrapDiv');
 	}
+	if(typeof window.updateStudioLighting === 'function'){
+		window.updateStudioLighting();
+	}
 };
 
 window.triggerTemporaryLifelineGlint = function(durationMs){
