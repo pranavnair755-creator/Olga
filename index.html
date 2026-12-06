@@ -24,6 +24,7 @@
 		<script type="text/javascript" src="Scripts/Variables.js"></script>
 		<script type="text/javascript" src="Scripts/CameraControl.js"></script>
 		<script type="text/javascript" src="Scripts/AudioControl.js"></script>
+		<script type="text/javascript" src="Scripts/AudienceAudio.js"></script>
 		<script type="text/javascript" src="Scripts/FastestFingerControl.js"></script>
 		<script type="text/javascript" src="Scripts/GeneralControl.js"></script>
 		<script type="text/javascript" src="Scripts/QuestionAndAnswerControl.js"></script>
@@ -76,13 +77,13 @@
 				left: 50%;
 				transform: translateX(-50%);
 				z-index: 99998;
-				background: linear-gradient(180deg, rgba(6, 17, 30, 0.96) 0%, rgba(3, 9, 18, 0.98) 100%);
-				border: 1px solid rgba(251, 191, 36, 0.34);
-				box-shadow: 0 18px 46px rgba(0, 0, 0, 0.88), 0 0 24px rgba(16, 185, 129, 0.16);
-				backdrop-filter: blur(16px);
-				-webkit-backdrop-filter: blur(16px);
-				border-radius: 14px;
-				padding: 10px 18px 12px 18px;
+				background: radial-gradient(ellipse 85% 65% at 50% 0%, rgba(14, 42, 82, 0.42) 0%, transparent 65%), linear-gradient(180deg, rgba(6, 17, 34, 0.96) 0%, rgba(2, 7, 16, 0.98) 100%);
+				border: 1px solid rgba(251, 191, 36, 0.36);
+				box-shadow: 0 20px 52px rgba(0, 0, 0, 0.9), 0 0 28px rgba(14, 165, 233, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+				backdrop-filter: blur(18px);
+				-webkit-backdrop-filter: blur(18px);
+				border-radius: 16px;
+				padding: 11px 18px 13px 18px;
 				display: flex;
 				flex-direction: column;
 				gap: 8px;
@@ -90,7 +91,9 @@
 				font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 				font-size: 12px;
 				transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
-				max-width: min(96vw, 1320px);
+				max-width: min(96vw, 1340px);
+				max-height: 76vh;
+				overflow-y: auto;
 			}
 			#hostControlPanel div {
 				position: static !important;
@@ -99,6 +102,37 @@
 			#hostControlPanel span {
 				position: static;
 				margin: 0;
+			}
+			#hostControlPanel select,
+			#hostControlPanel input[type="text"],
+			#stageWelcomeOverlay select,
+			#stageWelcomeOverlay input[type="text"] {
+				position: static !important;
+				margin: 0 !important;
+				background: rgba(15, 23, 42, 0.92) !important;
+				border: 1px solid rgba(148, 163, 184, 0.36) !important;
+				color: #f8fafc !important;
+				border-radius: 6px !important;
+				padding: 5px 10px !important;
+				font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+				font-size: 11.5px !important;
+				font-weight: 600 !important;
+				letter-spacing: normal !important;
+				outline: none;
+				transition: border-color 0.15s ease, box-shadow 0.15s ease;
+			}
+			#hostControlPanel select:focus,
+			#hostControlPanel input[type="text"]:focus,
+			#stageWelcomeOverlay select:focus,
+			#stageWelcomeOverlay input[type="text"]:focus {
+				border-color: #38bdf8 !important;
+				box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28) !important;
+			}
+			#hostControlPanel button:focus-visible,
+			#topAppBar button:focus-visible,
+			#stageWelcomeOverlay button:focus-visible {
+				outline: 2px solid #38bdf8 !important;
+				outline-offset: 2px !important;
 			}
 			#hostControlPanel.minimized {
 				transform: translateX(-50%) translateY(calc(100% + 28px));
@@ -110,9 +144,21 @@
 				display: flex !important;
 				align-items: center !important;
 				justify-content: space-between !important;
+				gap: 12px !important;
 				width: 100% !important;
 				padding-bottom: 6px !important;
 				border-bottom: 1px solid rgba(251, 191, 36, 0.16) !important;
+			}
+			.hcp-header-left {
+				display: flex !important;
+				align-items: center !important;
+				gap: 10px !important;
+				flex-wrap: wrap !important;
+			}
+			.hcp-header-right {
+				display: flex !important;
+				align-items: center !important;
+				gap: 6px !important;
 			}
 			.hcp-header .panel-title {
 				font-size: 11px;
@@ -124,6 +170,59 @@
 				align-items: center !important;
 				gap: 8px;
 				font-family: 'Copperplate', 'Conduit', sans-serif;
+			}
+			.hcp-diff-badge {
+				display: inline-flex !important;
+				align-items: center !important;
+				padding: 2px 8px !important;
+				border-radius: 5px !important;
+				font-size: 10px !important;
+				font-weight: 800 !important;
+				text-transform: uppercase !important;
+				letter-spacing: 0.5px !important;
+				background: rgba(56, 189, 248, 0.16) !important;
+				border: 1px solid rgba(56, 189, 248, 0.42) !important;
+				color: #bae6fd !important;
+			}
+			.hcp-diff-badge[data-diff="easy"] {
+				background: rgba(16, 185, 129, 0.2) !important;
+				border-color: rgba(52, 211, 153, 0.5) !important;
+				color: #a7f3d0 !important;
+			}
+			.hcp-diff-badge[data-diff="medium"] {
+				background: rgba(245, 158, 11, 0.2) !important;
+				border-color: rgba(251, 191, 36, 0.5) !important;
+				color: #fde68a !important;
+			}
+			.hcp-diff-badge[data-diff="hard"] {
+				background: rgba(239, 68, 68, 0.22) !important;
+				border-color: rgba(248, 113, 113, 0.55) !important;
+				color: #fecaca !important;
+			}
+			.hcp-tabs {
+				display: flex !important;
+				align-items: center !important;
+				gap: 4px !important;
+				background: rgba(15, 23, 42, 0.8) !important;
+				padding: 2px !important;
+				border-radius: 7px !important;
+				border: 1px solid rgba(148, 163, 184, 0.2) !important;
+			}
+			#hostControlPanel .hcp-tab-btn {
+				background: transparent !important;
+				border: 1px solid transparent !important;
+				color: #94a3b8 !important;
+				padding: 4px 10px !important;
+				font-size: 11px !important;
+				font-weight: 700 !important;
+				border-radius: 5px !important;
+			}
+			#hostControlPanel .hcp-tab-btn.is-active {
+				background: rgba(2, 132, 199, 0.28) !important;
+				border-color: rgba(56, 189, 248, 0.52) !important;
+				color: #e0f2fe !important;
+				box-shadow: none !important;
+				transform: none !important;
 			}
 			.hcp-header .toggle-btn {
 				background: rgba(255, 255, 255, 0.06);
@@ -142,11 +241,55 @@
 				color: #fef3c7;
 			}
 			.hcp-body {
-				display: flex !important;
+				display: flex;
 				flex-wrap: wrap !important;
 				align-items: center !important;
 				justify-content: center !important;
 				gap: 12px !important;
+			}
+			.hcp-settings-grid {
+				display: grid !important;
+				grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important;
+				gap: 10px !important;
+				width: 100% !important;
+			}
+			.hcp-setting-card {
+				background: rgba(12, 22, 44, 0.78) !important;
+				border: 1px solid rgba(148, 163, 184, 0.22) !important;
+				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+				border-radius: 10px !important;
+				padding: 11px 13px !important;
+				display: flex !important;
+				flex-direction: column !important;
+				gap: 8px !important;
+			}
+			.hcp-setting-row {
+				display: flex !important;
+				align-items: center !important;
+				justify-content: space-between !important;
+				gap: 8px !important;
+			}
+			.hcp-setting-label {
+				font-size: 11px !important;
+				color: #cbd5e1 !important;
+				font-weight: 600 !important;
+				white-space: nowrap !important;
+			}
+			.hcp-diff-wrap {
+				display: inline-flex !important;
+				align-items: center !important;
+				gap: 6px !important;
+				background: rgba(15, 23, 42, 0.78) !important;
+				border: 1px solid rgba(251, 191, 36, 0.34) !important;
+				border-radius: 7px !important;
+				padding: 2px 4px 2px 8px !important;
+			}
+			.hcp-diff-wrap label {
+				font-size: 10.5px !important;
+				font-weight: 800 !important;
+				color: #fde68a !important;
+				text-transform: uppercase !important;
+				letter-spacing: 0.5px !important;
 			}
 			.hcp-group {
 				display: flex !important;
@@ -170,6 +313,7 @@
 				display: flex !important;
 				align-items: center !important;
 				gap: 6px !important;
+				flex-wrap: wrap !important;
 			}
 			#hostControlPanel button {
 				position: relative !important;
@@ -252,15 +396,16 @@
 				display: inline-flex !important;
 				align-items: center !important;
 				justify-content: center !important;
-				background: rgba(0, 0, 0, 0.5);
-				border: 1px solid rgba(255, 255, 255, 0.2);
-				color: #94a3b8;
+				background: rgba(2, 6, 23, 0.72);
+				border: 1px solid rgba(148, 163, 184, 0.28);
+				box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.75), 0 1px 2px rgba(0, 0, 0, 0.35);
+				color: #cbd5e1;
 				font-size: 9.5px;
 				font-weight: 700;
 				padding: 2px 5px;
-				border-radius: 3px;
+				border-radius: 4px;
 				line-height: 1;
-				min-width: 15px;
+				min-width: 16px;
 			}
 			.btn-opt {
 				font-weight: 800;
@@ -355,15 +500,14 @@
 				letter-spacing: normal !important;
 			}
 			.custom-modal-card {
-				background: linear-gradient(180deg, #0b1329 0%, #030712 100%) !important;
+				background: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(30, 64, 175, 0.2) 0%, transparent 65%), linear-gradient(180deg, rgba(10, 19, 42, 0.98) 0%, rgba(3, 7, 18, 0.99) 100%) !important;
 				border: 1px solid rgba(56, 189, 248, 0.45) !important;
-				box-shadow: 0 20px 50px rgba(0, 0, 0, 0.95), 0 0 35px rgba(56, 189, 248, 0.25) !important;
-				border-radius: 14px !important;
+				box-shadow: 0 24px 64px rgba(0, 0, 0, 0.94), 0 0 38px rgba(56, 189, 248, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+				border-radius: 16px !important;
 				padding: 24px 28px !important;
 				max-width: 960px !important;
 				width: 94% !important;
 				max-height: 90vh !important;
-				min-height: 520px !important;
 				overflow-y: auto !important;
 				color: #f8fafc !important;
 				font-family: system-ui, -apple-system, sans-serif !important;
@@ -683,11 +827,13 @@
 				right: 36px;
 				width: 480px;
 				z-index: 92;
-				background: linear-gradient(180deg, rgba(11, 19, 41, 0.94) 0%, rgba(3, 7, 18, 0.96) 100%) !important;
-				border: 2px solid rgba(245, 158, 11, 0.65) !important;
-				border-radius: 12px !important;
-				padding: 14px 16px !important;
-				box-shadow: 0 10px 35px rgba(0, 0, 0, 0.95), 0 0 30px rgba(245, 158, 11, 0.35) !important;
+				background: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(245, 158, 11, 0.12) 0%, transparent 65%), linear-gradient(180deg, rgba(10, 19, 42, 0.94) 0%, rgba(3, 7, 18, 0.97) 100%) !important;
+				border: 1px solid rgba(251, 191, 36, 0.56) !important;
+				border-radius: 14px !important;
+				padding: 15px 17px !important;
+				backdrop-filter: blur(12px) !important;
+				-webkit-backdrop-filter: blur(12px) !important;
+				box-shadow: 0 16px 42px rgba(0, 0, 0, 0.92), 0 0 30px rgba(245, 158, 11, 0.22), inset 0 1px 0 rgba(254, 240, 138, 0.16) !important;
 				font-family: system-ui, -apple-system, sans-serif !important;
 				color: #f8fafc !important;
 			}
@@ -732,9 +878,9 @@
 				font-variant-numeric: tabular-nums !important;
 			}
 			.tourney-stage-hud tr.user-row {
-				background: rgba(56, 189, 248, 0.22) !important;
-				border-left: 3px solid #38bdf8;
-				color: #38bdf8 !important;
+				background: linear-gradient(90deg, rgba(56, 189, 248, 0.24) 0%, rgba(14, 116, 144, 0.16) 100%) !important;
+				box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.55) !important;
+				color: #e0f2fe !important;
 			}
 			.tourney-stage-hud tr.eliminated-row {
 				opacity: 0.42;
@@ -805,11 +951,11 @@
 				transform: translate(-50%, -50%) !important;
 				width: 840px;
 				z-index: 95;
-				background: linear-gradient(180deg, rgba(11, 19, 41, 0.98) 0%, rgba(3, 7, 18, 0.99) 100%) !important;
-				border: 2px solid #fbbf24 !important;
-				border-radius: 16px !important;
+				background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(251, 191, 36, 0.16) 0%, transparent 65%), linear-gradient(180deg, rgba(11, 19, 41, 0.98) 0%, rgba(3, 7, 18, 0.99) 100%) !important;
+				border: 1px solid rgba(251, 191, 36, 0.72) !important;
+				border-radius: 18px !important;
 				padding: 34px 36px !important;
-				box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 45px rgba(251, 191, 36, 0.4) !important;
+				box-shadow: 0 28px 68px rgba(0, 0, 0, 0.95), 0 0 48px rgba(251, 191, 36, 0.34), inset 0 1px 0 rgba(254, 240, 138, 0.22) !important;
 				text-align: center !important;
 				font-family: system-ui, -apple-system, sans-serif !important;
 				color: #f8fafc !important;
@@ -822,11 +968,13 @@
 				right: 36px;
 				width: 410px;
 				z-index: 92;
-				background: linear-gradient(180deg, rgba(24, 14, 34, 0.95) 0%, rgba(10, 7, 20, 0.97) 100%) !important;
-				border: 2px solid rgba(244, 63, 94, 0.72) !important;
+				background: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(244, 63, 94, 0.14) 0%, transparent 65%), linear-gradient(180deg, rgba(22, 13, 34, 0.95) 0%, rgba(9, 6, 18, 0.98) 100%) !important;
+				border: 1px solid rgba(244, 63, 94, 0.62) !important;
 				border-radius: 14px !important;
 				padding: 16px 18px !important;
-				box-shadow: 0 12px 35px rgba(0, 0, 0, 0.95), 0 0 32px rgba(244, 63, 94, 0.35) !important;
+				backdrop-filter: blur(12px) !important;
+				-webkit-backdrop-filter: blur(12px) !important;
+				box-shadow: 0 16px 40px rgba(0, 0, 0, 0.92), 0 0 30px rgba(244, 63, 94, 0.26), inset 0 1px 0 rgba(254, 205, 211, 0.14) !important;
 				font-family: system-ui, -apple-system, sans-serif !important;
 				color: #f8fafc !important;
 				font-variant-numeric: tabular-nums !important;
@@ -863,11 +1011,11 @@
 				transform: translate(-50%, -50%) !important;
 				width: 780px;
 				z-index: 95;
-				background: linear-gradient(180deg, rgba(20, 12, 32, 0.98) 0%, rgba(5, 7, 18, 0.99) 100%) !important;
-				border: 2px solid #f43f5e !important;
-				border-radius: 16px !important;
+				background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(244, 63, 94, 0.16) 0%, transparent 65%), linear-gradient(180deg, rgba(20, 12, 32, 0.98) 0%, rgba(5, 7, 18, 0.99) 100%) !important;
+				border: 1px solid rgba(244, 63, 94, 0.7) !important;
+				border-radius: 18px !important;
 				padding: 32px 36px !important;
-				box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 45px rgba(244, 63, 94, 0.4) !important;
+				box-shadow: 0 28px 66px rgba(0, 0, 0, 0.95), 0 0 44px rgba(244, 63, 94, 0.32), inset 0 1px 0 rgba(254, 205, 211, 0.18) !important;
 				text-align: center !important;
 				font-family: system-ui, -apple-system, sans-serif !important;
 				color: #f8fafc !important;
@@ -901,11 +1049,13 @@
 				right: 36px;
 				width: 410px;
 				z-index: 92;
-				background: linear-gradient(180deg, rgba(11, 19, 41, 0.95) 0%, rgba(3, 7, 18, 0.97) 100%) !important;
-				border: 2px solid rgba(251, 191, 36, 0.65) !important;
+				background: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(251, 191, 36, 0.12) 0%, transparent 65%), linear-gradient(180deg, rgba(11, 19, 41, 0.95) 0%, rgba(3, 7, 18, 0.98) 100%) !important;
+				border: 1px solid rgba(251, 191, 36, 0.56) !important;
 				border-radius: 14px !important;
 				padding: 16px 18px !important;
-				box-shadow: 0 12px 35px rgba(0, 0, 0, 0.95), 0 0 30px rgba(245, 158, 11, 0.28) !important;
+				backdrop-filter: blur(12px) !important;
+				-webkit-backdrop-filter: blur(12px) !important;
+				box-shadow: 0 16px 40px rgba(0, 0, 0, 0.92), 0 0 28px rgba(245, 158, 11, 0.22), inset 0 1px 0 rgba(254, 240, 138, 0.16) !important;
 				font-family: system-ui, -apple-system, sans-serif !important;
 				color: #f8fafc !important;
 				font-variant-numeric: tabular-nums !important;
@@ -964,11 +1114,13 @@
 				transform: translateX(-50%) !important;
 				width: 780px;
 				z-index: 94;
-				background: linear-gradient(180deg, rgba(11, 19, 41, 0.96) 0%, rgba(3, 7, 18, 0.98) 100%) !important;
-				border: 2px solid #fbbf24 !important;
-				border-radius: 16px !important;
+				background: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(56, 189, 248, 0.14) 0%, transparent 65%), linear-gradient(180deg, rgba(11, 19, 41, 0.96) 0%, rgba(3, 7, 18, 0.98) 100%) !important;
+				border: 1px solid rgba(251, 191, 36, 0.65) !important;
+				border-radius: 18px !important;
 				padding: 26px 32px !important;
-				box-shadow: 0 22px 55px rgba(0, 0, 0, 0.95), 0 0 36px rgba(56, 189, 248, 0.25) !important;
+				backdrop-filter: blur(12px) !important;
+				-webkit-backdrop-filter: blur(12px) !important;
+				box-shadow: 0 24px 60px rgba(0, 0, 0, 0.94), 0 0 36px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(254, 240, 138, 0.18) !important;
 				text-align: center !important;
 				font-family: system-ui, -apple-system, sans-serif !important;
 				color: #f8fafc !important;
@@ -1025,6 +1177,303 @@
 				border-color: #fecaca;
 				box-shadow: 0 0 10px rgba(239, 68, 68, 0.85);
 			}
+
+			/* Fastest Finger First Contestant HUD & Visual Countdown Timer */
+			.fff-contestant-hud {
+				position: absolute !important;
+				top: 132px;
+				right: 36px;
+				width: 428px;
+				z-index: 93;
+				background: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(56, 189, 248, 0.14) 0%, transparent 65%), linear-gradient(180deg, rgba(11, 19, 41, 0.96) 0%, rgba(3, 7, 18, 0.98) 100%) !important;
+				border: 1px solid rgba(56, 189, 248, 0.56) !important;
+				border-radius: 14px !important;
+				padding: 15px 17px !important;
+				backdrop-filter: blur(12px) !important;
+				-webkit-backdrop-filter: blur(12px) !important;
+				box-shadow: 0 16px 40px rgba(0, 0, 0, 0.92), 0 0 28px rgba(56, 189, 248, 0.2), inset 0 1px 0 rgba(186, 230, 253, 0.15) !important;
+				font-family: system-ui, -apple-system, sans-serif !important;
+				color: #f8fafc !important;
+				font-variant-numeric: tabular-nums !important;
+			}
+			.fff-contestant-hud *,
+			.fff-contestant-hud svg,
+			.fff-contestant-hud circle {
+				position: relative !important;
+				box-sizing: border-box !important;
+				top: auto !important;
+				bottom: auto !important;
+				left: auto !important;
+				right: auto !important;
+				margin: 0;
+				letter-spacing: normal !important;
+			}
+			.fff-contestant-hud.is-warning {
+				border-color: rgba(245, 158, 11, 0.85) !important;
+				box-shadow: 0 14px 38px rgba(0, 0, 0, 0.94), 0 0 28px rgba(245, 158, 11, 0.28) !important;
+			}
+			.fff-contestant-hud.is-critical {
+				border-color: rgba(239, 68, 68, 0.92) !important;
+				box-shadow: 0 14px 38px rgba(0, 0, 0, 0.94), 0 0 30px rgba(239, 68, 68, 0.34) !important;
+			}
+			.fff-hud-header {
+				display: flex !important;
+				align-items: center !important;
+				justify-content: space-between !important;
+				gap: 8px;
+				border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+				padding-bottom: 9px;
+				margin-bottom: 11px;
+			}
+			.fff-hud-title {
+				font-family: 'Copperplate31bc', 'Copperplate Gothic', sans-serif !important;
+				font-size: 13.5px;
+				font-weight: 900;
+				color: #fde68a;
+				letter-spacing: 0.7px !important;
+			}
+			.fff-hud-sub {
+				font-size: 10.5px;
+				font-weight: 700;
+				color: #7dd3fc;
+				margin-top: 2px;
+			}
+			.fff-hud-actions {
+				display: flex !important;
+				gap: 5px;
+				align-items: center;
+			}
+			.fff-hud-btn {
+				background: rgba(56, 189, 248, 0.16);
+				border: 1px solid rgba(56, 189, 248, 0.45);
+				color: #e0f2fe;
+				padding: 4px 8px;
+				border-radius: 5px;
+				font-size: 10.5px;
+				font-weight: 700;
+				cursor: pointer;
+				transition: background-color 150ms ease, border-color 150ms ease;
+			}
+			.fff-hud-btn:hover {
+				background: rgba(56, 189, 248, 0.28);
+			}
+			.fff-hud-btn--gold {
+				background: rgba(245, 158, 11, 0.2);
+				border-color: rgba(251, 191, 36, 0.55);
+				color: #fde68a;
+			}
+			.fff-hud-btn--gold:hover {
+				background: rgba(245, 158, 11, 0.32);
+			}
+			.fff-hud-btn--exit {
+				background: rgba(239, 68, 68, 0.16);
+				border-color: rgba(239, 68, 68, 0.45);
+				color: #fecaca;
+			}
+			.fff-hud-btn--exit:hover {
+				background: rgba(239, 68, 68, 0.28);
+			}
+			.fff-timer-panel {
+				display: flex !important;
+				align-items: center !important;
+				gap: 13px;
+				background: rgba(15, 23, 42, 0.78);
+				border: 1px solid rgba(148, 163, 184, 0.25);
+				border-radius: 10px;
+				padding: 10px 12px;
+				margin-bottom: 10px;
+			}
+			.fff-ring-wrap {
+				width: 74px;
+				height: 74px;
+				flex-shrink: 0;
+				display: flex !important;
+				align-items: center !important;
+				justify-content: center !important;
+			}
+			.fff-ring-svg {
+				position: absolute !important;
+				inset: 0 !important;
+				width: 74px;
+				height: 74px;
+				transform: rotate(-90deg);
+			}
+			.fff-ring-bg {
+				fill: none;
+				stroke: rgba(148, 163, 184, 0.2);
+				stroke-width: 6;
+			}
+			.fff-ring-progress {
+				fill: none;
+				stroke: #38bdf8;
+				stroke-width: 6;
+				stroke-linecap: round;
+				transition: stroke 160ms ease;
+			}
+			.fff-contestant-hud.is-warning .fff-ring-progress {
+				stroke: #f59e0b;
+			}
+			.fff-contestant-hud.is-critical .fff-ring-progress {
+				stroke: #ef4444;
+			}
+			.fff-contestant-hud.is-locked .fff-ring-progress {
+				stroke: #4ade80;
+			}
+			.fff-timer-sec {
+				font-size: 16.5px;
+				font-weight: 900;
+				color: #f8fafc;
+				text-align: center;
+				line-height: 1;
+				font-variant-numeric: tabular-nums;
+			}
+			.fff-timer-meta {
+				flex: 1;
+				min-width: 0;
+			}
+			.fff-state-row {
+				display: flex !important;
+				align-items: center !important;
+				justify-content: space-between !important;
+				gap: 8px;
+				margin-bottom: 4px;
+			}
+			.fff-state-label {
+				font-size: 11px;
+				font-weight: 800;
+				text-transform: uppercase;
+				letter-spacing: 0.6px !important;
+				color: #38bdf8;
+			}
+			.fff-contestant-hud.is-warning .fff-state-label {
+				color: #fbbf24;
+			}
+			.fff-contestant-hud.is-critical .fff-state-label {
+				color: #fca5a5;
+			}
+			.fff-contestant-hud.is-locked .fff-state-label {
+				color: #4ade80;
+			}
+			.fff-step-counter {
+				font-size: 10.5px;
+				font-weight: 700;
+				color: #94a3b8;
+			}
+			.fff-sub-hint {
+				font-size: 11.5px;
+				color: #cbd5e1;
+				line-height: 1.35;
+				margin-bottom: 7px;
+			}
+			.fff-progress-track {
+				width: 100%;
+				height: 7px;
+				border-radius: 4px;
+				background: rgba(30, 41, 59, 0.95);
+				overflow: hidden;
+				border: 1px solid rgba(148, 163, 184, 0.2);
+			}
+			.fff-progress-fill {
+				width: 100%;
+				height: 100%;
+				background: linear-gradient(90deg, #0284c7, #38bdf8);
+				transform-origin: left center;
+				transition: background-color 160ms ease;
+			}
+			.fff-contestant-hud.is-warning .fff-progress-fill {
+				background: linear-gradient(90deg, #d97706, #fbbf24);
+			}
+			.fff-contestant-hud.is-critical .fff-progress-fill {
+				background: linear-gradient(90deg, #dc2626, #f87171);
+			}
+			.fff-contestant-hud.is-locked .fff-progress-fill {
+				background: linear-gradient(90deg, #059669, #4ade80);
+			}
+			.fff-order-panel {
+				display: flex !important;
+				align-items: center !important;
+				justify-content: space-between !important;
+				gap: 6px;
+				background: rgba(15, 23, 42, 0.65);
+				border: 1px solid rgba(148, 163, 184, 0.2);
+				border-radius: 8px;
+				padding: 7px 9px;
+				margin-bottom: 10px;
+			}
+			.fff-order-slots {
+				display: flex !important;
+				gap: 5px;
+				flex: 1;
+			}
+			.fff-order-slot {
+				flex: 1;
+				text-align: center;
+				padding: 4px 2px;
+				border-radius: 5px;
+				background: rgba(2, 6, 23, 0.85);
+				border: 1px solid rgba(148, 163, 184, 0.24);
+				font-size: 11px;
+				font-weight: 800;
+				color: #94a3b8;
+			}
+			.fff-order-slot.is-filled {
+				background: rgba(245, 158, 11, 0.2);
+				border-color: rgba(251, 191, 36, 0.7);
+				color: #fde68a;
+			}
+			.fff-roster-title {
+				font-size: 9.5px;
+				font-weight: 800;
+				color: #94a3b8;
+				text-transform: uppercase;
+				letter-spacing: 0.7px !important;
+				margin-bottom: 6px;
+			}
+			.fff-roster-grid {
+				display: grid !important;
+				grid-template-columns: 1fr 1fr;
+				gap: 5px;
+			}
+			.fff-roster-row {
+				display: flex !important;
+				align-items: center !important;
+				justify-content: space-between !important;
+				gap: 4px;
+				padding: 4px 7px;
+				border-radius: 6px;
+				background: rgba(15, 23, 42, 0.72);
+				border: 1px solid rgba(148, 163, 184, 0.18);
+				font-size: 10.5px;
+			}
+			.fff-roster-row.is-user {
+				border-color: rgba(56, 189, 248, 0.52);
+				background: rgba(14, 116, 144, 0.22);
+			}
+			.fff-roster-row.is-winner {
+				border-color: rgba(251, 191, 36, 0.85);
+				background: rgba(217, 119, 6, 0.25);
+			}
+			.fff-roster-name {
+				color: #e2e8f0;
+				font-weight: 600;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				max-width: 116px;
+			}
+			.fff-roster-status {
+				font-size: 10px;
+				font-weight: 700;
+				color: #64748b;
+				font-variant-numeric: tabular-nums;
+				flex-shrink: 0;
+			}
+			.fff-roster-row.is-locked .fff-roster-status {
+				color: #4ade80;
+			}
+			.fff-roster-row.is-winner .fff-roster-status {
+				color: #fde047;
+			}
 			.gauntlet-summary-overlay {
 				position: absolute !important;
 				top: 50% !important;
@@ -1034,11 +1483,11 @@
 				max-height: 880px;
 				overflow-y: auto;
 				z-index: 95;
-				background: linear-gradient(180deg, rgba(11, 19, 41, 0.98) 0%, rgba(3, 7, 18, 0.99) 100%) !important;
-				border: 2px solid #fbbf24 !important;
-				border-radius: 16px !important;
+				background: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(251, 191, 36, 0.14) 0%, transparent 65%), linear-gradient(180deg, rgba(11, 19, 41, 0.98) 0%, rgba(3, 7, 18, 0.99) 100%) !important;
+				border: 1px solid rgba(251, 191, 36, 0.68) !important;
+				border-radius: 18px !important;
 				padding: 30px 34px !important;
-				box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 45px rgba(251, 191, 36, 0.35) !important;
+				box-shadow: 0 28px 66px rgba(0, 0, 0, 0.95), 0 0 42px rgba(251, 191, 36, 0.3), inset 0 1px 0 rgba(254, 240, 138, 0.2) !important;
 				text-align: center !important;
 				font-family: system-ui, -apple-system, sans-serif !important;
 				color: #f8fafc !important;
@@ -1132,7 +1581,7 @@
 				left: 0px !important;
 				right: 0px !important;
 				width: 100% !important;
-				height: 46px !important;
+				height: 48px !important;
 				padding: 0 18px !important;
 				z-index: 99999 !important;
 				display: flex !important;
@@ -1140,11 +1589,11 @@
 				align-items: center !important;
 				justify-content: space-between !important;
 				gap: 16px !important;
-				background: linear-gradient(180deg, rgba(3, 9, 20, 0.88) 0%, rgba(4, 12, 24, 0.78) 100%) !important;
-				border-bottom: 1px solid rgba(251, 191, 36, 0.22) !important;
-				backdrop-filter: blur(14px) !important;
-				-webkit-backdrop-filter: blur(14px) !important;
-				box-shadow: 0 4px 22px rgba(0, 0, 0, 0.48) !important;
+				background: linear-gradient(180deg, rgba(4, 11, 25, 0.93) 0%, rgba(3, 8, 19, 0.85) 100%) !important;
+				border-bottom: 1px solid rgba(251, 191, 36, 0.24) !important;
+				backdrop-filter: blur(16px) !important;
+				-webkit-backdrop-filter: blur(16px) !important;
+				box-shadow: 0 6px 26px rgba(0, 0, 0, 0.52), inset 0 -1px 0 rgba(255, 255, 255, 0.04) !important;
 				font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
 				overflow-x: auto !important;
 				scrollbar-width: none !important;
@@ -1165,9 +1614,9 @@
 				font-family: 'Copperplate31bc', 'Copperplate Gothic', serif !important;
 				font-size: 13.5px !important;
 				font-weight: 800 !important;
-				color: #fde68a !important;
-				letter-spacing: 0.6px !important;
-				text-shadow: 0 1px 8px rgba(245, 158, 11, 0.35) !important;
+				color: #fef08a !important;
+				letter-spacing: 0.7px !important;
+				text-shadow: 0 1px 10px rgba(245, 158, 11, 0.42) !important;
 				display: inline-flex !important;
 				align-items: center !important;
 				gap: 8px !important;
@@ -1186,9 +1635,10 @@
 				align-items: center !important;
 				gap: 3px !important;
 				padding: 3px !important;
-				border-radius: 8px !important;
-				background: rgba(15, 23, 42, 0.72) !important;
-				border: 1px solid rgba(148, 163, 184, 0.18) !important;
+				border-radius: 9px !important;
+				background: rgba(10, 18, 36, 0.85) !important;
+				border: 1px solid rgba(148, 163, 184, 0.2) !important;
+				box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45) !important;
 			}
 			.topbar-mode-btn {
 				background: transparent !important;
@@ -1206,14 +1656,14 @@
 				background: rgba(255, 255, 255, 0.06) !important;
 			}
 			#topAppBar button.mode-active {
-				background: linear-gradient(135deg, rgba(16, 185, 129, 0.24) 0%, rgba(217, 119, 6, 0.28) 100%) !important;
-				border-color: rgba(251, 191, 36, 0.52) !important;
+				background: linear-gradient(135deg, rgba(16, 185, 129, 0.24) 0%, rgba(217, 119, 6, 0.3) 100%) !important;
+				border-color: rgba(251, 191, 36, 0.56) !important;
 				color: #fef3c7 !important;
-				box-shadow: 0 1px 10px rgba(245, 158, 11, 0.2) !important;
+				box-shadow: inset 0 1px 0 rgba(255, 243, 199, 0.22), 0 2px 12px rgba(245, 158, 11, 0.22) !important;
 				opacity: 1 !important;
 			}
 			#topAppBar button.mode-inactive {
-				opacity: 0.82 !important;
+				opacity: 0.84 !important;
 			}
 			#topAppBar button.mode-inactive:hover {
 				opacity: 1 !important;
@@ -1222,8 +1672,9 @@
 				gap: 6px !important;
 			}
 			.topbar-action-btn {
-				background: rgba(15, 23, 42, 0.62) !important;
-				border: 1px solid rgba(148, 163, 184, 0.2) !important;
+				background: rgba(15, 23, 42, 0.68) !important;
+				border: 1px solid rgba(148, 163, 184, 0.22) !important;
+				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
 				color: #cbd5e1 !important;
 				padding: 5px 10px !important;
 				border-radius: 6px !important;
@@ -1233,11 +1684,11 @@
 				display: inline-flex !important;
 				align-items: center !important;
 				gap: 5px !important;
-				transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+				transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease !important;
 			}
 			.topbar-action-btn:hover {
-				background: rgba(30, 41, 59, 0.9) !important;
-				border-color: rgba(251, 191, 36, 0.45) !important;
+				background: rgba(30, 41, 59, 0.92) !important;
+				border-color: rgba(251, 191, 36, 0.48) !important;
 				color: #f8fafc !important;
 			}
 			.topbar-action-btn.is-active {
@@ -1251,9 +1702,10 @@
 			}
 			.topbar-primary-btn {
 				background: linear-gradient(135deg, #0f766e 0%, #047857 100%) !important;
-				border: 1px solid rgba(110, 231, 183, 0.42) !important;
+				border: 1px solid rgba(110, 231, 183, 0.48) !important;
+				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 10px rgba(4, 120, 87, 0.35) !important;
 				color: #ffffff !important;
-				padding: 5px 12px !important;
+				padding: 5px 13px !important;
 				border-radius: 6px !important;
 				cursor: pointer !important;
 				font-weight: 700 !important;
@@ -1297,13 +1749,395 @@
 				left: 0 !important;
 				width: 1920px !important;
 				height: 1080px !important;
+				z-index: 120 !important;
+				display: flex;
+				flex-direction: column !important;
+				align-items: center !important;
+				justify-content: center !important;
+				background: radial-gradient(ellipse at 50% 42%, rgba(4, 16, 36, 0.56) 0%, rgba(2, 7, 18, 0.88) 78%, rgba(1, 4, 12, 0.94) 100%) !important;
+			}
+			.welcome-studio-shell {
+				width: 92% !important;
+				max-width: 1260px !important;
+				padding: 30px 42px 24px !important;
+				background: radial-gradient(ellipse 85% 48% at 50% 0%, rgba(30, 64, 175, 0.24) 0%, rgba(14, 116, 144, 0.08) 45%, transparent 72%), linear-gradient(180deg, rgba(7, 17, 36, 0.96) 0%, rgba(3, 8, 19, 0.98) 100%) !important;
+				border: 1px solid rgba(251, 191, 36, 0.4) !important;
+				border-radius: 22px !important;
+				box-shadow: 0 32px 90px rgba(0, 0, 0, 0.9), 0 0 70px rgba(14, 116, 144, 0.18), inset 0 1px 0 rgba(254, 240, 138, 0.22) !important;
+				backdrop-filter: blur(18px) !important;
+				-webkit-backdrop-filter: blur(18px) !important;
+				text-align: center !important;
+				font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+			}
+			.welcome-hero-header {
+				display: flex !important;
+				flex-direction: column !important;
+				align-items: center !important;
+				gap: 8px !important;
+				margin-bottom: 22px !important;
+			}
+			#stageWelcomeOverlay .welcome-crest-wrap {
+				width: 100px !important;
+				height: 100px !important;
+				display: flex !important;
+				align-items: center !important;
+				justify-content: center !important;
+				margin-bottom: 4px !important;
+			}
+			#stageWelcomeOverlay .welcome-crest-halo {
+				position: absolute !important;
+				top: -18px !important;
+				right: -18px !important;
+				bottom: -18px !important;
+				left: -18px !important;
+				border-radius: 50% !important;
+				background: radial-gradient(circle, rgba(56, 189, 248, 0.36) 0%, rgba(251, 191, 36, 0.22) 48%, transparent 72%) !important;
+				pointer-events: none !important;
+				z-index: 0 !important;
+			}
+			#stageWelcomeOverlay .welcome-crest-ring {
+				position: absolute !important;
+				top: -8px !important;
+				right: -8px !important;
+				bottom: -8px !important;
+				left: -8px !important;
+				border-radius: 50% !important;
+				border: 1px solid rgba(251, 191, 36, 0.35) !important;
+				box-shadow: 0 0 18px rgba(251, 191, 36, 0.18), inset 0 0 14px rgba(56, 189, 248, 0.22) !important;
+				pointer-events: none !important;
+				z-index: 0 !important;
+			}
+			#stageWelcomeOverlay .welcome-crest-img {
+				position: relative !important;
+				z-index: 1 !important;
+				width: 96px !important;
+				height: 96px !important;
+				object-fit: contain !important;
+				filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.78)) !important;
+			}
+			.welcome-eyebrow {
+				font-size: 11px !important;
+				font-weight: 700 !important;
+				letter-spacing: 2.4px !important;
+				text-transform: uppercase !important;
+				color: #93c5fd !important;
+				opacity: 0.9 !important;
+			}
+			.welcome-main-title {
+				font-family: 'Copperplate31bc', 'Copperplate Gothic', serif !important;
+				font-size: 38px !important;
+				font-weight: 900 !important;
+				background: linear-gradient(180deg, #fffbeb 0%, #fef08a 52%, #f59e0b 100%) !important;
+				-webkit-background-clip: text !important;
+				background-clip: text !important;
+				color: transparent !important;
+				letter-spacing: 2.2px !important;
+				line-height: 1.15 !important;
+				filter: drop-shadow(0 3px 18px rgba(245, 158, 11, 0.34)) !important;
+				text-wrap: balance;
+			}
+			.welcome-subtitle {
+				font-size: 14.5px !important;
+				color: #cbd5e1 !important;
+				line-height: 1.45 !important;
+				max-width: 720px !important;
+			}
+			.welcome-modes-split {
+				display: grid !important;
+				grid-template-columns: 1fr 1fr !important;
+				gap: 24px !important;
+				width: 100% !important;
+				margin-bottom: 20px !important;
+				text-align: left !important;
+			}
+			.welcome-mode-pane {
+				background: radial-gradient(ellipse 90% 55% at 50% 0%, rgba(245, 158, 11, 0.08) 0%, transparent 65%), rgba(10, 21, 46, 0.68) !important;
+				border: 1px solid rgba(251, 191, 36, 0.28) !important;
+				box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.14), 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+				border-radius: 16px !important;
+				padding: 22px 26px !important;
+				display: flex !important;
+				flex-direction: column !important;
+				justify-content: space-between !important;
+				gap: 16px !important;
+				transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease !important;
+			}
+			.welcome-mode-pane:hover {
+				background: radial-gradient(ellipse 90% 55% at 50% 0%, rgba(245, 158, 11, 0.12) 0%, transparent 65%), rgba(14, 28, 60, 0.78) !important;
+				border-color: rgba(251, 191, 36, 0.5) !important;
+				box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.2), 0 16px 38px rgba(0, 0, 0, 0.45) !important;
+			}
+			.welcome-mode-pane--gauntlet {
+				background: radial-gradient(ellipse 90% 55% at 50% 0%, rgba(56, 189, 248, 0.1) 0%, transparent 65%), rgba(9, 23, 52, 0.72) !important;
+				border-color: rgba(56, 189, 248, 0.32) !important;
+				box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.14), 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+			}
+			.welcome-mode-pane--gauntlet:hover {
+				background: radial-gradient(ellipse 90% 55% at 50% 0%, rgba(56, 189, 248, 0.15) 0%, transparent 65%), rgba(12, 31, 68, 0.8) !important;
+				border-color: rgba(56, 189, 248, 0.58) !important;
+				box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.22), 0 16px 38px rgba(0, 0, 0, 0.45) !important;
+			}
+			.welcome-mode-kicker {
+				font-size: 11px !important;
+				font-weight: 800 !important;
+				letter-spacing: 1.4px !important;
+				text-transform: uppercase !important;
+				color: #fbbf24 !important;
+				margin-bottom: 5px !important;
+			}
+			.welcome-mode-pane--gauntlet .welcome-mode-kicker {
+				color: #38bdf8 !important;
+			}
+			.welcome-mode-title {
+				font-family: 'Copperplate31bc', 'Copperplate Gothic', serif !important;
+				font-size: 22px !important;
+				font-weight: 900 !important;
+				color: #fef3c7 !important;
+				line-height: 1.2 !important;
+				margin-bottom: 8px !important;
+			}
+			.welcome-mode-pane--gauntlet .welcome-mode-title {
+				color: #f0f9ff !important;
+			}
+			.welcome-mode-desc {
+				font-size: 13.5px !important;
+				color: #cbd5e1 !important;
+				line-height: 1.5 !important;
+				margin-bottom: 14px !important;
+			}
+			.welcome-spec-line {
+				display: flex !important;
+				flex-wrap: wrap !important;
+				align-items: center !important;
+				gap: 8px !important;
+				padding-top: 12px !important;
+				border-top: 1px solid rgba(251, 191, 36, 0.18) !important;
+				font-size: 12.5px !important;
+				font-weight: 600 !important;
+				color: #fde68a !important;
+				font-variant-numeric: tabular-nums !important;
+			}
+			.welcome-spec-sep {
+				color: rgba(148, 163, 184, 0.55) !important;
+			}
+			.welcome-ladder-list {
+				display: flex !important;
+				flex-direction: column !important;
+				border-top: 1px solid rgba(56, 189, 248, 0.2) !important;
+				padding-top: 8px !important;
+				font-variant-numeric: tabular-nums !important;
+			}
+			.welcome-ladder-row {
+				display: grid !important;
+				grid-template-columns: 1.2fr 1.1fr auto !important;
+				align-items: center !important;
+				gap: 10px !important;
+				padding: 5px 6px !important;
+				border-radius: 6px !important;
+				border-bottom: 1px solid rgba(148, 163, 184, 0.08) !important;
+				font-size: 12.5px !important;
+				transition: background-color 0.14s ease !important;
+			}
+			.welcome-ladder-row:hover {
+				background: rgba(56, 189, 248, 0.08) !important;
+			}
+			.welcome-ladder-row:last-child {
+				border-bottom: none !important;
+			}
+			.welcome-ladder-name {
+				font-weight: 700 !important;
+				color: #e2e8f0 !important;
+			}
+			.welcome-ladder-meta {
+				color: #94a3b8 !important;
+				font-size: 12px !important;
+			}
+			.welcome-ladder-pts {
+				font-weight: 700 !important;
+				color: #7dd3fc !important;
+				text-align: right !important;
+				white-space: nowrap !important;
+			}
+			.welcome-cta-stack {
+				display: flex !important;
+				flex-direction: column !important;
+				gap: 10px !important;
+			}
+			.welcome-btn-primary {
+				width: 100% !important;
+				min-height: 48px !important;
+				padding: 12px 20px !important;
+				border-radius: 10px !important;
+				font-size: 15px !important;
+				font-weight: 800 !important;
+				letter-spacing: 0.4px !important;
+				cursor: pointer !important;
+				display: flex !important;
+				align-items: center !important;
+				justify-content: center !important;
+				white-space: nowrap !important;
+				overflow: hidden !important;
+				transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), filter 0.16s ease, box-shadow 0.16s ease !important;
+			}
+			.welcome-btn-primary::after {
+				content: "" !important;
+				position: absolute !important;
+				top: 0 !important;
+				left: -100% !important;
+				width: 55% !important;
+				height: 100% !important;
+				background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.2) 50%, transparent 100%) !important;
+				transform: skewX(-20deg) !important;
+				transition: transform 0.55s ease !important;
+				pointer-events: none !important;
+			}
+			.welcome-btn-primary:hover::after {
+				transform: translateX(360%) skewX(-20deg) !important;
+			}
+			.welcome-btn-classic {
+				background: linear-gradient(135deg, #0f766e 0%, #047857 100%) !important;
+				color: #ffffff !important;
+				border: 1px solid rgba(110, 231, 183, 0.52) !important;
+				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 24px rgba(4, 120, 87, 0.42) !important;
+			}
+			.welcome-btn-gauntlet {
+				background: linear-gradient(135deg, #1d4ed8 0%, #0369a1 100%) !important;
+				color: #ffffff !important;
+				border: 1px solid rgba(125, 211, 252, 0.54) !important;
+				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 24px rgba(3, 105, 161, 0.44) !important;
+			}
+			.welcome-secondary-row {
+				display: flex !important;
+				gap: 10px !important;
+			}
+			.welcome-btn-secondary {
+				flex: 1 !important;
+				min-height: 40px !important;
+				padding: 9px 14px !important;
+				border-radius: 8px !important;
+				font-size: 12.5px !important;
+				font-weight: 700 !important;
+				cursor: pointer !important;
+				display: flex !important;
+				align-items: center !important;
+				justify-content: center !important;
+				white-space: nowrap !important;
+				transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.16s ease, border-color 0.16s ease !important;
+			}
+			.welcome-btn-tournament {
+				background: rgba(245, 158, 11, 0.16) !important;
+				color: #fde68a !important;
+				border: 1px solid rgba(251, 191, 36, 0.44) !important;
+			}
+			.welcome-btn-tournament:hover {
+				background: rgba(245, 158, 11, 0.28) !important;
+			}
+			.welcome-btn-rapid {
+				background: rgba(225, 29, 72, 0.16) !important;
+				color: #fecdd3 !important;
+				border: 1px solid rgba(251, 113, 133, 0.44) !important;
+			}
+			.welcome-btn-rapid:hover {
+				background: rgba(225, 29, 72, 0.28) !important;
+			}
+			.welcome-setup-bar {
+				display: flex !important;
+				flex-wrap: wrap !important;
+				align-items: flex-end !important;
+				justify-content: space-between !important;
+				gap: 16px !important;
+				background: rgba(7, 15, 34, 0.72) !important;
+				border: 1px solid rgba(148, 163, 184, 0.18) !important;
+				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+				border-radius: 12px !important;
+				padding: 14px 18px !important;
+				margin-bottom: 16px !important;
+				text-align: left !important;
+			}
+			.welcome-setup-inputs {
+				display: flex !important;
+				flex-wrap: wrap !important;
+				align-items: flex-end !important;
+				gap: 14px !important;
+			}
+			.welcome-setup-field {
+				display: flex !important;
+				flex-direction: column !important;
+				gap: 5px !important;
+			}
+			.welcome-setup-field label {
+				font-size: 11px !important;
+				font-weight: 700 !important;
+				color: #94a3b8 !important;
+				letter-spacing: 0.4px !important;
+			}
+			#stageWelcomeOverlay select,
+			#stageWelcomeOverlay input[type="text"] {
+				min-height: 40px !important;
+				padding: 8px 12px !important;
+				font-size: 13px !important;
+				border-radius: 8px !important;
+			}
+			.welcome-setup-actions {
+				display: flex !important;
+				align-items: center !important;
+				gap: 8px !important;
+				flex-wrap: wrap !important;
+			}
+			.welcome-quick-btn {
+				background: rgba(15, 23, 42, 0.86) !important;
+				border: 1px solid rgba(148, 163, 184, 0.34) !important;
+				color: #e2e8f0 !important;
+				min-height: 40px !important;
+				padding: 8px 14px !important;
+				border-radius: 8px !important;
+				font-family: system-ui, sans-serif !important;
+				font-size: 12.5px !important;
+				font-weight: 700 !important;
+				cursor: pointer !important;
+				transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease !important;
+				white-space: nowrap !important;
+			}
+			.welcome-quick-btn:hover {
+				background: rgba(30, 41, 59, 0.96) !important;
+				border-color: rgba(251, 191, 36, 0.5) !important;
+			}
+			.welcome-quick-btn.is-active {
+				background: rgba(16, 185, 129, 0.2) !important;
+				border-color: rgba(52, 211, 153, 0.55) !important;
+				color: #d1fae5 !important;
+			}
+			.welcome-quick-btn.is-muted {
+				border-color: rgba(248, 113, 113, 0.55) !important;
+				color: #fecaca !important;
+			}
+			.welcome-footer-hints {
+				display: flex !important;
+				align-items: center !important;
+				justify-content: center !important;
+				gap: 14px !important;
+				font-size: 12px !important;
+				color: #94a3b8 !important;
+				border-top: 1px solid rgba(148, 163, 184, 0.14) !important;
+				padding-top: 14px !important;
+				flex-wrap: wrap !important;
+				font-variant-numeric: tabular-nums !important;
 			}
 			#stageWelcomeOverlay button:hover {
-				transform: translateY(-2px);
-				filter: brightness(1.08);
+				transform: translateY(-1px);
+				filter: brightness(1.07);
 			}
 			#stageWelcomeOverlay button:active {
 				transform: translateY(0px) scale(0.985);
+			}
+			@media (max-width: 1150px) {
+				.topbar-status-text, .topbar-meta-sep {
+					display: none !important;
+				}
+				#topAppBar {
+					padding: 0 10px !important;
+					gap: 8px !important;
+				}
 			}
 			@media (prefers-reduced-motion: reduce) {
 				*, *::before, *::after {
@@ -1319,6 +2153,12 @@
 		<div id="studioStageBackdrop" aria-hidden="true">
 			<img src="/src/assets/images/christmas_stage_wallpaper_1796269302391.jpg" class="studio-backdrop-img" alt="" />
 			<div class="studio-backdrop-scrim"></div>
+			<div class="studio-lighting-rig">
+				<div class="studio-spot-beam studio-spot-beam--left"></div>
+				<div class="studio-spot-beam studio-spot-beam--right"></div>
+				<div class="studio-spot-beam studio-spot-beam--center"></div>
+				<div class="studio-horizon-glow"></div>
+			</div>
 			<svg class="xmas-stars-svg" viewBox="0 0 1920 340" preserveAspectRatio="xMidYMin slice">
 				<polygon class="xmas-star xmas-star-a" points="148,74 151,83 160,86 151,89 148,98 145,89 136,86 145,83" />
 				<polygon class="xmas-star xmas-star-b" points="286,128 288,134 294,136 288,138 286,144 284,138 278,136 284,134" />
@@ -1341,79 +2181,142 @@
 
 		<div class="stageContainerDiv">
 			<!-- On-Stage Welcome & Main Menu Mode Selector Overlay -->
-			<div id="stageWelcomeOverlay" style="position:absolute;top:0;left:0;width:1920px;height:1080px;z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center, rgba(2,12,20,0.48) 0%, rgba(1,6,14,0.82) 82%);">
-				<div style="text-align:center;max-width:1120px;width:92%;padding:36px 42px;background:linear-gradient(180deg, rgba(8,20,34,0.94) 0%, rgba(4,10,20,0.97) 100%);border:1.5px solid rgba(251,191,36,0.55);border-radius:18px;box-shadow:0 24px 64px rgba(0,0,0,0.88), inset 0 1px 0 rgba(254,240,138,0.22);position:relative;overflow:hidden;">
-					<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:12px;">
-						<svg width="180" height="32" viewBox="0 0 180 32" aria-hidden="true" style="display:block;overflow:visible;">
-							<line x1="8" y1="16" x2="64" y2="16" stroke="rgba(253,224,71,0.45)" stroke-width="1"/>
-							<polygon points="90,2 93.6,12 104,12 95.6,18 98.8,28 90,22 81.2,28 84.4,18 76,12 86.4,12" fill="#fde047" opacity="0.95"/>
-							<circle cx="52" cy="16" r="2.4" fill="#dc2626" opacity="0.85"/>
-							<circle cx="128" cy="16" r="2.4" fill="#16a34a" opacity="0.9"/>
-							<line x1="116" y1="16" x2="172" y2="16" stroke="rgba(253,224,71,0.45)" stroke-width="1"/>
-						</svg>
+			<div id="stageWelcomeOverlay">
+				<div class="welcome-studio-shell">
+					<div class="welcome-hero-header">
+						<div class="welcome-crest-wrap">
+							<div class="welcome-crest-halo" aria-hidden="true"></div>
+							<div class="welcome-crest-ring" aria-hidden="true"></div>
+							<img src="Images/logo.png" alt="Who Wants To Be A Millionaire Crest" class="welcome-crest-img" />
+						</div>
+						<div class="welcome-eyebrow">Official Studio Edition &middot; Broadcast Hot Seat</div>
+						<h1 class="welcome-main-title">WHO WANTS TO BE A MILLIONAIRE</h1>
+						<p class="welcome-subtitle">
+							Personalize your contestant details and difficulty pool below, then choose a studio format to begin.
+						</p>
 					</div>
-					<h1 style="font-family:'Copperplate31bc', 'Copperplate Gothic', sans-serif;font-size:36px;font-weight:900;color:#fde68a;letter-spacing:2px;margin:0 0 8px;text-shadow:0 2px 18px rgba(245,158,11,0.4);">
-						WHO WANTS TO BE A MILLIONAIRE
-					</h1>
-					<p style="font-family:system-ui, sans-serif;font-size:14.5px;color:#cbd5e1;margin:0 0 24px;letter-spacing:0.4px;">
-						Select a Game Mode to Enter the Studio
-					</p>
 
-					<div class="gauntlet-mode-grid">
+					<div class="welcome-modes-split">
 						<!-- Mode 1: WHO WANTS TO BE A MILLIONAIRE? -->
-						<div class="gauntlet-mode-card">
+						<div class="welcome-mode-pane">
 							<div>
-								<div style="font-size:11px;font-weight:800;color:#fbbf24;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px;">GAME MODE 1 · CLASSIC STUDIO</div>
-								<h2 style="font-family:'Copperplate31bc', 'Copperplate Gothic', sans-serif;font-size:21px;font-weight:900;color:#fde68a;margin:0 0 8px;line-height:1.2;">
-									WHO WANTS TO BE A MILLIONAIRE?
-								</h2>
-								<p style="font-size:13px;color:#cbd5e1;line-height:1.5;">
-									Climb the iconic 15-question Money Tree with lifelines, safety nets, and the $1,000,000 grand prize—or enter Tournament and Rapid Fire challenges.
+								<div class="welcome-mode-kicker">Mode 01 &middot; Classic Hot Seat</div>
+								<h2 class="welcome-mode-title">WHO WANTS TO BE A MILLIONAIRE?</h2>
+								<p class="welcome-mode-desc">
+									Climb the iconic 15-question Money Tree with lifelines, guaranteed safety nets, and the 2&times; Superpower round on Q6&ndash;Q10.
 								</p>
+								<div class="welcome-spec-line">
+									<span>15 Questions</span>
+									<span class="welcome-spec-sep" aria-hidden="true">&middot;</span>
+									<span>$1,000,000 Grand Prize</span>
+									<span class="welcome-spec-sep" aria-hidden="true">&middot;</span>
+									<span>4 Classic Lifelines</span>
+									<span class="welcome-spec-sep" aria-hidden="true">&middot;</span>
+									<span>2&times; Superpower</span>
+								</div>
 							</div>
-							<div style="display:flex;flex-direction:column;gap:10px;">
-								<button onclick="window.launchSoloGame();" style="width:100%;background:linear-gradient(135deg,#0f766e,#065f46);color:#fff;border:1px solid rgba(110,231,183,0.45);padding:14px 20px;border-radius:10px;font-size:15px;font-weight:800;letter-spacing:0.6px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 24px rgba(6,95,70,0.45);transition:all 0.18s ease;">
-									<span>Play Solo Hot Seat ($1M)</span>
+							<div class="welcome-cta-stack">
+								<button type="button" class="welcome-btn-primary welcome-btn-classic" onclick="window.launchSoloGame();">
+									Play Classic Hot Seat ($1M)
 								</button>
-								<div style="display:flex;gap:8px;">
-									<button onclick="$('#stageWelcomeOverlay').data('dismissed', true).stop(true,true).fadeOut(200, function(){$(this).hide();}); if(window.TournamentEngine){TournamentEngine.startTournamentGame();}" style="flex:1;background:linear-gradient(135deg,#f59e0b,#b45309);color:#0f172a;border:1px solid rgba(254,240,138,0.55);padding:10px 12px;border-radius:8px;font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.18s ease;">
-										<span>10-Player Tournament</span>
+								<div class="welcome-secondary-row">
+									<button type="button" class="welcome-btn-secondary welcome-btn-tournament" onclick="$('#stageWelcomeOverlay').data('dismissed', true).stop(true,true).hide(); if(window.TournamentEngine){TournamentEngine.startTournamentGame();}">
+										10-Player Tournament
 									</button>
-									<button onclick="$('#stageWelcomeOverlay').data('dismissed', true).stop(true,true).fadeOut(200, function(){$(this).hide();}); if(window.RapidFireEngine){RapidFireEngine.startRapidFireGame();}" style="flex:1;background:linear-gradient(135deg,#b91c1c,#991b1b);color:#fff;border:1px solid rgba(254,202,202,0.42);padding:10px 12px;border-radius:8px;font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.18s ease;">
-										<span>Rapid Fire (100Q)</span>
+									<button type="button" class="welcome-btn-secondary welcome-btn-rapid" onclick="$('#stageWelcomeOverlay').data('dismissed', true).stop(true,true).hide(); if(window.RapidFireEngine){RapidFireEngine.startRapidFireGame();}">
+										Rapid Fire (100Q)
 									</button>
 								</div>
 							</div>
 						</div>
 
 						<!-- Mode 2: THE GAUNTLET -->
-						<div class="gauntlet-mode-card gauntlet-mode-card--gauntlet">
+						<div class="welcome-mode-pane welcome-mode-pane--gauntlet">
 							<div>
-								<div style="font-size:11px;font-weight:800;color:#38bdf8;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px;">GAME MODE 2 · 5-ROUND PROGRESSIVE TRIAL</div>
-								<h2 style="font-family:'Copperplate31bc', 'Copperplate Gothic', sans-serif;font-size:21px;font-weight:900;color:#ffffff;margin:0 0 8px;line-height:1.2;">
-									THE GAUNTLET
-								</h2>
-								<p style="font-size:13px;color:#cbd5e1;line-height:1.5;margin-bottom:10px;">
-									Conquer five escalating rounds with timed pressure, detailed explanations after every question, and an intense Elimination Round before the 1,000-pt Final Showdown.
+								<div class="welcome-mode-kicker">Mode 02 &middot; 5-Round Progressive Trial</div>
+								<h2 class="welcome-mode-title">THE GAUNTLET</h2>
+								<p class="welcome-mode-desc">
+									Conquer five escalating timed rounds with full answer explanations and a high-stakes elimination test before the Final Showdown.
 								</p>
-								<div style="font-size:11.5px;color:#93c5fd;line-height:1.45;background:rgba(15,23,42,0.75);border:1px solid rgba(56,189,248,0.25);border-radius:8px;padding:8px 10px;">
-									Warm Up (5Q·15s·100pts) → Speed (5Q·10s·200pts) → Brain Breaker (5Q·20s·300pts) → The Eliminator (5Q·15s·500pts·3 Strikes) → Final Showdown (1Q·30s·1,000pts)
+								<div class="welcome-ladder-list" aria-label="Gauntlet five round progression">
+									<div class="welcome-ladder-row">
+										<span class="welcome-ladder-name">01. Warm Up</span>
+										<span class="welcome-ladder-meta">5 Qs &middot; 15s clock</span>
+										<span class="welcome-ladder-pts">+100 pts</span>
+									</div>
+									<div class="welcome-ladder-row">
+										<span class="welcome-ladder-name">02. Speed Round</span>
+										<span class="welcome-ladder-meta">5 Qs &middot; 10s clock</span>
+										<span class="welcome-ladder-pts">+200 pts</span>
+									</div>
+									<div class="welcome-ladder-row">
+										<span class="welcome-ladder-name">03. Brain Breaker</span>
+										<span class="welcome-ladder-meta">5 Qs &middot; 20s clock</span>
+										<span class="welcome-ladder-pts">+300 pts</span>
+									</div>
+									<div class="welcome-ladder-row">
+										<span class="welcome-ladder-name">04. The Eliminator</span>
+										<span class="welcome-ladder-meta">5 Qs &middot; 15s &middot; <span style="color:#fda4af;">3 Strikes Out</span></span>
+										<span class="welcome-ladder-pts">+500 pts</span>
+									</div>
+									<div class="welcome-ladder-row">
+										<span class="welcome-ladder-name">05. Final Showdown</span>
+										<span class="welcome-ladder-meta">1 Q &middot; 30s championship</span>
+										<span class="welcome-ladder-pts" style="color:#fde68a;">+1,000 pts</span>
+									</div>
 								</div>
 							</div>
-							<div>
-								<button onclick="$('#stageWelcomeOverlay').data('dismissed', true).stop(true,true).fadeOut(200, function(){$(this).hide();}); if(window.GauntletEngine){GauntletEngine.startGauntletGame();}" style="width:100%;background:linear-gradient(135deg,#1d4ed8,#0284c7);color:#ffffff;border:1px solid rgba(125,211,252,0.58);padding:14px 20px;border-radius:10px;font-size:15px;font-weight:800;letter-spacing:0.6px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 24px rgba(2,132,199,0.45);transition:all 0.18s ease;">
-									<span>Play The Gauntlet</span>
+							<div class="welcome-cta-stack">
+								<button type="button" class="welcome-btn-primary welcome-btn-gauntlet" onclick="$('#stageWelcomeOverlay').data('dismissed', true).stop(true,true).hide(); if(window.GauntletEngine){GauntletEngine.startGauntletGame();}">
+									Play The Gauntlet
 								</button>
 							</div>
 						</div>
 					</div>
 
-					<div style="display:flex;align-items:center;justify-content:center;gap:20px;font-family:system-ui, sans-serif;font-size:12.5px;color:#94a3b8;border-top:1px solid rgba(148,163,184,0.18);padding-top:16px;">
-						<span>Click stage lozenges or press 1–4 / A–D to answer</span>
-						<span>·</span>
-						<span>Lifelines (Solo): 50:50 (F), Phone (P), Host (H), Audience (A)</span>
-						<span>·</span>
-						<span>Press Enter or Space to advance</span>
+					<!-- Adjustable Pre-Game Studio Setup Row -->
+					<div class="welcome-setup-bar">
+						<div class="welcome-setup-inputs">
+							<div class="welcome-setup-field">
+								<label for="introDifficultySelect">Question Difficulty</label>
+								<select id="introDifficultySelect" onchange="if(typeof window.updateDifficultyAndNotify==='function')window.updateDifficultyAndNotify(this.value);">
+									<option value="progressive">Progressive (Default)</option>
+									<option value="easy">Easy</option>
+									<option value="medium">Medium</option>
+									<option value="hard">Hard</option>
+								</select>
+							</div>
+							<div class="welcome-setup-field">
+								<label for="introContestantNameInput">Contestant Name</label>
+								<input id="introContestantNameInput" type="text" maxlength="36" placeholder="Your Name" style="width:170px;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('fullName', this.value, {silent:true});" />
+							</div>
+							<div class="welcome-setup-field">
+								<label for="introContestantLocInput">Hometown / City</label>
+								<input id="introContestantLocInput" type="text" maxlength="32" placeholder="Studio City" style="width:150px;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('location', this.value, {silent:true});" />
+							</div>
+							<div class="welcome-setup-field">
+								<label for="introVolumeSlider">Studio Volume (<span id="introVolumeVal">85%</span>)</label>
+								<div style="display:flex;align-items:center;gap:10px;min-height:40px;">
+									<input id="introVolumeSlider" type="range" min="0" max="1" step="0.05" value="0.85" style="width:105px;accent-color:#38bdf8;cursor:pointer;" oninput="if(typeof window.setRemixMasterVolume==='function')window.setRemixMasterVolume(this.value);" />
+									<button type="button" id="introMuteBtn" class="welcome-quick-btn" onclick="if(typeof window.toggleGameMute==='function')window.toggleGameMute();">Sound On</button>
+								</div>
+							</div>
+						</div>
+						<div class="welcome-setup-actions">
+							<button type="button" id="introXmasBtn" class="welcome-quick-btn is-active" onclick="if(typeof window.setChristmasSpecialMode==='function')window.setChristmasSpecialMode();">Christmas: On</button>
+							<button type="button" class="welcome-quick-btn" onclick="if(typeof window.openStudioSettingsDeck==='function')window.openStudioSettingsDeck();" title="Adjust timers, reveal rules, stage scale, and host controls">Studio Settings</button>
+							<button type="button" class="welcome-quick-btn" onclick="if(typeof window.toggleKeyboardHelpModal==='function')window.toggleKeyboardHelpModal();" title="View full keyboard shortcuts guide">Controls</button>
+						</div>
+					</div>
+
+					<div class="welcome-footer-hints">
+						<span>Click lozenges or press 1&ndash;4 / A&ndash;D to answer</span>
+						<span aria-hidden="true">&middot;</span>
+						<span>Lifelines: F (50:50), P (Phone), H (Host), A (Audience)</span>
+						<span aria-hidden="true">&middot;</span>
+						<span>Advance: Enter or Space</span>
+						<span aria-hidden="true">&middot;</span>
+						<span>Shortcuts: ?</span>
 					</div>
 				</div>
 			</div>
@@ -1558,12 +2461,12 @@
 			</div>
 			
 			<!-- Picture Question Broadcast Screen (Symmetrically aligned in upper arena, clears side straps & timer) -->
-			<div id="questionImageFrame" style="display:none;position:absolute;top:132px;left:610px;z-index:85;width:700px;background:radial-gradient(ellipse at center, rgba(15,23,42,0.96) 0%, rgba(2,6,23,0.99) 100%);border:2px solid #0284c7;box-shadow:0 0 35px rgba(2,132,199,0.5), 0 20px 50px rgba(0,0,0,0.85);border-radius:12px;padding:12px;text-align:center;transform-origin:center center;transition:opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);">
-				<div style="font-family:'Copperplate31bc', 'Copperplate Gothic', sans-serif;font-size:13px;font-weight:700;color:#38bdf8;letter-spacing:1.5px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 6px;border-bottom:1px solid rgba(56,189,248,0.25);position:relative;">
+			<div id="questionImageFrame" style="display:none;position:absolute;top:132px;left:610px;z-index:85;width:700px;background:radial-gradient(ellipse at 50% 0%, rgba(20,54,115,0.4) 0%, transparent 65%), linear-gradient(180deg, rgba(11,19,41,0.96) 0%, rgba(2,6,23,0.99) 100%);border:1px solid rgba(56,189,248,0.6);box-shadow:0 0 36px rgba(2,132,199,0.34), 0 24px 56px rgba(0,0,0,0.88), inset 0 1px 0 rgba(186,230,253,0.18);border-radius:14px;padding:13px;text-align:center;transform-origin:center center;transition:opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);">
+				<div style="font-family:'Copperplate31bc', 'Copperplate Gothic', sans-serif;font-size:13px;font-weight:700;color:#7dd3fc;letter-spacing:1.5px;margin-bottom:9px;display:flex;align-items:center;justify-content:space-between;padding:0 6px 7px;border-bottom:1px solid rgba(56,189,248,0.22);position:relative;">
 					<span>PICTURE QUESTION</span>
-					<span style="font-size:11px;color:#94a3b8;cursor:pointer;background:rgba(255,255,255,0.08);padding:3px 10px;border-radius:4px;border:1px solid rgba(255,255,255,0.15);letter-spacing:0.5px;" onclick="$('#pictureZoomModal').fadeIn(200);$('#zoomImageElem').attr('src',$('#questionImageElement').attr('src'));">🔍 Expand View</span>
+					<span style="font-size:11px;color:#e0f2fe;cursor:pointer;background:rgba(56,189,248,0.14);padding:3px 10px;border-radius:5px;border:1px solid rgba(56,189,248,0.38);letter-spacing:0.4px;" onclick="$('#pictureZoomModal').fadeIn(200);$('#zoomImageElem').attr('src',$('#questionImageElement').attr('src'));">Expand View</span>
 				</div>
-				<div style="position:relative;width:100%;height:310px;border-radius:8px;overflow:hidden;background:#030712;border:1px solid rgba(56,189,248,0.3);box-shadow:inset 0 0 30px rgba(0,0,0,0.95);display:flex;align-items:center;justify-content:center;">
+				<div style="position:relative;width:100%;height:310px;border-radius:10px;overflow:hidden;background:#030712;border:1px solid rgba(56,189,248,0.26);box-shadow:inset 0 0 32px rgba(0,0,0,0.95);display:flex;align-items:center;justify-content:center;">
 					<img id="questionImageElement" src="" style="position:relative !important;display:block !important;max-width:100% !important;max-height:100% !important;width:auto !important;height:auto !important;object-fit:contain !important;cursor:pointer;transition:transform 0.25s ease;margin:auto !important;" onclick="$('#pictureZoomModal').fadeIn(200);$('#zoomImageElem').attr('src',this.src);" title="Click to view full size" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'" />
 				</div>
 			</div>
@@ -1741,6 +2644,54 @@
 						Exit to Solo Mode
 					</button>
 				</div>
+			</div>
+
+			<!-- FASTEST FINGER FIRST Contestant HUD & Visual Countdown Timer -->
+			<div id="fastestFingerContestantHUD" class="fff-contestant-hud" style="display:none;">
+				<div class="fff-hud-header">
+					<div>
+						<div class="fff-hud-title">FASTEST FINGER FIRST</div>
+						<div class="fff-hud-sub">Contestant HUD · 20s Order Challenge</div>
+					</div>
+					<div class="fff-hud-actions">
+						<button type="button" id="fffQuickStartBtn" class="fff-hud-btn fff-hud-btn--gold" onclick="if(typeof window.quickStartFffRound==='function')window.quickStartFffRound();" title="Jump straight to question & start 20s countdown">Play 20s</button>
+						<button type="button" id="fffStepBtn" class="fff-hud-btn" onclick="if(typeof stepFastestFinger==='function')stepFastestFinger();" title="Advance FFF broadcast step (Key: ←)">Step →</button>
+						<button type="button" id="fffExitBtn" class="fff-hud-btn fff-hud-btn--exit" onclick="if(typeof window.exitFastestFingerMode==='function')window.exitFastestFingerMode();" title="Exit Fastest Finger First">✕</button>
+					</div>
+				</div>
+
+				<div class="fff-timer-panel">
+					<div class="fff-ring-wrap">
+						<svg class="fff-ring-svg" viewBox="0 0 74 74" aria-hidden="true">
+							<circle class="fff-ring-bg" cx="37" cy="37" r="32"></circle>
+							<circle id="fffHudRingProgress" class="fff-ring-progress" cx="37" cy="37" r="32" stroke-dasharray="201.06" stroke-dashoffset="0"></circle>
+						</svg>
+						<div id="fffHudTimerSec" class="fff-timer-sec">20.0s</div>
+					</div>
+					<div class="fff-timer-meta">
+						<div class="fff-state-row">
+							<span id="fffHudStateLabel" class="fff-state-label">READY</span>
+							<span id="fffHudStepCounter" class="fff-step-counter">Step 1/28</span>
+						</div>
+						<div id="fffHudSubHint" class="fff-sub-hint">Press Play 20s or Step → to begin the Fastest Finger countdown.</div>
+						<div class="fff-progress-track">
+							<div id="fffHudProgressBar" class="fff-progress-fill" style="transform:scaleX(1);"></div>
+						</div>
+					</div>
+				</div>
+
+				<div class="fff-order-panel">
+					<div class="fff-order-slots">
+						<div id="fffOrderSlot0" class="fff-order-slot">1: _</div>
+						<div id="fffOrderSlot1" class="fff-order-slot">2: _</div>
+						<div id="fffOrderSlot2" class="fff-order-slot">3: _</div>
+						<div id="fffOrderSlot3" class="fff-order-slot">4: _</div>
+					</div>
+					<button type="button" id="fffClearOrderBtn" class="fff-hud-btn" onclick="if(typeof window.clearFffOrderSelection==='function')window.clearFffOrderSelection();" title="Clear selected order">Clear</button>
+				</div>
+
+				<div class="fff-roster-title">10 CONTESTANTS · LIVE LOCK-IN STATUS</div>
+				<div id="fffHudRosterGrid" class="fff-roster-grid"></div>
 			</div>
 
 			<!-- THE GAUNTLET On-Stage Broadcast HUD (Right Side) -->
@@ -1969,23 +2920,6 @@
 							<circle class="ql-bulb ql-bulb-gold"  cx="1718" cy="51" r="2.8"/>
 							<circle class="ql-bulb ql-bulb-green" cx="1744" cy="71" r="2.7"/>
 						</g>
-
-						<!-- Delicate Twinkling Holiday Stars at apexes & shoulders -->
-						<g class="ql-xmas-stars">
-							<!-- Left Hex Apex Star (143, 96) -->
-							<path class="ql-star ql-star-gold ql-star-a" d="M143 85 L145.6 93.4 L154 96 L145.6 98.6 L143 107 L140.4 98.6 L132 96 L140.4 93.4 Z"/>
-							<!-- Right Hex Apex Star (1776, 96) -->
-							<path class="ql-star ql-star-gold ql-star-b" d="M1776 85 L1778.6 93.4 L1787 96 L1778.6 98.6 L1776 107 L1773.4 98.6 L1765 96 L1773.4 93.4 Z"/>
-							<!-- Subtle Upper Shoulder Stars -->
-							<path class="ql-star ql-star-ice ql-star-b" d="M188 30 L189.7 35.3 L195 37 L189.7 38.7 L188 44 L186.3 38.7 L181 37 L186.3 35.3 Z"/>
-							<path class="ql-star ql-star-ice ql-star-c" d="M1732 30 L1733.7 35.3 L1739 37 L1733.7 38.7 L1732 44 L1730.3 38.7 L1725 37 L1730.3 35.3 Z"/>
-							<!-- Subtle Center-Flank Rim Sparkle Stars -->
-							<path class="ql-star ql-star-gold ql-star-c" d="M885 18 L886.5 22.5 L891 24 L886.5 25.5 L885 30 L883.5 25.5 L879 24 L883.5 22.5 Z"/>
-							<path class="ql-star ql-star-gold ql-star-a" d="M1035 18 L1036.5 22.5 L1041 24 L1036.5 25.5 L1035 30 L1033.5 25.5 L1029 24 L1033.5 22.5 Z"/>
-							<!-- Subtle Lower Rim Micro Stars -->
-							<path class="ql-star ql-star-ice ql-star-a" d="M485 156 L486.3 159.7 L490 161 L486.3 162.3 L485 166 L483.7 162.3 L480 161 L483.7 159.7 Z"/>
-							<path class="ql-star ql-star-ice ql-star-c" d="M1435 156 L1436.3 159.7 L1440 161 L1436.3 162.3 L1435 166 L1433.7 162.3 L1430 161 L1433.7 159.7 Z"/>
-						</g>
 					</svg>
 				</div>
 				<table class="questionTable">
@@ -2066,14 +3000,6 @@
 								<circle class="ql-bulb ql-bulb-green" cx="1530" cy="13.5" r="2.1"/>
 								<circle class="ql-bulb ql-bulb-gold"  cx="1655" cy="13.5" r="2.1"/>
 							</g>
-							<!-- Delicate Twinkling Stars on Outer Apexes, Center Link & Bottom Rim -->
-							<g class="ql-xmas-stars">
-								<path class="ql-star ql-star-gold ql-star-a" d="M132 40 L134 46 L140 48 L134 50 L132 56 L130 50 L124 48 L130 46 Z"/>
-								<path class="ql-star ql-star-gold ql-star-b" d="M960 41 L961.8 46.2 L967 48 L961.8 49.8 L960 55 L958.2 49.8 L953 48 L958.2 46.2 Z"/>
-								<path class="ql-star ql-star-gold ql-star-c" d="M1787 40 L1789 46 L1795 48 L1789 50 L1787 56 L1785 50 L1779 48 L1785 46 Z"/>
-								<path class="ql-star ql-star-ice ql-star-b" d="M510 79 L511.3 82.7 L515 84 L511.3 85.3 L510 89 L508.7 85.3 L505 84 L508.7 82.7 Z"/>
-								<path class="ql-star ql-star-ice ql-star-a" d="M1410 79 L1411.3 82.7 L1415 84 L1411.3 85.3 L1410 89 L1408.7 85.3 L1405 84 L1408.7 82.7 Z"/>
-							</g>
 						</svg>
 					</div>
 					<img src="Images/Full_Answer_Strap_Gradient.png" />
@@ -2149,14 +3075,6 @@
 								<circle class="ql-bulb ql-bulb-red"   cx="1530" cy="13.5" r="2.1"/>
 								<circle class="ql-bulb ql-bulb-ice"   cx="1655" cy="13.5" r="2.0"/>
 							</g>
-							<!-- Delicate Twinkling Stars on Outer Apexes, Center Link & Bottom Rim -->
-							<g class="ql-xmas-stars">
-								<path class="ql-star ql-star-gold ql-star-c" d="M132 40 L134 46 L140 48 L134 50 L132 56 L130 50 L124 48 L130 46 Z"/>
-								<path class="ql-star ql-star-gold ql-star-a" d="M960 41 L961.8 46.2 L967 48 L961.8 49.8 L960 55 L958.2 49.8 L953 48 L958.2 46.2 Z"/>
-								<path class="ql-star ql-star-gold ql-star-b" d="M1787 40 L1789 46 L1795 48 L1789 50 L1787 56 L1785 50 L1779 48 L1785 46 Z"/>
-								<path class="ql-star ql-star-ice ql-star-c" d="M510 79 L511.3 82.7 L515 84 L511.3 85.3 L510 89 L508.7 85.3 L505 84 L508.7 82.7 Z"/>
-								<path class="ql-star ql-star-ice ql-star-b" d="M1410 79 L1411.3 82.7 L1415 84 L1411.3 85.3 L1410 89 L1408.7 85.3 L1405 84 L1408.7 82.7 Z"/>
-							</g>
 						</svg>
 					</div>
 					<img src="Images/Full_Answer_Strap_Gradient.png" />
@@ -2175,17 +3093,6 @@
 				<div class="winStrapGoldFill"></div>
 				<div class="winStrapSparkleMask">
 					<canvas id="winStrapSparkleCanvas" width="1920" height="192"></canvas>
-					<div class="winCssSparkleDust winCssSparkleDustLeft"></div>
-					<div class="winCssSparkleDust winCssSparkleDustRight"></div>
-					<div class="winCssSparkleField" aria-hidden="true">
-						<span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span>
-						<span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span>
-						<span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span>
-						<span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span>
-						<span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span>
-						<span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span>
-						<span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span><span class="win-css-sparkle"></span>
-					</div>
 					<div class="winBevelGlint winBevelGlintTop"></div>
 					<div class="winBevelGlint winBevelGlintBottom"></div>
 				</div>
@@ -2227,15 +3134,6 @@
 							<circle class="ql-bulb ql-bulb-gold"  cx="1600" cy="32" r="2.7"/>
 							<circle class="ql-bulb ql-bulb-red"   cx="1714" cy="48" r="2.7"/>
 							<circle class="ql-bulb ql-bulb-green" cx="1738" cy="66" r="2.6"/>
-						</g>
-						<!-- Sparkling Stars on Diamond Tips & Rim -->
-						<g>
-							<path class="ql-star ql-star-gold ql-star-a" d="M143 84 L145.8 93.2 L155 96 L145.8 98.8 L143 108 L140.2 98.8 L131 96 L140.2 93.2 Z"/>
-							<path class="ql-star ql-star-gold ql-star-b" d="M1776 84 L1778.8 93.2 L1788 96 L1778.8 98.8 L1776 108 L1773.2 98.8 L1764 96 L1773.2 93.2 Z"/>
-							<path class="ql-star ql-star-ice ql-star-b" d="M190 29 L191.8 34.2 L197 36 L191.8 37.8 L190 43 L188.2 37.8 L183 36 L188.2 34.2 Z"/>
-							<path class="ql-star ql-star-ice ql-star-c" d="M1730 29 L1731.8 34.2 L1737 36 L1731.8 37.8 L1730 43 L1728.2 37.8 L1723 36 L1728.2 34.2 Z"/>
-							<path class="ql-star ql-star-gold ql-star-c" d="M530 155 L531.5 159.5 L536 161 L531.5 162.5 L530 167 L528.5 162.5 L524 161 L528.5 159.5 Z"/>
-							<path class="ql-star ql-star-gold ql-star-a" d="M1390 155 L1391.5 159.5 L1396 161 L1391.5 162.5 L1390 167 L1388.5 162.5 L1384 161 L1388.5 159.5 Z"/>
 						</g>
 					</svg>
 				</div>
@@ -2776,8 +3674,13 @@
 				<img src="Images/Large_TPM_Strap_Gradient.png" style="top:182px;"/>
 				<img src="Images/Small_TPM_Strap_Background.png" style="top:87px;"/>
 				<img src="Images/Small_TPM_Strap_Gradient.png" style="top:87px;"/>
-				<img src="Images/white_diagonal.png" style="top:240px;left:468px;"/>
-				<img src="Images/white_diagonal.png" style="top:240px;right:468px;"/>
+				<div class="tpm-gold-rim-mask" aria-hidden="true">
+					<div class="tpm-gold-rim-wash"></div>
+					<div class="tpm-gold-sheen-beam"></div>
+				</div>
+				<canvas id="tpmGoldParticleCanvas" class="tpm-gold-particle-canvas" width="1920" height="387" aria-hidden="true"></canvas>
+				<img src="Images/white_diagonal.png" class="tpm-diag-left" style="top:240px;left:468px;"/>
+				<img src="Images/white_diagonal.png" class="tpm-diag-right" style="top:240px;right:468px;"/>
 				<div class="totalPrizeDiv">TOTAL PRIZE</div>
 				<div class="totalPrizeMoneyWonDiv">$0</div>
 			</div>
@@ -2801,9 +3704,6 @@
 						<circle class="ql-bulb ql-bulb-green" cx="352" cy="4.5" r="2.1"/>
 						<circle class="ql-bulb ql-bulb-ice"   cx="412" cy="4.5" r="2.0"/>
 						<circle class="ql-bulb ql-bulb-red"   cx="464" cy="4.5" r="2.1"/>
-						<!-- Twinkling Tip & Bevel Stars -->
-						<path class="ql-star ql-star-gold ql-star-a" d="M497 19 L498.8 25.2 L504 27 L498.8 28.8 L497 35 L495.2 28.8 L490 27 L495.2 25.2 Z"/>
-						<path class="ql-star ql-star-ice ql-star-b"  d="M161 21 L162.3 25.7 L167 27 L162.3 28.3 L161 33 L159.7 28.3 L155 27 L159.7 25.7 Z"/>
 					</svg>
 				</div>
 				<div class="currentLevelStrapAmountDiv">
@@ -2830,9 +3730,6 @@
 						<circle class="ql-bulb ql-bulb-red"   cx="352" cy="4.5" r="2.1"/>
 						<circle class="ql-bulb ql-bulb-gold"  cx="412" cy="4.5" r="2.0"/>
 						<circle class="ql-bulb ql-bulb-green" cx="464" cy="4.5" r="2.1"/>
-						<!-- Twinkling Tip & Bevel Stars -->
-						<path class="ql-star ql-star-gold ql-star-b" d="M497 19 L498.8 25.2 L504 27 L498.8 28.8 L497 35 L495.2 28.8 L490 27 L495.2 25.2 Z"/>
-						<path class="ql-star ql-star-ice ql-star-c"  d="M161 21 L162.3 25.7 L167 27 L162.3 28.3 L161 33 L159.7 28.3 L155 27 L159.7 25.7 Z"/>
 					</svg>
 				</div>
 				<div class="currentCategoryStrapTextDiv">
@@ -2898,16 +3795,6 @@
 								<circle class="ql-bulb ql-bulb-red"   cx="1630" cy="33" r="2.9"/>
 								<circle class="ql-bulb ql-bulb-gold"  cx="1718" cy="51" r="2.8"/>
 								<circle class="ql-bulb ql-bulb-green" cx="1744" cy="71" r="2.7"/>
-							</g>
-							<g class="ql-xmas-stars">
-								<path class="ql-star ql-star-gold ql-star-a" d="M143 85 L145.6 93.4 L154 96 L145.6 98.6 L143 107 L140.4 98.6 L132 96 L140.4 93.4 Z"/>
-								<path class="ql-star ql-star-gold ql-star-b" d="M1776 85 L1778.6 93.4 L1787 96 L1778.6 98.6 L1776 107 L1773.4 98.6 L1765 96 L1773.4 93.4 Z"/>
-								<path class="ql-star ql-star-ice ql-star-b" d="M188 30 L189.7 35.3 L195 37 L189.7 38.7 L188 44 L186.3 38.7 L181 37 L186.3 35.3 Z"/>
-								<path class="ql-star ql-star-ice ql-star-c" d="M1732 30 L1733.7 35.3 L1739 37 L1733.7 38.7 L1732 44 L1730.3 38.7 L1725 37 L1730.3 35.3 Z"/>
-								<path class="ql-star ql-star-gold ql-star-c" d="M885 18 L886.5 22.5 L891 24 L886.5 25.5 L885 30 L883.5 25.5 L879 24 L883.5 22.5 Z"/>
-								<path class="ql-star ql-star-gold ql-star-a" d="M1035 18 L1036.5 22.5 L1041 24 L1036.5 25.5 L1035 30 L1033.5 25.5 L1029 24 L1033.5 22.5 Z"/>
-								<path class="ql-star ql-star-ice ql-star-a" d="M485 156 L486.3 159.7 L490 161 L486.3 162.3 L485 166 L483.7 162.3 L480 161 L483.7 159.7 Z"/>
-								<path class="ql-star ql-star-ice ql-star-c" d="M1435 156 L1436.3 159.7 L1440 161 L1436.3 162.3 L1435 166 L1433.7 162.3 L1430 161 L1433.7 159.7 Z"/>
 							</g>
 						</svg>
 					</div>
@@ -2983,10 +3870,11 @@
 
 			<!-- Zone 3: Studio Actions & Primary Sign In -->
 			<div class="topbar-zone topbar-actions-zone">
+				<button id="btnTopMenu" class="topbar-action-btn" onclick="if(typeof window.showMainMenu==='function')window.showMainMenu();" title="Return to Main Menu / Mode Selector">Menu</button>
 				<button id="btnTopTree" class="topbar-action-btn" onclick="if(typeof toggleMoneyTreeDisplay==='function')toggleMoneyTreeDisplay();else pressKey(37);" title="Toggle Money Tree (Left Arrow)">Money Tree</button>
 				<button id="btnTopNext" class="topbar-action-btn" title="Next step / Reveal options (Right Arrow / Enter)">Next →</button>
 				<button id="btnTopNewGame" class="topbar-action-btn" onclick="if(typeof resetAndStartNewGame==='function')resetAndStartNewGame();" title="Start a fresh game">New Game</button>
-				<button id="btnToggleDeckTop" class="topbar-action-btn" aria-expanded="false" title="Open Broadcast Control Deck">Host Deck</button>
+				<button id="btnToggleDeckTop" class="topbar-action-btn" aria-expanded="false" title="Open Broadcast Control Deck & Difficulty Settings">Host Deck</button>
 				<button id="btnTopRemixStudio" class="topbar-action-btn" title="Soundtrack Remix Studio">Audio</button>
 				<button id="btnChristmasSpecial" class="topbar-action-btn is-active" aria-pressed="true" title="Christmas Special Soundtrack ON (alternates Holiday Loop & Suspense Beds)">Christmas</button>
 				<button id="btnQuickMute" class="topbar-action-btn" aria-pressed="false" title="Mute / Unmute game sound"><span>Sound</span></button>
@@ -3000,18 +3888,36 @@
 		<!-- Host Control Panel (hidden off-screen until toggled from Host Deck button) -->
 		<div id="hostControlPanel" class="minimized">
 			<div class="hcp-header">
-				<div class="panel-title">
-					<span>Broadcast Control Deck</span>
+				<div class="hcp-header-left">
+					<div class="panel-title">
+						<span>Broadcast Control Deck</span>
+					</div>
+					<span id="hostDifficultyBadge" class="hcp-diff-badge" data-diff="progressive" title="Active Question Difficulty Pool">Progressive</span>
+					<div class="hcp-tabs" onclick="event.stopPropagation();">
+						<button type="button" id="btnHcpTabLive" class="hcp-tab-btn is-active" onclick="if(typeof window.switchHostDeckTab==='function')window.switchHostDeckTab('live');">Live Studio</button>
+						<button type="button" id="btnHcpTabSettings" class="hcp-tab-btn" onclick="if(typeof window.switchHostDeckTab==='function')window.switchHostDeckTab('settings');">Studio Settings</button>
+					</div>
 				</div>
-				<button class="toggle-btn" id="btnTogglePanel" title="Close Broadcast Control Deck">Hide</button>
+				<div class="hcp-header-right">
+					<button class="toggle-btn" id="btnTogglePanel" title="Close Broadcast Control Deck">Hide</button>
+				</div>
 			</div>
 			
-			<div class="hcp-body">
-				<!-- Group: Game Flow -->
+			<div class="hcp-body" id="hcpPaneLive">
+				<!-- Group: Game Setup & Difficulty -->
 				<div class="hcp-group">
-					<span class="group-label">GAME MODES</span>
+					<span class="group-label">GAME MODES &amp; DIFFICULTY</span>
 					<div class="group-buttons">
-						<button id="btnNewGame" class="btn-gold" title="Start a fresh game with brand new questions">
+						<div class="hcp-diff-wrap" title="Filter the question pool to Progressive, Easy, Medium, or Hard before starting a new game">
+							<label for="hostDifficultySelect">Difficulty</label>
+							<select id="hostDifficultySelect" onchange="if(typeof window.updateDifficultyAndNotify==='function')window.updateDifficultyAndNotify(this.value);">
+								<option value="progressive">Progressive (Default)</option>
+								<option value="easy">Easy</option>
+								<option value="medium">Medium</option>
+								<option value="hard">Hard</option>
+							</select>
+						</div>
+						<button id="btnNewGame" class="btn-gold" title="Start a fresh game with the selected Difficulty pool">
 							<span class="btn-icon">🔄</span>
 							<span class="btn-text">New Game</span>
 						</button>
@@ -3142,6 +4048,96 @@
 							<span class="btn-icon">🖼️</span>
 							<span class="btn-text">Picture Q</span>
 						</button>
+					</div>
+				</div>
+			</div>
+
+			<!-- Tab 2: Adjustable Studio Preferences -->
+			<div id="hcpPaneSettings" style="display:none;">
+				<div class="hcp-settings-grid">
+					<div class="hcp-setting-card">
+						<span class="group-label">TIMERS &amp; GAMEPLAY RULES</span>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="hostTier1TimerSelect">Q1–Q5 Timer</label>
+							<select id="hostTier1TimerSelect" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('firstTierTimer', this.value);">
+								<option value="1">15 Seconds</option>
+								<option value="2">30 Seconds</option>
+								<option value="3" selected>45 Seconds (Default)</option>
+								<option value="4">60 Seconds</option>
+								<option value="5">90 Seconds</option>
+							</select>
+						</div>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="hostTier2TimerSelect">Q6–Q10 Timer</label>
+							<select id="hostTier2TimerSelect" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('secondTierTimer', this.value);">
+								<option value="1">15 Seconds</option>
+								<option value="2">30 Seconds</option>
+								<option value="3">45 Seconds</option>
+								<option value="4" selected>60 Seconds (Default)</option>
+								<option value="5">90 Seconds</option>
+							</select>
+						</div>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="hostRevealModeSelect">Answer Reveal</label>
+							<select id="hostRevealModeSelect" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('revealAllBeforeTimer', this.value === 'all');">
+								<option value="all" selected>All 4 at Once + Start Timer</option>
+								<option value="sequential">One by One (A → D)</option>
+							</select>
+						</div>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="hostTimeUpPenaltySelect">Time-Up Rule</label>
+							<select id="hostTimeUpPenaltySelect" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('reduceAmountAfterTimeUp', this.value === 'safety');">
+								<option value="previous" selected>Keep Previous Question</option>
+								<option value="safety">Drop to Safety Net</option>
+							</select>
+						</div>
+					</div>
+
+					<div class="hcp-setting-card">
+						<span class="group-label">STAGE DISPLAY &amp; AUDIO</span>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="hostStageScaleSelect">Stage Viewport Scale</label>
+							<select id="hostStageScaleSelect" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('stageFitScale', this.value);">
+								<option value="1" selected>100% Auto Fit</option>
+								<option value="0.94">94% Framed</option>
+								<option value="0.88">88% Spacious</option>
+							</select>
+						</div>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="hostTimerDisplayToggle">Show Timer Seconds</label>
+							<input id="hostTimerDisplayToggle" type="checkbox" checked style="width:16px;height:16px;accent-color:#38bdf8;cursor:pointer;" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('showTimerDigits', this.checked);" />
+						</div>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="hostAudienceAudioToggle">Audience Reactions</label>
+							<input id="hostAudienceAudioToggle" type="checkbox" checked style="width:16px;height:16px;accent-color:#38bdf8;cursor:pointer;" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('audienceReactionsEnabled', this.checked);" />
+						</div>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="hostVolumeSlider">Master Volume (<span id="hostVolumeVal">85%</span>)</label>
+							<input id="hostVolumeSlider" type="range" min="0" max="1" step="0.05" value="0.85" style="width:120px;accent-color:#38bdf8;cursor:pointer;" oninput="if(typeof window.setRemixMasterVolume==='function')window.setRemixMasterVolume(this.value);" />
+						</div>
+						<div class="hcp-setting-row" style="justify-content:flex-end;gap:6px;padding-top:2px;">
+							<button type="button" class="btn-gold" onclick="if(typeof resetAndStartNewGame==='function')resetAndStartNewGame();" title="Start a fresh game using the selected Difficulty and rules">🔄 Apply &amp; New Game</button>
+						</div>
+					</div>
+
+					<div class="hcp-setting-card">
+						<span class="group-label">CONTESTANT IDENTITY &amp; RESET</span>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="hostContestantFirst">First Name</label>
+							<input id="hostContestantFirst" type="text" maxlength="20" placeholder="Contestant" style="width:140px;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('firstName', this.value, {silent:true});" />
+						</div>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="hostContestantLast">Last Name</label>
+							<input id="hostContestantLast" type="text" maxlength="20" placeholder="Name" style="width:140px;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('lastName', this.value, {silent:true});" />
+						</div>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="hostContestantLoc">Hometown</label>
+							<input id="hostContestantLoc" type="text" maxlength="28" placeholder="Location" style="width:140px;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('location', this.value, {silent:true});" />
+						</div>
+						<div class="hcp-setting-row" style="justify-content:space-between;padding-top:2px;">
+							<button type="button" onclick="if(typeof window.showMainMenu==='function')window.showMainMenu();">🏠 Main Menu</button>
+							<button type="button" onclick="if(typeof window.resetStudioSettings==='function')window.resetStudioSettings();">↺ Reset Defaults</button>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -3528,39 +4524,38 @@
 
 		<!-- Keyboard Shortcuts & Broadcast Guide Modal -->
 		<div id="keyboardHelpModal" class="custom-modal-overlay" onclick="$(this).fadeOut(200);">
-			<div class="custom-modal-card" style="max-width:620px;" onclick="event.stopPropagation();">
+			<div class="custom-modal-card" style="max-width:660px;" onclick="event.stopPropagation();">
 				<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:12px;margin-bottom:16px;">
 					<div style="display:flex;align-items:center;gap:10px;">
 						<span style="font-size:22px;">⌨️</span>
 						<div>
-							<h3 style="margin:0;font-size:17px;color:#f8fafc;font-weight:700;">Broadcast & Player Control Guide</h3>
-							<p style="margin:2px 0 0;font-size:11.5px;color:#94a3b8;">Full keyboard shortcuts and hotkeys for seamless game show operation</p>
+							<h3 style="margin:0;font-size:17px;color:#f8fafc;font-weight:700;">Broadcast &amp; Player Control Guide</h3>
+							<p style="margin:2px 0 0;font-size:11.5px;color:#94a3b8;">Keyboard shortcuts, on-stage click controls &amp; studio adjustment tips</p>
 						</div>
 					</div>
 					<button onclick="$('#keyboardHelpModal').fadeOut(200);" style="background:transparent;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
 				</div>
-				<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12.5px;max-height:360px;overflow-y:auto;">
+				<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12.5px;max-height:380px;overflow-y:auto;">
 					<div style="background:rgba(30,41,59,0.5);border:1px solid rgba(148,163,184,0.2);border-radius:8px;padding:12px;">
-						<div style="font-weight:700;color:#38bdf8;margin-bottom:8px;">GAMEPLAY & ANSWERS</div>
+						<div style="font-weight:700;color:#38bdf8;margin-bottom:8px;">GAMEPLAY &amp; ANSWERS</div>
 						<div style="display:flex;flex-direction:column;gap:6px;color:#cbd5e1;">
-							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">1, 2, 3, 4</kbd> Lock Option A, B, C, D <span style="color:#94a3b8;font-size:11px;">(A–D in Tournament)</span></div>
-							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">→</kbd> Next Action / Advance Question</div>
-							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">←</kbd> Money Tree / FFF Step</div>
+							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">1–4 / A–D</kbd> Select Option A, B, C, D <span style="color:#94a3b8;font-size:11px;">(or click lozenge)</span></div>
+							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">→ / Enter</kbd> Reveal / Advance Next Step</div>
+							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">←</kbd> Toggle Money Tree / FFF Step</div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">0</kbd> Pause / Resume Timer (Q1–Q10)</div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">↓</kbd> Show / Hide Total Prize Money</div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">C</kbd> Commercial Break / Resume</div>
 						</div>
 					</div>
 					<div style="background:rgba(30,41,59,0.5);border:1px solid rgba(148,163,184,0.2);border-radius:8px;padding:12px;">
-						<div style="font-weight:700;color:#38bdf8;margin-bottom:8px;">LIFELINES & TOURNAMENT</div>
+						<div style="font-weight:700;color:#38bdf8;margin-bottom:8px;">LIFELINES &amp; STUDIO</div>
 						<div style="display:flex;flex-direction:column;gap:6px;color:#cbd5e1;">
-							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">F</kbd> 50:50 Lifeline</div>
-							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">P</kbd> Phone-A-Friend Lifeline</div>
-							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">H</kbd> Ask The Host Lifeline</div>
-							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">A</kbd> Ask The Audience Lifeline</div>
+							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">F</kbd> 50:50 · <kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">P</kbd> Phone · <kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">A</kbd> Audience</div>
+							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">H</kbd> Ask The Host · <kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">S</kbd> Switch Question</div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">B / V</kbd> 2x Superpower Buzzer (Q6–Q10, before options)</div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">X</kbd> Activate Fastest Finger First</div>
-							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">Esc</kbd> Exit Tournament / Close Modal</div>
+							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">Esc</kbd> Close Host Deck / Modal / Exit Mode</div>
+							<div style="font-size:11.5px;color:#93c5fd;margin-top:2px;">Tip: Open <strong>Host Deck</strong> to filter Difficulty (Easy/Medium/Hard), customize timers, or adjust stage scale.</div>
 						</div>
 					</div>
 				</div>
@@ -3719,6 +4714,12 @@
 				try { if (typeof stopLifelineActiveSound === 'function') stopLifelineActiveSound(); } catch (e) {}
 				try { if (typeof stopLifelinePassiveSound === 'function') stopLifelinePassiveSound(); } catch (e) {}
 				try { if (typeof stopGeneralSound === 'function') stopGeneralSound(); } catch (e) {}
+				if (window.AudienceAudio && typeof window.AudienceAudio.stopAll === 'function') {
+					window.AudienceAudio.stopAll();
+				}
+				if (typeof window.hideFffContestantHud === 'function') {
+					window.hideFffContestantHud();
+				}
 				$('#superQuestionStageOverlay, #stageRulesOverlay').stop(true, true).hide();
 				$('.ataGraphDiv').stop(true, true).css({ right: '-460px', opacity: 0 });
 				$('.pafClockDiv').stop(true, true).css('right', '-400px');
@@ -3734,7 +4735,7 @@
 				if (typeof hideLifeLineCentered === 'function') hideLifeLineCentered();
 				if (typeof hideMillionaireLogo === 'function') hideMillionaireLogo();
 				if (typeof window.setActiveModeIndicator === 'function') window.setActiveModeIndicator('solo');
-				$('#stageWelcomeOverlay').data('dismissed', false).stop(true, true).fadeIn(200);
+				$('#stageWelcomeOverlay').data('dismissed', false).stop(true, true).css({ display: 'flex', opacity: 0 }).animate({ opacity: 1 }, 200);
 			};
 
 			// Responsive stage auto-scaler for 1920x1080 stage across any screen aspect ratio
@@ -3748,7 +4749,9 @@
 				var bottomSafe = 8;
 				var availW = Math.max(320, w);
 				var availH = Math.max(240, h - topSafe - bottomSafe);
-				var scale = Math.min(availW / 1920, availH / 1080);
+				var baseScale = Math.min(availW / 1920, availH / 1080);
+				var userFitMult = (window.GameVariables && Number(window.GameVariables.StageFitScale)) || 1.0;
+				var scale = baseScale * userFitMult;
 				var scaledW = 1920 * scale;
 				var scaledH = 1080 * scale;
 				var left = Math.round((w - scaledW) / 2);
@@ -3970,6 +4973,8 @@
 					window.RapidFireEngine.handleAnswer('a');
 				} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
 					window.GauntletEngine.handleAnswer('a');
+				} else if (window.GameVariables && window.GameVariables.IsPlayingFasestFinger && typeof window.handleFffOptionPick === 'function') {
+					window.handleFffOptionPick('a');
 				} else {
 					pressKey(49);
 				}
@@ -3981,6 +4986,8 @@
 					window.RapidFireEngine.handleAnswer('b');
 				} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
 					window.GauntletEngine.handleAnswer('b');
+				} else if (window.GameVariables && window.GameVariables.IsPlayingFasestFinger && typeof window.handleFffOptionPick === 'function') {
+					window.handleFffOptionPick('b');
 				} else {
 					pressKey(50);
 				}
@@ -3992,6 +4999,8 @@
 					window.RapidFireEngine.handleAnswer('c');
 				} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
 					window.GauntletEngine.handleAnswer('c');
+				} else if (window.GameVariables && window.GameVariables.IsPlayingFasestFinger && typeof window.handleFffOptionPick === 'function') {
+					window.handleFffOptionPick('c');
 				} else {
 					pressKey(51);
 				}
@@ -4003,6 +5012,8 @@
 					window.RapidFireEngine.handleAnswer('d');
 				} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
 					window.GauntletEngine.handleAnswer('d');
+				} else if (window.GameVariables && window.GameVariables.IsPlayingFasestFinger && typeof window.handleFffOptionPick === 'function') {
+					window.handleFffOptionPick('d');
 				} else {
 					pressKey(52);
 				}
@@ -4010,7 +5021,7 @@
 
 			// Global hotkey for Shortcuts ('?') — Host Lifeline ('H') is routed cleanly inside KeyboardController.js
 			$(document).on('keydown', function(e) {
-				if ((e.keyCode === 191 || e.key === '?') && !$(e.target).is('input, textarea')) {
+				if ((e.keyCode === 191 || e.key === '?') && !$(e.target).is('input, textarea, select')) {
 					if (typeof window.toggleKeyboardHelpModal === 'function') {
 						window.toggleKeyboardHelpModal();
 					}
@@ -4022,7 +5033,7 @@
 				if (typeof unlockAudioEngine === 'function') {
 					unlockAudioEngine();
 				}
-				var clickedControlOrButton = !!(e && e.target && $(e.target).closest('button, a, #topAppBar, #hostControlPanel').length);
+				var clickedControlOrButton = !!(e && e.target && $(e.target).closest('button, a, input, select, label, #topAppBar, #hostControlPanel').length);
 				if (!clickedControlOrButton && !$('#stageWelcomeOverlay').data('dismissed') && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive) && $('#stageWelcomeOverlay').is(':visible') && window.GameVariables && window.GameVariables.IsInCommercial && (!window.GameVariables.GeneralSound || window.GameVariables.GeneralSound.paused)) {
 					startGeneralSound("main_theme.mp3", true);
 				}
@@ -4205,8 +5216,8 @@
 				window.GameVariables.NumberPrefix = "$";
 				window.GameVariables.TopPrizeQuestionNumber = 15;
 				window.GameVariables.STQUnlockedLevel = 11;
-				window.GameVariables.FirstTierTimer = 3;
-				window.GameVariables.SecondTierTimer = 4;
+				window.GameVariables.FirstTierTimer = Number(window.GameVariables._userFirstTierTimer || 3);
+				window.GameVariables.SecondTierTimer = Number(window.GameVariables._userSecondTierTimer || 4);
 				window.GameVariables.TopPrizeText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","$1 MILLION"];
 				window.GameVariables.LightsDownSounds = ["q1_to_q5_lights_down.mp3","","","","","lights_down_1.mp3","lights_down_2.mp3","lights_down_3.mp3","lights_down_4.mp3","lights_down_5.mp3","lights_down_1.mp3","lights_down_2.mp3","lights_down_3.mp3","lights_down_4.mp3","lights_down_5.mp3"];
 				window.GameVariables.RoundBackgroundSounds = [
@@ -4266,9 +5277,7 @@
 
 			// Launch Solo Hot Seat Game directly onto stage
 			window.launchSoloGame = function() {
-				$('#stageWelcomeOverlay').data('dismissed', true).stop(true, true).fadeOut(200, function() {
-					$(this).hide();
-				});
+				$('#stageWelcomeOverlay').data('dismissed', true).stop(true, true).hide();
 				if (typeof window.setActiveModeIndicator === 'function') {
 					window.setActiveModeIndicator('solo');
 				}
@@ -4286,6 +5295,9 @@
 				}
 				if (window.GauntletEngine && window.GauntletEngine.isActive) {
 					window.GauntletEngine.exitToSoloMode(false);
+				}
+				if (typeof window.hideFffContestantHud === 'function') {
+					window.hideFffContestantHud();
 				}
 				if (window.GameVariables) {
 					window.GameVariables.IsInCommercial = false;
@@ -4358,8 +5370,40 @@
 					btnToggleDeckTop.classList.toggle('is-active', !isPanelMinimized);
 					btnToggleDeckTop.setAttribute('aria-expanded', isPanelMinimized ? 'false' : 'true');
 				}
+				if (open && typeof window.syncStudioSettingsUI === 'function') {
+					window.syncStudioSettingsUI();
+				}
 			}
 			window.setHostDeckOpen = setHostDeckOpen;
+
+			window.switchHostDeckTab = function(tabName) {
+				var isSettings = (tabName === 'settings');
+				var livePane = document.getElementById('hcpPaneLive');
+				var settingsPane = document.getElementById('hcpPaneSettings');
+				var btnLive = document.getElementById('btnHcpTabLive');
+				var btnSettings = document.getElementById('btnHcpTabSettings');
+				if (livePane) livePane.style.display = isSettings ? 'none' : 'flex';
+				if (settingsPane) settingsPane.style.display = isSettings ? 'block' : 'none';
+				if (btnLive) btnLive.classList.toggle('is-active', !isSettings);
+				if (btnSettings) btnSettings.classList.toggle('is-active', isSettings);
+			};
+
+			window.openStudioSettingsDeck = function() {
+				setHostDeckOpen(true);
+				window.switchHostDeckTab('settings');
+			};
+
+			window.updateDifficultyAndNotify = function(val) {
+				if (typeof window.updateStudioSetting === 'function') {
+					window.updateStudioSetting('difficultyFilter', val);
+				} else if (window.GameVariables) {
+					window.GameVariables.QuestionDifficultyFilter = val || 'progressive';
+				}
+			};
+
+			if (typeof window.syncStudioSettingsUI === 'function') {
+				window.syncStudioSettingsUI();
+			}
 			if (hcpHeader) {
 				hcpHeader.addEventListener('click', function() {
 					setHostDeckOpen(isPanelMinimized);

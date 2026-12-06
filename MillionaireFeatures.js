@@ -381,6 +381,9 @@
     if (typeof window.syncChristmasHolidayMusicVolume === 'function') {
       window.syncChristmasHolidayMusicVolume();
     }
+    if (window.AudienceAudio && typeof window.AudienceAudio.syncMuteAndVolume === 'function') {
+      window.AudienceAudio.syncMuteAndVolume();
+    }
     if (window.GameVariables) {
       if (window.GameVariables.GeneralSound) window.GameVariables.GeneralSound.volume = effectiveVolume;
       if (window.GameVariables.LongPassiveSound) window.GameVariables.LongPassiveSound.volume = effectiveVolume;
@@ -390,7 +393,14 @@
       if (window.GameVariables.LifelineActiveSound) window.GameVariables.LifelineActiveSound.volume = effectiveVolume;
       if (window.GameVariables.LifelinePassiveSound) window.GameVariables.LifelinePassiveSound.volume = effectiveVolume;
     }
-    $('#volumeDisplayVal').text(Math.round(volume * 100) + '%');
+    var pctText = Math.round(volume * 100) + '%';
+    $('#volumeDisplayVal, #hostVolumeVal, #introVolumeVal').text(pctText);
+    $('#remixMasterVolume, #hostVolumeSlider, #introVolumeSlider').each(function() {
+      if (parseFloat(this.value) !== volume) this.value = String(volume);
+    });
+    if (typeof window.saveStudioSettings === 'function') {
+      window.saveStudioSettings();
+    }
   };
 
   /* =========================================================================

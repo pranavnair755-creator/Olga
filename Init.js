@@ -4,6 +4,9 @@ $(document).ready(function(){
 
 function init(){
 	/* ***DO NOT TAMPER WITH ANYTHING IS THIS FILE UNLESS YOU KNOW WHAT IT DOES OR IS DOING!*** */
+	if (typeof window.applyStudioSettings === 'function') {
+		window.applyStudioSettings({ silent: true });
+	}
 	getContestantsForGame();
 	renderMoneyTreeTable();
 	setStartingQuestionLevel(window.GameVariables.StartingQuestionLevel);
@@ -23,7 +26,10 @@ function init(){
 	$('#logoBeam1Img').transition({perspective:0, rotate:"-=11.25"}, 1, 'linear');
 	
 	getAllQuestionsForGame();
-	showMillionaireLogo();
+	if(typeof hideMillionaireLogo === 'function'){
+		hideMillionaireLogo();
+	}
+	$('.logoContainerDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
 	
 	if(window.GameVariables.IsPAFLifeLineUsed == true){
 		pafLifeLineDisable();
@@ -94,6 +100,7 @@ function getAllQuestionsForGame(){
 
 function fetchAndLoadQuestions(callback){
 	var isTenQ = !!(window.GameVariables && ((window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length === 10) || window.GameVariables.IsTenQuestionFormat));
+	var diffFilter = (window.GameVariables && window.GameVariables.QuestionDifficultyFilter) || 'progressive';
 	$.ajax({
 		type: "POST",
 		url: "/api/generate-questions?t=" + new Date().getTime(),
@@ -102,6 +109,7 @@ function fetchAndLoadQuestions(callback){
 			mode: isTenQ ? "tournament_finale" : "solo",
 			format: isTenQ ? "10q" : "15q",
 			difficulty: isTenQ ? "hard" : "standard",
+			difficultyFilter: diffFilter,
 			roundId: Date.now()
 		}),
 		dataType: "json",
@@ -288,6 +296,12 @@ function resetAndStartNewGame(onComplete){
 	}
 	if(window.GauntletEngine && window.GauntletEngine.isActive){
 		window.GauntletEngine.exitToSoloMode(false);
+	}
+	if(typeof window.hideFffContestantHud === 'function'){
+		window.hideFffContestantHud();
+	}
+	if(window.AudienceAudio && typeof window.AudienceAudio.stopAll === 'function'){
+		window.AudienceAudio.stopAll();
 	}
 
 	$('#stageWelcomeOverlay').stop(true, true).hide();

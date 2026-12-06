@@ -364,30 +364,34 @@
 		var ctx = canvas.getContext('2d');
 		if (!ctx) return;
 
-		var TOTAL_DURATION = 2400;
-		var PARTICLE_COUNT = 260;
+		var TOTAL_DURATION = 2150;
+		var PARTICLE_COUNT = 180;
 		var COLORS = [
-			{ r: 255, g: 255, b: 255 }, // Pure brilliant white
+			{ r: 255, g: 255, b: 255 }, // Pure brilliant white-gold
 			{ r: 254, g: 249, b: 195 }, // Champagne gold shimmer
+			{ r: 254, g: 240, b: 138 }, // Bright sunlit gold
 			{ r: 253, g: 224, b: 71 },  // Warm broadcast gold
-			{ r: 251, g: 191, b: 36 },  // Deep amber-gold
-			{ r: 220, g: 252, b: 231 }  // Crisp mint-white glint
+			{ r: 250, g: 204, b: 21 }   // Radiant gold
 		];
 
 		var particles = [];
 		for (var i = 0; i < PARTICLE_COUNT; i++) {
 			var dir = (i % 2 === 0) ? -1 : 1; // Spread symmetrically from center (960) outward to left & right at the same time
-			var spawnDelay = Math.random() * 140;
-			var life = 1450 + Math.random() * (TOTAL_DURATION - 1450 - spawnDelay);
+			var spawnDelay = Math.random() * 200;
+			var life = 1350 + Math.random() * (TOTAL_DURATION - 1350 - spawnDelay);
 			var color = COLORS[Math.floor(Math.random() * COLORS.length)];
 
 			particles.push({
-				x: 960 + dir * (4 + Math.random() * 44),
-				y: 72.5 + (Math.random() - 0.5) * 86,
-				vx: dir * (360 + Math.pow(Math.random(), 0.72) * 760),
-				vy: (Math.random() - 0.5) * 48,
-				size: 1.1 + Math.pow(Math.random(), 1.5) * 2.7,
-				twinkleFreq: 14 + Math.random() * 22,
+				dir: dir,
+				x: 960 + dir * (4 + Math.random() * 38),
+				y: 72.5 + (Math.random() - 0.5) * 78,
+				vx: dir * (420 + Math.pow(Math.random(), 0.78) * 720),
+				vy: (Math.random() - 0.5) * 40,
+				isStar: (i % 5 < 2),
+				arm: 4.5 + Math.random() * 4.5,
+				size: 1.15 + Math.random() * 1.25,
+				streakLen: 6 + Math.random() * 11,
+				twinkleFreq: 4 + Math.random() * 5,
 				phase: Math.random() * Math.PI * 2,
 				delay: spawnDelay,
 				life: life,
@@ -410,7 +414,7 @@
 			ctx.clearRect(0, 0, 1920, 145);
 			ctx.globalCompositeOperation = 'lighter';
 
-			var drag = Math.exp(-1.5 * dt);
+			var drag = Math.exp(-0.95 * dt);
 			var anyAlive = false;
 
 			for (var i = 0; i < particles.length; i++) {
@@ -430,22 +434,51 @@
 
 				if (p.y < 18) { p.y = 18; p.vy = Math.abs(p.vy) * 0.4; }
 				if (p.y > 127) { p.y = 127; p.vy = -Math.abs(p.vy) * 0.4; }
+				if (p.x < 130 || p.x > 1790) continue;
 
 				var u = age / p.life;
-				var env = (u < 0.14) ? (u / 0.14) : (u > 0.65 ? Math.pow(1 - (u - 0.65) / 0.35, 1.4) : 1);
-				var twinkle = 0.38 + 0.62 * Math.abs(Math.sin((age / 1000) * p.twinkleFreq + p.phase));
-				var alpha = Math.max(0, Math.min(1, env * twinkle));
+				var env = (u < 0.1) ? (u / 0.1) : Math.pow(1 - (u - 0.1) / 0.9, 1.25);
+				var shimmer = 0.8 + 0.2 * Math.sin((age / 1000) * p.twinkleFreq + p.phase);
+				var alpha = Math.max(0, Math.min(1, env * shimmer));
 				if (alpha <= 0.02) continue;
 
-				ctx.fillStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.38).toFixed(3) + ')';
-				ctx.beginPath();
-				ctx.arc(p.x, p.y, p.size * 2.3, 0, Math.PI * 2);
-				ctx.fill();
+				if (p.isStar) {
+					var armNow = p.arm * (0.82 + 0.18 * shimmer);
+					ctx.save();
+					ctx.translate(p.x, p.y);
+					ctx.fillStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + alpha.toFixed(3) + ')';
+					ctx.beginPath();
+					ctx.moveTo(0, -armNow);
+					ctx.quadraticCurveTo(armNow * 0.14, -armNow * 0.14, armNow, 0);
+					ctx.quadraticCurveTo(armNow * 0.14, armNow * 0.14, 0, armNow);
+					ctx.quadraticCurveTo(-armNow * 0.14, armNow * 0.14, -armNow, 0);
+					ctx.quadraticCurveTo(-armNow * 0.14, -armNow * 0.14, 0, -armNow);
+					ctx.closePath();
+					ctx.fill();
+					ctx.restore();
 
-				ctx.fillStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + alpha.toFixed(3) + ')';
-				ctx.beginPath();
-				ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-				ctx.fill();
+					ctx.fillStyle = 'rgba(255,255,255,' + Math.min(1, alpha).toFixed(3) + ')';
+					ctx.beginPath();
+					ctx.arc(p.x, p.y, 1.15, 0, Math.PI * 2);
+					ctx.fill();
+				} else {
+					var tailX = p.x - p.dir * p.streakLen * Math.min(1.15, Math.abs(p.vx) / 340);
+					var grad = ctx.createLinearGradient(tailX, p.y, p.x, p.y);
+					grad.addColorStop(0, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',0)');
+					grad.addColorStop(1, 'rgba(255,252,230,' + (alpha * 0.92).toFixed(3) + ')');
+					ctx.strokeStyle = grad;
+					ctx.lineWidth = p.size * 1.2;
+					ctx.lineCap = 'round';
+					ctx.beginPath();
+					ctx.moveTo(tailX, p.y);
+					ctx.lineTo(p.x, p.y);
+					ctx.stroke();
+
+					ctx.fillStyle = 'rgba(255,255,255,' + Math.min(1, alpha * 0.96).toFixed(3) + ')';
+					ctx.beginPath();
+					ctx.arc(p.x, p.y, p.size * 0.9, 0, Math.PI * 2);
+					ctx.fill();
+				}
 			}
 
 			ctx.globalCompositeOperation = 'source-over';
@@ -472,6 +505,9 @@
 		if (!superpowerPromptShowing || $strap.css('left') !== '0px') {
 			superpowerPromptShowing = true;
 			$strap.stop(true, false).transition({ perspective: 0, left: '0px' }, 400, 'ease-out');
+			if (typeof window.triggerOneTimeStrapGlint === 'function') {
+				window.triggerOneTimeStrapGlint('#superpowerPromptSideStrap');
+			}
 		}
 	}
 
@@ -656,6 +692,9 @@
 		setSuperQuestionSideStraps('SUPER QUESTION', catLabel, true);
 
 		$('#sqQuestionStrap').stop(true, false).transition({ perspective: 4096, bottom: '62px' }, 700, 'cubic-bezier(0.5, 2, 0.5, 1)');
+		if (typeof window.triggerOneTimeStrapGlint === 'function') {
+			window.triggerOneTimeStrapGlint('#sqQuestionStrap');
+		}
 		if (typeof showToastNotification === 'function') {
 			showToastNotification('⚡ Super Question revealed! Press [→] Next to open the answer strap.');
 		}
@@ -719,6 +758,9 @@
 		if (typeof startLongActiveSound === 'function') {
 			startLongActiveSound('final_answer_1.mp3');
 		}
+		if (window.AudienceAudio && typeof window.AudienceAudio.playMurmur === 'function') {
+			window.AudienceAudio.playMurmur({ durationMs: 1900, intensity: 0.7, tension: 0.6 });
+		}
 		if (typeof stopLongPassiveSound === 'function') {
 			setTimeout(stopLongPassiveSound, 200);
 		}
@@ -776,6 +818,9 @@
 			if (typeof startGeneralSound === 'function') {
 				startGeneralSound('q5_correct.mp3', false);
 			}
+			if (window.AudienceAudio && typeof window.AudienceAudio.playApplause === 'function') {
+				window.AudienceAudio.playApplause({ durationMs: 2800, intensity: 0.88 });
+			}
 			if (typeof showToastNotification === 'function') {
 				showToastNotification('✅ CORRECT! Press [→] Next for Question 6.');
 			}
@@ -794,6 +839,9 @@
 
 			if (typeof startGeneralSound === 'function') {
 				startGeneralSound('q1_to_q5_lose.mp3', false);
+			}
+			if (window.AudienceAudio && typeof window.AudienceAudio.playGasp === 'function') {
+				window.AudienceAudio.playGasp({ intensity: 0.78 });
 			}
 			if (typeof showToastNotification === 'function') {
 				showToastNotification('Incorrect (Answer: ' + activeSuperQuestion.answer + '). Press [→] Next to continue to Question 6.');
@@ -1006,6 +1054,9 @@
 		if (typeof startLifelineActiveSound === 'function') {
 			startLifelineActiveSound('lifeline_1_on.mp3');
 		}
+		if (window.AudienceAudio && typeof window.AudienceAudio.playApplause === 'function') {
+			window.AudienceAudio.playApplause({ durationMs: 2200, intensity: 0.84 });
+		}
 		if (typeof playBackgroundSound === 'function') {
 			setTimeout(function () {
 				if (window.GameVariables && window.GameVariables.QuestionInProgress && window.GameVariables.IsSuperpowerActiveOnQuestion) {
@@ -1015,6 +1066,9 @@
 		}
 
 		$('.stageContainerDiv').addClass('superpower-gold-glint');
+		if (typeof window.triggerOneTimeStrapGlint === 'function') {
+			window.triggerOneTimeStrapGlint('.questionStrapDiv, .answerStrapDiv');
+		}
 		clearTimeout(superpowerPromptActiveTimeout);
 		slideInSuperpowerPromptStrap('active', '2X SUPER POWER ACTIVE<br/>+' + formatDollars(qPrize) + ' BONUS');
 		superpowerPromptActiveTimeout = setTimeout(function () {

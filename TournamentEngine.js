@@ -203,6 +203,9 @@
       $('.ataGraphDiv').stop(true, true).css({ right: '-460px', opacity: 0 });
       $('.pafClockDiv').stop(true, true).css('right', '-400px');
       $('.fastestFingerContestantsDiv').stop(true, true).css('opacity', 0);
+      if (typeof window.hideFffContestantHud === 'function') {
+        window.hideFffContestantHud();
+      }
       $('.fastestFingerRevealOrderDiv').stop(true, true).css('right', '-760px');
       $('#fastestContestant').stop(true, true).css('opacity', 0);
       $('.contestantNameAndLocationDiv').stop(true, true).css('opacity', 0);
@@ -221,13 +224,17 @@
         hideLifeLineCentered();
       }
 
-      var userName = 'You (Contestant)';
-      if (window.MillionaireFeatures && window.MillionaireFeatures.firebase && window.MillionaireFeatures.firebase.user && window.MillionaireFeatures.firebase.user.displayName) {
+      var gv = window.GameVariables || {};
+      var customFull = ((gv.ContestantFirstName || '') + ' ' + (gv.ContestantLastName || '')).trim();
+      var hasCustomName = customFull && customFull !== 'Contestant Name';
+      var userName = hasCustomName ? (customFull + ' (You)') : 'You (Contestant)';
+      if (!hasCustomName && window.MillionaireFeatures && window.MillionaireFeatures.firebase && window.MillionaireFeatures.firebase.user && window.MillionaireFeatures.firebase.user.displayName) {
         userName = window.MillionaireFeatures.firebase.user.displayName + ' (You)';
       }
+      var userLoc = (gv.ContestantLocation && gv.ContestantLocation !== 'Location') ? gv.ContestantLocation : 'Studio Hot Seat';
 
       this.players = [
-        { id: 'user', name: userName, location: 'India', isUser: true, score: 0, totalTime: 0, lastTime: 0, isEliminated: false, lastAnswerCorrect: null }
+        { id: 'user', name: userName, location: userLoc, isUser: true, score: 0, totalTime: 0, lastTime: 0, isEliminated: false, lastAnswerCorrect: null }
       ];
 
       for (var i = 0; i < AI_CONTESTANTS.length; i++) {
@@ -286,11 +293,12 @@
 
       var self = this;
       var runId = this._tourneyRunId;
+      var diffFilter = (window.GameVariables && window.GameVariables.QuestionDifficultyFilter) || 'progressive';
       $.ajax({
         type: "POST",
         url: "/api/generate-questions?t=" + new Date().getTime(),
         contentType: "application/json; charset=utf-8",
-        data: JSON.stringify({ mode: "tournament_elimination", format: "10q", roundId: Date.now() }),
+        data: JSON.stringify({ mode: "tournament_elimination", format: "10q", difficultyFilter: diffFilter, roundId: Date.now() }),
         dataType: "json",
         success: function(data) {
           if (!self.isActive || self._tourneyRunId !== runId) return;
@@ -424,6 +432,9 @@
       } else {
         $('.answerP, .letterP, .diagonalImg').css('opacity', 1);
       }
+      if (typeof window.triggerOneTimeStrapGlint === 'function') {
+        window.triggerOneTimeStrapGlint('.questionStrapDiv, .answerStrapDiv');
+      }
 
       $('#tourneyStageFeedback').html('<span style="color:#cbd5e1;">Choose A, B, C, or D (or press 1-4)!</span>');
       $('#tourneyStageNextBtn').hide();
@@ -493,6 +504,9 @@
 
       // Wait for user to manually trigger the answer reveal via controls
       this.pendingReveal = { optUpper: optUpper, isCorrect: isCorrect, q: q, elapsed: elapsed };
+      if (window.AudienceAudio && typeof window.AudienceAudio.playMurmur === 'function') {
+        window.AudienceAudio.playMurmur({ durationMs: 1700, intensity: 0.62, tension: 0.45 });
+      }
       $('#tourneyStageFeedback').html('<span style="color:#fbbf24;font-weight:700;">🔒 Option (' + optUpper + ') locked! Press <strong>→</strong> or <strong>Reveal Answer</strong>.</span>');
       $('#tourneyStageNextBtn').show().text('Reveal Answer →');
     },
@@ -523,6 +537,9 @@
         if (audioSpecRes.correct && typeof startGeneralSound === 'function') {
           startGeneralSound(audioSpecRes.correct, false);
         }
+        if (window.AudienceAudio && typeof window.AudienceAudio.playApplause === 'function') {
+          window.AudienceAudio.playApplause({ durationMs: 2200, intensity: 0.78 });
+        }
         $('#tourneyStageFeedback').html('<span style="color:#10b981;font-weight:700;">✨ CORRECT! (' + elapsed.toFixed(2) + 's) Points awarded!</span>');
       } else {
         // Flash correct answer green, keep user wrong answer highlighted
@@ -533,6 +550,9 @@
         }
         if (typeof startGeneralSound === 'function') {
           startGeneralSound(audioSpecRes.lose || "q1_to_q5_lose.mp3", false);
+        }
+        if (window.AudienceAudio && typeof window.AudienceAudio.playGasp === 'function') {
+          window.AudienceAudio.playGasp({ intensity: 0.76 });
         }
         $('#tourneyStageFeedback').html('<span style="color:#ef4444;font-weight:700;">❌ INCORRECT! Answer was (' + correctUpper + ').</span>');
       }
@@ -651,6 +671,9 @@
       if (typeof startLongActiveSound === 'function') {
         startLongActiveSound("q10_correct.mp3");
       }
+      if (window.AudienceAudio && typeof window.AudienceAudio.playApplause === 'function') {
+        window.AudienceAudio.playApplause({ durationMs: 3600, intensity: 0.94 });
+      }
 
       $('#tournamentStageBanner').hide();
       var $coronation = $('#tournamentStageCoronation');
@@ -729,6 +752,9 @@
 
     exitToSoloMode: function(resetGame) {
       clearInterval(this.timerInterval);
+      if (window.AudienceAudio && typeof window.AudienceAudio.stopAll === 'function') {
+        window.AudienceAudio.stopAll();
+      }
       this._tourneyRunId = (this._tourneyRunId || 0) + 1;
       this.isActive = false;
       this.waitingForNext = false;
@@ -809,6 +835,9 @@
 
     if (typeof startLifelineActiveSound === 'function') {
       startLifelineActiveSound("lifeline_1_on.mp3");
+    }
+    if (window.AudienceAudio && typeof window.AudienceAudio.playMurmur === 'function') {
+      window.AudienceAudio.playMurmur({ durationMs: 1600, intensity: 0.56, tension: 0.35 });
     }
 
     if (typeof showToastNotification === 'function') {

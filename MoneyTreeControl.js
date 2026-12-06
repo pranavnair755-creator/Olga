@@ -232,6 +232,9 @@ function showLevelStrap(){
 		}
 	}
 	$('.currentLevelStrapDiv, .currentCategoryStrapDiv').transition({perspective:0, 'left':'0px'}, 400, 'ease-out');
+	if (typeof window.triggerOneTimeStrapGlint === 'function') {
+		window.triggerOneTimeStrapGlint('.currentLevelStrapDiv, .currentCategoryStrapDiv');
+	}
 }
 
 function animateLevelStrapGlow(){

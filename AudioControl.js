@@ -32,6 +32,9 @@ function unlockAudioEngine(){
 	if (typeof window.syncChristmasHolidayMusicVolume === 'function') {
 		window.syncChristmasHolidayMusicVolume();
 	}
+	if (window.AudienceAudio && typeof window.AudienceAudio.syncMuteAndVolume === 'function') {
+		window.AudienceAudio.syncMuteAndVolume();
+	}
 
 	// Hide sound enable hint if visible
 	var hint = document.getElementById('soundEnableHint');
@@ -78,6 +81,9 @@ window.applyMuteToAllAudio = function(muted){
 		if(typeof window.syncChristmasHolidayMusicVolume === 'function'){
 			window.syncChristmasHolidayMusicVolume();
 		}
+		if(window.AudienceAudio && typeof window.AudienceAudio.syncMuteAndVolume === 'function'){
+			window.AudienceAudio.syncMuteAndVolume();
+		}
 		if(Array.isArray(blockedAudios)){
 			for(var j = 0; j < blockedAudios.length; j++){
 				if(blockedAudios[j]){
@@ -95,8 +101,14 @@ window.toggleGameMute = function(){
 	if(btn){
 		btn.setAttribute('aria-pressed', window.isGameMuted ? 'true' : 'false');
 		btn.classList.toggle('is-muted', window.isGameMuted);
-		btn.title = window.isGameMuted ? 'Unmute game audio (M)' : 'Mute game audio (M)';
+		btn.title = window.isGameMuted ? 'Unmute game audio' : 'Mute game audio';
 		btn.innerHTML = window.isGameMuted ? '<span>Muted</span>' : '<span>Sound</span>';
+	}
+	if(typeof window.saveStudioSettings === 'function'){
+		window.saveStudioSettings();
+	}
+	if(typeof window.syncStudioSettingsUI === 'function'){
+		window.syncStudioSettingsUI();
 	}
 	return window.isGameMuted;
 };
@@ -796,6 +808,12 @@ function startGeneralSound(filename, loop){
 			if(typeof showToastNotification === 'function'){
 				showToastNotification('🎧 Christmas Special Mode OFF — Standard suspense beds only.');
 			}
+		}
+		if(typeof window.saveStudioSettings === 'function'){
+			window.saveStudioSettings();
+		}
+		if(typeof window.syncStudioSettingsUI === 'function'){
+			window.syncStudioSettingsUI();
 		}
 		return next;
 	};

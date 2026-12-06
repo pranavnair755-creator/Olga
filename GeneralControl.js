@@ -8,6 +8,10 @@ function hideMillionaireLogo(){
 }
 
 function showMillionaireLogo(){
+	if(typeof $ !== 'undefined' && $('#stageWelcomeOverlay').length && $('#stageWelcomeOverlay').is(':visible')){
+		hideMillionaireLogo();
+		return;
+	}
 	window.GameVariables.IsLogoShowing = true;
 	$('.logoContainerDiv').stop(true, true).show().transition({perspective:0,opacity:1}, 600, 'linear');
 	animateLogoBeams();

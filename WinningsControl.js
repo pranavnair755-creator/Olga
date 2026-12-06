@@ -38,54 +38,37 @@ function startWinStrapSparkleBurst(isSuperpowerGold){
 	if(!ctx) return;
 
 	var isGold = !!isSuperpowerGold;
-	var TOTAL_DURATION = isGold ? 4600 : 3400;
-	var PARTICLE_COUNT = isGold ? 580 : 400;
-	var COLORS = isGold ? [
-		{ r: 255, g: 255, b: 255 }, // Pure brilliant white
-		{ r: 254, g: 249, b: 195 }, // Champagne gold shimmer
-		{ r: 254, g: 240, b: 138 }, // Pale sunlit gold
-		{ r: 253, g: 224, b: 71 },  // Warm broadcast gold
-		{ r: 251, g: 191, b: 36 },  // Deep amber-gold
-		{ r: 245, g: 158, b: 11 }   // Burnished gold flare
-	] : [
-		{ r: 255, g: 255, b: 255 }, // Crisp snow white
-		{ r: 52,  g: 211, b: 153 }, // Christmas emerald green
-		{ r: 16,  g: 185, b: 129 }, // Deep holly green
-		{ r: 167, g: 243, b: 208 }, // Mint frost glint
-		{ r: 248, g: 113, b: 113 }, // Festive ruby red
-		{ r: 254, g: 240, b: 138 }, // Warm Christmas starlight gold
-		{ r: 224, g: 242, b: 254 }  // Ice crystal shimmer
+	var TOTAL_DURATION = isGold ? 2250 : 2100;
+	var PARTICLE_COUNT = isGold ? 210 : 180;
+	var COLORS = [
+		{ r: 255, g: 255, b: 255 }, // Brilliant white-gold core
+		{ r: 255, g: 251, b: 235 }, // Luminous cream gold
+		{ r: 254, g: 249, b: 195 }, // Champagne gold
+		{ r: 254, g: 240, b: 138 }, // Sunlit gold
+		{ r: 253, g: 224, b: 71 },  // Vivid broadcast gold
+		{ r: 250, g: 204, b: 21 }   // Radiant pure gold
 	];
 
 	var particles = [];
 	for(var i = 0; i < PARTICLE_COUNT; i++){
-		var dir = (i % 2 === 0) ? -1 : 1; // Equal symmetric spread left & right
-		var isAmbientShimmer = isGold ? (i >= 360) : (i >= 240);
-		var spawnDelay = isAmbientShimmer
-			? (240 + Math.random() * (isGold ? 2400 : 1850))
-			: (Math.random() * (isGold ? 240 : 160));
+		var dir = (i % 2 === 0) ? -1 : 1; // Equal symmetric outward flow left & right from center
+		var spawnDelay = Math.random() * 240;
 		var maxLife = Math.max(850, TOTAL_DURATION - spawnDelay);
-		var life = isAmbientShimmer
-			? Math.min(maxLife, 1100 + Math.random() * 1100)
-			: (1450 + Math.random() * Math.max(250, maxLife - 1450));
+		var life = Math.min(maxLife, 1400 + Math.random() * 620);
 		var color = COLORS[Math.floor(Math.random() * COLORS.length)];
+		var isStar = (i % 5 < 2);
 
 		particles.push({
-			x: isAmbientShimmer
-				? (240 + Math.random() * 1440)
-				: (960 + dir * (6 + Math.random() * 76)),
-			y: isAmbientShimmer
-				? (34 + Math.random() * 124)
-				: (96 + (Math.random() - 0.5) * 102),
-			vx: isAmbientShimmer
-				? (Math.random() - 0.5) * 65
-				: dir * (420 + Math.pow(Math.random(), 0.72) * (isGold ? 1080 : 1020)),
-			vy: isAmbientShimmer
-				? (Math.random() - 0.5) * 28
-				: (Math.random() - 0.5) * 68,
-			size: (isGold ? 1.25 : 1.15) + Math.pow(Math.random(), 1.55) * (isGold ? 3.2 : 2.9),
-			isStar: isGold ? (Math.random() < 0.28) : (Math.random() < 0.24),
-			twinkleFreq: 14 + Math.random() * 22,
+			dir: dir,
+			x: 960 + dir * (3 + Math.random() * 34),
+			y: 96 + (Math.random() - 0.5) * 86,
+			vx: dir * (460 + Math.pow(Math.random(), 0.78) * (isGold ? 760 : 720)),
+			vy: (Math.random() - 0.5) * 44,
+			isStar: isStar,
+			arm: (isGold ? 5.2 : 4.8) + Math.random() * 5.0,
+			size: 1.2 + Math.random() * 1.3,
+			streakLen: 7 + Math.random() * 12,
+			twinkleFreq: 4 + Math.random() * 5,
 			phase: Math.random() * Math.PI * 2,
 			delay: spawnDelay,
 			life: life,
@@ -108,7 +91,7 @@ function startWinStrapSparkleBurst(isSuperpowerGold){
 		ctx.clearRect(0, 0, 1920, 192);
 		ctx.globalCompositeOperation = 'lighter';
 
-		var drag = Math.exp(-1.55 * dt);
+		var drag = Math.exp(-0.92 * dt);
 		var anyAlive = false;
 
 		for(var i = 0; i < particles.length; i++){
@@ -126,29 +109,42 @@ function startWinStrapSparkleBurst(isSuperpowerGold){
 			p.vx *= drag;
 			p.vy *= drag;
 
-			// Keep particles gently bounded within lozenge height (34..158)
-			if(p.y < 34){ p.y = 34; p.vy = Math.abs(p.vy) * 0.4; }
-			if(p.y > 158){ p.y = 158; p.vy = -Math.abs(p.vy) * 0.4; }
+			if(p.y < 36){ p.y = 36; p.vy = Math.abs(p.vy) * 0.35; }
+			if(p.y > 156){ p.y = 156; p.vy = -Math.abs(p.vy) * 0.35; }
+			if(p.x < 130 || p.x > 1790) continue;
 
 			var u = age / p.life;
-			var env = (u < 0.14) ? (u / 0.14) : (u > 0.65 ? Math.pow(1 - (u - 0.65) / 0.35, 1.4) : 1);
-			var twinkle = 0.38 + 0.62 * Math.abs(Math.sin((age / 1000) * p.twinkleFreq + p.phase));
-			var alpha = Math.max(0, Math.min(1, env * twinkle));
+			var env = (u < 0.1) ? (u / 0.1) : Math.pow(1 - (u - 0.1) / 0.9, 1.2);
+			var shimmer = 0.8 + 0.2 * Math.sin((age / 1000) * p.twinkleFreq + p.phase);
+			var alpha = Math.max(0, Math.min(1, env * shimmer));
 			if(alpha <= 0.02) continue;
 
-			// Soft halo + bright stardust core
-			ctx.fillStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.36).toFixed(3) + ')';
-			ctx.beginPath();
-			ctx.arc(p.x, p.y, p.size * 2.3, 0, Math.PI * 2);
-			ctx.fill();
-
-			ctx.fillStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + alpha.toFixed(3) + ')';
-			ctx.beginPath();
-			ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-			ctx.fill();
-
 			if(p.isStar){
-				drawWinStarFlare(ctx, p.x, p.y, p.size * 3.8, p.color.r, p.color.g, p.color.b, alpha * 0.92);
+				var armNow = p.arm * (0.82 + 0.18 * shimmer);
+				drawWinStarFlare(ctx, p.x, p.y, armNow, p.color.r, p.color.g, p.color.b, alpha);
+				drawWinStarFlare(ctx, p.x, p.y, armNow * 0.56, 255, 255, 240, Math.min(1, alpha * 0.96));
+				ctx.fillStyle = 'rgba(255,255,255,' + Math.min(1, alpha).toFixed(3) + ')';
+				ctx.beginPath();
+				ctx.arc(p.x, p.y, 1.25, 0, Math.PI * 2);
+				ctx.fill();
+			} else {
+				var tailX = p.x - p.dir * p.streakLen * Math.min(1.15, Math.abs(p.vx) / 340);
+				var grad = ctx.createLinearGradient(tailX, p.y, p.x, p.y);
+				grad.addColorStop(0, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',0)');
+				grad.addColorStop(0.65, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.72).toFixed(3) + ')');
+				grad.addColorStop(1, 'rgba(255,252,230,' + (alpha * 0.96).toFixed(3) + ')');
+				ctx.strokeStyle = grad;
+				ctx.lineWidth = p.size * 1.25;
+				ctx.lineCap = 'round';
+				ctx.beginPath();
+				ctx.moveTo(tailX, p.y);
+				ctx.lineTo(p.x, p.y);
+				ctx.stroke();
+
+				ctx.fillStyle = 'rgba(255,255,255,' + Math.min(1, alpha * 0.98).toFixed(3) + ')';
+				ctx.beginPath();
+				ctx.arc(p.x, p.y, p.size * 0.95, 0, Math.PI * 2);
+				ctx.fill();
 			}
 		}
 
@@ -196,13 +192,12 @@ function showAmountWon(){
 		$winStrap.addClass('win-superpower-gold');
 	}
 	$winStrap.css('opacity', 1).addClass('win-sparkle-active');
-	// Fire center-to-wings particle burst right as the lozenge flips open
 	window.__winSparkleDelayTimeout = setTimeout(function(){
 		startWinStrapSparkleBurst(isSuperpowerLevel);
-	}, 140);
+	}, 90);
 	window.__winSparkleTimeout = setTimeout(function(){
 		$winStrap.removeClass('win-sparkle-active');
-	}, isSuperpowerLevel ? 4800 : 3250);
+	}, 2400);
 	return text;
 }
 
@@ -242,12 +237,206 @@ function hideMillionaireTitleStrap(){
 	$('.millionaireWinnerTitleDiv').transition({perspective:0, 'bottom':'-300px'}, 500, 'ease-in');
 }
 
+function stopTpmGoldParticles(){
+	clearTimeout(window.__tpmParticleDelayTimeout);
+	clearTimeout(window.__tpmRevealTimeout);
+	if(window.__tpmParticleRafId){
+		cancelAnimationFrame(window.__tpmParticleRafId);
+		window.__tpmParticleRafId = null;
+	}
+	if(window.__tpmCountRafId){
+		cancelAnimationFrame(window.__tpmCountRafId);
+		window.__tpmCountRafId = null;
+	}
+	if(window.__tpmFinalPrizeText && $('.totalPrizeMoneyWonDiv').length){
+		$('.totalPrizeMoneyWonDiv').text(window.__tpmFinalPrizeText);
+		window.__tpmFinalPrizeText = null;
+	}
+	var canvas = document.getElementById('tpmGoldParticleCanvas');
+	if(canvas){
+		var ctx = canvas.getContext('2d');
+		if(ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+	}
+}
+
+function startTpmGoldParticles(){
+	clearTimeout(window.__tpmParticleDelayTimeout);
+	if(window.__tpmParticleRafId){
+		cancelAnimationFrame(window.__tpmParticleRafId);
+		window.__tpmParticleRafId = null;
+	}
+
+	var canvas = document.getElementById('tpmGoldParticleCanvas');
+	if(!canvas) return;
+	if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+	var ctx = canvas.getContext('2d');
+	if(!ctx) return;
+
+	var TOTAL_DURATION = 4200;
+	var PARTICLE_COUNT = 88;
+	var COLORS = [
+		{ r: 255, g: 253, b: 235 },
+		{ r: 254, g: 249, b: 195 },
+		{ r: 254, g: 240, b: 138 },
+		{ r: 253, g: 224, b: 71 },
+		{ r: 251, g: 191, b: 36 },
+		{ r: 245, g: 158, b: 11 }
+	];
+
+	var particles = [];
+	for(var i = 0; i < PARTICLE_COUNT; i++){
+		var isBurst = i < 36;
+		var dir = (i % 2 === 0) ? -1 : 1;
+		var delay = isBurst ? (Math.random() * 220) : (180 + Math.random() * 1900);
+		var life = isBurst ? (1600 + Math.random() * 1200) : (1300 + Math.random() * 1100);
+		var color = COLORS[Math.floor(Math.random() * COLORS.length)];
+
+		particles.push({
+			x: isBurst ? (960 + dir * (24 + Math.random() * 210)) : (360 + Math.random() * 1200),
+			y: isBurst ? (256 + (Math.random() - 0.5) * 86) : (150 + Math.random() * 200),
+			vx: isBurst ? (dir * (75 + Math.random() * 220)) : ((Math.random() - 0.5) * 32),
+			vy: isBurst ? (-26 - Math.random() * 52) : (-16 - Math.random() * 30),
+			size: 1.2 + Math.pow(Math.random(), 1.6) * 2.7,
+			twinkleFreq: 5 + Math.random() * 9,
+			phase: Math.random() * Math.PI * 2,
+			delay: delay,
+			life: life,
+			color: color
+		});
+	}
+
+	var startTime = null;
+	var lastTime = null;
+
+	function frame(ts){
+		if(!startTime){
+			startTime = ts;
+			lastTime = ts;
+		}
+		var elapsed = ts - startTime;
+		var dt = Math.min(0.05, (ts - lastTime) / 1000);
+		lastTime = ts;
+
+		ctx.clearRect(0, 0, 1920, 387);
+		ctx.globalCompositeOperation = 'lighter';
+
+		var drag = Math.exp(-1.15 * dt);
+		var anyAlive = false;
+
+		for(var i = 0; i < particles.length; i++){
+			var p = particles[i];
+			var age = elapsed - p.delay;
+			if(age < 0){
+				anyAlive = true;
+				continue;
+			}
+			if(age >= p.life) continue;
+
+			anyAlive = true;
+			p.x += p.vx * dt;
+			p.y += p.vy * dt;
+			p.vx *= drag;
+			p.vy *= drag;
+
+			var u = age / p.life;
+			var env = (u < 0.18) ? (u / 0.18) : (u > 0.6 ? Math.pow(1 - (u - 0.6) / 0.4, 1.5) : 1);
+			var twinkle = 0.45 + 0.55 * Math.abs(Math.sin((age / 1000) * p.twinkleFreq + p.phase));
+			var alpha = Math.max(0, Math.min(0.85, env * twinkle * 0.78));
+			if(alpha <= 0.02) continue;
+
+			ctx.fillStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.34).toFixed(3) + ')';
+			ctx.beginPath();
+			ctx.arc(p.x, p.y, p.size * 2.4, 0, Math.PI * 2);
+			ctx.fill();
+
+			ctx.fillStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + alpha.toFixed(3) + ')';
+			ctx.beginPath();
+			ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+			ctx.fill();
+		}
+
+		ctx.globalCompositeOperation = 'source-over';
+
+		if(anyAlive && elapsed < TOTAL_DURATION + 120){
+			window.__tpmParticleRafId = requestAnimationFrame(frame);
+		} else {
+			ctx.clearRect(0, 0, 1920, 387);
+			window.__tpmParticleRafId = null;
+		}
+	}
+
+	window.__tpmParticleRafId = requestAnimationFrame(frame);
+}
+
 function showTotalPrizeMoneyStrap(){
+	stopTpmGoldParticles();
 	window.GameVariables.IsTotalPrizeMoneyShowing = true;
-	$('.totalPrizeMoneyDiv').css({'display': 'block', 'visibility': 'visible'}).transition({perspective:0, 'bottom':'0px'}, 500, 'ease-out');
+
+	var $tpm = $('.totalPrizeMoneyDiv');
+	var $wonEl = $('.totalPrizeMoneyWonDiv');
+	var finalText = ($wonEl.text() || '$0').trim();
+	var isMillionText = /million/i.test(finalText);
+	var digitsOnly = finalText.replace(/[^0-9]/g, '');
+	var numericAmount = isMillionText ? 1000000 : (parseInt(digitsOnly, 10) || 0);
+	var hasWinnings = numericAmount > 0;
+	var prefixMatch = finalText.match(/^([^0-9]*)/);
+	var prefix = (prefixMatch && prefixMatch[1]) ? prefixMatch[1] : '$';
+	var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+	$tpm.removeClass('tpm-reveal-active tpm-won');
+	if($tpm.length && $tpm[0]){
+		void $tpm[0].offsetWidth;
+	}
+	if(hasWinnings){
+		$tpm.addClass('tpm-won tpm-reveal-active');
+	}
+
+	$tpm.css({'display': 'block', 'visibility': 'visible'}).stop(true, false).transition({perspective:0, 'bottom':'0px'}, 500, 'ease-out');
+
+	if(hasWinnings && !reduceMotion){
+		window.__tpmFinalPrizeText = finalText;
+		var countDuration = 520;
+		var startVal = Math.floor(numericAmount * 0.25);
+		var countStart = null;
+		var formatter = new Intl.NumberFormat('en-US');
+
+		function stepCount(ts){
+			if(!window.GameVariables || !window.GameVariables.IsTotalPrizeMoneyShowing){
+				$wonEl.text(finalText);
+				window.__tpmFinalPrizeText = null;
+				window.__tpmCountRafId = null;
+				return;
+			}
+			if(!countStart) countStart = ts;
+			var p = Math.min(1, (ts - countStart) / countDuration);
+			var eased = 1 - Math.pow(1 - p, 3);
+			if(p < 1){
+				var currentVal = Math.round(startVal + (numericAmount - startVal) * eased);
+				$wonEl.text(prefix + formatter.format(currentVal));
+				window.__tpmCountRafId = requestAnimationFrame(stepCount);
+			} else {
+				$wonEl.text(finalText);
+				window.__tpmFinalPrizeText = null;
+				window.__tpmCountRafId = null;
+			}
+		}
+		window.__tpmCountRafId = requestAnimationFrame(stepCount);
+
+		window.__tpmParticleDelayTimeout = setTimeout(function(){
+			if(window.GameVariables && window.GameVariables.IsTotalPrizeMoneyShowing){
+				startTpmGoldParticles();
+			}
+		}, 240);
+
+		window.__tpmRevealTimeout = setTimeout(function(){
+			$tpm.removeClass('tpm-reveal-active');
+		}, 3800);
+	}
 }
 
 function hideTotalPrizeMoneyStrap(){
+	stopTpmGoldParticles();
 	window.GameVariables.IsTotalPrizeMoneyShowing = false;
-	$('.totalPrizeMoneyDiv').transition({perspective:0, 'bottom':'-450px'}, 500, 'ease-in');
+	$('.totalPrizeMoneyDiv').removeClass('tpm-reveal-active tpm-won').transition({perspective:0, 'bottom':'-450px'}, 500, 'ease-in');
 }

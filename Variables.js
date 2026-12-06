@@ -179,6 +179,292 @@
 	gameVariables.PAFClockTimeout = null;
 	gameVariables.SoloRunId = 0;
 
+	/* Studio Adjustability & Difficulty Settings */
+	gameVariables.QuestionDifficultyFilter = "progressive"; /* 'progressive' | 'easy' | 'medium' | 'hard' */
+	gameVariables.StageFitScale = 1.0; /* 1.0 (Auto Fit), 0.94 (Framed), 0.88 (Spacious) */
+	gameVariables.AudienceReactionsEnabled = true;
+	gameVariables._userFirstTierTimer = gameVariables.FirstTierTimer;
+	gameVariables._userSecondTierTimer = gameVariables.SecondTierTimer;
+
+	var SETTINGS_STORAGE_KEY = 'wwtbam_studio_settings_v1';
+	var DEFAULT_STUDIO_SETTINGS = {
+		difficultyFilter: 'progressive',
+		firstTierTimer: 3,
+		secondTierTimer: 4,
+		revealAllBeforeTimer: true,
+		showTimerDigits: true,
+		reduceAmountAfterTimeUp: false,
+		stageFitScale: 1.0,
+		audienceReactionsEnabled: true,
+		masterVolume: 0.85,
+		isMuted: false,
+		isChristmasSpecial: true,
+		firstName: 'Contestant',
+		lastName: 'Name',
+		location: 'Location'
+	};
+
+	function readStoredSettings() {
+		try {
+			var raw = window.localStorage ? window.localStorage.getItem(SETTINGS_STORAGE_KEY) : null;
+			if (!raw) return Object.assign({}, DEFAULT_STUDIO_SETTINGS);
+			var parsed = JSON.parse(raw);
+			return Object.assign({}, DEFAULT_STUDIO_SETTINGS, parsed && typeof parsed === 'object' ? parsed : {});
+		} catch (e) {
+			return Object.assign({}, DEFAULT_STUDIO_SETTINGS);
+		}
+	}
+
+	window.saveStudioSettings = function() {
+		try {
+			if (!window.localStorage) return;
+			var payload = {
+				difficultyFilter: gameVariables.QuestionDifficultyFilter || 'progressive',
+				firstTierTimer: Number(gameVariables._userFirstTierTimer || gameVariables.FirstTierTimer || 3),
+				secondTierTimer: Number(gameVariables._userSecondTierTimer || gameVariables.SecondTierTimer || 4),
+				revealAllBeforeTimer: !!gameVariables.RevealAllAnswersBeforeStartingTimer,
+				showTimerDigits: !!gameVariables.displaySecondsAndTimerBar,
+				reduceAmountAfterTimeUp: !!gameVariables.ReduceAmountAfterTimeUp,
+				stageFitScale: Number(gameVariables.StageFitScale || 1.0),
+				audienceReactionsEnabled: gameVariables.AudienceReactionsEnabled !== false,
+				masterVolume: (window.MillionaireFeatures && typeof window.MillionaireFeatures.masterVolume === 'number')
+					? window.MillionaireFeatures.masterVolume
+					: 0.85,
+				isMuted: !!window.isGameMuted,
+				isChristmasSpecial: !!gameVariables.IsChristmasSpecialMode,
+				firstName: String(gameVariables.ContestantFirstName || 'Contestant'),
+				lastName: String(gameVariables.ContestantLastName || 'Name'),
+				location: String(gameVariables.ContestantLocation || 'Location')
+			};
+			window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(payload));
+		} catch (e) {}
+	};
+
+	window.syncStudioSettingsUI = function() {
+		var diff = String(gameVariables.QuestionDifficultyFilter || 'progressive');
+		var diffIds = ['hostDifficultySelect', 'introDifficultySelect'];
+		for (var i = 0; i < diffIds.length; i++) {
+			var el = document.getElementById(diffIds[i]);
+			if (el && el.value !== diff) el.value = diff;
+		}
+		var t1 = String(gameVariables._userFirstTierTimer || gameVariables.FirstTierTimer || 3);
+		var t2 = String(gameVariables._userSecondTierTimer || gameVariables.SecondTierTimer || 4);
+		var elT1 = document.getElementById('hostTier1TimerSelect');
+		if (elT1 && elT1.value !== t1) elT1.value = t1;
+		var elT2 = document.getElementById('hostTier2TimerSelect');
+		if (elT2 && elT2.value !== t2) elT2.value = t2;
+
+		var elRev = document.getElementById('hostRevealModeSelect');
+		if (elRev) elRev.value = gameVariables.RevealAllAnswersBeforeStartingTimer ? 'all' : 'sequential';
+
+		var elTimerVis = document.getElementById('hostTimerDisplayToggle');
+		if (elTimerVis) elTimerVis.checked = !!gameVariables.displaySecondsAndTimerBar;
+
+		var elTimeUp = document.getElementById('hostTimeUpPenaltySelect');
+		if (elTimeUp) elTimeUp.value = gameVariables.ReduceAmountAfterTimeUp ? 'safety' : 'previous';
+
+		var elScale = document.getElementById('hostStageScaleSelect');
+		if (elScale) elScale.value = String(gameVariables.StageFitScale || 1.0);
+
+		var elAud = document.getElementById('hostAudienceAudioToggle');
+		if (elAud) elAud.checked = (gameVariables.AudienceReactionsEnabled !== false);
+
+		var vol = (window.MillionaireFeatures && typeof window.MillionaireFeatures.masterVolume === 'number')
+			? window.MillionaireFeatures.masterVolume
+			: 0.85;
+		var pct = Math.round(vol * 100) + '%';
+		var sliderIds = ['remixMasterVolume', 'hostVolumeSlider', 'introVolumeSlider'];
+		for (var s = 0; s < sliderIds.length; s++) {
+			var sl = document.getElementById(sliderIds[s]);
+			if (sl && parseFloat(sl.value) !== vol) sl.value = String(vol);
+		}
+		var labelIds = ['volumeDisplayVal', 'hostVolumeVal', 'introVolumeVal'];
+		for (var l = 0; l < labelIds.length; l++) {
+			var lb = document.getElementById(labelIds[l]);
+			if (lb) lb.textContent = pct;
+		}
+
+		var fn = document.getElementById('hostContestantFirst');
+		if (fn && document.activeElement !== fn) fn.value = gameVariables.ContestantFirstName || '';
+		var ln = document.getElementById('hostContestantLast');
+		if (ln && document.activeElement !== ln) ln.value = gameVariables.ContestantLastName || '';
+		var loc = document.getElementById('hostContestantLoc');
+		if (loc && document.activeElement !== loc) loc.value = gameVariables.ContestantLocation || '';
+		var introName = document.getElementById('introContestantNameInput');
+		if (introName && document.activeElement !== introName) {
+			var fullName = ((gameVariables.ContestantFirstName || '') + ' ' + (gameVariables.ContestantLastName || '')).trim();
+			introName.value = (fullName && fullName !== 'Contestant Name') ? fullName : '';
+		}
+		var introLoc = document.getElementById('introContestantLocInput');
+		if (introLoc && document.activeElement !== introLoc) {
+			var curLoc = (gameVariables.ContestantLocation || '').trim();
+			introLoc.value = (curLoc && curLoc !== 'Location') ? curLoc : '';
+		}
+
+		var diffBadge = document.getElementById('hostDifficultyBadge');
+		if (diffBadge) {
+			var mapLabel = { progressive: 'Progressive', easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+			diffBadge.textContent = mapLabel[diff] || 'Progressive';
+			diffBadge.setAttribute('data-diff', diff);
+		}
+
+		var introMuteBtn = document.getElementById('introMuteBtn');
+		if (introMuteBtn) {
+			introMuteBtn.textContent = window.isGameMuted ? 'Muted' : 'Sound On';
+			introMuteBtn.classList.toggle('is-muted', !!window.isGameMuted);
+		}
+		var introXmasBtn = document.getElementById('introXmasBtn');
+		if (introXmasBtn) {
+			var xmasOn = !!gameVariables.IsChristmasSpecialMode;
+			introXmasBtn.textContent = xmasOn ? 'Christmas: On' : 'Christmas: Off';
+			introXmasBtn.classList.toggle('is-active', xmasOn);
+		}
+	};
+
+	window.applyStudioContestantDetails = function() {
+		var first = String(gameVariables.ContestantFirstName || 'Contestant').trim() || 'Contestant';
+		var last = String(gameVariables.ContestantLastName || '').trim();
+		var loc = String(gameVariables.ContestantLocation || 'Location').trim() || 'Location';
+		var full = (first + (last ? (' ' + last) : '')).trim();
+		if (typeof $ !== 'undefined') {
+			$('.contestantNameAndLocationDiv .contestantNameP').text(full);
+			$('.contestantNameAndLocationDiv .contestantLocationP').text(loc);
+			$('.millionaireWinnerNameDiv').text(full);
+		}
+	};
+
+	window.applyStudioSettings = function(opts) {
+		var saved = readStoredSettings();
+		var diffVal = String(saved.difficultyFilter || 'progressive').toLowerCase();
+		if (diffVal !== 'easy' && diffVal !== 'medium' && diffVal !== 'hard') diffVal = 'progressive';
+
+		gameVariables.QuestionDifficultyFilter = diffVal;
+		var t1 = Math.min(5, Math.max(1, parseInt(saved.firstTierTimer, 10) || 3));
+		var t2 = Math.min(5, Math.max(1, parseInt(saved.secondTierTimer, 10) || 4));
+		gameVariables._userFirstTierTimer = t1;
+		gameVariables._userSecondTierTimer = t2;
+		if (!gameVariables.IsTenQuestionFormat) {
+			gameVariables.FirstTierTimer = t1;
+			gameVariables.SecondTierTimer = t2;
+		}
+		gameVariables.RevealAllAnswersBeforeStartingTimer = (saved.revealAllBeforeTimer !== false);
+		gameVariables.displaySecondsAndTimerBar = (saved.showTimerDigits !== false);
+		gameVariables.ReduceAmountAfterTimeUp = !!saved.reduceAmountAfterTimeUp;
+		gameVariables.StageFitScale = [1, 0.94, 0.88].indexOf(Number(saved.stageFitScale)) !== -1 ? Number(saved.stageFitScale) : 1.0;
+		gameVariables.AudienceReactionsEnabled = (saved.audienceReactionsEnabled !== false);
+		gameVariables.IsChristmasSpecialMode = (saved.isChristmasSpecial !== false);
+		gameVariables.ContestantFirstName = saved.firstName || 'Contestant';
+		gameVariables.ContestantLastName = saved.lastName !== undefined ? saved.lastName : 'Name';
+		gameVariables.ContestantLocation = saved.location || 'Location';
+
+		var timerBaseEl = typeof document !== 'undefined' ? document.querySelector('.timerBaseDiv') : null;
+		if (timerBaseEl) {
+			timerBaseEl.style.opacity = gameVariables.displaySecondsAndTimerBar ? '1' : '0';
+		}
+
+		if (window.MillionaireFeatures && typeof saved.masterVolume === 'number') {
+			window.MillionaireFeatures.masterVolume = Math.max(0, Math.min(1, saved.masterVolume));
+		}
+		if (typeof window.applyMuteToAllAudio === 'function') {
+			window.applyMuteToAllAudio(!!saved.isMuted);
+			var btnMute = document.getElementById('btnQuickMute');
+			if (btnMute) {
+				btnMute.setAttribute('aria-pressed', window.isGameMuted ? 'true' : 'false');
+				btnMute.classList.toggle('is-muted', !!window.isGameMuted);
+				btnMute.innerHTML = window.isGameMuted ? '<span>Muted</span>' : '<span>Sound</span>';
+			}
+		}
+		if (typeof window.syncChristmasSpecialUI === 'function') {
+			window.syncChristmasSpecialUI();
+		}
+		window.applyStudioContestantDetails();
+		if (typeof window.fitStageToViewport === 'function') {
+			window.fitStageToViewport();
+		}
+		window.syncStudioSettingsUI();
+		if (!(opts && opts.silent) && typeof window.showToastNotification === 'function') {
+			window.showToastNotification('🎛️ Studio preferences applied.');
+		}
+	};
+
+	window.updateStudioSetting = function(key, value, opts) {
+		var silent = !!(opts && opts.silent);
+		if (key === 'difficultyFilter') {
+			var normalized = String(value || 'progressive').toLowerCase();
+			if (normalized !== 'easy' && normalized !== 'medium' && normalized !== 'hard') normalized = 'progressive';
+			gameVariables.QuestionDifficultyFilter = normalized;
+			if (!silent && typeof showToastNotification === 'function') {
+				var labelMap = { progressive: 'Progressive (Default)', easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+				showToastNotification('🎯 Difficulty Pool set to ' + (labelMap[normalized] || normalized) + ' — applies on next New Game / Mode Launch.');
+			}
+		} else if (key === 'firstTierTimer') {
+			var t1 = Math.min(5, Math.max(1, parseInt(value, 10) || 3));
+			gameVariables._userFirstTierTimer = t1;
+			if (!gameVariables.IsTenQuestionFormat) gameVariables.FirstTierTimer = t1;
+		} else if (key === 'secondTierTimer') {
+			var t2 = Math.min(5, Math.max(1, parseInt(value, 10) || 4));
+			gameVariables._userSecondTierTimer = t2;
+			if (!gameVariables.IsTenQuestionFormat) gameVariables.SecondTierTimer = t2;
+		} else if (key === 'revealAllBeforeTimer') {
+			gameVariables.RevealAllAnswersBeforeStartingTimer = (value === true || value === 'true' || value === 'all');
+		} else if (key === 'showTimerDigits') {
+			gameVariables.displaySecondsAndTimerBar = !!value;
+			var tb = document.querySelector('.timerBaseDiv');
+			if (tb) tb.style.opacity = gameVariables.displaySecondsAndTimerBar ? '1' : '0';
+		} else if (key === 'reduceAmountAfterTimeUp') {
+			gameVariables.ReduceAmountAfterTimeUp = (value === true || value === 'true' || value === 'safety');
+		} else if (key === 'stageFitScale') {
+			var sc = parseFloat(value);
+			gameVariables.StageFitScale = [1, 0.94, 0.88].indexOf(sc) !== -1 ? sc : 1.0;
+			if (typeof window.fitStageToViewport === 'function') window.fitStageToViewport();
+		} else if (key === 'audienceReactionsEnabled') {
+			gameVariables.AudienceReactionsEnabled = (value === true || value === 'true');
+			if (window.AudienceAudio && typeof window.AudienceAudio.syncMuteAndVolume === 'function') {
+				window.AudienceAudio.syncMuteAndVolume();
+			}
+		} else if (key === 'firstName') {
+			gameVariables.ContestantFirstName = String(value || '').trim() || 'Contestant';
+			window.applyStudioContestantDetails();
+		} else if (key === 'lastName') {
+			gameVariables.ContestantLastName = String(value || '').trim();
+			window.applyStudioContestantDetails();
+		} else if (key === 'location') {
+			gameVariables.ContestantLocation = String(value || '').trim() || 'Location';
+			window.applyStudioContestantDetails();
+		} else if (key === 'fullName') {
+			var parts = String(value || '').trim().split(/\s+/);
+			if (!parts[0]) {
+				gameVariables.ContestantFirstName = 'Contestant';
+				gameVariables.ContestantLastName = 'Name';
+			} else if (parts.length === 1) {
+				gameVariables.ContestantFirstName = parts[0];
+				gameVariables.ContestantLastName = '';
+			} else {
+				gameVariables.ContestantFirstName = parts[0];
+				gameVariables.ContestantLastName = parts.slice(1).join(' ');
+			}
+			window.applyStudioContestantDetails();
+		}
+		window.saveStudioSettings();
+		window.syncStudioSettingsUI();
+	};
+
+	window.resetStudioSettings = function() {
+		try {
+			if (window.localStorage) window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(DEFAULT_STUDIO_SETTINGS));
+		} catch (e) {}
+		window.applyStudioSettings({ silent: true });
+		if (typeof window.setRemixMasterVolume === 'function') {
+			window.setRemixMasterVolume(DEFAULT_STUDIO_SETTINGS.masterVolume);
+		}
+		if (typeof window.setChristmasSpecialMode === 'function' && !gameVariables.IsChristmasSpecialMode) {
+			window.setChristmasSpecialMode(true);
+		}
+		if (typeof showToastNotification === 'function') {
+			showToastNotification('↺ Studio settings restored to broadcast defaults.');
+		}
+	};
+
 })(window.GameVariables = window.GameVariables || {});
 
 

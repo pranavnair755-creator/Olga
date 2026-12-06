@@ -93,7 +93,7 @@
         '/public/assets/aistudio/Q10_Music_07b54de2.mp3'
       ],
       finalSfx: ['final_answer_1.mp3', 'final_answer_2.mp3', 'final_answer_3.mp3', 'final_answer_4.mp3', 'final_answer_5.mp3'],
-      correctSfx: ['q11_correct.mp3', 'q12_correct.mp3', 'q13_correct.mp3', 'q14_correct.mp3', 'q15_correct.mp3'],
+      correctSfx: ['q11_correct.mp3', 'q12_correct.mp3', 'q13_correct.mp3', 'q14_correct.mp3', 'q10_correct.mp3'],
       loseSfx: ['q6_lose.mp3', 'q7_lose.mp3', 'q8_lose.mp3', 'q9_lose.mp3', 'q15_lose.mp3'],
       subtitle: '5 Challenging Questions · 15 Seconds Each · 500 Points Per Correct Answer',
       rulesNote: 'DANGER ZONE: Three incorrect answers (including timeouts) result in immediate elimination!'
@@ -468,6 +468,9 @@
       this.stopAllAudio();
 
       // Hide Solo, Welcome & other mode overlays
+      if (typeof window.hideFffContestantHud === 'function') {
+        window.hideFffContestantHud();
+      }
       $('#stageWelcomeOverlay').data('dismissed', true).stop(true, true).hide();
       $('#tournamentStageHUD, #tournamentStageBanner, #tournamentStageCoronation').stop(true, true).hide();
       $('#rapidFireStageHUD, #rapidFireStageBanner, #rapidFireSummaryOverlay').stop(true, true).hide();
@@ -533,11 +536,12 @@
       $('#gauntletIntroStartBtn').prop('disabled', true).css('opacity', 0.6).text('Loading Questions...');
 
       var self = this;
+      var diffFilter = (window.GameVariables && window.GameVariables.QuestionDifficultyFilter) || 'progressive';
       $.ajax({
         type: "POST",
         url: "/api/generate-questions?t=" + Date.now(),
         contentType: "application/json; charset=utf-8",
-        data: JSON.stringify({ mode: "gauntlet", roundId: Date.now() }),
+        data: JSON.stringify({ mode: "gauntlet", difficultyFilter: diffFilter, roundId: Date.now() }),
         dataType: "json",
         success: function(data) {
           if (!self.isActive || self._runId !== runId) return;
@@ -579,9 +583,11 @@
       var r = ROUNDS[this.roundIndex] || ROUNDS[0];
       var accPct = this.totalAnswered > 0 ? Math.round((this.totalCorrect / this.totalAnswered) * 100) : 0;
 
+      var diffFilter = (window.GameVariables && window.GameVariables.QuestionDifficultyFilter) || 'progressive';
+      var diffSuffix = diffFilter !== 'progressive' ? (' · ' + diffFilter.toUpperCase()) : '';
       $('#gauntletHudScore').text(this.totalScore.toLocaleString() + ' PTS');
       $('#gauntletHudAccuracy').text(this.totalCorrect + ' / ' + this.totalAnswered + ' (' + accPct + '%)');
-      $('#gauntletHudRoundName').text('R' + r.id + '/5 · ' + r.name);
+      $('#gauntletHudRoundName').text('R' + r.id + '/5 · ' + r.name + diffSuffix);
       $('#gauntletHudQProgress').text((this.questionInRoundIndex + 1) + ' / ' + r.questionCount);
       var timerShown = (this.phase === 'question' || this.phase === 'locked') && this._lastTimerSecDisplay !== null
         ? this._lastTimerSecDisplay
@@ -645,7 +651,8 @@
       this.updateHUD();
       $('#gauntletBannerCategoryText').text(r.name + ' · +' + r.points + ' PTS / Q');
 
-      $('#gauntletIntroBadge').text('ROUND ' + r.id + ' OF 5');
+      var diffFilter = (window.GameVariables && window.GameVariables.QuestionDifficultyFilter) || 'progressive';
+      $('#gauntletIntroBadge').text('ROUND ' + r.id + ' OF 5' + (diffFilter !== 'progressive' ? ' · ' + diffFilter.toUpperCase() + ' POOL' : ''));
       $('#gauntletIntroTitle').text(r.name);
       $('#gauntletIntroMeta').text(r.subtitle);
       $('#gauntletIntroDesc').text(r.rulesNote);
@@ -803,6 +810,9 @@
       } else {
         $('.answerP, .letterP, .diagonalImg').css('opacity', 1);
       }
+      if (typeof window.triggerOneTimeStrapGlint === 'function') {
+        window.triggerOneTimeStrapGlint('.questionStrapDiv, .answerStrapDiv');
+      }
 
       // Authentic WWTBAM suspense bed & 200ms Lights Down cut
       var isChristmas = (typeof window.isChristmasSpecialModeActive === 'function' && window.isChristmasSpecialModeActive() && typeof window.startChristmasAlternatingMusic === 'function');
@@ -879,6 +889,14 @@
         }, 200);
       }
 
+      if (window.AudienceAudio && typeof window.AudienceAudio.playMurmur === 'function') {
+        window.AudienceAudio.playMurmur({
+          durationMs: 1800,
+          intensity: r.id >= 4 ? 0.85 : 0.62,
+          tension: r.id >= 4 ? 0.8 : 0.45
+        });
+      }
+
       this.pendingOutcome = {
         chosenOptLower: opt,
         timedOut: false,
@@ -898,6 +916,9 @@
       if (typeof stopLongPassiveSound === 'function') stopLongPassiveSound();
       if (typeof startGeneralSound === 'function') {
         startGeneralSound("time_up.mp3", false);
+      }
+      if (window.AudienceAudio && typeof window.AudienceAudio.playGasp === 'function') {
+        window.AudienceAudio.playGasp({ intensity: 0.75 });
       }
       this.pendingOutcome = {
         chosenOptLower: null,
@@ -967,6 +988,12 @@
             window.GameVariables.GeneralSound.loop = false;
           }
         }
+        if (window.AudienceAudio && typeof window.AudienceAudio.playApplause === 'function') {
+          window.AudienceAudio.playApplause({
+            durationMs: r.id >= 4 ? 2900 : 2000,
+            intensity: r.id >= 4 ? 0.92 : 0.74
+          });
+        }
 
         this.totalCorrect += 1;
         this.totalScore += r.points;
@@ -989,6 +1016,9 @@
           if (window.GameVariables && window.GameVariables.GeneralSound) {
             window.GameVariables.GeneralSound.loop = false;
           }
+        }
+        if (window.AudienceAudio && typeof window.AudienceAudio.playGasp === 'function') {
+          window.AudienceAudio.playGasp({ intensity: r.id >= 4 ? 0.9 : 0.72 });
         }
 
         if (r.id === 4) {
@@ -1154,14 +1184,23 @@
 
       if (this.eliminated) {
         if (typeof startGeneralSound === 'function') startGeneralSound('game_over.mp3', false);
+        if (window.AudienceAudio && typeof window.AudienceAudio.playGasp === 'function') {
+          window.AudienceAudio.playGasp({ intensity: 0.86 });
+        }
         $('#gauntletSummaryTitle').text('ELIMINATED IN ROUND 4');
         $('#gauntletSummarySubtitle').text('Three incorrect answers in THE ELIMINATOR ended your Gauntlet run. Review your performance below and try again!');
       } else if (this.finalShowdownWon) {
         if (typeof startGeneralSound === 'function') startGeneralSound('q15_correct.mp3', false);
+        if (window.AudienceAudio && typeof window.AudienceAudio.playApplause === 'function') {
+          window.AudienceAudio.playApplause({ durationMs: 3600, intensity: 0.96 });
+        }
         $('#gauntletSummaryTitle').text('THE GAUNTLET CONQUERED!');
         $('#gauntletSummarySubtitle').text('You survived all five progressive rounds and nailed the 1,000-point Final Showdown!');
       } else {
         if (typeof startGeneralSound === 'function') startGeneralSound('q10_correct.mp3', false);
+        if (window.AudienceAudio && typeof window.AudienceAudio.playApplause === 'function') {
+          window.AudienceAudio.playApplause({ durationMs: 2800, intensity: 0.85 });
+        }
         $('#gauntletSummaryTitle').text('THE GAUNTLET COMPLETE');
         $('#gauntletSummarySubtitle').text('You reached the Final Showdown and completed all five rounds in ' + elapsedSec + 's.');
       }
@@ -1197,7 +1236,7 @@
       if (typeof window.showMainMenu === 'function') {
         window.showMainMenu();
       } else {
-        $('#stageWelcomeOverlay').data('dismissed', false).stop(true, true).fadeIn(200);
+        $('#stageWelcomeOverlay').data('dismissed', false).stop(true, true).css({ display: 'flex', opacity: 0 }).animate({ opacity: 1 }, 200);
       }
     },
 

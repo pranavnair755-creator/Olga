@@ -177,6 +177,9 @@
       $('.ataGraphDiv').stop(true, true).css({ right: '-460px', opacity: 0 });
       $('.pafClockDiv').stop(true, true).css('right', '-400px');
       $('.fastestFingerContestantsDiv').stop(true, true).css('opacity', 0);
+      if (typeof window.hideFffContestantHud === 'function') {
+        window.hideFffContestantHud();
+      }
       $('.fastestFingerRevealOrderDiv').stop(true, true).css('right', '-760px');
       $('#fastestContestant').stop(true, true).css('opacity', 0);
       $('.contestantNameAndLocationDiv').stop(true, true).css('opacity', 0);
@@ -237,6 +240,7 @@
       var self = this;
       var excludeList = Object.keys(this.seenQuestionTexts);
 
+      var diffFilter = (window.GameVariables && window.GameVariables.QuestionDifficultyFilter) || 'progressive';
       $.ajax({
         type: "POST",
         url: "/api/generate-questions?t=" + Date.now(),
@@ -244,6 +248,7 @@
         data: JSON.stringify({
           mode: "rapid_fire",
           batchSize: batchSize,
+          difficultyFilter: diffFilter,
           excludeQuestions: excludeList,
           roundId: Date.now()
         }),
@@ -371,6 +376,9 @@
       } else {
         $('.answerP, .letterP, .diagonalImg').css('opacity', 1);
       }
+      if (typeof window.triggerOneTimeStrapGlint === 'function') {
+        window.triggerOneTimeStrapGlint('.questionStrapDiv, .answerStrapDiv, #rapidFireStageBanner .tourney-template-strap');
+      }
 
       // Ensure Solo timer stays hidden
       $('.timerStrapDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
@@ -437,6 +445,9 @@
         if (typeof startGeneralSound === 'function') {
           startGeneralSound("q1_to_q4_correct.mp3", false);
         }
+        if (this.streak % 5 === 0 && window.AudienceAudio && typeof window.AudienceAudio.playApplause === 'function') {
+          window.AudienceAudio.playApplause({ durationMs: 1800, intensity: 0.72 });
+        }
         this.ensureBedMusicPlaying();
 
         var recordTag = isNewRecord ? ' <span style="color:#fde047;">★ BEST!</span>' : '';
@@ -473,6 +484,9 @@
         }
         if (typeof startGeneralSound === 'function') {
           startGeneralSound("q1_to_q5_lose.mp3", false);
+        }
+        if (window.AudienceAudio && typeof window.AudienceAudio.playGasp === 'function') {
+          window.AudienceAudio.playGasp({ intensity: 0.76 });
         }
 
         var correctText = q[correctLower] || '';
@@ -544,6 +558,9 @@
       this._waitingForBatchIndex = null;
 
       try { if (typeof stopLongPassiveSound === 'function') stopLongPassiveSound(); } catch (e) {}
+      if (window.AudienceAudio && typeof window.AudienceAudio.stopAll === 'function') {
+        window.AudienceAudio.stopAll();
+      }
 
       $('#rapidFireStageHUD').stop(true, true).hide();
       $('#rapidFireStageBanner').stop(true, true).hide();

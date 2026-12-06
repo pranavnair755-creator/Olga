@@ -11,7 +11,12 @@ window.syncLifelineBorderGlint = function(){
 		window.__athLifelineActive ||
 		window.__ffLifelineActive
 	);
-	$('.stageContainerDiv').toggleClass('lifeline-glint-active', isLifelineInUse);
+	var $stage = $('.stageContainerDiv');
+	var wasActive = $stage.hasClass('lifeline-glint-active');
+	$stage.toggleClass('lifeline-glint-active', isLifelineInUse);
+	if(isLifelineInUse && !wasActive && typeof window.triggerOneTimeStrapGlint === 'function'){
+		window.triggerOneTimeStrapGlint('.questionStrapDiv, .answerStrapDiv');
+	}
 };
 
 window.triggerTemporaryLifelineGlint = function(durationMs){

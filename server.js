@@ -361,19 +361,85 @@ function pickNonRepeating(pool, count) {
   return selected.map(randomizeQuestionOptions);
 }
 
-// Generates a brand new, randomized game + switch questions with ascending difficulty
-function generateDynamicGameQuestions(mode = 'solo', batchSize = 50, excludeSet = new Set()) {
+function normalizeDifficultyFilter(raw) {
+  const val = String(raw || '').trim().toLowerCase();
+  if (val === 'easy' || val === 'medium' || val === 'hard') return val;
+  return 'progressive';
+}
+
+function dedupeQuestionsList(list, excludeSet = new Set()) {
+  const seen = new Set();
+  const out = [];
+  for (const q of list) {
+    const txt = (q && q.question ? String(q.question) : '').trim();
+    if (txt && !seen.has(txt) && !excludeSet.has(txt)) {
+      seen.add(txt);
+      out.push(q);
+    }
+  }
+  return out;
+}
+
+function getPoolByDifficulty(difficultyFilter, excludeSet = new Set()) {
+  let rawPool = [];
+  if (difficultyFilter === 'easy') {
+    rawPool = [...tier1Pool, ...gauntletFallbackPools[1], ...gauntletFallbackPools[2]];
+  } else if (difficultyFilter === 'medium') {
+    rawPool = [...tier2Pool, ...switchPool, ...gauntletFallbackPools[3]];
+  } else if (difficultyFilter === 'hard') {
+    rawPool = [...tier3Pool, ...gauntletFallbackPools[4], ...gauntletFallbackPools[5]];
+  }
+  const filtered = dedupeQuestionsList(rawPool, excludeSet);
+  return filtered.length > 0 ? filtered : dedupeQuestionsList(rawPool);
+}
+
+// Generates a brand new, randomized game + switch questions with optional difficulty pool filtering
+function generateDynamicGameQuestions(mode = 'solo', batchSize = 50, excludeSet = new Set(), difficultyFilter = 'progressive') {
+  const diff = normalizeDifficultyFilter(difficultyFilter);
+
+  if (diff !== 'progressive') {
+    const pool = getPoolByDifficulty(diff, excludeSet);
+    if (mode === 'rapid_fire') {
+      const targetCount = Math.min(Math.max(Number(batchSize) || 50, 1), pool.length);
+      const questions = pickNonRepeating(pool, targetCount);
+      recordRecentQuestions(questions);
+      return { questions, switchQuestions: [] };
+    }
+    if (mode === 'tournament_elimination') {
+      const picked = pickNonRepeating(pool, 20);
+      const questions = picked.slice(0, 10);
+      const switchQuestions = picked.slice(10, 20);
+      recordRecentQuestions(questions);
+      return {
+        questions,
+        switchQuestions: switchQuestions.length >= 10 ? switchQuestions : pickNonRepeating(pool, 10)
+      };
+    }
+    if (mode === 'gauntlet') {
+      const picked = pickNonRepeating(pool, 21);
+      const r1 = picked.slice(0, 5).map(q => normalizeGauntletQuestion(q, 1, 'warm_up'));
+      const r2 = picked.slice(5, 10).map(q => normalizeGauntletQuestion(q, 2, 'speed'));
+      const r3 = picked.slice(10, 15).map(q => normalizeGauntletQuestion(q, 3, 'brain_breaker'));
+      const r4 = picked.slice(15, 20).map(q => normalizeGauntletQuestion(q, 4, 'eliminator'));
+      const r5 = picked.slice(20, 21).map(q => normalizeGauntletQuestion(q, 5, 'final_showdown'));
+      const questions = [...r1, ...r2, ...r3, ...r4, ...r5];
+      recordRecentQuestions(questions);
+      return { questions, switchQuestions: [] };
+    }
+    // solo or tournament_finale with fixed difficulty filter: 15 distinct main + 15 distinct switch
+    const picked = pickNonRepeating(pool, 30);
+    const questions = picked.slice(0, 15);
+    const switchQuestions = picked.slice(15, 30);
+    recordRecentQuestions(questions);
+    return {
+      questions,
+      switchQuestions: switchQuestions.length >= 10 ? switchQuestions : pickNonRepeating(pool, 15)
+    };
+  }
+
   if (mode === 'rapid_fire') {
     const combinedRaw = [...tier1Pool, ...tier2Pool, ...tier3Pool, ...switchPool];
-    const seen = new Set();
-    const deduped = [];
-    for (const q of combinedRaw) {
-      const txt = (q.question || '').trim();
-      if (txt && !seen.has(txt) && !excludeSet.has(txt)) {
-        seen.add(txt);
-        deduped.push(q);
-      }
-    }
+    const deduped = dedupeQuestionsList(combinedRaw, excludeSet);
     const targetCount = Math.min(Math.max(Number(batchSize) || 50, 1), 50);
     const questions = pickNonRepeating(deduped.length > 0 ? deduped : combinedRaw, targetCount);
     recordRecentQuestions(questions);
@@ -545,8 +611,72 @@ async function fetchOpenTdbBatch(amount, difficulty) {
   });
 }
 
-async function generateLiveOpenTdbQuestions(mode = 'solo', batchSize = 50, excludeSet = new Set()) {
+async function generateLiveOpenTdbQuestions(mode = 'solo', batchSize = 50, excludeSet = new Set(), difficultyFilter = 'progressive') {
+  const diff = normalizeDifficultyFilter(difficultyFilter);
   try {
+    if (diff !== 'progressive') {
+      if (mode === 'rapid_fire') {
+        const count = Math.min(Math.max(Number(batchSize) || 50, 10), 50);
+        const rawBatch = await fetchOpenTdbBatch(count, diff);
+        const filtered = rawBatch.filter(q => !excludeSet.has((q.question || '').trim()));
+        if (filtered.length >= 15) {
+          recordRecentQuestions(filtered);
+          return { questions: filtered.slice(0, count), switchQuestions: [] };
+        }
+      } else if (mode === 'tournament_elimination') {
+        const batch = await fetchOpenTdbBatch(10, diff);
+        if (batch.length >= 10) {
+          recordRecentQuestions(batch);
+          return {
+            questions: batch.slice(0, 10),
+            switchQuestions: pickNonRepeating(getPoolByDifficulty(diff, excludeSet), 10),
+          };
+        }
+      } else if (mode === 'gauntlet') {
+        const rawBatch = await fetchOpenTdbBatch(25, diff);
+        const nichePattern = /video games|anime|manga|musicals|board games|comics|cartoon/i;
+        const cleanMainstream = rawBatch.filter(q => !excludeSet.has((q.question || '').trim()) && !nichePattern.test(q.category || ''));
+        const usable = cleanMainstream.length >= 21 ? cleanMainstream : rawBatch.filter(q => !excludeSet.has((q.question || '').trim()));
+        if (usable.length >= 10) {
+          const fallbackDiffPool = getPoolByDifficulty(diff, excludeSet);
+          const merged = [...usable];
+          for (const fq of fallbackDiffPool) {
+            if (merged.length >= 21) break;
+            if (!merged.some(m => m.question === fq.question)) {
+              merged.push(fq);
+            }
+          }
+          const r1 = merged.slice(0, 5).map(q => normalizeGauntletQuestion(q, 1, 'warm_up'));
+          const remaining = merged.slice(5);
+          const speedRaw = [...remaining].sort((a, b) => (a.question || '').length - (b.question || '').length).slice(0, 5);
+          const rest = remaining.filter(q => !speedRaw.includes(q));
+          const r2 = speedRaw.map(q => normalizeGauntletQuestion(q, 2, 'speed'));
+          const r3 = rest.slice(0, 5).map(q => normalizeGauntletQuestion(q, 3, 'brain_breaker'));
+          const r4 = rest.slice(5, 10).map(q => normalizeGauntletQuestion(q, 4, 'eliminator'));
+          const r5 = rest.slice(10, 11).map(q => normalizeGauntletQuestion(q, 5, 'final_showdown'));
+          const combined = [...r1, ...r2, ...r3, ...r4, ...r5];
+          if (combined.length >= 21) {
+            recordRecentQuestions(combined);
+            return { questions: combined, switchQuestions: [] };
+          }
+        }
+      } else {
+        // solo or tournament_finale filtered to chosen difficulty
+        const [mainBatch, switchBatch] = await Promise.all([
+          fetchOpenTdbBatch(15, diff),
+          fetchOpenTdbBatch(15, diff),
+        ]);
+        if (mainBatch.length >= 15) {
+          recordRecentQuestions(mainBatch);
+          return {
+            questions: mainBatch.slice(0, 15),
+            switchQuestions: switchBatch.length >= 10 ? switchBatch.slice(0, 15) : pickNonRepeating(getPoolByDifficulty(diff, excludeSet), 15),
+          };
+        }
+      }
+      return null;
+    }
+
     if (mode === 'rapid_fire') {
       // Rapid Fire: single 50-question mixed-difficulty OpenTDB request avoids 5s rate limits
       const count = Math.min(Math.max(Number(batchSize) || 50, 10), 50);
@@ -661,11 +791,12 @@ async function generateLiveOpenTdbQuestions(mode = 'solo', batchSize = 50, exclu
   return null;
 }
 
-// POST /api/generate-questions - Generates a brand new progressively tougher set of questions for Solo, Tournament Elimination, 10Q Finale, or Rapid Fire
+// POST /api/generate-questions - Generates a brand new progressively tougher (or host-filtered) set of questions
 app.post('/api/generate-questions', async (req, res) => {
   const body = req.body || {};
-  const isHard10Q = !!(body.format === '10q' || body.difficulty === 'hard');
+  const isHard10Q = !!(body.format === '10q' || body.mode === 'tournament_finale' || (!body.mode && body.difficulty === 'hard'));
   const mode = body.mode || (isHard10Q ? 'tournament_finale' : 'solo');
+  const difficultyFilter = normalizeDifficultyFilter(body.difficultyFilter);
   const requestedBatchSize = Math.min(Math.max(Number(body.batchSize) || 50, 10), 50);
   const excludeArray = Array.isArray(body.excludeQuestions) ? body.excludeQuestions.slice(-100) : [];
   const excludeSet = new Set(excludeArray.map(q => String(q || '').trim()).filter(Boolean));
@@ -674,6 +805,13 @@ app.post('/api/generate-questions', async (req, res) => {
   const avoidInstruction = avoidList.length > 0
     ? `\nDo NOT repeat or closely paraphrase any of these recently asked questions:\n- ${avoidList.join('\n- ')}\n`
     : '';
+  const diffDirective = difficultyFilter === 'easy'
+    ? `\nHOST DIFFICULTY OVERRIDE — EASY POOL ONLY: Every single question generated MUST be approachable, widely known Easy-level trivia suitable for casual players.`
+    : (difficultyFilter === 'medium'
+      ? `\nHOST DIFFICULTY OVERRIDE — MEDIUM POOL ONLY: Every single question generated MUST be solid Medium/Intermediate general-knowledge trivia (avoid trivial warmups and ultra-obscure academic minutiae).`
+      : (difficultyFilter === 'hard'
+        ? `\nHOST DIFFICULTY OVERRIDE — HARD POOL ONLY: Every single question generated MUST be Hard, genuinely challenging championship-caliber trivia across the entire set.`
+        : ''));
 
   try {
     // Priority 1: Gemini AI live generation (when GEMINI_API_KEY is configured)
@@ -690,7 +828,7 @@ app.post('/api/generate-questions', async (req, res) => {
           prompt = `Round Session ID: ${roundNonce}
 Generate a BRAND NEW, fast-paced Christmas Special batch of ${rfCount} Who Wants To Be A Millionaire Rapid Fire trivia questions.
 Every question must be concise, crisp, unambiguous, factually verified, and span wide-ranging trivia (Christmas & winter holiday traditions, science, world history, geography, cinema, music, sports, literature, pop culture, inventions, space, nature).
-Include a festive sprinkling (roughly 25-35%) of Christmas and winter holiday questions alongside diverse general trivia, mixing difficulty smoothly from approachable warmups to clever curveballs.${avoidInstruction}
+Include a festive sprinkling (roughly 25-35%) of Christmas and winter holiday questions alongside diverse general trivia, mixing difficulty smoothly from approachable warmups to clever curveballs.${diffDirective}${avoidInstruction}
 Return a JSON object with a "questions" array of exactly ${rfCount} items.`;
         } else if (mode === 'tournament_elimination') {
           expectedMin = 10;
@@ -702,7 +840,7 @@ STRICTLY ESCALATING DIFFICULTY:
 - Q1 to Q3: Accessible warmup trivia.
 - Q4 to Q6: Moderate-to-challenging general knowledge.
 - Q7 to Q8: Challenging intermediate trivia.
-- Q9 to Q10: Hard specialist knockout questions.${avoidInstruction}
+- Q9 to Q10: Hard specialist knockout questions.${diffDirective}${avoidInstruction}
 Return a JSON object with a "questions" array of exactly 10 items.`;
         } else if (mode === 'tournament_finale') {
           expectedMin = 10;
@@ -714,7 +852,7 @@ STRICTLY ESCALATING GRANDMASTER DIFFICULTY:
 - Q1 to Q3 ($1,000 – $5,000): Already hard specialist trivia (deep world history, advanced science, niche geography, economics, classical literature).
 - Q4 to Q6 ($10,000 – $50,000): Very hard expert trivia (lesser-known historical treaties, Nobel laureates, astrophysics, rare biological/chemical facts).
 - Q7 to Q8 ($100,000 – $250,000): Elite championship difficulty requiring deep academic/encyclopedic knowledge.
-- Q9 to Q10 & reserve ($500,000 – $1 MILLION): Grandmaster / $1 MILLION finale difficulty — genuinely formidable, obscure-yet-unambiguous facts.${avoidInstruction}
+- Q9 to Q10 & reserve ($500,000 – $1 MILLION): Grandmaster / $1 MILLION finale difficulty — genuinely formidable, obscure-yet-unambiguous facts.${diffDirective}${avoidInstruction}
 Return a JSON object with "questions" (15 items) and "switchQuestions" (15 items).`;
         } else if (mode === 'gauntlet') {
           expectedMin = 21;
@@ -727,7 +865,7 @@ Avoid obscure specialist minutiae, hyper-niche pop-culture dates, or PhD-level t
 - Items 11–15 (round: 3, difficulty: "brain_breaker"): 5 FAIR MODERATE trivia questions (high-school science, well-known history, world capitals, classic books/art; 20s timer).
 - Items 16–20 (round: 4, difficulty: "eliminator"): 5 SOLID UPPER-MODERATE general knowledge questions—solvable by well-read players without obscure trivia (15s timer).
 - Item 21 (round: 5, difficulty: "final_showdown"): 1 challenging yet fair championship question on a famous historical milestone, scientific discovery, or classic work (30s timer).
-Every question MUST be factually verified, have 4 unambiguous options (a, b, c, d), and include a clear 1–2 sentence "explanation" clarifying why the correct answer is right.${avoidInstruction}
+Every question MUST be factually verified, have 4 unambiguous options (a, b, c, d), and include a clear 1–2 sentence "explanation" clarifying why the correct answer is right.${diffDirective}${avoidInstruction}
 Return a JSON object with a "questions" array of exactly 21 items.`;
         } else {
           expectedMin = 15;
@@ -740,7 +878,7 @@ STRICTLY ESCALATING DIFFICULTY as the player climbs the money tree:
 - Q4 to Q5 ($500 – $1,000): Moderate general knowledge.
 - Q6 to Q8 ($2,000 – $8,000): Challenging intermediate trivia.
 - Q9 to Q11 ($16,000 – $64,000): Hard specialist knowledge.
-- Q12 to Q15 ($125,000 – $1,000,000): Very hard to brutal grandmaster / $1 MILLION difficulty.${avoidInstruction}
+- Q12 to Q15 ($125,000 – $1,000,000): Very hard to brutal grandmaster / $1 MILLION difficulty.${diffDirective}${avoidInstruction}
 Return a JSON object with "questions" (15 items) and "switchQuestions" (15 items).`;
         }
 
@@ -794,6 +932,7 @@ Return a JSON object with "questions" (15 items) and "switchQuestions" (15 items
             success: true,
             source: 'gemini-4-hydrogen',
             mode,
+            difficultyFilter,
             questions: finalQuestions,
             switchQuestions: finalSwitch
           });
@@ -804,33 +943,36 @@ Return a JSON object with "questions" (15 items) and "switchQuestions" (15 items
     }
 
     // Priority 2: Live OpenTDB API with session token (brand new, non-repeating questions every round)
-    const liveOpenTdb = await generateLiveOpenTdbQuestions(mode, requestedBatchSize, excludeSet);
+    const liveOpenTdb = await generateLiveOpenTdbQuestions(mode, requestedBatchSize, excludeSet, difficultyFilter);
     if (liveOpenTdb) {
       return res.json({
         success: true,
         source: mode === 'tournament_finale' ? 'opentdb_hard_10q' : (mode === 'rapid_fire' ? 'opentdb_rapid_fire' : 'opentdb_live'),
         mode,
+        difficultyFilter,
         questions: liveOpenTdb.questions,
         switchQuestions: liveOpenTdb.switchQuestions
       });
     }
 
     // Priority 3: Offline fallback from curated multi-tier pools
-    const dynamicGame = generateDynamicGameQuestions(mode, requestedBatchSize, excludeSet);
+    const dynamicGame = generateDynamicGameQuestions(mode, requestedBatchSize, excludeSet, difficultyFilter);
     return res.json({
       success: true,
       source: mode === 'tournament_finale' ? 'dynamic_hard_10q' : (mode === 'rapid_fire' ? 'dynamic_rapid_fire' : 'dynamic_engine'),
       mode,
+      difficultyFilter,
       questions: dynamicGame.questions,
       switchQuestions: dynamicGame.switchQuestions
     });
   } catch (err) {
     handleGeminiError(err);
-    const dynamicGame = generateDynamicGameQuestions(mode, requestedBatchSize, excludeSet);
+    const dynamicGame = generateDynamicGameQuestions(mode, requestedBatchSize, excludeSet, difficultyFilter);
     return res.json({
       success: true,
       source: 'dynamic_fallback',
       mode,
+      difficultyFilter,
       questions: dynamicGame.questions,
       switchQuestions: dynamicGame.switchQuestions
     });
