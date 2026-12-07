@@ -62,6 +62,7 @@ function triggerSoloTimeout(){
 	startGeneralSound("time_up.mp3", false);
 	fadeOutLongPassiveSound(1);
 	$('.timerSecondsDiv').removeClass('timer-countdown-active');
+	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 	window.GameVariables.TimerPaused = true;
 	window.GameVariables.IsWalkingAway = true;
 	window.GameVariables.QuestionSequenceCounter = 10;
@@ -129,6 +130,7 @@ function startTimer(){
 
 	$('.timerStrapDiv').stop(true, true).show().css({ perspective: 0, opacity: 1 });
 	$('.timerSecondsDiv').addClass('timer-countdown-active');
+	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(true);
 
 	timerInterval = setInterval(function (){
 		var elapsedSinceStart = Date.now() - soloTimerStartMs;
@@ -197,11 +199,13 @@ function pauseTimer(){
 	clearInterval(timerBottomBarInterval);
 	stopLifelineActiveSound();
 	$('.timerSecondsDiv').removeClass('timer-countdown-active');
+	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 	if(window.GameVariables) window.GameVariables.TimerPaused = true;
 }
 
 function hideTimer(){
 	$('.timerSecondsDiv').removeClass('timer-countdown-active');
+	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 	$('.timerStrapDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
 }
 
@@ -219,6 +223,7 @@ function slideTimerUp(){
 
 function resetTimer(){
 	$('.timerSecondsDiv').removeClass('timer-countdown-active');
+	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 	milliseconds = 99.5;
 	timerBarSeconds = 60;
 	timerBottomBarLength = 0;

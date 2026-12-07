@@ -388,7 +388,6 @@
       // Keep Rapid Fire bed cue playing
       this.ensureBedMusicPlaying();
       window.__wrongAnswerLightingActive = false;
-      window.__lightsDownLightingTheme = null;
       if (typeof window.updateStudioLighting === 'function') {
         window.updateStudioLighting();
       }

@@ -322,6 +322,7 @@ function resetAndStartNewGame(onComplete){
 	window.__ffLifelineActive = false;
 	window.__wrongAnswerLightingActive = false;
 	window.__lightsDownLightingTheme = null;
+	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 	window.GameVariables.walkAwaySequenceCounter = 0;
 	window.GameVariables.IsPlayingFasestFinger = false;
 	window.GameVariables.IsLogoShowing = false;

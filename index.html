@@ -4718,6 +4718,7 @@
 			};
 
 			window.handleLightsDownButtonClick = function() {
+				window.__wrongAnswerLightingActive = false;
 				var theme = window.triggerLightsDownLighting({ cycle: true });
 				var cueMap = {
 					'lights-down-1': 'q1_to_q5_lights_down.mp3',
@@ -4743,6 +4744,16 @@
 				};
 				if (typeof showToastNotification === 'function') {
 					showToastNotification('💡 Lights Down — ' + (labelMap[theme] || 'Active'));
+				}
+			};
+
+			window.setStudioLightsTimerPulse = function(isRunning) {
+				var rig = document.querySelector('#studioStageBackdrop .studio-lighting-rig');
+				if (!rig) return;
+				if (isRunning) {
+					rig.classList.add('is-timer-pulsing');
+				} else {
+					rig.classList.remove('is-timer-pulsing');
 				}
 			};
 
@@ -4787,6 +4798,8 @@
 					key = activeLifelineKey;
 				} else if (window.__lightsDownLightingTheme) {
 					key = window.__lightsDownLightingTheme;
+				} else if (gv.IsSuperQuestionOpen) {
+					key = 'super-question';
 				} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
 					var gRound = (options && typeof options.gauntletRound === 'number')
 						? options.gauntletRound
@@ -4909,6 +4922,18 @@
 						horizonPrimary: 'rgba(234, 179, 8, 0.48)',
 						horizonSecondary: 'rgba(59, 130, 246, 0.38)',
 						ambient: 'rgba(250, 204, 21, 0.24)'
+					},
+					// Super Question (Pre-Q6 2x Superpower Challenge): bright blue and purple
+					'super-question': {
+						leftTop: 'rgba(59, 130, 246, 0.56)',
+						leftMid: 'rgba(37, 99, 235, 0.26)',
+						rightTop: 'rgba(168, 85, 247, 0.56)',
+						rightMid: 'rgba(126, 34, 206, 0.26)',
+						centerTop: 'rgba(129, 140, 248, 0.42)',
+						centerMid: 'rgba(168, 85, 247, 0.20)',
+						horizonPrimary: 'rgba(37, 99, 235, 0.50)',
+						horizonSecondary: 'rgba(147, 51, 234, 0.42)',
+						ambient: 'rgba(99, 102, 241, 0.26)'
 					},
 					// Solo Mode Q1-Q5: bright subtle blue and green
 					'solo-q1-5': {
@@ -5169,6 +5194,9 @@
 				if (typeof hideMillionaireLogo === 'function') hideMillionaireLogo();
 				window.__wrongAnswerLightingActive = false;
 				window.__lightsDownLightingTheme = null;
+				if (typeof window.setStudioLightsTimerPulse === 'function') {
+					window.setStudioLightsTimerPulse(false);
+				}
 				if (typeof window.setActiveModeIndicator === 'function') window.setActiveModeIndicator('solo');
 				$('#stageWelcomeOverlay').data('dismissed', false).stop(true, true).css({ display: 'flex', opacity: 0 }).animate({ opacity: 1 }, 200);
 				if (typeof window.updateStudioLighting === 'function') window.updateStudioLighting();
@@ -6017,6 +6045,9 @@
 				}
 				window.__wrongAnswerLightingActive = false;
 				window.__lightsDownLightingTheme = null;
+				if (typeof window.setStudioLightsTimerPulse === 'function') {
+					window.setStudioLightsTimerPulse(false);
+				}
 				if (typeof window.updateStudioLighting === 'function') {
 					window.updateStudioLighting({ questionLevel: 1 });
 				}

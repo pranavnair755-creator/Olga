@@ -2396,6 +2396,29 @@ div {
 	transition:opacity 0.38s ease;
 }
 
+/* Slow directional timer pulse: starts from left + right & runs down into the middle */
+.studio-lighting-rig.is-timer-pulsing .studio-spot-beam--left {
+	animation:
+		studioBeamDriftLeft 11s ease-in-out infinite,
+		studioTimerSidePulse 3.8s ease-in-out 0s infinite;
+}
+
+.studio-lighting-rig.is-timer-pulsing .studio-spot-beam--right {
+	animation:
+		studioBeamDriftRight 13s ease-in-out infinite,
+		studioTimerSidePulse 3.8s ease-in-out 0s infinite;
+}
+
+.studio-lighting-rig.is-timer-pulsing .studio-spot-beam--center {
+	animation:
+		studioCenterBreath 9s ease-in-out infinite,
+		studioTimerCenterPulse 3.8s ease-in-out 0.9s infinite;
+}
+
+.studio-lighting-rig.is-timer-pulsing .studio-horizon-glow {
+	animation:studioTimerHorizonPulse 3.8s ease-in-out 1.1s infinite;
+}
+
 @keyframes studioBeamDriftLeft {
 	0%, 100% { transform:rotate(-3.5deg); }
 	50%      { transform:rotate(2.8deg); }
@@ -2409,6 +2432,24 @@ div {
 @keyframes studioCenterBreath {
 	0%, 100% { transform:scale(0.97); }
 	50%      { transform:scale(1.04); }
+}
+
+@keyframes studioTimerSidePulse {
+	0%, 100% { opacity:0.42; filter:blur(22px) brightness(0.98) saturate(1.12); }
+	26%      { opacity:0.98; filter:blur(20px) brightness(1.52) saturate(1.30); }
+	60%      { opacity:0.46; filter:blur(22px) brightness(1.04) saturate(1.14); }
+}
+
+@keyframes studioTimerCenterPulse {
+	0%, 100% { opacity:0.28; filter:blur(22px) brightness(0.95) saturate(1.10); }
+	28%      { opacity:0.88; filter:blur(20px) brightness(1.58) saturate(1.34); }
+	64%      { opacity:0.34; filter:blur(22px) brightness(1.02) saturate(1.14); }
+}
+
+@keyframes studioTimerHorizonPulse {
+	0%, 100% { opacity:0.58; }
+	30%      { opacity:1; }
+	66%      { opacity:0.68; }
 }
 
 /* Full-Viewport Horizontal Wing Extension Overlay for Ultrawide Aspect Ratios */

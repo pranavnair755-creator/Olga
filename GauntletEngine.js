@@ -188,7 +188,7 @@
 
   function mapServerQuestion(item, index) {
     var fallbackRound = index < 5 ? 1 : (index < 10 ? 2 : (index < 15 ? 3 : (index < 20 ? 4 : 5)));
-    var roundNum = Number(item.round) || fallbackRound;
+    var roundNum = Math.min(5, Math.max(1, Number(item.round) || fallbackRound));
     var correctLetter = String(item.correct || "a").toLowerCase();
     var answerText = item[correctLetter] || item.a || "";
     return {
@@ -314,6 +314,9 @@
       clearInterval(this._timerInterval);
       this._timerInterval = null;
       $('.timerSecondsDiv').removeClass('timer-countdown-active');
+      if (typeof window.setStudioLightsTimerPulse === 'function') {
+        window.setStudioLightsTimerPulse(false);
+      }
       if (typeof stopLifelineActiveSound === 'function') {
         try { stopLifelineActiveSound(); } catch (e) {}
       }
@@ -367,6 +370,9 @@
         $timerStrap.show().css({ transition: '', opacity: 1 });
       }
       $('.timerSecondsDiv').addClass('timer-countdown-active');
+      if (typeof window.setStudioLightsTimerPulse === 'function') {
+        window.setStudioLightsTimerPulse(true);
+      }
 
       if (typeof startLifelineActiveSound === 'function') {
         startLifelineActiveSound("timer_bed.mp3");
@@ -439,6 +445,9 @@
       }
       if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
         window.RapidFireEngine.exitToSoloMode(false);
+      }
+      if (typeof window.resetSuperQuestionAndSuperpowerState === 'function') {
+        window.resetSuperQuestionAndSuperpowerState();
       }
 
       if (window.GameVariables) {
@@ -545,6 +554,7 @@
         contentType: "application/json; charset=utf-8",
         data: JSON.stringify({ mode: "gauntlet", difficultyFilter: diffFilter, roundId: Date.now() }),
         dataType: "json",
+        timeout: 12000,
         success: function(data) {
           if (!self.isActive || self._runId !== runId) return;
           var list = (data && Array.isArray(data.questions)) ? data.questions : [];
@@ -652,7 +662,6 @@
       var r = ROUNDS[rIdx];
       this.updateHUD();
       window.__wrongAnswerLightingActive = false;
-      window.__lightsDownLightingTheme = null;
       if (typeof window.updateStudioLighting === 'function') {
         window.updateStudioLighting({ gauntletRound: r.id });
       }
@@ -756,9 +765,6 @@
       if (cues.isContinuousTier) {
         // Round 1 (Classic Solo Q1-Q5 style): Lights Down on Q1 only; Q2-Q5 keep Q1-Q5 bed flowing continuously
         if (qIdxInRound === 0 && cues.lightsDown) {
-          if (typeof window.triggerLightsDownLighting === 'function') {
-            window.triggerLightsDownLighting({ preset: 'lights-down-1' });
-          }
           if (typeof stopLongActiveSound === 'function') stopLongActiveSound();
           if (typeof startGeneralSound === 'function') {
             startGeneralSound(cues.lightsDown, false);
@@ -771,9 +777,6 @@
         // Rounds 2, 3, 4, 5: per-question Lights Down cue + crisp broadcast cut of prior passive bed
         if (typeof stopGeneralSound === 'function') stopGeneralSound();
         if (cues.lightsDown && typeof startLongActiveSound === 'function') {
-          if (typeof window.triggerLightsDownLighting === 'function') {
-            window.triggerLightsDownLighting({ preset: (this.roundIndex >= 3 ? 'lights-down-3' : 'lights-down-2') });
-          }
           startLongActiveSound(cues.lightsDown);
           var cutDelay = (qIdxInRound === 0) ? 1000 : 200;
           this._lightsDownCutTimeout = setTimeout(function() {
@@ -794,9 +797,6 @@
       if (!q) return;
 
       this.phase = 'question';
-      if (typeof window.clearLightsDownLighting === 'function') {
-        window.clearLightsDownLighting();
-      }
       var runId = this._runId;
       var qToken = this._questionToken;
       var self = this;
@@ -883,6 +883,7 @@
       var opt = String(optLetter || '').toLowerCase();
       if (['a', 'b', 'c', 'd'].indexOf(opt) === -1) return;
 
+      var r = ROUNDS[this.roundIndex] || ROUNDS[0];
       var q = (this.questionsByRound[this.roundIndex] || [])[this.questionInRoundIndex];
       if (!q) return;
 

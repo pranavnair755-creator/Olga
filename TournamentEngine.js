@@ -342,6 +342,7 @@
       this.pendingReveal = null;
       this.stageStep = 'question';
       clearInterval(this.timerInterval);
+      if (typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
       var q = qList[index];
 
       // Hide coronation overlay
@@ -412,7 +413,6 @@
       }
 
       window.__wrongAnswerLightingActive = false;
-      window.__lightsDownLightingTheme = null;
       if (typeof window.updateStudioLighting === 'function') {
         window.updateStudioLighting();
       }
@@ -450,6 +450,7 @@
       this.questionStartTime = Date.now();
       var self = this;
       clearInterval(this.timerInterval);
+      if (typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(true);
       this.timerInterval = setInterval(function() {
         var elapsed = ((Date.now() - self.questionStartTime) / 1000).toFixed(2);
         $('#tourneyStageTimerDisplay').text(elapsed + 's');
@@ -468,6 +469,7 @@
       this.userAnswered = true;
       this.stageStep = 'answered';
       clearInterval(this.timerInterval);
+      if (typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 
       var opt = (optLetter || '').toLowerCase();
       var optUpper = opt.toUpperCase();
@@ -669,6 +671,7 @@
 
     finishTournament: function() {
       clearInterval(this.timerInterval);
+      if (typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
       if (typeof window.clearWrongAnswerLighting === 'function') {
         window.clearWrongAnswerLighting();
       }
@@ -765,6 +768,7 @@
 
     exitToSoloMode: function(resetGame) {
       clearInterval(this.timerInterval);
+      if (typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
       if (window.AudienceAudio && typeof window.AudienceAudio.stopAll === 'function') {
         window.AudienceAudio.stopAll();
       }

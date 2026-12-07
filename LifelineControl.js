@@ -105,6 +105,7 @@ function pafStartCountdown(){
 	clearTimeout(window.GameVariables.PAFClockTimeout);
 	window.GameVariables.PAFClockPaused = false;
 	window.GameVariables.PAFTimeConsumed = 0;
+	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(true);
 	pafCountDownClock(0);
 	startLifelinePassiveSound("paf_countdown.mp3");
 	setTimeout(stopLifelineActiveSound, 200);
@@ -113,6 +114,7 @@ function pafStartCountdown(){
 function pafPauseCountdown(){
 	clearTimeout(window.GameVariables.PAFClockTimeout);
 	window.GameVariables.PAFClockPaused = true;
+	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 	if(window.GameVariables && window.GameVariables.LifelinePassiveSound){
 		try { window.GameVariables.LifelinePassiveSound.pause(); } catch(e){}
 	}
@@ -122,6 +124,7 @@ function pafResumeCountdown(){
 	if(!window.GameVariables || window.GameVariables.pafLifeLineSequenceCounter < 2) return;
 	clearTimeout(window.GameVariables.PAFClockTimeout);
 	window.GameVariables.PAFClockPaused = false;
+	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(true);
 	if(window.GameVariables.LifelinePassiveSound){
 		try {
 			var p = window.GameVariables.LifelinePassiveSound.play();
@@ -183,6 +186,7 @@ function pafEndClockEarly(silent){
 function pafHideClock(silent){
 	clearTimeout(window.GameVariables.PAFClockTimeout);
 	window.GameVariables.PAFClockPaused = false;
+	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 	window.GameVariables.pafLifeLineSequenceCounter = 0;
 	window.GameVariables.CannotLockInFinalAnswer = false;
 	$('#btnPAF .btn-text').text('PAF');
