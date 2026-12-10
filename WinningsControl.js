@@ -165,7 +165,7 @@ function showAmountWon(){
 	var gv = window.GameVariables || {};
 	var level = gv.QuestionLevel || 1;
 	var baseAmount = (gv.PrizeAmounts && gv.PrizeAmounts[level - 1]) ? gv.PrizeAmounts[level - 1] : 500;
-	var isSuperpowerLevel = (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive)
+	var isSuperpowerLevel = (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive) && (!window.ShuffleEngine || !window.ShuffleEngine.isActive)
 		&& gv.SuperpowerEarnedOnLevel === level && (gv.SuperpowerEarnedBonus || 0) > 0;
 	var bonusAmount = isSuperpowerLevel ? (gv.SuperpowerEarnedBonus || 0) : 0;
 	var amount = baseAmount + bonusAmount;

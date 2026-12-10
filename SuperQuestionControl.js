@@ -671,6 +671,9 @@
 		setSuperQuestionSideStraps('SUPER QUESTION', catLabel, false);
 
 		// Play Q6 Lights Down cue; let host/user press [→] manually to reveal question + side straps together
+		if (typeof window.setStudioLightsMilestonePulse === 'function') {
+			window.setStudioLightsMilestonePulse(false);
+		}
 		if (typeof window.updateStudioLighting === 'function') {
 			window.updateStudioLighting();
 		}
@@ -824,6 +827,10 @@
 				startSqTpmSparkleBurst();
 			});
 
+			if (typeof window.setStudioLightsMilestonePulse === 'function') {
+				window.setStudioLightsMilestonePulse(true);
+			}
+
 			if (typeof startGeneralSound === 'function') {
 				startGeneralSound('q5_correct.mp3', false);
 			}
@@ -934,6 +941,9 @@
 		stopSqTpmSparkleBurst();
 		if (typeof window.clearWrongAnswerLighting === 'function') {
 			window.clearWrongAnswerLighting();
+		}
+		if (typeof window.setStudioLightsMilestonePulse === 'function') {
+			window.setStudioLightsMilestonePulse(false);
 		}
 		if (typeof window.updateStudioLighting === 'function') {
 			window.updateStudioLighting();

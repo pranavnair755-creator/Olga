@@ -153,6 +153,9 @@
       if (window.GauntletEngine && window.GauntletEngine.isActive) {
         window.GauntletEngine.exitToSoloMode(false);
       }
+      if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
+        window.ShuffleEngine.exitToSoloMode(false);
+      }
       // Cancel any pending Solo mode async timeouts or fetches
       if (window.GameVariables) {
         window.GameVariables.SoloRunId = (window.GameVariables.SoloRunId || 0) + 1;
@@ -296,11 +299,12 @@
       var self = this;
       var runId = this._tourneyRunId;
       var diffFilter = (window.GameVariables && window.GameVariables.QuestionDifficultyFilter) || 'progressive';
+      var topicFilter = (window.GameVariables && window.GameVariables.QuestionTopicFilter) || 'all';
       $.ajax({
         type: "POST",
         url: "/api/generate-questions?t=" + new Date().getTime(),
         contentType: "application/json; charset=utf-8",
-        data: JSON.stringify({ mode: "tournament_elimination", format: "10q", difficultyFilter: diffFilter, roundId: Date.now() }),
+        data: JSON.stringify({ mode: "tournament_elimination", format: "10q", difficultyFilter: diffFilter, topic: topicFilter, roundId: Date.now() }),
         dataType: "json",
         success: function(data) {
           if (!self.isActive || self._tourneyRunId !== runId) return;
@@ -343,6 +347,7 @@
       this.stageStep = 'question';
       clearInterval(this.timerInterval);
       if (typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
+      if (typeof window.setStudioLightsMilestonePulse === 'function') window.setStudioLightsMilestonePulse(false);
       var q = qList[index];
 
       // Hide coronation overlay
@@ -548,6 +553,9 @@
         }
         if (window.AudienceAudio && typeof window.AudienceAudio.playApplause === 'function') {
           window.AudienceAudio.playApplause({ durationMs: 2200, intensity: 0.78 });
+        }
+        if ((this.currentQuestionIndex === 4 || this.currentQuestionIndex === 9) && typeof window.setStudioLightsMilestonePulse === 'function') {
+          window.setStudioLightsMilestonePulse(true);
         }
         $('#tourneyStageFeedback').html('<span style="color:#10b981;font-weight:700;">✨ CORRECT! (' + elapsed.toFixed(2) + 's) Points awarded!</span>');
       } else {
@@ -769,6 +777,8 @@
     exitToSoloMode: function(resetGame) {
       clearInterval(this.timerInterval);
       if (typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
+      if (typeof window.setStudioLightsMilestonePulse === 'function') window.setStudioLightsMilestonePulse(false);
+      if (typeof window.setStudioLightsDownBright === 'function') window.setStudioLightsDownBright(false);
       if (window.AudienceAudio && typeof window.AudienceAudio.stopAll === 'function') {
         window.AudienceAudio.stopAll();
       }
@@ -810,6 +820,10 @@
    * ASK THE HOST LIFELINE IMPLEMENTATION
    * ========================================================================= */
   window.askTheHostLifeline = function() {
+    if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
+      window.ShuffleEngine.useATH();
+      return;
+    }
     var $modal = $('#askTheHostModal');
     if (!$modal.length) return;
 
@@ -834,14 +848,30 @@
       return;
     }
 
-    var hostCommentary = "Here is my advice as your Host: Trust your first instinct. Take a deep breath!";
-    var correctLetter = (currentQ && (currentQ.correct || currentQ.CorrectAnswer)) ? 
-      (currentQ.correct || currentQ.CorrectAnswer).toUpperCase() : 'B';
-    var confidence = 85 + Math.floor(Math.random() * 12);
+    var gv = window.GameVariables || {};
+    var eliminated = [];
+    if (gv.AnswerAIsOut) eliminated.push('a');
+    if (gv.AnswerBIsOut) eliminated.push('b');
+    if (gv.AnswerCIsOut) eliminated.push('c');
+    if (gv.AnswerDIsOut) eliminated.push('d');
 
-    if (currentQ) {
-      hostCommentary = "This is a pivotal moment in the hot seat. Looking closely at the question, I am strongly leaning toward <strong>Option (" + correctLetter + ")</strong> with roughly " + confidence + "% confidence. Don't rush your final answer!";
+    var qText = currentQ ? (currentQ.q || currentQ.Question || '') : '';
+    var optA = currentQ ? (currentQ.a || currentQ.AnswerA || '') : '';
+    var optB = currentQ ? (currentQ.b || currentQ.AnswerB || '') : '';
+    var optC = currentQ ? (currentQ.c || currentQ.AnswerC || '') : '';
+    var optD = currentQ ? (currentQ.d || currentQ.AnswerD || '') : '';
+    var correctLetterRaw = (currentQ && (currentQ.correct || currentQ.CorrectAnswer))
+      ? String(currentQ.correct || currentQ.CorrectAnswer).toLowerCase()
+      : 'b';
+    var activeLetters = ['a', 'b', 'c', 'd'].filter(function(l) { return eliminated.indexOf(l) === -1; });
+    if (activeLetters.indexOf(correctLetterRaw) === -1 && activeLetters.length) {
+      correctLetterRaw = activeLetters[0];
     }
+    var correctLetter = correctLetterRaw.toUpperCase();
+    var confidence = 85 + Math.floor(Math.random() * 12);
+    var hostCommentary = currentQ
+      ? ("Thinking it through... Looking closely at the question, I am strongly leaning toward <strong>Option (" + correctLetter + ")</strong> with roughly " + confidence + "% confidence. Take a steady breath before you lock it in!")
+      : "Here is my advice as your Host: Trust your first instinct. Take a deep breath!";
 
     $('#hostAdviceText').html(hostCommentary);
     $('#hostConfidenceBar').css('width', confidence + '%').text(confidence + '% Confident');
@@ -849,6 +879,9 @@
     window.__athLifelineActive = true;
     if (typeof window.syncLifelineBorderGlint === 'function') {
       window.syncLifelineBorderGlint();
+    }
+    if (window.StudioAnalytics && typeof window.StudioAnalytics.recordLifeline === 'function') {
+      window.StudioAnalytics.recordLifeline('Ask Host');
     }
     $modal.css('display', 'flex').hide().fadeIn(200);
 
@@ -858,9 +891,39 @@
     if (window.AudienceAudio && typeof window.AudienceAudio.playMurmur === 'function') {
       window.AudienceAudio.playMurmur({ durationMs: 1600, intensity: 0.56, tension: 0.35 });
     }
+    if (window.StudioSFX && typeof window.StudioSFX.lifeline === 'function') {
+      window.StudioSFX.lifeline();
+    }
+
+    if (currentQ && typeof fetch === 'function') {
+      var reqLevel = (window.TournamentEngine && window.TournamentEngine.isActive)
+        ? (window.TournamentEngine.currentQuestionIndex + 1)
+        : (gv.QuestionLevel || 1);
+      fetch('/api/lifeline-hint', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          lifeline: 'ath',
+          question: qText,
+          options: { a: optA, b: optB, c: optC, d: optD },
+          eliminated: eliminated,
+          correct: correctLetterRaw,
+          level: reqLevel,
+          category: currentQ.category || currentQ.Category || 'General Knowledge'
+        })
+      }).then(function(r) { return r.json(); }).then(function(res) {
+        if (res && res.advice && $modal.is(':visible')) {
+          var safeAdvice = String(res.advice)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          $('#hostAdviceText').html(safeAdvice);
+          var cVal = Math.min(98, Math.max(50, parseInt(res.confidence, 10) || confidence));
+          $('#hostConfidenceBar').css('width', cVal + '%').text(cVal + '% Confident');
+        }
+      }).catch(function() {});
+    }
 
     if (typeof showToastNotification === 'function') {
-      showToastNotification("🎙️ Host Lifeline Consulted: Amitabh Bachchan / Jeremy Clarkson advice received.");
+      showToastNotification("🎙️ Host Lifeline Consulted!");
     }
   };
 

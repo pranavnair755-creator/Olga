@@ -181,6 +181,7 @@
 
 	/* Studio Adjustability & Difficulty Settings */
 	gameVariables.QuestionDifficultyFilter = "progressive"; /* 'progressive' | 'easy' | 'medium' | 'hard' */
+	gameVariables.QuestionTopicFilter = "all"; /* 'all' or topic preset / custom string */
 	gameVariables.StageFitScale = 1.0; /* 1.0 (Auto Fit), 0.94 (Framed), 0.88 (Spacious) */
 	gameVariables.AudienceReactionsEnabled = true;
 	gameVariables._userFirstTierTimer = gameVariables.FirstTierTimer;
@@ -189,6 +190,7 @@
 	var SETTINGS_STORAGE_KEY = 'wwtbam_studio_settings_v1';
 	var DEFAULT_STUDIO_SETTINGS = {
 		difficultyFilter: 'progressive',
+		topicFilter: 'all',
 		firstTierTimer: 3,
 		secondTierTimer: 4,
 		revealAllBeforeTimer: true,
@@ -220,6 +222,7 @@
 			if (!window.localStorage) return;
 			var payload = {
 				difficultyFilter: gameVariables.QuestionDifficultyFilter || 'progressive',
+				topicFilter: gameVariables.QuestionTopicFilter || 'all',
 				firstTierTimer: Number(gameVariables._userFirstTierTimer || gameVariables.FirstTierTimer || 3),
 				secondTierTimer: Number(gameVariables._userSecondTierTimer || gameVariables.SecondTierTimer || 4),
 				revealAllBeforeTimer: !!gameVariables.RevealAllAnswersBeforeStartingTimer,
@@ -246,6 +249,24 @@
 		for (var i = 0; i < diffIds.length; i++) {
 			var el = document.getElementById(diffIds[i]);
 			if (el && el.value !== diff) el.value = diff;
+		}
+		var topicVal = String(gameVariables.QuestionTopicFilter || 'all');
+		var presetTopics = ['all', 'Science & Space', 'History & Myth', 'World Geography', 'Film, TV & Music', 'Literature & Arts', 'Sports & Games', 'Holiday & Winter'];
+		var selectVal = presetTopics.indexOf(topicVal) !== -1 ? topicVal : 'custom';
+		var topicSelectIds = ['introTopicSelect', 'hostTopicSelect'];
+		for (var ti = 0; ti < topicSelectIds.length; ti++) {
+			var tel = document.getElementById(topicSelectIds[ti]);
+			if (tel && tel.value !== selectVal) tel.value = selectVal;
+		}
+		var customIds = ['introCustomTopicInput', 'hostCustomTopicInput'];
+		for (var ci = 0; ci < customIds.length; ci++) {
+			var cel = document.getElementById(customIds[ci]);
+			if (cel) {
+				cel.style.display = (selectVal === 'custom') ? 'block' : 'none';
+				if (document.activeElement !== cel && selectVal === 'custom') {
+					cel.value = topicVal;
+				}
+			}
 		}
 		var t1 = String(gameVariables._userFirstTierTimer || gameVariables.FirstTierTimer || 3);
 		var t2 = String(gameVariables._userSecondTierTimer || gameVariables.SecondTierTimer || 4);
@@ -339,6 +360,7 @@
 		if (diffVal !== 'easy' && diffVal !== 'medium' && diffVal !== 'hard') diffVal = 'progressive';
 
 		gameVariables.QuestionDifficultyFilter = diffVal;
+		gameVariables.QuestionTopicFilter = String(saved.topicFilter || 'all').trim().slice(0, 60) || 'all';
 		var t1 = Math.min(5, Math.max(1, parseInt(saved.firstTierTimer, 10) || 3));
 		var t2 = Math.min(5, Math.max(1, parseInt(saved.secondTierTimer, 10) || 4));
 		gameVariables._userFirstTierTimer = t1;
@@ -382,6 +404,9 @@
 			window.fitStageToViewport();
 		}
 		window.syncStudioSettingsUI();
+		if (typeof window.updateSoloHotSeatHud === 'function') {
+			window.updateSoloHotSeatHud();
+		}
 		if (!(opts && opts.silent) && typeof window.showToastNotification === 'function') {
 			window.showToastNotification('🎛️ Studio preferences applied.');
 		}
@@ -396,6 +421,16 @@
 			if (!silent && typeof showToastNotification === 'function') {
 				var labelMap = { progressive: 'Progressive (Default)', easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 				showToastNotification('🎯 Difficulty Pool set to ' + (labelMap[normalized] || normalized) + ' — applies on next New Game / Mode Launch.');
+			}
+		} else if (key === 'topicFilter') {
+			var cleanTopic = String(value || 'all').trim().slice(0, 60);
+			if (cleanTopic === 'custom') {
+				cleanTopic = 'Space Exploration';
+			}
+			gameVariables.QuestionTopicFilter = cleanTopic || 'all';
+			if (!silent && typeof showToastNotification === 'function') {
+				var tLabel = gameVariables.QuestionTopicFilter === 'all' ? 'All Topics (Mix)' : gameVariables.QuestionTopicFilter;
+				showToastNotification('📚 Quiz Topic set to ' + tLabel + ' — applies on next New Game / Mode Launch.');
 			}
 		} else if (key === 'firstTierTimer') {
 			var t1 = Math.min(5, Math.max(1, parseInt(value, 10) || 3));

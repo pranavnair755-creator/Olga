@@ -94,6 +94,7 @@ function pafRevealClock(autoStart){
 	}
 	$('#pafBarTimer30Img').css('opacity', 1);
 	pafAnimateAtom();
+	if(typeof window.pafCallerConnect === 'function') window.pafCallerConnect();
 	$('.pafClockDiv').stop(true, true).transition({perspective:0, right:'52px'}, 750, 'ease-out', function(){
 		if(autoStart === true){
 			pafStartCountdown();
@@ -106,6 +107,7 @@ function pafStartCountdown(){
 	window.GameVariables.PAFClockPaused = false;
 	window.GameVariables.PAFTimeConsumed = 0;
 	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(true);
+	if(typeof window.pafCallerStartTalk === 'function') window.pafCallerStartTalk();
 	pafCountDownClock(0);
 	startLifelinePassiveSound("paf_countdown.mp3");
 	setTimeout(stopLifelineActiveSound, 200);
@@ -190,9 +192,10 @@ function pafHideClock(silent){
 	window.GameVariables.pafLifeLineSequenceCounter = 0;
 	window.GameVariables.CannotLockInFinalAnswer = false;
 	$('#btnPAF .btn-text').text('PAF');
-	if (typeof window.syncLifelineBorderGlint === 'function') {
+	if(typeof window.syncLifelineBorderGlint === 'function') {
 		window.syncLifelineBorderGlint();
 	}
+	if(typeof window.pafCallerClose === 'function') window.pafCallerClose();
 	$('.pafClockDiv').stop(true, true).transition({perspective:0, right:'-400px'}, 750, 'ease-in', function(){
 		$('.pafClockTimeDiv>span').html(new Intl.NumberFormat('en', { numberingSystem: window.GameVariables.PaFNumberingSystem }).format(30));
 		$('#pafBarTimer0Img').css('opacity', 0);
@@ -201,7 +204,7 @@ function pafHideClock(silent){
 	
 	if(!silent){
 		setTimeout(function(){
-			if(window.GameVariables && window.GameVariables.QuestionInProgress && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive)){
+			if(window.GameVariables && window.GameVariables.QuestionInProgress && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive) && (!window.ShuffleEngine || !window.ShuffleEngine.isActive)){
 				playBackgroundSound();
 			}
 		}, 500);
@@ -260,6 +263,8 @@ function ffRemoveTwoWrongAnswers(){
 		window.GameVariables.IsFFLifeLineUsed = true;
 		$('#btn5050').addClass('btn-used');
 		ffLifeLineDisable();
+		if(window.StudioAnalytics && typeof window.StudioAnalytics.recordLifeline === 'function') window.StudioAnalytics.recordLifeline('50:50');
+		if(window.StudioSFX && typeof window.StudioSFX.lifeline === 'function') window.StudioSFX.lifeline();
 	
 		while(counter < 2){
 			var randomAnswerValue = Math.ceil(Math.random() * 4);
@@ -370,10 +375,16 @@ function stopATAVotingSimulation() {
 		clearInterval(ataVotingIntervalId);
 		ataVotingIntervalId = null;
 	}
+	if (typeof window.setStudioLightsAudienceVotingPulse === 'function') {
+		window.setStudioLightsAudienceVotingPulse(false);
+	}
 }
 
 function startATAVotingSimulation() {
 	stopATAVotingSimulation();
+	if (typeof window.setStudioLightsAudienceVotingPulse === 'function') {
+		window.setStudioLightsAudienceVotingPulse(true);
+	}
 	var gv = window.GameVariables || {};
 	var $overlay = $('.ataGraphDiv');
 	$overlay.removeClass('ata-revealed').addClass('ata-voting');
@@ -399,14 +410,23 @@ function startATAVotingSimulation() {
 }
 
 window.startATAVotingSimulation = startATAVotingSimulation;
+window.stopATAVotingSimulation = stopATAVotingSimulation;
 
 window.handleATAOverlayAction = function () {
+	if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
+		window.ShuffleEngine.useATA();
+		return;
+	}
 	if (window.GameVariables && window.GameVariables.QuestionInProgress) {
 		$(document).trigger($.Event('keydown', { keyCode: 65 }));
 	}
 };
 
 window.closeATAOverlay = function () {
+	if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
+		window.ShuffleEngine.closeATA();
+		return;
+	}
 	stopATAVotingSimulation();
 	if (typeof stopLifelinePassiveSound === 'function') stopLifelinePassiveSound();
 	if (typeof stopLifelineActiveSound === 'function') stopLifelineActiveSound();
@@ -420,7 +440,7 @@ window.closeATAOverlay = function () {
 	if (typeof window.syncLifelineBorderGlint === 'function') {
 		window.syncLifelineBorderGlint();
 	}
-	if (window.GameVariables && window.GameVariables.QuestionInProgress && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive)) {
+	if (window.GameVariables && window.GameVariables.QuestionInProgress && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive) && (!window.ShuffleEngine || !window.ShuffleEngine.isActive)) {
 		if (typeof playBackgroundSound === 'function') {
 			playBackgroundSound();
 		}

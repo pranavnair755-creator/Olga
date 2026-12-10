@@ -12,6 +12,7 @@ table {
 	border-collapse: collapse;
 	scale: 100% 100%;
 	transform-origin: left;
+	z-index: 2;
 }
 
 .moneyTreeTable tr {
@@ -158,4 +159,130 @@ table {
 	line-height: 1.2;
 	text-align:center;
 	padding-bottom:4px;
+}
+
+.moneyTreeTable tr.mt-row-milestone .moneyTreeAmountWhiteTd,
+.moneyTreeTable tr.mt-row-milestone .moneyTreeLevelWhiteTd {
+	text-shadow: 0 0 12px rgba(255, 255, 255, 0.35), 2px 2px 0px black;
+}
+
+.moneyTreeTable tr.mt-row-cleared td {
+	filter: brightness(1.06);
+}
+
+.moneyTreeTable tr.mt-row-current td {
+	filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.42));
+}
+
+/* Shuffle Format Round 1 (Q1-Q10) 10-Level Category Money Tree */
+.moneyTreeTable.tree-shuffle-r1 {
+	bottom: 140px;
+}
+
+.moneyTreeTable.tree-shuffle-r1 tr {
+	height: 68px;
+	max-height: 68px;
+}
+
+.moneyTreeTable.tree-shuffle-r1 .moneyTreeAmountTd,
+.moneyTreeTable.tree-shuffle-r1 .moneyTreeAmountWhiteTd {
+	font-size: 19pt;
+	height: 68px;
+	width: 515px;
+	max-width: 515px;
+	padding-left: 10px;
+	letter-spacing: -0.3px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.moneyTreeTable.tree-shuffle-r1 .moneyTreeLevelTd,
+.moneyTreeTable.tree-shuffle-r1 .moneyTreeLevelWhiteTd {
+	font-size: 25pt;
+	height: 68px;
+}
+
+.moneyTreeTable.tree-shuffle-r1 .moneyTreeDiagonalTd {
+	height: 68px;
+}
+
+/* Shuffle Format Round 2 (Q11-Q14) Separate 4-Level Million-Dollar Money Tree */
+.moneyTreeTable.tree-shuffle-r2 {
+	bottom: 215px;
+}
+
+.moneyTreeTable.tree-shuffle-r2 tr {
+	height: 125px;
+	max-height: 125px;
+}
+
+.moneyTreeTable.tree-shuffle-r2 .moneyTreeAmountTd,
+.moneyTreeTable.tree-shuffle-r2 .moneyTreeAmountWhiteTd {
+	font-size: 30pt;
+	height: 125px;
+	width: 515px;
+	max-width: 515px;
+	padding-left: 14px;
+	line-height: 1.08;
+}
+
+.moneyTreeTable.tree-shuffle-r2 .moneyTreeLevelTd,
+.moneyTreeTable.tree-shuffle-r2 .moneyTreeLevelWhiteTd {
+	font-size: 30pt;
+	height: 125px;
+}
+
+.moneyTreeTable.tree-shuffle-r2 .moneyTreeDiagonalTd {
+	height: 125px;
+}
+
+.moneyTreeTable.tree-shuffle-r2 .mt-r2-prize {
+	font-size: 30pt;
+	line-height: 1.05;
+}
+
+.moneyTreeTable.tree-shuffle-r2 .mt-r2-cat {
+	font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+	font-size: 11.5pt;
+	font-weight: 700;
+	letter-spacing: 1px;
+	opacity: 0.88;
+	margin-top: 4px;
+	text-shadow: inherit;
+}
+
+.moneyTreeTable.tree-shuffle-r1 tr.mt-shuffle-won .moneyTreeAmountTd,
+.moneyTreeTable.tree-shuffle-r1 tr.mt-shuffle-won .moneyTreeAmountWhiteTd,
+.moneyTreeTable.tree-shuffle-r1 tr.mt-shuffle-won .moneyTreeLevelTd,
+.moneyTreeTable.tree-shuffle-r1 tr.mt-shuffle-won .moneyTreeLevelWhiteTd,
+.moneyTreeTable.tree-shuffle-r2 tr.mt-shuffle-won .moneyTreeAmountTd,
+.moneyTreeTable.tree-shuffle-r2 tr.mt-shuffle-won .moneyTreeAmountWhiteTd,
+.moneyTreeTable.tree-shuffle-r2 tr.mt-shuffle-won .moneyTreeLevelTd,
+.moneyTreeTable.tree-shuffle-r2 tr.mt-shuffle-won .moneyTreeLevelWhiteTd {
+	color: #ffffff;
+	text-shadow: 0 0 10px rgba(74, 222, 128, 0.35), 2px 2px 0px black;
+}
+
+.moneyTreeTable.tree-shuffle-r1 tr.mt-shuffle-lost td,
+.moneyTreeTable.tree-shuffle-r2 tr.mt-shuffle-lost td {
+	opacity: 0.45;
+}
+
+.shuffle-tree-header {
+	position: absolute;
+	top: 208px;
+	left: 84px;
+	width: 582px;
+	z-index: 4;
+	text-align: center;
+	pointer-events: none;
+	font-family: 'Copperplate31bc', 'Copperplate Gothic', Verdana, sans-serif;
+	font-size: 15pt;
+	font-weight: 800;
+	letter-spacing: 0.8px;
+	color: #fde68a;
+	text-shadow: 2px 2px 0 #000, 0 0 14px rgba(251, 191, 36, 0.35);
+	font-variant-numeric: tabular-nums;
+	border-bottom: 1px solid rgba(254, 173, 19, 0.35);
+	padding-bottom: 6px;
 }

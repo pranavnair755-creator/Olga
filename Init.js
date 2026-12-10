@@ -101,6 +101,7 @@ function getAllQuestionsForGame(){
 function fetchAndLoadQuestions(callback){
 	var isTenQ = !!(window.GameVariables && ((window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length === 10) || window.GameVariables.IsTenQuestionFormat));
 	var diffFilter = (window.GameVariables && window.GameVariables.QuestionDifficultyFilter) || 'progressive';
+	var topicFilter = (window.GameVariables && window.GameVariables.QuestionTopicFilter) || 'all';
 	$.ajax({
 		type: "POST",
 		url: "/api/generate-questions?t=" + new Date().getTime(),
@@ -110,6 +111,7 @@ function fetchAndLoadQuestions(callback){
 			format: isTenQ ? "10q" : "15q",
 			difficulty: isTenQ ? "hard" : "standard",
 			difficultyFilter: diffFilter,
+			topic: topicFilter,
 			roundId: Date.now()
 		}),
 		dataType: "json",
@@ -297,6 +299,9 @@ function resetAndStartNewGame(onComplete){
 	if(window.GauntletEngine && window.GauntletEngine.isActive){
 		window.GauntletEngine.exitToSoloMode(false);
 	}
+	if(window.ShuffleEngine && window.ShuffleEngine.isActive){
+		window.ShuffleEngine.exitToSoloMode(false);
+	}
 	if(typeof window.hideFffContestantHud === 'function'){
 		window.hideFffContestantHud();
 	}
@@ -323,6 +328,9 @@ function resetAndStartNewGame(onComplete){
 	window.__wrongAnswerLightingActive = false;
 	window.__lightsDownLightingTheme = null;
 	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
+	if(typeof window.setStudioLightsMilestonePulse === 'function') window.setStudioLightsMilestonePulse(false);
+	if(typeof window.setStudioLightsAudienceVotingPulse === 'function') window.setStudioLightsAudienceVotingPulse(false);
+	if(typeof window.setStudioLightsDownBright === 'function') window.setStudioLightsDownBright(false);
 	window.GameVariables.walkAwaySequenceCounter = 0;
 	window.GameVariables.IsPlayingFasestFinger = false;
 	window.GameVariables.IsLogoShowing = false;
@@ -346,6 +354,9 @@ function resetAndStartNewGame(onComplete){
 	if(typeof window.resetSuperQuestionAndSuperpowerState === 'function'){
 		window.resetSuperQuestionAndSuperpowerState();
 	}
+	if(window.StudioAnalytics && typeof window.StudioAnalytics.resetRun === 'function'){
+		window.StudioAnalytics.resetRun();
+	}
 
 	// Reset all lifelines
 	window.GameVariables.IsPAFLifeLineUsed = false;
@@ -365,6 +376,7 @@ function resetAndStartNewGame(onComplete){
 	$('.pafClockDiv').stop(true, true).css('right', '-400px');
 
 	// Reset money tree & winnings
+	window.GameVariables.LastWonQuestionLevel = 0;
 	if(typeof slideOutMoneyTree === 'function') slideOutMoneyTree();
 	if(typeof stqLifeLineSlideOut === 'function') stqLifeLineSlideOut();
 	renderMoneyTreeTable();

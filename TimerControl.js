@@ -61,7 +61,7 @@ function triggerSoloTimeout(){
 	stopLifelineActiveSound();
 	startGeneralSound("time_up.mp3", false);
 	fadeOutLongPassiveSound(1);
-	$('.timerSecondsDiv').removeClass('timer-countdown-active');
+	$('.timerSecondsDiv').removeClass('timer-countdown-active timer-critical');
 	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 	window.GameVariables.TimerPaused = true;
 	window.GameVariables.IsWalkingAway = true;
@@ -129,7 +129,7 @@ function startTimer(){
 	soloTimerStartMs = Date.now();
 
 	$('.timerStrapDiv').stop(true, true).show().css({ perspective: 0, opacity: 1 });
-	$('.timerSecondsDiv').addClass('timer-countdown-active');
+	$('.timerSecondsDiv').addClass('timer-countdown-active').toggleClass('timer-critical', seconds > 0 && seconds <= 5);
 	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(true);
 
 	timerInterval = setInterval(function (){
@@ -141,6 +141,10 @@ function startTimer(){
 		if(displaySec !== seconds && remainingMs > 0){
 			seconds = displaySec;
 			$('.timerSecondsDiv>span').text(new Intl.NumberFormat('en', { numberingSystem: (window.GameVariables && window.GameVariables.TimerNumberingSystem) || 'latn' }).format(seconds));
+			$('.timerSecondsDiv').toggleClass('timer-critical', seconds <= 5);
+			if(seconds <= 5 && window.StudioSFX && typeof window.StudioSFX.timerCriticalTick === 'function'){
+				window.StudioSFX.timerCriticalTick();
+			}
 		}
 
 		var totalElapsedMs = Math.max(0, soloTimerTotalMs - remainingMs);
@@ -189,7 +193,7 @@ window.restoreTimerSeconds = function(targetSeconds){
 	countBottomBarLength();
 	timerBarUpdate();
 	$('.timerSecondsDiv>span').text(new Intl.NumberFormat('en', { numberingSystem: (window.GameVariables && window.GameVariables.TimerNumberingSystem) || 'latn' }).format(seconds));
-	$('.timerSecondsDiv').removeClass('timer-countdown-active');
+	$('.timerSecondsDiv').removeClass('timer-countdown-active timer-critical');
 	window.GameVariables.TimerPaused = true;
 };
 
@@ -198,13 +202,13 @@ function pauseTimer(){
 	clearInterval(timerBarInterval);
 	clearInterval(timerBottomBarInterval);
 	stopLifelineActiveSound();
-	$('.timerSecondsDiv').removeClass('timer-countdown-active');
+	$('.timerSecondsDiv').removeClass('timer-countdown-active timer-critical');
 	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 	if(window.GameVariables) window.GameVariables.TimerPaused = true;
 }
 
 function hideTimer(){
-	$('.timerSecondsDiv').removeClass('timer-countdown-active');
+	$('.timerSecondsDiv').removeClass('timer-countdown-active timer-critical');
 	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 	$('.timerStrapDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
 }
@@ -222,7 +226,7 @@ function slideTimerUp(){
 }
 
 function resetTimer(){
-	$('.timerSecondsDiv').removeClass('timer-countdown-active');
+	$('.timerSecondsDiv').removeClass('timer-countdown-active timer-critical');
 	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 	milliseconds = 99.5;
 	timerBarSeconds = 60;

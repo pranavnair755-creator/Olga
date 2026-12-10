@@ -2,7 +2,7 @@
  * MillionaireFeatures.js
  * 
  * 1. Soundtrack Remix Studio & Jukebox (Lyria Music via lyria-3-clip-preview & Audio Presets)
- * 2. Picture Questions & Visual Trivia HUD (gemini-nano-banana-2.1)
+ * 2. Picture Questions & Visual Trivia HUD (gemini-3.1-flash-lite-image / gemini-nano-banana-3)
  * 3. Voice Answer / Microphone Transcription (gemini-3.5-transcribe)
  * 4. Persistent Gameplay Storage & Auth (Firebase Firestore & Google Auth)
  */
@@ -25,7 +25,7 @@
   };
 
   /* =========================================================================
-   * 1. PICTURE QUESTIONS & VISUAL TRIVIA HUD (gemini-nano-banana-2.1)
+   * 1. PICTURE QUESTIONS & VISUAL TRIVIA HUD (gemini-3.1-flash-lite-image / gemini-nano-banana-3)
    * ========================================================================= */
   window.displayQuestionImage = function(imageUrl) {
     var $frame = $('#questionImageFrame');
@@ -60,6 +60,7 @@
     if ((window.TournamentEngine && window.TournamentEngine.isActive) ||
         (window.RapidFireEngine && window.RapidFireEngine.isActive) ||
         (window.GauntletEngine && window.GauntletEngine.isActive) ||
+        (window.ShuffleEngine && window.ShuffleEngine.isActive) ||
         (window.GameVariables && (window.GameVariables.IsPlayingFasestFinger || window.GameVariables.IsSuperQuestionOpen))) {
       if (typeof showToastNotification === 'function') {
         showToastNotification("🎨 AI Picture Questions are only available in Classic Solo Hot Seat mode.");
@@ -317,6 +318,9 @@
       var audio = new Audio(cueSrc);
       audio.loop = !!loop;
       audio.volume = window.isGameMuted ? 0 : (window.MillionaireFeatures.masterVolume || 0.85);
+      if ((fname.indexOf('lights_down') !== -1 || lbl.indexOf('lights down') !== -1) && typeof window.trackLightsDownAudioBrightness === 'function') {
+        window.trackLightsDownAudioBrightness(audio);
+      }
       audio.play();
     }
     $('#nowPlayingTitle').text(label || filename);
@@ -643,7 +647,8 @@
     if (!window.MillionaireFeatures.firebase.isReady || !window.MillionaireFeatures.firebase.user) return;
     if ((window.TournamentEngine && window.TournamentEngine.isActive) ||
         (window.RapidFireEngine && window.RapidFireEngine.isActive) ||
-        (window.GauntletEngine && window.GauntletEngine.isActive)) {
+        (window.GauntletEngine && window.GauntletEngine.isActive) ||
+        (window.ShuffleEngine && window.ShuffleEngine.isActive)) {
       return;
     }
     var user = window.MillionaireFeatures.firebase.user;
@@ -715,8 +720,17 @@
     }
   }
 
+  var _lastCloudGames = [];
+
+  window.refreshMergedHistoryTable = function() {
+    renderHistoryTable(_lastCloudGames);
+  };
+
   async function loadUserGameHistory(userId) {
-    if (!window.MillionaireFeatures.firebase.db) return;
+    if (!window.MillionaireFeatures.firebase.db) {
+      renderHistoryTable([]);
+      return;
+    }
     try {
       var { collection, query, where, getDocs } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
       var db = window.MillionaireFeatures.firebase.db;
@@ -729,36 +743,61 @@
         list.push(doc.data());
       });
 
+      _lastCloudGames = list;
       renderHistoryTable(list);
     } catch (e) {
       console.warn("Load history notice:", e);
+      renderHistoryTable(_lastCloudGames);
     }
   }
 
-  function renderHistoryTable(games) {
+  function renderHistoryTable(cloudGames) {
     var $tbody = $('#historyTableBody');
     if (!$tbody.length) return;
     $tbody.empty();
 
-    if (!games || games.length === 0) {
+    var localGames = (typeof window.getLocalGameplayHistory === 'function') ? window.getLocalGameplayHistory() : [];
+    var combined = [];
+    var seenKeys = {};
+
+    (Array.isArray(cloudGames) ? cloudGames : []).concat(localGames).forEach(function(g) {
+      if (!g) return;
+      var stamp = String(g.updatedAt || '').slice(0, 19);
+      var key = stamp + '|' + (Number(g.currentPrize) || 0) + '|' + (Number(g.currentQuestionIndex) || 1);
+      if (!seenKeys[key]) {
+        seenKeys[key] = true;
+        combined.push(g);
+      }
+    });
+
+    if (typeof window.computeCareerStats === 'function') {
+      var stats = window.computeCareerStats(combined);
+      $('#careerStatPlayed').text(stats.gamesPlayed);
+      $('#careerStatBest').text(stats.bestPrize >= 1000000 ? '$1M' : ('$' + (Number(stats.bestPrize) || 0).toLocaleString('en-US')));
+      $('#careerStatMillionaires').text(stats.millionaires);
+      $('#careerStatBestQ').text(stats.bestLevel > 0 ? ('Q' + stats.bestLevel) : '—');
+    }
+
+    if (!combined.length) {
       $tbody.append('<tr><td colspan="4" style="text-align:center;padding:16px;color:#94a3b8;">No stored games yet. Play now to save your record!</td></tr>');
       return;
     }
 
-    games.sort(function(a, b) {
+    combined.sort(function(a, b) {
       return (b.updatedAt || '').localeCompare(a.updatedAt || '');
     });
 
-    games.slice(0, 10).forEach(function(g, idx) {
-      var prizeStr = g.currentPrize >= 1000000 ? '$1 MILLION' : '$' + (Number(g.currentPrize) || 0).toLocaleString('en-US');
-      var statusStr = g.currentPrize >= 1000000 ? '🏆 MILLIONAIRE' : (g.isWalkAway ? '🚶 Walked Away' : (g.isGameOver ? '❌ Game Over' : '⏳ In Progress'));
+    combined.slice(0, 15).forEach(function(g, idx) {
+      var prizeVal = Number(g.currentPrize) || 0;
+      var prizeStr = prizeVal >= 1000000 ? '$1 MILLION' : '$' + prizeVal.toLocaleString('en-US');
+      var statusStr = prizeVal >= 1000000 ? '🏆 MILLIONAIRE' : (g.isWalkAway ? '🚶 Walked Away' : (g.isGameOver ? '❌ Game Over' : '⏳ In Progress'));
       var dateStr = g.updatedAt ? new Date(g.updatedAt).toLocaleDateString() : 'Today';
       var qNum = Number(g.currentQuestionIndex) || 1;
 
       $tbody.append(
         '<tr>' +
-          '<td style="padding:8px 12px;color:#f8fafc;font-weight:600;">' + (idx + 1) + '</td>' +
-          '<td style="padding:8px 12px;color:#fbbf24;font-weight:700;">' + prizeStr + '</td>' +
+          '<td style="padding:8px 12px;color:#f8fafc;font-weight:600;font-variant-numeric:tabular-nums;">' + (idx + 1) + '</td>' +
+          '<td style="padding:8px 12px;color:#fbbf24;font-weight:700;font-variant-numeric:tabular-nums;">' + prizeStr + '</td>' +
           '<td style="padding:8px 12px;color:#cbd5e1;">Q' + qNum + ' (' + statusStr + ')</td>' +
           '<td style="padding:8px 12px;color:#94a3b8;font-size:11px;">' + dateStr + '</td>' +
         '</tr>'
@@ -813,6 +852,7 @@
   }
 
   $(document).ready(function() {
+    renderHistoryTable([]);
     window.initFirebaseServices();
   });
 

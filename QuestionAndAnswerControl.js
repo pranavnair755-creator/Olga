@@ -177,6 +177,9 @@ function revealAnswersOneByOne(){
 		$('#answerD .answerP').css('opacity', 1);
 		$('#answerD .diagonalImg').css('opacity', 1);
 		window.GameVariables.RevealAnswerCounter = 0;
+		if(window.StudioAnalytics && typeof window.StudioAnalytics.markQuestionStart === 'function'){
+			window.StudioAnalytics.markQuestionStart();
+		}
 	}
 }
 
@@ -184,6 +187,9 @@ function revealAllAnswersAtOnce(){
 	$('#answerA .letterP, #answerB .letterP, #answerC .letterP, #answerD .letterP').css('opacity', 1);
 	$('#answerA .answerP, #answerB .answerP, #answerC .answerP, #answerD .answerP').css('opacity', 1);
 	$('#answerA .diagonalImg, #answerB .diagonalImg, #answerC .diagonalImg, #answerD .diagonalImg').css('opacity', 1);
+	if(window.StudioAnalytics && typeof window.StudioAnalytics.markQuestionStart === 'function'){
+		window.StudioAnalytics.markQuestionStart();
+	}
 }
 
 function lockInFinalAnswer(answer){

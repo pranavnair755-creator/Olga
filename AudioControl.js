@@ -125,6 +125,10 @@ function safePlay(audio){
 				if(blockedAudios.indexOf(audio) === -1){
 					blockedAudios.push(audio);
 				}
+				if(window.__activeLightsDownAudio === audio && typeof window.setStudioLightsDownBright === 'function'){
+					var rigBlocked = document.querySelector('#studioStageBackdrop .studio-lighting-rig');
+					if(rigBlocked) rigBlocked.classList.remove('is-lights-down-bright');
+				}
 				var hint = document.getElementById('soundEnableHint');
 				if (hint) {
 					hint.style.display = 'flex';
@@ -140,7 +144,11 @@ function safePlay(audio){
 function stopLongActiveSound(){
 	try{
 		if(window.GameVariables && window.GameVariables.LongActiveSound && window.GameVariables.RelieveActiveSound == false){
-			window.GameVariables.LongActiveSound.pause();
+			var prevAudio = window.GameVariables.LongActiveSound;
+			prevAudio.pause();
+			if(window.__activeLightsDownAudio === prevAudio && typeof window.setStudioLightsDownBright === 'function'){
+				window.setStudioLightsDownBright(false);
+			}
 		}
 	}
 	catch(e){
@@ -153,6 +161,9 @@ function startLongActiveSound(filename){
 	try{
 		stopLongActiveSound();
 		window.GameVariables.LongActiveSound = new Audio(resolveAudioSrc(filename));
+		if(String(filename || '').toLowerCase().indexOf('lights_down') !== -1 && typeof window.trackLightsDownAudioBrightness === 'function'){
+			window.trackLightsDownAudioBrightness(window.GameVariables.LongActiveSound);
+		}
 		safePlay(window.GameVariables.LongActiveSound);
 		window.GameVariables.RelieveActiveSound = false;
 	}
@@ -342,9 +353,13 @@ function startLifelinePassiveSound(filename){
 function stopGeneralSound(){
 	try{
 		if(window.GameVariables && window.GameVariables.GeneralSound){
-			window.GameVariables.GeneralSound._cancelled = true;
-			window.GameVariables.GeneralSound.pause();
-			try { window.GameVariables.GeneralSound.currentTime = 0; } catch(e){}
+			var prevGeneral = window.GameVariables.GeneralSound;
+			prevGeneral._cancelled = true;
+			prevGeneral.pause();
+			try { prevGeneral.currentTime = 0; } catch(e){}
+			if(window.__activeLightsDownAudio === prevGeneral && typeof window.setStudioLightsDownBright === 'function'){
+				window.setStudioLightsDownBright(false);
+			}
 		}
 		if(Array.isArray(blockedAudios) && blockedAudios.length > 0){
 			blockedAudios = blockedAudios.filter(function(a){
@@ -365,6 +380,9 @@ function startGeneralSound(filename, loop){
 		window.GameVariables.GeneralSound._cancelled = false;
 		if(loop === true){
 			window.GameVariables.GeneralSound.loop = true;
+		}
+		if(String(filename || '').toLowerCase().indexOf('lights_down') !== -1 && typeof window.trackLightsDownAudioBrightness === 'function'){
+			window.trackLightsDownAudioBrightness(window.GameVariables.GeneralSound);
 		}
 		safePlay(window.GameVariables.GeneralSound);
 	}
@@ -750,6 +768,10 @@ function startGeneralSound(filename, loop){
 			statusBadge.textContent = isActive
 				? (holidayLoopState.isPlaying ? 'Holiday Loop Playing' : 'Active • Alternating')
 				: 'Off';
+		}
+		var lightingRig = document.querySelector('#studioStageBackdrop .studio-lighting-rig');
+		if(lightingRig){
+			lightingRig.classList.toggle('is-christmas-mode', isActive);
 		}
 	};
 

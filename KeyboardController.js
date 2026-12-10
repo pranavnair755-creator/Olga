@@ -4,6 +4,24 @@ $(document).ready(function(){
 		if($(e.target).is('input, textarea, select')) {
 			return;
 		}
+		// Global H key: change studio lights across the 100 color pairs in any mode/screen
+		if(e.keyCode == 72 || (!e.fromControlDeck && (e.key === 'h' || e.key === 'H'))) {
+			e.preventDefault();
+			if(e.altKey) {
+				if(typeof window.setCustomStudioLightPair === 'function') {
+					window.setCustomStudioLightPair(-1);
+				}
+			} else if(e.shiftKey) {
+				if(typeof window.cycleCustomStudioLightPair === 'function') {
+					window.cycleCustomStudioLightPair(-1);
+				}
+			} else {
+				if(typeof window.cycleCustomStudioLightPair === 'function') {
+					window.cycleCustomStudioLightPair(1);
+				}
+			}
+			return;
+		}
 		if(window.GameVariables && window.GameVariables.IsSuperQuestionOpen) {
 			if(e.keyCode == 39) {
 				e.preventDefault();
@@ -27,7 +45,7 @@ $(document).ready(function(){
 				}
 				return;
 			}
-			var $openModal = $('#remixStudioModal, #gameHistoryModal, #askTheHostModal, #keyboardHelpModal, #pictureZoomModal').filter(':visible');
+			var $openModal = $('#remixStudioModal, #gameHistoryModal, #askTheHostModal, #keyboardHelpModal, #pictureZoomModal, #studioLightPickerModal, #soloEndSummaryModal').filter(':visible');
 			if($openModal.length > 0) {
 				if($openModal.is('#askTheHostModal') && typeof window.closeAskTheHostModal === 'function'){
 					window.closeAskTheHostModal();
@@ -61,19 +79,19 @@ $(document).ready(function(){
 				window.TournamentEngine.advanceStageStep();
 				return;
 			}
-			else if(e.keyCode == 27) { // Escape
-				window.TournamentEngine.exitToSoloMode();
-				return;
-			}
-			else if(e.keyCode == 72 || (!e.fromControlDeck && (e.key === 'h' || e.key === 'H'))) { // H - Ask The Host
+			else if(e.keyCode == 75) { // K = Ask The Host
 				if(typeof window.askTheHostLifeline === 'function') {
 					window.askTheHostLifeline();
 				}
 				return;
 			}
+			else if(e.keyCode == 27) { // Escape
+				window.TournamentEngine.exitToSoloMode();
+				return;
+			}
 			else if([37, 38, 40, 48, 65, 67, 69, 70, 71, 76, 77, 78, 80, 81, 83, 85, 87, 88].indexOf(e.keyCode) !== -1 || e.fromControlDeck) {
 				if(typeof showToastNotification === 'function') {
-					showToastNotification("⚡ Tournament Active: Press 1-4 / A-D to answer, H for Host, → Next, or Exit Tournament.");
+					showToastNotification("⚡ Tournament Active: Press 1-4 / A-D to answer, → Next, or Exit Tournament.");
 				}
 				return;
 			}
@@ -107,7 +125,7 @@ $(document).ready(function(){
 				window.RapidFireEngine.exitToSoloMode();
 				return;
 			}
-			else if([37, 38, 39, 40, 48, 65, 67, 69, 70, 71, 72, 76, 77, 78, 80, 81, 83, 85, 87, 88].indexOf(e.keyCode) !== -1 || e.fromControlDeck) {
+			else if([37, 38, 39, 40, 48, 65, 67, 69, 70, 71, 76, 77, 78, 80, 81, 83, 85, 87, 88].indexOf(e.keyCode) !== -1 || e.fromControlDeck) {
 				if(typeof showToastNotification === 'function') {
 					showToastNotification("🔥 Rapid Fire Active: Press 1-4 / A-D to answer, or Esc to Exit.");
 				}
@@ -147,9 +165,74 @@ $(document).ready(function(){
 				window.GauntletEngine.returnToMainMenu();
 				return;
 			}
-			else if([37, 38, 40, 48, 65, 67, 69, 70, 71, 72, 76, 77, 78, 80, 81, 83, 85, 87, 88].indexOf(e.keyCode) !== -1 || e.fromControlDeck) {
+			else if([37, 38, 40, 48, 65, 67, 69, 70, 71, 76, 77, 78, 80, 81, 83, 85, 87, 88].indexOf(e.keyCode) !== -1 || e.fromControlDeck) {
 				if(typeof showToastNotification === 'function') {
 					showToastNotification("⚔️ The Gauntlet Active: Press 1-4 / A-D to answer, →/Enter to advance, or Esc for Main Menu.");
+				}
+				return;
+			}
+			return;
+		}
+
+		// SHUFFLE FORMAT (2010-2011) HOTKEY ROUTING (isolated from Solo handlers)
+		if(window.ShuffleEngine && window.ShuffleEngine.isActive) {
+			if(e.keyCode == 49 || e.keyCode == 97) { // 1, Num1
+				window.ShuffleEngine.handleAnswer('a');
+				return;
+			}
+			else if(e.keyCode == 50 || e.keyCode == 98) { // 2, Num2
+				window.ShuffleEngine.handleAnswer('b');
+				return;
+			}
+			else if(e.keyCode == 51 || e.keyCode == 99) { // 3, Num3
+				window.ShuffleEngine.handleAnswer('c');
+				return;
+			}
+			else if(e.keyCode == 52 || e.keyCode == 100) { // 4, Num4
+				window.ShuffleEngine.handleAnswer('d');
+				return;
+			}
+			else if(e.keyCode == 39 || ((e.keyCode == 13 || e.keyCode == 32) && !$(e.target).is('button, a, select'))) { // Right Arrow, Enter, Space
+				if(e.keyCode == 13 || e.keyCode == 32) e.preventDefault();
+				window.ShuffleEngine.advanceStep();
+				return;
+			}
+			else if(e.keyCode == 70) { // F = 50:50
+				window.ShuffleEngine.use5050();
+				return;
+			}
+			else if(e.keyCode == 80) { // P = Phone-A-Friend
+				window.ShuffleEngine.usePAF();
+				return;
+			}
+			else if(e.keyCode == 65) { // A = Ask The Audience
+				window.ShuffleEngine.useATA();
+				return;
+			}
+			else if(e.keyCode == 75) { // K = Ask The Host
+				window.ShuffleEngine.useATH();
+				return;
+			}
+			else if(e.keyCode == 83) { // S = Switch the Question
+				window.ShuffleEngine.useSTQ();
+				return;
+			}
+			else if(e.keyCode == 87) { // W = Walk Away
+				window.ShuffleEngine.requestWalkAway();
+				return;
+			}
+			else if(e.keyCode == 37 || e.keyCode == 77) { // Left Arrow or M = Toggle Money Tree
+				if(e.keyCode == 37) e.preventDefault();
+				window.ShuffleEngine.toggleMoneyTree();
+				return;
+			}
+			else if(e.keyCode == 27) { // Esc = Return to Main Menu
+				window.ShuffleEngine.returnToMainMenu();
+				return;
+			}
+			else if([38, 40, 48, 67, 69, 71, 76, 78, 81, 85, 88].indexOf(e.keyCode) !== -1 || e.fromControlDeck) {
+				if(typeof showToastNotification === 'function') {
+					showToastNotification("🔀 Shuffle Format: 1–4 Answer · → Next · ← / M Tree · F/P/A/K/S Lifelines · W Walk Away · Esc Menu.");
 				}
 				return;
 			}
@@ -195,10 +278,16 @@ $(document).ready(function(){
 				if(window.__athLifelineActive && typeof window.closeAskTheHostModal === 'function'){
 					window.closeAskTheHostModal();
 				}
+				if(window.StudioAnalytics && typeof window.StudioAnalytics.markQuestionAnswered === 'function'){
+					window.StudioAnalytics.markQuestionAnswered();
+				}
 				lockInFinalAnswer(letterUpper);
 				window.GameVariables.CurrentTargetAnswer = letterLower;
 				if(typeof window.updateSuperpowerHud === 'function') {
 					window.updateSuperpowerHud();
+				}
+				if(typeof window.updateSoloHotSeatHud === 'function') {
+					window.updateSoloHotSeatHud();
 				}
 				pauseTimer();
 
@@ -445,7 +534,7 @@ $(document).ready(function(){
 				window.GameVariables.TimerReady = false;
 			}
 		}
-		else if(e.keyCode == 39 || ((e.keyCode == 13 || e.keyCode == 32) && !$(e.target).is('button, a, select') && !$('#remixStudioModal, #gameHistoryModal, #askTheHostModal, #keyboardHelpModal, #pictureZoomModal').is(':visible'))) // key 'right arrow', Enter, or Space for question navigation
+		else if(e.keyCode == 39 || ((e.keyCode == 13 || e.keyCode == 32) && !$(e.target).is('button, a, select') && !$('#remixStudioModal, #gameHistoryModal, #askTheHostModal, #keyboardHelpModal, #pictureZoomModal, #studioLightPickerModal, #soloEndSummaryModal').is(':visible'))) // key 'right arrow', Enter, or Space for question navigation
 		{
 			if(e.keyCode == 32) e.preventDefault();
 			if($('#stageWelcomeOverlay').is(':visible')){
@@ -577,6 +666,10 @@ $(document).ready(function(){
 							: 0;
 						showFinalToCorrectAnswerStep1(window.GameVariables.CurrentTargetAnswer.toUpperCase());
 						playCorrectAnswerSound();
+						window.GameVariables.LastWonQuestionLevel = window.GameVariables.QuestionLevel || 1;
+						if(window.GameVariables.IsMoneyTreeShowing && typeof setLevelOnMoneyTree === 'function'){
+							setLevelOnMoneyTree((window.GameVariables.LastWonQuestionLevel || 1) + 1);
+						}
 						if(window.AudienceAudio && typeof window.AudienceAudio.playApplause === 'function'){
 							var lvlWin = window.GameVariables.QuestionLevel || 1;
 							window.AudienceAudio.playApplause({
@@ -620,6 +713,9 @@ $(document).ready(function(){
 						if(typeof window.saveGameplaySession === 'function'){
 							window.saveGameplaySession(true, false);
 						}
+						if(window.StudioAnalytics && typeof window.StudioAnalytics.finishSoloRun === 'function'){
+							window.StudioAnalytics.finishSoloRun('wrong', finalWonText, 2400);
+						}
 
 						setTimeout(function(){
 							if(window.GameVariables.SoloRunId !== runIdStep7 || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive)) return;
@@ -647,6 +743,9 @@ $(document).ready(function(){
 						if(typeof window.saveGameplaySession === 'function'){
 							window.saveGameplaySession(true, false);
 						}
+						if(window.StudioAnalytics && typeof window.StudioAnalytics.finishSoloRun === 'function'){
+							window.StudioAnalytics.finishSoloRun('millionaire', '$1,000,000', 2200);
+						}
 						$('.answerGroupBDiv').transition({perspective:4096, 'bottom':'-412px'}, 375, 'linear');
 						$('.answerGroupADiv').transition({perspective:4096, 'bottom':'-412px'}, 375, 'linear');
 						$('.questionStrapDiv').transition({perspective:4096, 'bottom':'-192px'}, 375, 'linear', function(){
@@ -670,19 +769,34 @@ $(document).ready(function(){
 				}
 				else if(window.GameVariables.QuestionSequenceCounter == 9){
 					var maxLevelStep9 = (window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length) ? window.GameVariables.PrizeAmounts.length : 15;
+					var runIdStep9 = window.GameVariables.SoloRunId;
 					if(window.GameVariables.QuestionLevel == maxLevelStep9){
 						hideMillionaireTitleStrap();
+						if(typeof window.setStudioLightsMilestonePulse === 'function'){
+							window.setStudioLightsMilestonePulse(false);
+						}
 						window.GameVariables.IsWalkingAway = true;
 						window.GameVariables.QuestionSequenceCounter = 99;
 						window.GameVariables.QuestionInProgress = false;
 					}
 					else {
+						if(typeof window.setStudioLightsMilestonePulse === 'function'){
+							window.setStudioLightsMilestonePulse(false);
+						}
+						window.GameVariables.LastWonQuestionLevel = 0;
+						window.GameVariables.QuestionLevel++;
+						window.GameVariables.QuestionInProgress = false;
 						$('.winStrapDiv').transition({perspective:4096, 'bottom':'-200px'}, 500, 'linear', function(){
 							hideAmountWon();
+							if(window.GameVariables && window.GameVariables.SoloRunId === runIdStep9 && !window.GameVariables.QuestionInProgress){
+								if(window.GameVariables.IsMoneyTreeShowing && typeof setLevelOnMoneyTree === 'function'){
+									setLevelOnMoneyTree(window.GameVariables.QuestionLevel);
+								}
+							}
 						});
-						window.GameVariables.QuestionLevel++;
-						setLevelOnMoneyTree(window.GameVariables.QuestionLevel);
-						window.GameVariables.QuestionInProgress = false;
+						if(typeof window.updateStudioLighting === 'function'){
+							window.updateStudioLighting({ questionLevel: window.GameVariables.QuestionLevel });
+						}
 						if(typeof window.checkExpireSuperpowerAfterQ10 === 'function'){
 							window.checkExpireSuperpowerAfterQ10();
 						}
@@ -715,6 +829,9 @@ $(document).ready(function(){
 					window.GameVariables.QuestionSequenceCounter = 99;
 					if(typeof window.saveGameplaySession === 'function'){
 						window.saveGameplaySession(true, false);
+					}
+					if(window.StudioAnalytics && typeof window.StudioAnalytics.finishSoloRun === 'function'){
+						window.StudioAnalytics.finishSoloRun('timeup', finalWonTimeUp, 2400);
 					}
 					setTimeout(function(){
 						if(window.GameVariables.SoloRunId !== runIdTimeUp || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive)) return;
@@ -857,6 +974,8 @@ $(document).ready(function(){
 					$('#btnATA .btn-text').text('Start Vote');
 					window.GameVariables.CannotLockInFinalAnswer = false;
 					window.GameVariables.FirstTierBackgroundSoundPlaying = false;
+					if(window.StudioAnalytics && typeof window.StudioAnalytics.recordLifeline === 'function') window.StudioAnalytics.recordLifeline('Ask Audience');
+					if(window.StudioSFX && typeof window.StudioSFX.lifeline === 'function') window.StudioSFX.lifeline();
 
 					startLifelineActiveSound("ata_start.mp3");
 					if(window.AudienceAudio && typeof window.AudienceAudio.playMurmur === 'function'){
@@ -1062,12 +1181,6 @@ $(document).ready(function(){
 				showToastNotification("🎯 Start a question first to use 50:50.");
 			}
 		}
-		else if(e.keyCode == 72) // key 'h' for Ask The Host lifeline
-		{
-			if(typeof window.askTheHostLifeline === 'function'){
-				window.askTheHostLifeline();
-			}
-		}
 		else if(e.keyCode == 71) // key 'g' for game over
 		{
 			if(window.GameVariables.QuestionInProgress == false){
@@ -1085,6 +1198,12 @@ $(document).ready(function(){
 				window.GameVariables.IsFirstQuestionOfGame = true;
 
 				$('.moneyTreeDiv').transition({perspective:0, opacity:1, right:"-760px"}, 1);
+			}
+		}
+		else if(e.keyCode == 75) // key 'k' for Ask The Host lifeline
+		{
+			if(typeof window.askTheHostLifeline === 'function'){
+				window.askTheHostLifeline();
 			}
 		}
 		else if(e.keyCode == 76) // key 'l' for life line strap animations
@@ -1242,6 +1361,8 @@ $(document).ready(function(){
 					}
 					window.GameVariables.IsSTQLifeLineUsed = true;
 					$('#btnSTQ').addClass('btn-used');
+					if(window.StudioAnalytics && typeof window.StudioAnalytics.recordLifeline === 'function') window.StudioAnalytics.recordLifeline('Switch Question');
+					if(window.StudioSFX && typeof window.StudioSFX.lifeline === 'function') window.StudioSFX.lifeline();
 					if(typeof pauseTimer === 'function') pauseTimer();
 					showLifeLineCentered('#stqLifeLineCenterImg');
 					startGeneralSound("lifeline_4_on.mp3");
@@ -1357,8 +1478,15 @@ $(document).ready(function(){
 		{
 			if(window.GameVariables.QuestionSequenceCounter == 7 || window.GameVariables.IsWalkingAway == true){
 				undoFinaledAnswer();
+				window.GameVariables.LastWonQuestionLevel = 0;
+				if(typeof setLevelOnMoneyTree === 'function'){
+					setLevelOnMoneyTree(window.GameVariables.QuestionLevel || 1);
+				}
 				if(typeof window.clearWrongAnswerLighting === 'function'){
 					window.clearWrongAnswerLighting();
+				}
+				if(typeof window.setStudioLightsMilestonePulse === 'function'){
+					window.setStudioLightsMilestonePulse(false);
 				}
 				setTimeout(stopLongActiveSound, 200);
 				window.GameVariables.IsWalkingAway = false;
@@ -1374,6 +1502,9 @@ $(document).ready(function(){
 		{
 			if(window.GameVariables.QuestionInProgress == true){
 				if(window.GameVariables.walkAwaySequenceCounter == 0){
+					if(typeof window.setStudioLightsMilestonePulse === 'function'){
+						window.setStudioLightsMilestonePulse(false);
+					}
 					pauseTimer();
 					fadeOutLongPassiveSound(1);
 					if(window.AudienceAudio && typeof window.AudienceAudio.playApplause === 'function'){
@@ -1410,18 +1541,34 @@ $(document).ready(function(){
 					}
 				}
 				else if(window.GameVariables.walkAwaySequenceCounter == 2){
+					var gvWalk = window.GameVariables || {};
+					var walkLvl = gvWalk.QuestionLevel || 1;
+					var walkAmounts = Array.isArray(gvWalk.PrizeAmounts) ? gvWalk.PrizeAmounts : [];
+					var walkBonus = (!gvWalk.IsTenQuestionFormat && gvWalk.SuperpowerEarnedBonus) ? gvWalk.SuperpowerEarnedBonus : 0;
+					var walkVal = walkLvl > 1 ? ((walkAmounts[walkLvl - 2] || 0) + walkBonus) : 0;
+					var walkText = "$" + new Intl.NumberFormat('en-US').format(walkVal);
+					$('.totalPrizeMoneyWonDiv').html(walkText);
+					$('.winningsP').html(walkText);
 					$('.answerGroupBDiv').transition({perspective:4096, 'bottom':'-390px'}, 375, 'linear');
 					$('.answerGroupADiv').transition({perspective:4096, 'bottom':'-390px'}, 375, 'linear');
 					$('.questionStrapDiv').transition({perspective:4096, 'bottom':'-170px'}, 375, 'linear');
 					$('.timerStrapDiv').transition({perspective:0, opacity: 0, 'bottom':'-111px'}, 375, 'linear', function(){
 						hideQuestionAndAnswerStraps();
 						hideTimer();
+						if(typeof showTotalPrizeMoneyStrap === 'function'){
+							showTotalPrizeMoneyStrap();
+						}
 					});
+					walkLvl > 10 ? startGeneralSound("walk_away_large.mp3") : startGeneralSound("walk_away_small.mp3");
 					window.GameVariables.QuestionInProgress = false;
 					window.GameVariables.QuestionSequenceCounter = 99;
 					window.GameVariables.walkAwaySequenceCounter = -1;
+					if(typeof window.updateSoloHotSeatHud === 'function') window.updateSoloHotSeatHud();
 					if(typeof window.saveGameplaySession === 'function'){
 						window.saveGameplaySession(true, true);
+					}
+					if(window.StudioAnalytics && typeof window.StudioAnalytics.finishSoloRun === 'function'){
+						window.StudioAnalytics.finishSoloRun('walked', walkText, 1900);
 					}
 				}
 
@@ -1440,7 +1587,7 @@ $(document).ready(function(){
 
 	// Allow mouse right-click anywhere on stage/viewport to advance/reveal just like Right Arrow (→)
 	$(document).on('contextmenu', function(e){
-		if($(e.target).closest('input, textarea, button, a, #topAppBar, #hostControlPanel, #stageWelcomeOverlay, .custom-modal-overlay, #gauntletRoundIntroCard, #gauntletExplanationCard, #gauntletSummaryOverlay, #rapidFireSummaryOverlay, #tournamentStageCoronation, #superQuestionStageOverlay').length){
+		if($(e.target).closest('input, textarea, button, a, #topAppBar, #hostControlPanel, #stageWelcomeOverlay, .custom-modal-overlay, #gauntletRoundIntroCard, #gauntletExplanationCard, #gauntletSummaryOverlay, #rapidFireSummaryOverlay, #tournamentStageCoronation, #superQuestionStageOverlay, #shuffleStageBanner, #shuffleCenterCard, #shuffleSummaryOverlay').length){
 			return;
 		}
 		e.preventDefault();

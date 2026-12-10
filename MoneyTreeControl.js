@@ -3,9 +3,8 @@ function renderMoneyTreeTable(){
 	var totalLevels = (window.GameVariables && window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length) ? window.GameVariables.PrizeAmounts.length : 15;
 	
 	for (var i = totalLevels - 1; i >= 0; i--){
-		htmlTableString += "<tr id='moneyTreeTr" + (i+1) + "'>";
-		
 		var isMilestone = ((i+1) % 5 === 0) || (i + 1 === totalLevels);
+		htmlTableString += "<tr id='moneyTreeTr" + (i+1) + "' class='" + (isMilestone ? "mt-row-milestone" : "") + "'>";
 		if(isMilestone){
 			htmlTableString += "<td class='moneyTreeLevelWhiteTd'>";
 		}
@@ -49,20 +48,50 @@ function renderMoneyTreeTable(){
 	$('.moneyTreeTable').toggleClass('tree-10q', totalLevels === 10).html(htmlTableString);
 }
 
+function playMoneyTreeBgVideo(){
+	var vid = document.getElementById('moneyTreeBgVideo');
+	if(!vid) return;
+	vid.muted = true;
+	vid.loop = true;
+	if(vid.paused){
+		var p = vid.play();
+		if(p && typeof p.catch === 'function'){
+			p.catch(function(){});
+		}
+	}
+}
+
+function pauseMoneyTreeBgVideo(){
+	var vid = document.getElementById('moneyTreeBgVideo');
+	if(!vid) return;
+	if(!vid.paused){
+		vid.pause();
+	}
+}
+
 function slideInMoneyTree(){
-	$('.moneyTreeDiv').css('opacity', 1);
+	playMoneyTreeBgVideo();
+	$('.moneyTreeDiv').stop(true, false).css('opacity', 1);
 	$('.moneyTreeDiv').transition({perspective:0, 'right': '-52px'}, 750, 'ease-out');
 	window.GameVariables.IsMoneyTreeShowing = true;
 	if(typeof window.updateSuperpowerHud === 'function') window.updateSuperpowerHud();
 }
 
 function slideOutMoneyTree(){
-	$('.moneyTreeDiv').transition({perspective:0, 'right': '-760px', opacity: 0}, 600, 'ease-in');
 	window.GameVariables.IsMoneyTreeShowing = false;
 	if(typeof window.updateSuperpowerHud === 'function') window.updateSuperpowerHud();
+	$('.moneyTreeDiv').stop(true, false).transition({perspective:0, 'right': '-760px', opacity: 0}, 600, 'ease-in', function(){
+		if(!window.GameVariables || !window.GameVariables.IsMoneyTreeShowing){
+			pauseMoneyTreeBgVideo();
+		}
+	});
 }
 
 function toggleMoneyTreeDisplay(){
+	if(window.ShuffleEngine && window.ShuffleEngine.isActive && typeof window.ShuffleEngine.toggleMoneyTree === 'function'){
+		window.ShuffleEngine.toggleMoneyTree();
+		return;
+	}
 	if((window.TournamentEngine && window.TournamentEngine.isActive) ||
 	   (window.RapidFireEngine && window.RapidFireEngine.isActive) ||
 	   (window.GauntletEngine && window.GauntletEngine.isActive) ||
@@ -73,10 +102,12 @@ function toggleMoneyTreeDisplay(){
 		return;
 	}
 	$('#stageWelcomeOverlay').stop(true, true).hide();
-	if(window.GameVariables.IsMoneyTreeShowing){
+	var gv = window.GameVariables || {};
+	var displayLevel = Math.max(Number(gv.QuestionLevel) || 1, (Number(gv.LastWonQuestionLevel) || 0) + 1);
+	if(gv.IsMoneyTreeShowing){
 		slideOutMoneyTree();
 	} else {
-		setLevelOnMoneyTree(window.GameVariables.QuestionLevel || 1);
+		setLevelOnMoneyTree(displayLevel);
 		slideInMoneyTree();
 	}
 }
@@ -95,11 +126,14 @@ function setLevelOnMoneyTree(level){
 	$('.moneyTreeDiagonalTd').css('background-image','none');
 	$('.moneyTreeDiagonalTd, .moneyTreeDiagonalWhiteTd').css('background-image','none');
 
+	$('.moneyTreeTable tr').removeClass('mt-row-cleared mt-row-current');
+
 	for(var i = 1; i < level; i++){
 		var targetId = '#moneyTreeTr' + i;
 		$(targetId + ' .moneyTreeDiagonalTd').css('background-image','url(' + 'Images/white_diagonal_money_tree.png' +')');
 		
 		if((i + 1) == level){
+			$(targetId).addClass('mt-row-current');
 			$(targetId + ' td').css('background-image','url(' + 'Images/follower.png' +')');
 			$(targetId + ' .moneyTreeLevelTd').css('color','#000000');
 			$(targetId + ' .moneyTreeLevelTd').css('text-shadow','0px 0px transparent');
@@ -108,6 +142,8 @@ function setLevelOnMoneyTree(level){
 			$(targetId + ' .moneyTreeAmountTd').css('text-shadow','0px 0px transparent');
 			$(targetId + ' .moneyTreeAmountWhiteTd').css('color','#FFFFFF');
 			$(targetId + ' .moneyTreeDiagonalTd').css('background-image','url(' + 'Images/white_diagonal_money_tree_highlight.png' +')');
+		} else {
+			$(targetId).addClass('mt-row-cleared');
 		}
 	}
 	if (typeof window.updateStudioLighting === 'function' && (!window.GameVariables || !window.GameVariables.IsPlayingFasestFinger)) {
@@ -115,10 +151,12 @@ function setLevelOnMoneyTree(level){
 	}
 }
 
+
 function scaleTreeLevels(level){
 	if((window.TournamentEngine && window.TournamentEngine.isActive) ||
 	   (window.RapidFireEngine && window.RapidFireEngine.isActive) ||
-	   (window.GauntletEngine && window.GauntletEngine.isActive)){
+	   (window.GauntletEngine && window.GauntletEngine.isActive) ||
+	   (window.ShuffleEngine && window.ShuffleEngine.isActive)){
 		clearTimeout(window.GameVariables.ScaleTreeTimeout);
 		return;
 	}
@@ -176,10 +214,12 @@ function unscaleTreeLevels(level){
 }
 
 function showMoneyTree(){
+	playMoneyTreeBgVideo();
 	$('.moneyTreeDiv').css('opacity', 1);
 }
 
 function hideMoneyTree(){
+	pauseMoneyTreeBgVideo();
 	$('.moneyTreeDiv').css('opacity', 0);
 }
 

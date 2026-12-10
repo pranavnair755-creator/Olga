@@ -74,13 +74,24 @@ function serveFileWithMime(reqOrRes, filePathOrReq, maybeFilePath) {
   return res.sendFile(filePath);
 }
 
-let ai = null;
-let isGeminiAvailable = false;
+let cachedGeminiKey = '';
+let cachedGeminiClient = null;
+const invalidGeminiKeys = new Set();
 
-const rawKey = (process.env.GEMINI_API_KEY || '').trim();
-if (rawKey && rawKey.length > 10 && !/^(placeholder|undefined|null|your_api_key)$/i.test(rawKey)) {
+function getCleanGeminiKey() {
+  return (process.env.GEMINI_API_KEY || '').trim().replace(/^['"]|['"]$/g, '').trim();
+}
+
+function getGeminiClient() {
+  const rawKey = getCleanGeminiKey();
+  if (!rawKey || rawKey.length <= 10 || /^(placeholder|undefined|null|your_api_key)$/i.test(rawKey) || invalidGeminiKeys.has(rawKey)) {
+    return null;
+  }
+  if (cachedGeminiClient && cachedGeminiKey === rawKey) {
+    return cachedGeminiClient;
+  }
   try {
-    ai = new GoogleGenAI({
+    cachedGeminiClient = new GoogleGenAI({
       apiKey: rawKey,
       httpOptions: {
         headers: {
@@ -88,18 +99,25 @@ if (rawKey && rawKey.length > 10 && !/^(placeholder|undefined|null|your_api_key)
         }
       }
     });
-    isGeminiAvailable = true;
+    cachedGeminiKey = rawKey;
+    return cachedGeminiClient;
   } catch (err) {
-    ai = null;
-    isGeminiAvailable = false;
+    return null;
   }
 }
 
-function handleGeminiError(err) {
+function handleGeminiError(context, err) {
   if (!err) return;
-  const msg = (err.message || String(err));
-  if (/API key not valid|API_KEY_INVALID|INVALID_ARGUMENT|unauthorized|forbidden|400|403|PERMISSION_DENIED|quota/i.test(msg)) {
-    isGeminiAvailable = false;
+  const msg = err.message || String(err);
+  if (/API key not valid|API_KEY_INVALID/i.test(msg)) {
+    const rawKey = getCleanGeminiKey();
+    if (rawKey) {
+      invalidGeminiKeys.add(rawKey);
+    }
+    return;
+  }
+  if (!/RESOURCE_EXHAUSTED|quota|429/i.test(msg)) {
+    console.info(`[Gemini:${context}] Fallback active:`, msg);
   }
 }
 
@@ -333,6 +351,103 @@ function normalizeGauntletQuestion(rawQ, roundNum, difficultyLabel) {
   return shuffled;
 }
 
+const SHUFFLE_FALLBACK_POOL = {
+  round1: [
+    { category: "History", difficulty: "easy", question: "In which year did Apollo 11 land the first humans on the Moon?", a: "1965", b: "1969", c: "1972", d: "1975", correct: "b", explanation: "Neil Armstrong and Buzz Aldrin walked on the Moon on July 20, 1969 during the Apollo 11 mission." },
+    { category: "Geography", difficulty: "easy", question: "Which South American country is home to the majority of the Amazon rainforest?", a: "Peru", b: "Colombia", c: "Brazil", d: "Venezuela", correct: "c", explanation: "Roughly 60% of the Amazon rainforest lies within the borders of Brazil." },
+    { category: "Science", difficulty: "easy", question: "Which blood cells are primarily responsible for carrying oxygen from the lungs to tissues?", a: "White blood cells", b: "Red blood cells", c: "Platelets", d: "Lymphocytes", correct: "b", explanation: "Red blood cells contain hemoglobin, a protein that binds oxygen for transport throughout the body." },
+    { category: "Technology", difficulty: "easy", question: "What does the abbreviation 'HTTP' stand for on the World Wide Web?", a: "Hyperlink Transfer Tracking Protocol", b: "Hypertext Transfer Protocol", c: "High Transmission Text Port", d: "Host Terminal Transport Process", correct: "b", explanation: "HTTP (Hypertext Transfer Protocol) is the foundational communication protocol used to load web pages." },
+    { category: "Sports", difficulty: "easy", question: "How many regulation minutes are played in an NBA basketball game, excluding overtime?", a: "40 minutes", b: "48 minutes", c: "60 minutes", d: "90 minutes", correct: "b", explanation: "An NBA game consists of four 12-minute quarters, totaling 48 minutes of regulation play." },
+    { category: "Literature", difficulty: "easy", question: "Who is the author of the classic American novel 'To Kill a Mockingbird'?", a: "Harper Lee", b: "John Steinbeck", c: "F. Scott Fitzgerald", d: "Toni Morrison", correct: "a", explanation: "Harper Lee published 'To Kill a Mockingbird' in 1960, winning the Pulitzer Prize for Fiction." },
+    { category: "Entertainment", difficulty: "easy", question: "Which 1994 animated Disney film features the song 'Circle of Life'?", a: "Aladdin", b: "The Lion King", c: "Beauty and the Beast", d: "Mulan", correct: "b", explanation: "'Circle of Life', composed by Elton John and Tim Rice, opens Disney's 1994 animated classic 'The Lion King'." },
+    { category: "Mathematics", difficulty: "easy", question: "What is the sum of the interior angles of any Euclidean triangle?", a: "90 degrees", b: "180 degrees", c: "270 degrees", d: "360 degrees", correct: "b", explanation: "In flat Euclidean geometry, the three interior angles of every triangle always sum to 180 degrees." },
+    { category: "Politics", difficulty: "medium", question: "How many voting senators serve in the United States Senate at full membership?", a: "50", b: "100", c: "200", d: "435", correct: "b", explanation: "Each of the 50 U.S. states elects two senators, making 100 members in total." },
+    { category: "General Knowledge", difficulty: "medium", question: "Which precious metal's purity is traditionally measured on a 24-karat scale?", a: "Silver", b: "Gold", c: "Platinum", d: "Palladium", correct: "b", explanation: "Pure gold is rated at 24 karats, whereas alloys such as 18K or 14K mix gold with other metals." },
+    { category: "History", difficulty: "medium", question: "Which empire was ruled by Justinian I when the Hagia Sophia was rebuilt in Constantinople?", a: "Ottoman Empire", b: "Byzantine Empire", c: "Persian Empire", d: "Holy Roman Empire", correct: "b", explanation: "Byzantine Emperor Justinian I commissioned the monumental rebuilding of Hagia Sophia between 532 and 537 CE." },
+    { category: "Geography", difficulty: "medium", question: "Which African country has three official capitals: Pretoria, Cape Town, and Bloemfontein?", a: "Nigeria", b: "Kenya", c: "South Africa", d: "Egypt", correct: "c", explanation: "South Africa splits its executive (Pretoria), legislative (Cape Town), and judicial (Bloemfontein) capitals." },
+    { category: "Science", difficulty: "medium", question: "Which vitamin is synthesized in human skin upon exposure to ultraviolet B sunlight?", a: "Vitamin A", b: "Vitamin C", c: "Vitamin D", d: "Vitamin K", correct: "c", explanation: "UVB rays convert a cholesterol precursor in human skin into previtamin D3, producing Vitamin D." },
+    { category: "Technology", difficulty: "medium", question: "Who led the software engineering team for NASA's Apollo flight software and coined 'software engineering'?", a: "Grace Hopper", b: "Margaret Hamilton", c: "Ada Lovelace", d: "Radia Perlman", correct: "b", explanation: "Margaret Hamilton directed the MIT Instrumentation Laboratory team that developed Apollo's onboard guidance software." },
+    { category: "Sports", difficulty: "medium", question: "Which city hosted both the 1964 and 2020 Summer Olympic Games?", a: "London", b: "Los Angeles", c: "Tokyo", d: "Paris", correct: "c", explanation: "Tokyo hosted the Summer Olympics in 1964 and again in 2021 (officially branded Tokyo 2020)." },
+    { category: "Literature", difficulty: "medium", question: "In Mary Shelley's 'Frankenstein', what is the first name of the scientist who creates the creature?", a: "Henry", b: "Victor", c: "Robert", d: "William", correct: "b", explanation: "The scientist's full name is Victor Frankenstein; the creature itself goes unnamed in the novel." },
+    { category: "Entertainment", difficulty: "medium", question: "Which musical instrument family includes the oboe, bassoon, and clarinet?", a: "Brass", b: "Woodwind", c: "Percussion", d: "Bowed strings", correct: "b", explanation: "All three are reed instruments belonging to the orchestral woodwind section." },
+    { category: "Mathematics", difficulty: "medium", question: "What is the only even prime number?", a: "0", b: "2", c: "4", d: "6", correct: "b", explanation: "Every other even integer is divisible by 2 and itself, leaving 2 as the sole even prime number." },
+    { category: "Politics", difficulty: "hard", question: "Which 1945 conference brought Churchill, Roosevelt, and Stalin together in Crimea to plan post-WWII Europe?", a: "Potsdam Conference", b: "Yalta Conference", c: "Tehran Conference", d: "Bretton Woods Conference", correct: "b", explanation: "The Yalta Conference took place in February 1945 in Crimea among the Big Three Allied leaders." },
+    { category: "Science", difficulty: "hard", question: "What subatomic particle carries a negative electric charge and orbits an atomic nucleus?", a: "Proton", b: "Neutron", c: "Electron", d: "Positron", correct: "c", explanation: "Electrons carry an elementary charge of -1 and occupy quantum orbitals around the positively charged nucleus." },
+    { category: "Geography", difficulty: "hard", question: "Which sea has no coastline and is bounded entirely by ocean currents in the North Atlantic?", a: "Weddell Sea", b: "Sargasso Sea", c: "Bering Sea", d: "Coral Sea", correct: "b", explanation: "The Sargasso Sea is defined solely by four circulating ocean currents forming the North Atlantic Gyre." },
+    { category: "General Knowledge", difficulty: "hard", question: "Which chess piece can only move diagonally and stays on squares of a single color all game?", a: "Knight", b: "Bishop", c: "Rook", d: "Queen", correct: "b", explanation: "Each bishop moves diagonally any unobstructed distance, confining it forever to light or dark squares." },
+    { category: "Technology", difficulty: "hard", question: "Which company developed the C programming language alongside Unix at Bell Labs in the early 1970s?", a: "IBM", b: "AT&T Bell Labs", c: "Xerox PARC", d: "Digital Equipment Corporation", correct: "b", explanation: "Dennis Ritchie and Ken Thompson created C and Unix at AT&T's Bell Laboratories in Murray Hill, New Jersey." },
+    { category: "Sports", difficulty: "hard", question: "Which tennis Grand Slam tournament is played exclusively on red clay courts?", a: "Wimbledon", b: "US Open", c: "French Open", d: "Australian Open", correct: "c", explanation: "Roland-Garros (the French Open) in Paris is the only Grand Slam staged on crushed brick red clay." }
+  ],
+  round2: {
+    tier100k: [
+      { category: "History", difficulty: "r2_100k", question: "Which 1799 discovery near Rashid in Egypt provided the key to deciphering ancient Egyptian hieroglyphs?", a: "Dead Sea Scrolls", b: "Rosetta Stone", c: "Behistun Inscription", d: "Cyrus Cylinder", correct: "b", explanation: "Carved in three scripts—hieroglyphs, Demotic, and Ancient Greek—the Rosetta Stone allowed Jean-François Champollion to crack hieroglyphs in 1822." },
+      { category: "Science", difficulty: "r2_100k", question: "In thermodynamics, what is the name of the temperature scale whose zero point marks absolute zero at -273.15°C?", a: "Rankine", b: "Kelvin", c: "Réaumur", d: "Fahrenheit", correct: "b", explanation: "The Kelvin scale begins at absolute zero (0 K), where thermal atomic motion reaches its quantum minimum." },
+      { category: "Geography", difficulty: "r2_100k", question: "Which strait connects the Black Sea to the Sea of Marmara through Istanbul?", a: "Strait of Hormuz", b: "Bosphorus Strait", c: "Dardanelles", d: "Kerch Strait", correct: "b", explanation: "The Bosphorus divides Istanbul between Europe and Asia and links the Black Sea to the Sea of Marmara." },
+      { category: "Literature", difficulty: "r2_100k", question: "Which Gabriel García Márquez novel chronicles seven generations of the Buendía family in Macondo?", a: "Love in the Time of Cholera", b: "One Hundred Years of Solitude", c: "The House of the Spirits", d: "Pedro Páramo", correct: "b", explanation: "Published in 1967, 'One Hundred Years of Solitude' is a landmark of Latin American magical realism." }
+    ],
+    tier250k: [
+      { category: "Politics", difficulty: "r2_250k", question: "Which diplomatic treaty signed in 1648 ended the Thirty Years' War and helped establish state sovereignty?", a: "Treaty of Utrecht", b: "Peace of Westphalia", c: "Congress of Vienna", d: "Treaty of Tordesillas", correct: "b", explanation: "The 1648 Peace of Westphalia ended Europe's devastating Thirty Years' War and codified territorial sovereignty." },
+      { category: "Mathematics", difficulty: "r2_250k", question: "What is the value of Euler's identity e^(iπ) + 1?", a: "1", b: "0", c: "-1", d: "i", correct: "b", explanation: "Because e^(iπ) equals -1, adding 1 produces 0, uniting five fundamental mathematical constants." },
+      { category: "Technology", difficulty: "r2_250k", question: "Which 1948 paper by Claude Shannon founded modern information theory and introduced the 'bit'?", a: "On Computable Numbers", b: "A Mathematical Theory of Communication", c: "First Draft of a Report on the EDVAC", d: "Computing Machinery and Intelligence", correct: "b", explanation: "Claude Shannon's 1948 Bell System Technical Journal paper quantified entropy and channel capacity in bits." },
+      { category: "Sports", difficulty: "r2_250k", question: "Which sprinter became the first athlete to win Olympic gold in both the 100m and 200m at three straight Games (2008, 2012, 2016)?", a: "Carl Lewis", b: "Usain Bolt", c: "Jesse Owens", d: "Michael Johnson", correct: "b", explanation: "Jamaican sprinter Usain Bolt won both sprints at Beijing 2008, London 2012, and Rio 2016." }
+    ],
+    tier500k: [
+      { category: "Science", difficulty: "r2_500k", question: "Which physicist received the 1921 Nobel Prize in Physics primarily for explaining the photoelectric effect?", a: "Niels Bohr", b: "Albert Einstein", c: "Max Planck", d: "Werner Heisenberg", correct: "b", explanation: "Rather than relativity, the Nobel committee cited Albert Einstein's 1905 light-quantum explanation of the photoelectric effect." },
+      { category: "History", difficulty: "r2_500k", question: "In 14th-century Mali, which wealthy ruler made a famous 1324 pilgrimage to Mecca that flooded Cairo with gold?", a: "Sundiata Keita", b: "Mansa Musa", c: "Askia Muhammad", d: "Sonni Ali", correct: "b", explanation: "Mansa Musa of the Mali Empire distributed so much gold in Cairo in 1324 that its local value depressed for years." },
+      { category: "Entertainment", difficulty: "r2_500k", question: "Who was the first woman in history to win the Academy Award for Best Director, for 2009's 'The Hurt Locker'?", a: "Jane Campion", b: "Kathryn Bigelow", c: "Sofia Coppola", d: "Chloé Zhao", correct: "b", explanation: "Kathryn Bigelow became the first female Best Director Oscar winner at the 82nd Academy Awards in 2010." },
+      { category: "Geography", difficulty: "r2_500k", question: "Located in the Pacific Ocean near Guam, what is the deepest known point in Earth's seabed?", a: "Puerto Rico Trench", b: "Challenger Deep", c: "Java Trench", d: "Tonga Trench", correct: "b", explanation: "Challenger Deep at the southern end of the Mariana Trench descends nearly 11,000 meters below sea level." }
+    ],
+    tier1m: [
+      { category: "Mathematics", difficulty: "r2_1m", question: "Which mathematician proved Fermat's Last Theorem in 1994–1995 using modular elliptic curves?", a: "Grigori Perelman", b: "Andrew Wiles", c: "Terence Tao", d: "Évariste Galois", correct: "b", explanation: "After seven years of secret research at Princeton and a key fix with Richard Taylor, Andrew Wiles completed the proof of Fermat's 358-year-old conjecture." },
+      { category: "History", difficulty: "r2_1m", question: "What 1494 agreement between Spain and Portugal divided newly explored non-European lands along a meridian west of Cape Verde?", a: "Peace of Augsburg", b: "Treaty of Tordesillas", c: "Treaty of Saragossa", d: "Edict of Milan", correct: "b", explanation: "Signed in June 1494, the Treaty of Tordesillas set a line 370 leagues west of Cape Verde, which later put Brazil in Portugal's sphere." },
+      { category: "Literature", difficulty: "r2_1m", question: "In Homer's 'Odyssey', what false name does Odysseus give the Cyclops Polyphemus to escape his cave?", a: "Mentor", b: "Nobody (Outis)", c: "Telemachus", d: "Aias", correct: "b", explanation: "Odysseus tells Polyphemus his name is 'Outis' ('Nobody'), so when blinded, Polyphemus shouts that 'Nobody' is hurting him." },
+      { category: "Science", difficulty: "r2_1m", question: "Which chemist discovered the element oxygen independently in 1774 by focusing sunlight onto mercuric oxide?", a: "Antoine Lavoisier", b: "Joseph Priestley", c: "Henry Cavendish", d: "Robert Boyle", correct: "b", explanation: "English chemist Joseph Priestley isolated 'dephlogisticated air' (oxygen) in 1774, shortly after Carl Wilhelm Scheele's unpublished work." }
+    ]
+  },
+  switchPool: [
+    { category: "General Knowledge", difficulty: "medium", question: "How many keys are on a standard full-size acoustic piano?", a: "76", b: "88", c: "92", d: "104", correct: "b", explanation: "A standard modern piano has 88 keys: 52 white keys and 36 black keys spanning seven octaves plus a minor third." },
+    { category: "Science", difficulty: "medium", question: "What is the hardest naturally occurring mineral on the Mohs scale?", a: "Corundum", b: "Quartz", c: "Diamond", d: "Topaz", correct: "c", explanation: "Diamond sits at the top of the Mohs hardness scale with a rating of 10." },
+    { category: "Geography", difficulty: "medium", question: "Which country has more natural lakes than the rest of the world's countries combined?", a: "Finland", b: "Canada", c: "Russia", d: "Norway", correct: "b", explanation: "Glacial scouring left Canada with over half of all natural lakes on Earth." },
+    { category: "History", difficulty: "medium", question: "In which European city was the Archduke Franz Ferdinand assassinated in June 1914?", a: "Vienna", b: "Sarajevo", c: "Belgrade", d: "Prague", correct: "b", explanation: "Archduke Franz Ferdinand was assassinated in Sarajevo on June 28, 1914, sparking the July Crisis and World War I." },
+    { category: "Sports", difficulty: "medium", question: "What term in bowling describes knocking down all ten pins with the first ball of a frame?", a: "Spare", b: "Strike", c: "Turkey", d: "Split", correct: "b", explanation: "Knocking down all ten pins on the first delivery is a strike; doing so in two rolls is a spare." },
+    { category: "Entertainment", difficulty: "medium", question: "Which 1975 Steven Spielberg blockbuster was famously nicknamed 'the first summer blockbuster'?", a: "Close Encounters of the Third Kind", b: "Jaws", c: "Raiders of the Lost Ark", d: "Duel", correct: "b", explanation: "'Jaws' (1975) pioneered nationwide wide summer cinema releases and grossed over $470 million worldwide." },
+    { category: "Politics", difficulty: "medium", question: "In the United Nations, how many permanent members hold veto power on the Security Council?", a: "3", b: "5", c: "7", d: "10", correct: "b", explanation: "Five permanent members—China, France, Russia, the United Kingdom, and the United States—hold veto power on the UN Security Council." },
+    { category: "Technology", difficulty: "medium", question: "What common computer interface acronym stands for 'Universal Serial Bus'?", a: "HDMI", b: "USB", c: "PCI", d: "VGA", correct: "b", explanation: "Released in 1996, USB (Universal Serial Bus) standardized PC peripheral connections and power delivery." }
+  ]
+};
+
+function validateShuffleQuestion(rawQ, roundNum, difficultyLabel) {
+  if (!rawQ || typeof rawQ !== 'object') return null;
+  const qText = decodeHtmlEntities(String(rawQ.question || rawQ.q || '')).trim();
+  const aText = decodeHtmlEntities(String(rawQ.a || '')).trim();
+  const bText = decodeHtmlEntities(String(rawQ.b || '')).trim();
+  const cText = decodeHtmlEntities(String(rawQ.c || '')).trim();
+  const dText = decodeHtmlEntities(String(rawQ.d || '')).trim();
+  const corr = String(rawQ.correct || '').trim().toLowerCase();
+  if (!qText || !aText || !bText || !cText || !dText) return null;
+  if (!['a', 'b', 'c', 'd'].includes(corr)) return null;
+  const uniqueOpts = new Set([aText.toLowerCase(), bText.toLowerCase(), cText.toLowerCase(), dText.toLowerCase()]);
+  if (uniqueOpts.size !== 4) return null;
+
+  const shuffled = randomizeQuestionOptions({
+    category: decodeHtmlEntities(String(rawQ.category || 'General Knowledge')).trim() || 'General Knowledge',
+    question: qText,
+    a: aText,
+    b: bText,
+    c: cText,
+    d: dText,
+    correct: corr,
+    explanation: rawQ.explanation ? String(rawQ.explanation).trim() : '',
+  });
+  const answerText = shuffled[shuffled.correct] || '';
+  if (!shuffled.explanation) {
+    shuffled.explanation = `The correct answer is "${answerText}".`;
+  }
+  shuffled.round = roundNum;
+  shuffled.difficulty = difficultyLabel || rawQ.difficulty || (roundNum === 1 ? 'mixed' : 'escalating');
+  return shuffled;
+}
+
 // Track recently served questions so consecutive rounds never repeat
 const recentQuestionTexts = [];
 const MAX_RECENT_QUESTIONS = 120;
@@ -350,13 +465,74 @@ function recordRecentQuestions(questions) {
   }
 }
 
-function pickNonRepeating(pool, count) {
-  const fresh = pool.filter(q => !recentQuestionTexts.includes((q.question || '').trim()));
-  const selected = shuffleArray(fresh).slice(0, count);
-  if (selected.length < count) {
-    const usedSet = new Set(selected.map(q => q.question));
-    const remainder = shuffleArray(pool.filter(q => !usedSet.has(q.question))).slice(0, count - selected.length);
-    selected.push(...remainder);
+function buildTopicKeywords(topicFilter) {
+  const t = String(topicFilter || '').toLowerCase();
+  if (!t || t === 'all') return [];
+  const keywords = t.split(/[\s,&/+-]+/).filter(w => w.length >= 3);
+  if (t.includes('holiday') || t.includes('christmas') || t.includes('winter')) {
+    keywords.push('christmas', 'santa', 'winter', 'snow', 'carol', 'reindeer', 'holiday', 'grinch', 'scrooge', 'december', 'elf');
+  }
+  if (t.includes('science') || t.includes('space')) {
+    keywords.push('planet', 'star', 'atom', 'element', 'chemical', 'galaxy', 'newton', 'einstein', 'biology', 'physics', 'oxygen', 'dna', 'astronomy', 'botany', 'solar', 'gravity');
+  }
+  if (t.includes('history') || t.includes('myth')) {
+    keywords.push('war', 'empire', 'king', 'queen', 'century', 'treaty', 'ancient', 'dynasty', 'president', 'revolution', 'myth', 'greek', 'roman');
+  }
+  if (t.includes('geograph') || t.includes('world')) {
+    keywords.push('capital', 'river', 'mountain', 'ocean', 'country', 'continent', 'island', 'desert', 'sea', 'currency', 'city');
+  }
+  if (t.includes('film') || t.includes('music') || t.includes('tv')) {
+    keywords.push('film', 'movie', 'actor', 'director', 'oscar', 'song', 'music', 'album', 'band', 'singer', 'piano', 'symphony', 'television');
+  }
+  if (t.includes('literature') || t.includes('art')) {
+    keywords.push('novel', 'author', 'book', 'poet', 'shakespeare', 'painting', 'artist', 'museum', 'sculpture', 'opera');
+  }
+  if (t.includes('sport') || t.includes('game')) {
+    keywords.push('sport', 'olympic', 'world cup', 'chess', 'tennis', 'football', 'basketball', 'cricket', 'golf', 'stadium', 'marathon');
+  }
+  return keywords;
+}
+
+function partitionPoolByTopic(pool, topicFilter) {
+  const keywords = buildTopicKeywords(topicFilter);
+  if (!keywords.length || !Array.isArray(pool) || pool.length === 0) {
+    return { matching: [], rest: Array.isArray(pool) ? pool : [] };
+  }
+  const matching = [];
+  const rest = [];
+  for (const item of pool) {
+    const hay = `${item.category || ''} ${item.question || ''}`.toLowerCase();
+    if (keywords.some(k => hay.includes(k))) {
+      matching.push(item);
+    } else {
+      rest.push(item);
+    }
+  }
+  return { matching, rest };
+}
+
+function pickNonRepeating(pool, count, topicFilter = 'all') {
+  const pickFromSegment = (seg, needed) => {
+    if (needed <= 0 || !seg.length) return [];
+    const fresh = seg.filter(q => !recentQuestionTexts.includes((q.question || '').trim()));
+    const picked = shuffleArray(fresh).slice(0, needed);
+    if (picked.length < needed) {
+      const usedSet = new Set(picked.map(q => q.question));
+      const rem = shuffleArray(seg.filter(q => !usedSet.has(q.question))).slice(0, needed - picked.length);
+      picked.push(...rem);
+    }
+    return picked;
+  };
+
+  let selected = [];
+  if (topicFilter && topicFilter !== 'all') {
+    const { matching, rest } = partitionPoolByTopic(pool, topicFilter);
+    selected = pickFromSegment(matching, count);
+    if (selected.length < count) {
+      selected.push(...pickFromSegment(rest, count - selected.length));
+    }
+  } else {
+    selected = pickFromSegment(pool, count);
   }
   return selected.map(randomizeQuestionOptions);
 }
@@ -380,7 +556,35 @@ function dedupeQuestionsList(list, excludeSet = new Set()) {
   return out;
 }
 
-function getPoolByDifficulty(difficultyFilter, excludeSet = new Set()) {
+function normalizeTopicFilter(rawTopic) {
+  const s = String(rawTopic || '').trim();
+  if (!s || /^all$/i.test(s) || /^mixed$/i.test(s)) return 'all';
+  return s.slice(0, 60);
+}
+
+function mapTopicToOpenTdbCategory(topicFilter) {
+  const t = String(topicFilter || '').toLowerCase();
+  if (!t || t === 'all') return null;
+  if (t.includes('science') || t.includes('space') || t.includes('astro') || t.includes('physics') || t.includes('biology') || t.includes('chem')) return 17;
+  if (t.includes('tech') || t.includes('computer') || t.includes('coding')) return 18;
+  if (t.includes('history') || t.includes('myth')) return 23;
+  if (t.includes('geograph') || t.includes('world') || t.includes('travel') || t.includes('capital')) return 22;
+  if (t.includes('music')) return 12;
+  if (t.includes('film') || t.includes('movie') || t.includes('cinema') || t.includes('tv')) return 11;
+  if (t.includes('literature') || t.includes('book') || t.includes('art')) return 10;
+  if (t.includes('sport')) return 21;
+  if (t.includes('math')) return 19;
+  if (t.includes('animal') || t.includes('nature')) return 27;
+  return null;
+}
+
+function prioritizePoolByTopic(pool, topicFilter) {
+  const { matching, rest } = partitionPoolByTopic(pool, topicFilter);
+  if (!matching.length) return pool;
+  return [...matching, ...rest];
+}
+
+function getPoolByDifficulty(difficultyFilter, excludeSet = new Set(), topicFilter = 'all') {
   let rawPool = [];
   if (difficultyFilter === 'easy') {
     rawPool = [...tier1Pool, ...gauntletFallbackPools[1], ...gauntletFallbackPools[2]];
@@ -390,33 +594,35 @@ function getPoolByDifficulty(difficultyFilter, excludeSet = new Set()) {
     rawPool = [...tier3Pool, ...gauntletFallbackPools[4], ...gauntletFallbackPools[5]];
   }
   const filtered = dedupeQuestionsList(rawPool, excludeSet);
-  return filtered.length > 0 ? filtered : dedupeQuestionsList(rawPool);
+  const base = filtered.length > 0 ? filtered : dedupeQuestionsList(rawPool);
+  return prioritizePoolByTopic(base, topicFilter);
 }
 
-// Generates a brand new, randomized game + switch questions with optional difficulty pool filtering
-function generateDynamicGameQuestions(mode = 'solo', batchSize = 50, excludeSet = new Set(), difficultyFilter = 'progressive') {
+// Generates a brand new, randomized game + switch questions with optional difficulty & topic pool filtering
+function generateDynamicGameQuestions(mode = 'solo', batchSize = 50, excludeSet = new Set(), difficultyFilter = 'progressive', topicFilter = 'all') {
   const diff = normalizeDifficultyFilter(difficultyFilter);
+  const topic = normalizeTopicFilter(topicFilter);
 
   if (diff !== 'progressive') {
-    const pool = getPoolByDifficulty(diff, excludeSet);
+    const pool = getPoolByDifficulty(diff, excludeSet, topic);
     if (mode === 'rapid_fire') {
       const targetCount = Math.min(Math.max(Number(batchSize) || 50, 1), pool.length);
-      const questions = pickNonRepeating(pool, targetCount);
+      const questions = pickNonRepeating(pool, targetCount, topic);
       recordRecentQuestions(questions);
       return { questions, switchQuestions: [] };
     }
     if (mode === 'tournament_elimination') {
-      const picked = pickNonRepeating(pool, 20);
+      const picked = pickNonRepeating(pool, 20, topic);
       const questions = picked.slice(0, 10);
       const switchQuestions = picked.slice(10, 20);
       recordRecentQuestions(questions);
       return {
         questions,
-        switchQuestions: switchQuestions.length >= 10 ? switchQuestions : pickNonRepeating(pool, 10)
+        switchQuestions: switchQuestions.length >= 10 ? switchQuestions : pickNonRepeating(pool, 10, topic)
       };
     }
     if (mode === 'gauntlet') {
-      const picked = pickNonRepeating(pool, 21);
+      const picked = pickNonRepeating(pool, 21, topic);
       const r1 = picked.slice(0, 5).map(q => normalizeGauntletQuestion(q, 1, 'warm_up'));
       const r2 = picked.slice(5, 10).map(q => normalizeGauntletQuestion(q, 2, 'speed'));
       const r3 = picked.slice(10, 15).map(q => normalizeGauntletQuestion(q, 3, 'brain_breaker'));
@@ -427,13 +633,13 @@ function generateDynamicGameQuestions(mode = 'solo', batchSize = 50, excludeSet 
       return { questions, switchQuestions: [] };
     }
     // solo or tournament_finale with fixed difficulty filter: 15 distinct main + 15 distinct switch
-    const picked = pickNonRepeating(pool, 30);
+    const picked = pickNonRepeating(pool, 30, topic);
     const questions = picked.slice(0, 15);
     const switchQuestions = picked.slice(15, 30);
     recordRecentQuestions(questions);
     return {
       questions,
-      switchQuestions: switchQuestions.length >= 10 ? switchQuestions : pickNonRepeating(pool, 15)
+      switchQuestions: switchQuestions.length >= 10 ? switchQuestions : pickNonRepeating(pool, 15, topic)
     };
   }
 
@@ -441,7 +647,7 @@ function generateDynamicGameQuestions(mode = 'solo', batchSize = 50, excludeSet 
     const combinedRaw = [...tier1Pool, ...tier2Pool, ...tier3Pool, ...switchPool];
     const deduped = dedupeQuestionsList(combinedRaw, excludeSet);
     const targetCount = Math.min(Math.max(Number(batchSize) || 50, 1), 50);
-    const questions = pickNonRepeating(deduped.length > 0 ? deduped : combinedRaw, targetCount);
+    const questions = pickNonRepeating(deduped.length > 0 ? deduped : combinedRaw, targetCount, topic);
     recordRecentQuestions(questions);
     return {
       questions,
@@ -449,30 +655,30 @@ function generateDynamicGameQuestions(mode = 'solo', batchSize = 50, excludeSet 
     };
   }
   if (mode === 'tournament_elimination') {
-    const t1 = pickNonRepeating(tier1Pool, 3);
-    const t2 = pickNonRepeating(tier2Pool, 4);
-    const t3 = pickNonRepeating(tier3Pool, 3);
+    const t1 = pickNonRepeating(tier1Pool, 3, topic);
+    const t2 = pickNonRepeating(tier2Pool, 4, topic);
+    const t3 = pickNonRepeating(tier3Pool, 3, topic);
     const questions = [...t1, ...t2, ...t3];
     recordRecentQuestions(questions);
     return {
       questions,
-      switchQuestions: pickNonRepeating(switchPool, 10)
+      switchQuestions: pickNonRepeating(switchPool, 10, topic)
     };
   }
   if (mode === 'tournament_finale') {
-    const t2 = pickNonRepeating(tier2Pool, 5);
-    const t3 = pickNonRepeating(tier3Pool, 10);
+    const t2 = pickNonRepeating(tier2Pool, 5, topic);
+    const t3 = pickNonRepeating(tier3Pool, 10, topic);
     const questions = [...t2, ...t3];
     recordRecentQuestions(questions);
     return {
       questions,
-      switchQuestions: pickNonRepeating(tier3Pool, 15)
+      switchQuestions: pickNonRepeating(tier3Pool, 15, topic)
     };
   }
   if (mode === 'gauntlet') {
     const pickRound = (pool, count, roundNum, diffLabel) => {
       const filtered = pool.filter(q => !excludeSet.has((q.question || '').trim()));
-      const picked = pickNonRepeating(filtered.length >= count ? filtered : pool, count);
+      const picked = pickNonRepeating(filtered.length >= count ? filtered : pool, count, topic);
       return picked.map(q => normalizeGauntletQuestion(q, roundNum, diffLabel));
     };
     const r1 = pickRound(gauntletFallbackPools[1], 5, 1, 'warm_up');
@@ -487,14 +693,52 @@ function generateDynamicGameQuestions(mode = 'solo', batchSize = 50, excludeSet 
       switchQuestions: []
     };
   }
-  const t1 = pickNonRepeating(tier1Pool, 5);
-  const t2 = pickNonRepeating(tier2Pool, 5);
-  const t3 = pickNonRepeating(tier3Pool, 5);
+  if (mode === 'shuffle') {
+    const usedStems = new Set(excludeSet);
+    const takeUnique = (pool, count, roundNum, diffLabel) => {
+      const out = [];
+      const candidates = shuffleArray(prioritizePoolByTopic(pool, topic));
+      for (const item of candidates) {
+        if (out.length >= count) break;
+        const validated = validateShuffleQuestion(item, roundNum, diffLabel || item.difficulty);
+        if (validated && !usedStems.has(validated.question)) {
+          usedStems.add(validated.question);
+          out.push(validated);
+        }
+      }
+      if (out.length < count) {
+        const relaxed = shuffleArray(pool);
+        for (const item of relaxed) {
+          if (out.length >= count) break;
+          const validated = validateShuffleQuestion(item, roundNum, diffLabel || item.difficulty);
+          if (validated && !out.some(x => x.question === validated.question) && !excludeSet.has(validated.question)) {
+            usedStems.add(validated.question);
+            out.push(validated);
+          }
+        }
+      }
+      return out;
+    };
+
+    const r1Combined = [...SHUFFLE_FALLBACK_POOL.round1, ...tier1Pool, ...tier2Pool, ...tier3Pool];
+    const r1Questions = shuffleArray(takeUnique(r1Combined, 10, 1, 'shuffled'));
+    const r2_11 = takeUnique([...SHUFFLE_FALLBACK_POOL.round2.tier100k, ...tier2Pool], 1, 2, 'r2_100k');
+    const r2_12 = takeUnique([...SHUFFLE_FALLBACK_POOL.round2.tier250k, ...tier2Pool, ...tier3Pool], 1, 2, 'r2_250k');
+    const r2_13 = takeUnique([...SHUFFLE_FALLBACK_POOL.round2.tier500k, ...tier3Pool], 1, 2, 'r2_500k');
+    const r2_14 = takeUnique([...SHUFFLE_FALLBACK_POOL.round2.tier1m, ...tier3Pool], 1, 2, 'r2_1m');
+    const questions = [...r1Questions, ...r2_11, ...r2_12, ...r2_13, ...r2_14];
+    const switchQuestions = takeUnique([...SHUFFLE_FALLBACK_POOL.switchPool, ...switchPool, ...SHUFFLE_FALLBACK_POOL.round1], 8, 0, 'switch');
+    recordRecentQuestions(questions);
+    return { questions, switchQuestions };
+  }
+  const t1 = pickNonRepeating(tier1Pool, 5, topic);
+  const t2 = pickNonRepeating(tier2Pool, 5, topic);
+  const t3 = pickNonRepeating(tier3Pool, 5, topic);
   const questions = [...t1, ...t2, ...t3];
   recordRecentQuestions(questions);
   return {
     questions,
-    switchQuestions: pickNonRepeating(switchPool, 15)
+    switchQuestions: pickNonRepeating(switchPool, 15, topic)
   };
 }
 
@@ -524,6 +768,23 @@ const gauntletQuestionItemSchema = {
     correct: { type: Type.STRING, description: "Correct option letter: 'a', 'b', 'c', or 'd'." },
     round: { type: Type.INTEGER, description: "Gauntlet round number 1 to 5." },
     difficulty: { type: Type.STRING, description: "Difficulty tag: warm_up, speed, brain_breaker, eliminator, or final_showdown." },
+    explanation: { type: Type.STRING, description: "Concise 1-2 sentence factual explanation clarifying why the correct answer is right." },
+  },
+  required: ["category", "question", "a", "b", "c", "d", "correct", "round", "difficulty", "explanation"],
+};
+
+const shuffleQuestionItemSchema = {
+  type: Type.OBJECT,
+  properties: {
+    category: { type: Type.STRING, description: "Knowledge category across History, Geography, Science, Technology, Sports, Literature, Entertainment, Mathematics, Politics, or General Knowledge." },
+    question: { type: Type.STRING, description: "Clear, factual, unambiguous multiple-choice trivia question." },
+    a: { type: Type.STRING, description: "Option A text." },
+    b: { type: Type.STRING, description: "Option B text." },
+    c: { type: Type.STRING, description: "Option C text." },
+    d: { type: Type.STRING, description: "Option D text." },
+    correct: { type: Type.STRING, description: "Correct option letter: 'a', 'b', 'c', or 'd'." },
+    round: { type: Type.INTEGER, description: "1 for Round 1 (Shuffle Round Q1-Q10), 2 for Round 2 (Million-Dollar Round Q11-Q14), or 0 for switch question." },
+    difficulty: { type: Type.STRING, description: "Difficulty tag: easy, medium, hard, r2_100k, r2_250k, r2_500k, r2_1m, or switch." },
     explanation: { type: Type.STRING, description: "Concise 1-2 sentence factual explanation clarifying why the correct answer is right." },
   },
   required: ["category", "question", "a", "b", "c", "d", "correct", "round", "difficulty", "explanation"],
@@ -574,22 +835,29 @@ async function getOpenTdbToken(forceNew = false) {
   return null;
 }
 
-async function fetchOpenTdbBatch(amount, difficulty) {
+async function fetchOpenTdbBatch(amount, difficulty, categoryId = null) {
   const token = await getOpenTdbToken(false);
-  const buildUrl = (tok) => {
+  const buildUrl = (tok, useCategory = true) => {
     let url = `https://opentdb.com/api.php?amount=${amount}&type=multiple`;
     if (difficulty) url += `&difficulty=${difficulty}`;
+    if (useCategory && categoryId) url += `&category=${categoryId}`;
     if (tok) url += `&token=${encodeURIComponent(tok)}`;
     return url;
   };
 
-  let resp = await fetch(buildUrl(token));
+  let resp = await fetch(buildUrl(token, true));
   let data = await resp.json();
 
   // If session token is exhausted (code 4) or invalid (code 3), request a fresh token and retry once
   if (data && (data.response_code === 3 || data.response_code === 4)) {
     const freshToken = await getOpenTdbToken(true);
-    resp = await fetch(buildUrl(freshToken));
+    resp = await fetch(buildUrl(freshToken, true));
+    data = await resp.json();
+  }
+
+  // If category-specific request returned insufficient results (code 1), retry without category lock
+  if (categoryId && (!data || data.response_code !== 0 || !Array.isArray(data.results) || data.results.length < Math.min(amount, 3))) {
+    resp = await fetch(buildUrl(token, false));
     data = await resp.json();
   }
 
@@ -611,34 +879,35 @@ async function fetchOpenTdbBatch(amount, difficulty) {
   });
 }
 
-async function generateLiveOpenTdbQuestions(mode = 'solo', batchSize = 50, excludeSet = new Set(), difficultyFilter = 'progressive') {
+async function generateLiveOpenTdbQuestions(mode = 'solo', batchSize = 50, excludeSet = new Set(), difficultyFilter = 'progressive', topicFilter = 'all') {
   const diff = normalizeDifficultyFilter(difficultyFilter);
+  const topicCatId = mapTopicToOpenTdbCategory(topicFilter);
   try {
     if (diff !== 'progressive') {
       if (mode === 'rapid_fire') {
         const count = Math.min(Math.max(Number(batchSize) || 50, 10), 50);
-        const rawBatch = await fetchOpenTdbBatch(count, diff);
+        const rawBatch = await fetchOpenTdbBatch(count, diff, topicCatId);
         const filtered = rawBatch.filter(q => !excludeSet.has((q.question || '').trim()));
         if (filtered.length >= 15) {
           recordRecentQuestions(filtered);
           return { questions: filtered.slice(0, count), switchQuestions: [] };
         }
       } else if (mode === 'tournament_elimination') {
-        const batch = await fetchOpenTdbBatch(10, diff);
+        const batch = await fetchOpenTdbBatch(10, diff, topicCatId);
         if (batch.length >= 10) {
           recordRecentQuestions(batch);
           return {
             questions: batch.slice(0, 10),
-            switchQuestions: pickNonRepeating(getPoolByDifficulty(diff, excludeSet), 10),
+            switchQuestions: pickNonRepeating(getPoolByDifficulty(diff, excludeSet, topicFilter), 10, topicFilter),
           };
         }
       } else if (mode === 'gauntlet') {
-        const rawBatch = await fetchOpenTdbBatch(25, diff);
+        const rawBatch = await fetchOpenTdbBatch(25, diff, topicCatId);
         const nichePattern = /video games|anime|manga|musicals|board games|comics|cartoon/i;
         const cleanMainstream = rawBatch.filter(q => !excludeSet.has((q.question || '').trim()) && !nichePattern.test(q.category || ''));
         const usable = cleanMainstream.length >= 21 ? cleanMainstream : rawBatch.filter(q => !excludeSet.has((q.question || '').trim()));
         if (usable.length >= 10) {
-          const fallbackDiffPool = getPoolByDifficulty(diff, excludeSet);
+          const fallbackDiffPool = getPoolByDifficulty(diff, excludeSet, topicFilter);
           const merged = [...usable];
           for (const fq of fallbackDiffPool) {
             if (merged.length >= 21) break;
@@ -660,17 +929,67 @@ async function generateLiveOpenTdbQuestions(mode = 'solo', batchSize = 50, exclu
             return { questions: combined, switchQuestions: [] };
           }
         }
+      } else if (mode === 'shuffle') {
+        const [mixedBatch, hardBatch, swBatch] = await Promise.all([
+          fetchOpenTdbBatch(12, diff, topicCatId),
+          fetchOpenTdbBatch(6, diff, topicCatId),
+          fetchOpenTdbBatch(8, diff, topicCatId),
+        ]);
+        const seenStems = new Set(excludeSet);
+        const r1Out = [];
+        for (const q of shuffleArray(mixedBatch)) {
+          if (r1Out.length >= 10) break;
+          const v = validateShuffleQuestion(q, 1, diff);
+          if (v && !seenStems.has(v.question)) {
+            seenStems.add(v.question);
+            r1Out.push(v);
+          }
+        }
+        const r2Tiers = ['r2_100k', 'r2_250k', 'r2_500k', 'r2_1m'];
+        const r2Out = [];
+        for (const q of hardBatch) {
+          if (r2Out.length >= 4) break;
+          const v = validateShuffleQuestion(q, 2, r2Tiers[r2Out.length]);
+          if (v && !seenStems.has(v.question)) {
+            seenStems.add(v.question);
+            r2Out.push(v);
+          }
+        }
+        const fallback = generateDynamicGameQuestions('shuffle', 14, seenStems, diff, topicFilter);
+        for (const fq of fallback.questions.filter(x => x.round === 1)) {
+          if (r1Out.length >= 10) break;
+          if (!seenStems.has(fq.question)) {
+            seenStems.add(fq.question);
+            r1Out.push(fq);
+          }
+        }
+        for (const fq of fallback.questions.filter(x => x.round === 2)) {
+          if (r2Out.length >= 4) break;
+          if (!seenStems.has(fq.question)) {
+            seenStems.add(fq.question);
+            r2Out.push(fq);
+          }
+        }
+        if (r1Out.length === 10 && r2Out.length === 4) {
+          const combined = [...shuffleArray(r1Out), ...r2Out];
+          const swOut = swBatch.map(s => validateShuffleQuestion(s, 0, 'switch')).filter(s => s && !seenStems.has(s.question));
+          recordRecentQuestions(combined);
+          return {
+            questions: combined,
+            switchQuestions: swOut.length >= 4 ? swOut : fallback.switchQuestions,
+          };
+        }
       } else {
         // solo or tournament_finale filtered to chosen difficulty
         const [mainBatch, switchBatch] = await Promise.all([
-          fetchOpenTdbBatch(15, diff),
-          fetchOpenTdbBatch(15, diff),
+          fetchOpenTdbBatch(15, diff, topicCatId),
+          fetchOpenTdbBatch(15, diff, topicCatId),
         ]);
         if (mainBatch.length >= 15) {
           recordRecentQuestions(mainBatch);
           return {
             questions: mainBatch.slice(0, 15),
-            switchQuestions: switchBatch.length >= 10 ? switchBatch.slice(0, 15) : pickNonRepeating(getPoolByDifficulty(diff, excludeSet), 15),
+            switchQuestions: switchBatch.length >= 10 ? switchBatch.slice(0, 15) : pickNonRepeating(getPoolByDifficulty(diff, excludeSet, topicFilter), 15, topicFilter),
           };
         }
       }
@@ -680,7 +999,7 @@ async function generateLiveOpenTdbQuestions(mode = 'solo', batchSize = 50, exclu
     if (mode === 'rapid_fire') {
       // Rapid Fire: single 50-question mixed-difficulty OpenTDB request avoids 5s rate limits
       const count = Math.min(Math.max(Number(batchSize) || 50, 10), 50);
-      const rawBatch = await fetchOpenTdbBatch(count);
+      const rawBatch = await fetchOpenTdbBatch(count, null, topicCatId);
       const filtered = rawBatch.filter(q => !excludeSet.has((q.question || '').trim()));
       if (filtered.length >= 15) {
         recordRecentQuestions(filtered);
@@ -692,29 +1011,29 @@ async function generateLiveOpenTdbQuestions(mode = 'solo', batchSize = 50, exclu
     } else if (mode === 'tournament_finale') {
       // 10-question Finale: 100% HARD questions — significantly tougher than the Elimination Round
       const [hardMain, hardSwitch] = await Promise.all([
-        fetchOpenTdbBatch(15, 'hard'),
-        fetchOpenTdbBatch(15, 'hard'),
+        fetchOpenTdbBatch(15, 'hard', topicCatId),
+        fetchOpenTdbBatch(15, 'hard', topicCatId),
       ]);
       if (hardMain.length >= 10) {
         recordRecentQuestions(hardMain);
         return {
           questions: hardMain.slice(0, 15),
-          switchQuestions: hardSwitch.length >= 10 ? hardSwitch.slice(0, 15) : pickNonRepeating(tier3Pool, 15),
+          switchQuestions: hardSwitch.length >= 10 ? hardSwitch.slice(0, 15) : pickNonRepeating(tier3Pool, 15, topicFilter),
         };
       }
     } else if (mode === 'tournament_elimination') {
       // Elimination Round: progressive easy (3) -> medium (4) -> hard (3)
       const [easy, medium, hard] = await Promise.all([
-        fetchOpenTdbBatch(3, 'easy'),
-        fetchOpenTdbBatch(4, 'medium'),
-        fetchOpenTdbBatch(3, 'hard'),
+        fetchOpenTdbBatch(3, 'easy', topicCatId),
+        fetchOpenTdbBatch(4, 'medium', topicCatId),
+        fetchOpenTdbBatch(3, 'hard', topicCatId),
       ]);
       const combined = [...easy, ...medium, ...hard];
       if (combined.length >= 10) {
         recordRecentQuestions(combined);
         return {
           questions: combined.slice(0, 10),
-          switchQuestions: pickNonRepeating(switchPool, 10),
+          switchQuestions: pickNonRepeating(switchPool, 10, topicFilter),
         };
       }
     } else if (mode === 'gauntlet') {
@@ -768,13 +1087,71 @@ async function generateLiveOpenTdbQuestions(mode = 'solo', batchSize = 50, exclu
           switchQuestions: [],
         };
       }
+    } else if (mode === 'shuffle') {
+      const [mixedBatch, hardBatch, swBatch] = await Promise.all([
+        fetchOpenTdbBatch(15, null, topicCatId),
+        fetchOpenTdbBatch(8, 'hard', topicCatId),
+        fetchOpenTdbBatch(8, 'medium', topicCatId),
+      ]);
+      const seenStems = new Set(excludeSet);
+      const r1Out = [];
+      for (const q of shuffleArray(mixedBatch)) {
+        if (r1Out.length >= 10) break;
+        const v = validateShuffleQuestion(q, 1, 'shuffled');
+        if (v && !seenStems.has(v.question)) {
+          seenStems.add(v.question);
+          r1Out.push(v);
+        }
+      }
+      const r2Tiers = ['r2_100k', 'r2_250k', 'r2_500k', 'r2_1m'];
+      const r2Out = [];
+      for (const q of hardBatch) {
+        if (r2Out.length >= 4) break;
+        const v = validateShuffleQuestion(q, 2, r2Tiers[r2Out.length]);
+        if (v && !seenStems.has(v.question)) {
+          seenStems.add(v.question);
+          r2Out.push(v);
+        }
+      }
+      const fallback = generateDynamicGameQuestions('shuffle', 14, seenStems, difficultyFilter, topicFilter);
+      for (const fq of fallback.questions.filter(x => x.round === 1)) {
+        if (r1Out.length >= 10) break;
+        if (!seenStems.has(fq.question)) {
+          seenStems.add(fq.question);
+          r1Out.push(fq);
+        }
+      }
+      for (const fq of fallback.questions.filter(x => x.round === 2)) {
+        if (r2Out.length >= 4) break;
+        if (!seenStems.has(fq.question)) {
+          seenStems.add(fq.question);
+          r2Out.push(fq);
+        }
+      }
+      const swOut = [];
+      for (const sq of [...swBatch, ...fallback.switchQuestions]) {
+        if (swOut.length >= 8) break;
+        const v = validateShuffleQuestion(sq, 0, 'switch');
+        if (v && !seenStems.has(v.question)) {
+          seenStems.add(v.question);
+          swOut.push(v);
+        }
+      }
+      if (r1Out.length === 10 && r2Out.length === 4) {
+        const combined = [...shuffleArray(r1Out), ...r2Out];
+        recordRecentQuestions(combined);
+        return {
+          questions: combined,
+          switchQuestions: swOut.length >= 4 ? swOut : fallback.switchQuestions,
+        };
+      }
     } else {
       // Solo 15-question mode: progressive easy (5) -> medium (5) -> hard (5) + 15 switch
       const [easy, medium, hard, sw] = await Promise.all([
-        fetchOpenTdbBatch(5, 'easy'),
-        fetchOpenTdbBatch(5, 'medium'),
-        fetchOpenTdbBatch(5, 'hard'),
-        fetchOpenTdbBatch(15, 'medium'),
+        fetchOpenTdbBatch(5, 'easy', topicCatId),
+        fetchOpenTdbBatch(5, 'medium', topicCatId),
+        fetchOpenTdbBatch(5, 'hard', topicCatId),
+        fetchOpenTdbBatch(15, 'medium', topicCatId),
       ]);
       const combined = [...easy, ...medium, ...hard];
       if (combined.length >= 15) {
@@ -791,12 +1168,13 @@ async function generateLiveOpenTdbQuestions(mode = 'solo', batchSize = 50, exclu
   return null;
 }
 
-// POST /api/generate-questions - Generates a brand new progressively tougher (or host-filtered) set of questions
+// POST /api/generate-questions - Generates a brand new progressively tougher (or host/topic-filtered) set of questions
 app.post('/api/generate-questions', async (req, res) => {
   const body = req.body || {};
   const isHard10Q = !!(body.format === '10q' || body.mode === 'tournament_finale' || (!body.mode && body.difficulty === 'hard'));
   const mode = body.mode || (isHard10Q ? 'tournament_finale' : 'solo');
   const difficultyFilter = normalizeDifficultyFilter(body.difficultyFilter);
+  const topicFilter = normalizeTopicFilter(body.topic);
   const requestedBatchSize = Math.min(Math.max(Number(body.batchSize) || 50, 10), 50);
   const excludeArray = Array.isArray(body.excludeQuestions) ? body.excludeQuestions.slice(-100) : [];
   const excludeSet = new Set(excludeArray.map(q => String(q || '').trim()).filter(Boolean));
@@ -812,10 +1190,14 @@ app.post('/api/generate-questions', async (req, res) => {
       : (difficultyFilter === 'hard'
         ? `\nHOST DIFFICULTY OVERRIDE — HARD POOL ONLY: Every single question generated MUST be Hard, genuinely challenging championship-caliber trivia across the entire set.`
         : ''));
+  const topicDirective = topicFilter !== 'all'
+    ? `\nQUIZ TOPIC FOCUS — "${topicFilter}": Focus heavily (at least 80% of questions) on "${topicFilter}" while keeping every question 100% factually verified, clear, and escalating smoothly in difficulty.`
+    : '';
 
   try {
+    const ai = getGeminiClient();
     // Priority 1: Gemini AI live generation (when GEMINI_API_KEY is configured)
-    if (isGeminiAvailable && ai) {
+    if (ai) {
       try {
         let prompt = '';
         let expectedMin = 15;
@@ -828,7 +1210,7 @@ app.post('/api/generate-questions', async (req, res) => {
           prompt = `Round Session ID: ${roundNonce}
 Generate a BRAND NEW, fast-paced Christmas Special batch of ${rfCount} Who Wants To Be A Millionaire Rapid Fire trivia questions.
 Every question must be concise, crisp, unambiguous, factually verified, and span wide-ranging trivia (Christmas & winter holiday traditions, science, world history, geography, cinema, music, sports, literature, pop culture, inventions, space, nature).
-Include a festive sprinkling (roughly 25-35%) of Christmas and winter holiday questions alongside diverse general trivia, mixing difficulty smoothly from approachable warmups to clever curveballs.${diffDirective}${avoidInstruction}
+Include a festive sprinkling (roughly 25-35%) of Christmas and winter holiday questions alongside diverse general trivia, mixing difficulty smoothly from approachable warmups to clever curveballs.${topicDirective}${diffDirective}${avoidInstruction}
 Return a JSON object with a "questions" array of exactly ${rfCount} items.`;
         } else if (mode === 'tournament_elimination') {
           expectedMin = 10;
@@ -840,7 +1222,7 @@ STRICTLY ESCALATING DIFFICULTY:
 - Q1 to Q3: Accessible warmup trivia.
 - Q4 to Q6: Moderate-to-challenging general knowledge.
 - Q7 to Q8: Challenging intermediate trivia.
-- Q9 to Q10: Hard specialist knockout questions.${diffDirective}${avoidInstruction}
+- Q9 to Q10: Hard specialist knockout questions.${topicDirective}${diffDirective}${avoidInstruction}
 Return a JSON object with a "questions" array of exactly 10 items.`;
         } else if (mode === 'tournament_finale') {
           expectedMin = 10;
@@ -852,7 +1234,7 @@ STRICTLY ESCALATING GRANDMASTER DIFFICULTY:
 - Q1 to Q3 ($1,000 – $5,000): Already hard specialist trivia (deep world history, advanced science, niche geography, economics, classical literature).
 - Q4 to Q6 ($10,000 – $50,000): Very hard expert trivia (lesser-known historical treaties, Nobel laureates, astrophysics, rare biological/chemical facts).
 - Q7 to Q8 ($100,000 – $250,000): Elite championship difficulty requiring deep academic/encyclopedic knowledge.
-- Q9 to Q10 & reserve ($500,000 – $1 MILLION): Grandmaster / $1 MILLION finale difficulty — genuinely formidable, obscure-yet-unambiguous facts.${diffDirective}${avoidInstruction}
+- Q9 to Q10 & reserve ($500,000 – $1 MILLION): Grandmaster / $1 MILLION finale difficulty — genuinely formidable, obscure-yet-unambiguous facts.${topicDirective}${diffDirective}${avoidInstruction}
 Return a JSON object with "questions" (15 items) and "switchQuestions" (15 items).`;
         } else if (mode === 'gauntlet') {
           expectedMin = 21;
@@ -865,8 +1247,25 @@ Avoid obscure specialist minutiae, hyper-niche pop-culture dates, or PhD-level t
 - Items 11–15 (round: 3, difficulty: "brain_breaker"): 5 FAIR MODERATE trivia questions (high-school science, well-known history, world capitals, classic books/art; 20s timer).
 - Items 16–20 (round: 4, difficulty: "eliminator"): 5 SOLID UPPER-MODERATE general knowledge questions—solvable by well-read players without obscure trivia (15s timer).
 - Item 21 (round: 5, difficulty: "final_showdown"): 1 challenging yet fair championship question on a famous historical milestone, scientific discovery, or classic work (30s timer).
-Every question MUST be factually verified, have 4 unambiguous options (a, b, c, d), and include a clear 1–2 sentence "explanation" clarifying why the correct answer is right.${diffDirective}${avoidInstruction}
+Every question MUST be factually verified, have 4 unambiguous options (a, b, c, d), and include a clear 1–2 sentence "explanation" clarifying why the correct answer is right.${topicDirective}${diffDirective}${avoidInstruction}
 Return a JSON object with a "questions" array of exactly 21 items.`;
+        } else if (mode === 'shuffle') {
+          expectedMin = 14;
+          needSwitch = true;
+          prompt = `Round Session ID: ${roundNonce}
+Generate a BRAND NEW, completely non-repeating set of 14 Who Wants To Be A Millionaire – SHUFFLE FORMAT (2010–2011) questions plus 6 reserve switchQuestions.
+Ensure wide coverage across ALL TEN knowledge domains: History, Geography, Science, Technology, Sports, Literature, Entertainment, Mathematics, Politics, and General Knowledge.
+REQUIRED STRUCTURE:
+- Items 1–10 (round: 1, The Shuffle Round): 10 general-knowledge questions with RANDOMLY SHUFFLED difficulties (mix easy, medium, and hard unpredictability across positions 1–10 — do NOT escalate sequentially in Round 1).
+- Items 11–14 (round: 2, The Million-Dollar Round): 4 STRICTLY ESCALATING questions:
+  * Item 11 (difficulty: "r2_100k", $100,000 milestone): solid medium-hard challenge.
+  * Item 12 (difficulty: "r2_250k", $250,000 milestone): hard specialist question.
+  * Item 13 (difficulty: "r2_500k", $500,000 milestone): very hard elite trivia.
+  * Item 14 (difficulty: "r2_1m", $1,000,000 milestone): grandmaster championship question.
+- "switchQuestions": 6 diverse reserve questions (round: 0, difficulty: "switch") distinct from all 14 main questions.
+VALIDATION RULES:
+- Every question MUST be factually verified, have 4 distinct non-empty options (a, b, c, d), exactly 1 correct letter ('a'|'b'|'c'|'d'), zero duplicate questions, and a concise 1–2 sentence factual "explanation".${topicDirective}${diffDirective}${avoidInstruction}
+Return a JSON object with "questions" (14 items) and "switchQuestions" (6 items).`;
         } else {
           expectedMin = 15;
           prompt = `Round Session ID: ${roundNonce}
@@ -878,11 +1277,13 @@ STRICTLY ESCALATING DIFFICULTY as the player climbs the money tree:
 - Q4 to Q5 ($2,000 – $2,500): Moderate general knowledge.
 - Q6 to Q8 ($5,000 – $20,000): Challenging intermediate trivia.
 - Q9 to Q11 ($30,000 – $75,000): Hard specialist knowledge.
-- Q12 to Q15 ($125,000 – $1,000,000): Very hard to brutal grandmaster / $1 MILLION difficulty.${diffDirective}${avoidInstruction}
+- Q12 to Q15 ($125,000 – $1,000,000): Very hard to brutal grandmaster / $1 MILLION difficulty.${topicDirective}${diffDirective}${avoidInstruction}
 Return a JSON object with "questions" (15 items) and "switchQuestions" (15 items).`;
         }
 
-        const itemSchema = mode === 'gauntlet' ? gauntletQuestionItemSchema : questionItemSchema;
+        const itemSchema = mode === 'gauntlet'
+          ? gauntletQuestionItemSchema
+          : (mode === 'shuffle' ? shuffleQuestionItemSchema : questionItemSchema);
         const schemaProperties = {
           questions: {
             type: Type.ARRAY,
@@ -915,6 +1316,66 @@ Return a JSON object with "questions" (15 items) and "switchQuestions" (15 items
         const parsed = JSON.parse(cleaned);
 
         if (parsed && Array.isArray(parsed.questions) && parsed.questions.length >= expectedMin) {
+          if (mode === 'shuffle') {
+            const seen = new Set(excludeSet);
+            const rawList = parsed.questions;
+            const r1Valid = [];
+            const r2Valid = [];
+            const r2Tiers = ['r2_100k', 'r2_250k', 'r2_500k', 'r2_1m'];
+            rawList.forEach((item, idx) => {
+              const targetRound = (item && item.round === 2) || idx >= 10 ? 2 : 1;
+              if (targetRound === 1 && r1Valid.length < 10) {
+                const v = validateShuffleQuestion(item, 1, item.difficulty || 'shuffled');
+                if (v && !seen.has(v.question)) {
+                  seen.add(v.question);
+                  r1Valid.push(v);
+                }
+              } else if (r2Valid.length < 4) {
+                const v = validateShuffleQuestion(item, 2, r2Tiers[r2Valid.length]);
+                if (v && !seen.has(v.question)) {
+                  seen.add(v.question);
+                  r2Valid.push(v);
+                }
+              }
+            });
+            const fallbackFill = generateDynamicGameQuestions('shuffle', 14, seen, difficultyFilter, topicFilter);
+            for (const fq of fallbackFill.questions.filter(x => x.round === 1)) {
+              if (r1Valid.length >= 10) break;
+              if (!seen.has(fq.question)) {
+                seen.add(fq.question);
+                r1Valid.push(fq);
+              }
+            }
+            for (const fq of fallbackFill.questions.filter(x => x.round === 2)) {
+              if (r2Valid.length >= 4) break;
+              if (!seen.has(fq.question)) {
+                seen.add(fq.question);
+                r2Valid.push(fq);
+              }
+            }
+            const swValid = [];
+            const rawSw = Array.isArray(parsed.switchQuestions) ? parsed.switchQuestions : [];
+            for (const sq of [...rawSw, ...fallbackFill.switchQuestions]) {
+              if (swValid.length >= 8) break;
+              const v = validateShuffleQuestion(sq, 0, 'switch');
+              if (v && !seen.has(v.question)) {
+                seen.add(v.question);
+                swValid.push(v);
+              }
+            }
+            const finalShuffle = [...shuffleArray(r1Valid.slice(0, 10)), ...r2Valid.slice(0, 4)];
+            recordRecentQuestions(finalShuffle);
+            return res.json({
+              success: true,
+              source: 'gemini-4-hydrogen',
+              mode,
+              difficultyFilter,
+              topic: topicFilter,
+              questions: finalShuffle,
+              switchQuestions: swValid
+            });
+          }
+
           const sliceLimit = mode === 'rapid_fire' ? requestedBatchSize : (mode === 'tournament_elimination' ? 10 : (mode === 'gauntlet' ? 21 : 15));
           const finalQuestions = parsed.questions.slice(0, sliceLimit).map((q, idx) => {
             if (mode === 'gauntlet') {
@@ -933,60 +1394,178 @@ Return a JSON object with "questions" (15 items) and "switchQuestions" (15 items
             source: 'gemini-4-hydrogen',
             mode,
             difficultyFilter,
+            topic: topicFilter,
             questions: finalQuestions,
             switchQuestions: finalSwitch
           });
         }
       } catch (apiError) {
-        handleGeminiError(apiError);
+        handleGeminiError('generate-questions', apiError);
       }
     }
 
     // Priority 2: Live OpenTDB API with session token (brand new, non-repeating questions every round)
-    const liveOpenTdb = await generateLiveOpenTdbQuestions(mode, requestedBatchSize, excludeSet, difficultyFilter);
+    const liveOpenTdb = await generateLiveOpenTdbQuestions(mode, requestedBatchSize, excludeSet, difficultyFilter, topicFilter);
     if (liveOpenTdb) {
       return res.json({
         success: true,
         source: mode === 'tournament_finale' ? 'opentdb_hard_10q' : (mode === 'rapid_fire' ? 'opentdb_rapid_fire' : 'opentdb_live'),
         mode,
         difficultyFilter,
+        topic: topicFilter,
         questions: liveOpenTdb.questions,
         switchQuestions: liveOpenTdb.switchQuestions
       });
     }
 
     // Priority 3: Offline fallback from curated multi-tier pools
-    const dynamicGame = generateDynamicGameQuestions(mode, requestedBatchSize, excludeSet, difficultyFilter);
+    const dynamicGame = generateDynamicGameQuestions(mode, requestedBatchSize, excludeSet, difficultyFilter, topicFilter);
     return res.json({
       success: true,
       source: mode === 'tournament_finale' ? 'dynamic_hard_10q' : (mode === 'rapid_fire' ? 'dynamic_rapid_fire' : 'dynamic_engine'),
       mode,
       difficultyFilter,
+      topic: topicFilter,
       questions: dynamicGame.questions,
       switchQuestions: dynamicGame.switchQuestions
     });
   } catch (err) {
-    handleGeminiError(err);
-    const dynamicGame = generateDynamicGameQuestions(mode, requestedBatchSize, excludeSet, difficultyFilter);
+    handleGeminiError('generate-questions-outer', err);
+    const dynamicGame = generateDynamicGameQuestions(mode, requestedBatchSize, excludeSet, difficultyFilter, topicFilter);
     return res.json({
       success: true,
       source: 'dynamic_fallback',
       mode,
       difficultyFilter,
+      topic: topicFilter,
       questions: dynamicGame.questions,
       switchQuestions: dynamicGame.switchQuestions
     });
   }
 });
 
+// POST /api/lifeline-hint - Generates calibrated Phone-A-Friend or Ask The Host advice
+app.post('/api/lifeline-hint', async (req, res) => {
+  const body = req.body || {};
+  const lifeline = body.lifeline === 'ath' ? 'ath' : 'paf';
+  const question = String(body.question || '').replace(/<[^>]*>/g, ' ').trim();
+  const options = body.options && typeof body.options === 'object' ? body.options : {};
+  const eliminated = Array.isArray(body.eliminated) ? body.eliminated.map(x => String(x).toLowerCase()) : [];
+  const correctLetter = ['a', 'b', 'c', 'd'].includes(String(body.correct || '').toLowerCase())
+    ? String(body.correct).toLowerCase()
+    : 'a';
+  const level = Math.max(1, Math.min(15, Number(body.level) || 1));
+  const category = String(body.category || 'General Knowledge').trim();
+
+  const activeLetters = ['a', 'b', 'c', 'd'].filter(l => !eliminated.includes(l));
+  const targetLetter = activeLetters.includes(correctLetter) ? correctLetter : (activeLetters[0] || correctLetter);
+  const targetText = options[targetLetter] || '';
+  const altLetters = activeLetters.filter(l => l !== targetLetter);
+  const decoys = altLetters.length ? altLetters[Math.floor(Math.random() * altLetters.length)] : targetLetter;
+
+  // Difficulty-calibrated confidence (higher early on, realistic uncertainty at Q11+)
+  const accuracyRoll = Math.random();
+  const accurateThreshold = level <= 5 ? 0.96 : (level <= 10 ? 0.85 : 0.72);
+  const suggestedLetter = accuracyRoll <= accurateThreshold ? targetLetter : decoys;
+  const baseConfidence = level <= 5 ? 90 : (level <= 10 ? 78 : 64);
+  const confidence = Math.min(97, Math.max(52, baseConfidence + Math.floor(Math.random() * 11) - 4));
+
+  const fallbackPersona = (() => {
+    const catLower = category.toLowerCase();
+    if (catLower.includes('science') || catLower.includes('space') || catLower.includes('tech')) {
+      return { name: 'Dr. Elena Vance', title: 'Astrophysicist & Quiz Captain' };
+    }
+    if (catLower.includes('history') || catLower.includes('geograph')) {
+      return { name: 'Marcus Reid', title: 'World Historian' };
+    }
+    if (catLower.includes('art') || catLower.includes('literature') || catLower.includes('music') || catLower.includes('film')) {
+      return { name: 'Priya Nair', title: 'Arts & Culture Critic' };
+    }
+    return { name: 'Sam Chen', title: 'Encyclopedia Enthusiast' };
+  })();
+
+  const buildFallbackAdvice = () => {
+    const upper = suggestedLetter.toUpperCase();
+    const optLabel = options[suggestedLetter] ? ` ("${options[suggestedLetter]}")` : '';
+    if (lifeline === 'ath') {
+      if (confidence >= 84) {
+        return `Looking closely at ${category}, I'm feeling very good about Option ${upper}${optLabel}. I'd put my confidence around ${confidence}% — trust the studio instincts!`;
+      }
+      const backupUpper = (suggestedLetter !== targetLetter ? targetLetter : decoys).toUpperCase();
+      return `Tough call at Question ${level}! My gut leans toward Option ${upper}${optLabel}, though ${backupUpper} also crossed my mind. Around ${confidence}% confident — take a moment before you lock in.`;
+    }
+    if (confidence >= 84) {
+      return `Hey! I actually know this one — ${category} is right up my alley. Go with ${upper}${optLabel}. I'm about ${confidence}% sure!`;
+    }
+    return `Hmm, let me think fast... On a Question ${level} like this, ${upper}${optLabel} sounds the strongest to me, maybe ${confidence}% confident. Lock it in if it matches your hunch!`;
+  };
+
+  try {
+    const ai = getGeminiClient();
+    if (ai && question) {
+      const optionsBlock = ['a', 'b', 'c', 'd']
+        .map(l => `${l.toUpperCase()}: ${eliminated.includes(l) ? '[ELIMINATED BY 50:50]' : (options[l] || '')}`)
+        .join('\n');
+      const roleDesc = lifeline === 'ath'
+        ? 'You are the witty, dramatic host of Who Wants To Be A Millionaire giving the contestant honest, helpful guidance.'
+        : `You are ${fallbackPersona.name} (${fallbackPersona.title}), a sharp friend on Phone-A-Friend with only 30 seconds to help.`;
+      const prompt = `${roleDesc}
+Question #${level} (${category}): "${question}"
+Options:
+${optionsBlock}
+Hint direction: Lean toward Option ${suggestedLetter.toUpperCase()} ("${options[suggestedLetter] || targetText}") with roughly ${confidence}% confidence. Never mention eliminated options. Respond with 2 natural, spoken-style sentences (under 42 words) without spoiling meta instructions.`;
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents: prompt,
+        config: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              advice: { type: Type.STRING, description: 'Spoken-style 2-sentence advice under 42 words.' },
+              confidence: { type: Type.INTEGER, description: 'Integer 50 to 98.' },
+              suggestedLetter: { type: Type.STRING, description: 'a, b, c, or d' }
+            },
+            required: ['advice', 'confidence', 'suggestedLetter']
+          }
+        }
+      });
+      const parsed = JSON.parse((response.text || '{}').replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim());
+      if (parsed && parsed.advice) {
+        return res.json({
+          success: true,
+          source: 'gemini-4-hydrogen',
+          persona: fallbackPersona,
+          suggestedLetter: ['a', 'b', 'c', 'd'].includes(String(parsed.suggestedLetter).toLowerCase()) ? String(parsed.suggestedLetter).toLowerCase() : suggestedLetter,
+          confidence: Math.min(98, Math.max(50, parseInt(parsed.confidence, 10) || confidence)),
+          advice: String(parsed.advice)
+        });
+      }
+    }
+  } catch (e) {
+    // Graceful fallback below
+  }
+
+  return res.json({
+    success: true,
+    source: 'studio_engine',
+    persona: fallbackPersona,
+    suggestedLetter,
+    confidence,
+    advice: buildFallbackAdvice()
+  });
+});
+
 
 // POST /api/remix-soundtrack - Generate music remixes using lyria-3-clip-preview / lyria-3-pro-preview
 app.post('/api/remix-soundtrack', async (req, res) => {
   try {
-    const { style = "synthwave", track = "main_theme" } = req.body;
+    const { style = "synthwave", track = "main_theme" } = req.body || {};
     const prompt = `A 30-second tense and dramatic ${style} remix of the iconic Who Wants To Be A Millionaire ${track} soundtrack, featuring driving bass pulses, atmospheric synth arpeggios, and suspenseful game show orchestral tension.`;
+    const ai = getGeminiClient();
 
-    if (isGeminiAvailable && ai) {
+    if (ai) {
       try {
         const response = await ai.models.generateContentStream({
           model: "lyria-3-clip-preview",
@@ -1019,7 +1598,7 @@ app.post('/api/remix-soundtrack', async (req, res) => {
           });
         }
       } catch (lyriaErr) {
-        handleGeminiError(lyriaErr);
+        handleGeminiError('remix-soundtrack', lyriaErr);
       }
     }
 
@@ -1034,61 +1613,75 @@ app.post('/api/remix-soundtrack', async (req, res) => {
   }
 });
 
-// POST /api/generate-image-question - Generate picture question with gemini-nano-banana-2.1 or gemini-3.1-flash-lite-image
+// POST /api/generate-image-question - Generate picture question with gemini-3.1-flash-lite-image / gemini-nano-banana-3
 app.post('/api/generate-image-question', async (req, res) => {
   try {
-    const { topic = "world monuments and astronomy" } = req.body;
+    const { topic = "world monuments and astronomy" } = req.body || {};
+    const ai = getGeminiClient();
 
-    if (isGeminiAvailable && ai) {
+    if (ai) {
       try {
         const textPrompt = `Generate a high-stakes Picture Question for Who Wants to Be a Millionaire about ${topic}.
-Provide a vivid image generation prompt, question text referring directly to the image ("Which... is shown in this image?"), four distinct options a, b, c, d, and the correct option letter ('a','b','c', or 'd').
-Return JSON:
-{
-  "imagePrompt": "A photorealistic detailed shot of...",
-  "question": "Which...",
-  "category": "Picture Question",
-  "a": "...", "b": "...", "c": "...", "d": "...",
-  "correct": "a"
-}`;
+Provide a vivid image generation prompt, question text referring directly to the image ("Which... is shown in this image?"), four distinct options a, b, c, d, and the correct option letter ('a','b','c', or 'd').`;
         const textRes = await ai.models.generateContent({
           model: 'gemini-4-hydrogen',
           contents: textPrompt,
-          config: { responseMimeType: 'application/json' }
+          config: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                imagePrompt: { type: Type.STRING },
+                question: { type: Type.STRING },
+                category: { type: Type.STRING },
+                a: { type: Type.STRING },
+                b: { type: Type.STRING },
+                c: { type: Type.STRING },
+                d: { type: Type.STRING },
+                correct: { type: Type.STRING },
+              },
+              required: ["imagePrompt", "question", "category", "a", "b", "c", "d", "correct"],
+            },
+          }
         });
 
-        const qData = JSON.parse(textRes.text || "{}");
+        const cleanedText = (textRes.text || "{}").replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim();
+        const qData = JSON.parse(cleanedText);
         let generatedImageUrl = null;
+        let imageSource = 'gemini-3.1-flash-lite-image';
 
         if (qData.imagePrompt) {
           try {
             const imgRes = await ai.models.generateContent({
-              model: 'gemini-nano-banana-2.1',
+              model: 'gemini-3.1-flash-lite-image',
               contents: { parts: [{ text: qData.imagePrompt }] },
-              config: { imageConfig: { aspectRatio: "16:9", imageSize: "1K" } }
+              config: { imageConfig: { aspectRatio: "16:9" } }
             });
             for (const part of imgRes.candidates?.[0]?.content?.parts ?? []) {
+              if (part.thought) continue;
               if (part.inlineData?.data) {
                 generatedImageUrl = `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
                 break;
               }
             }
-          } catch (nanoErr) {
-            handleGeminiError(nanoErr);
+          } catch (liteImgErr) {
+            handleGeminiError('generate-image-question-lite', liteImgErr);
             try {
               const imgRes2 = await ai.models.generateContent({
-                model: 'gemini-3.1-flash-lite-image',
+                model: 'gemini-nano-banana-3',
                 contents: { parts: [{ text: qData.imagePrompt }] },
-                config: { imageConfig: { aspectRatio: "16:9" } }
+                config: { imageConfig: { aspectRatio: "16:9", imageSize: "1K" } }
               });
               for (const part of imgRes2.candidates?.[0]?.content?.parts ?? []) {
+                if (part.thought) continue;
                 if (part.inlineData?.data) {
                   generatedImageUrl = `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
+                  imageSource = 'gemini-nano-banana-3';
                   break;
                 }
               }
-            } catch (liteImgErr) {
-              handleGeminiError(liteImgErr);
+            } catch (nanoErr) {
+              handleGeminiError('generate-image-question-nano', nanoErr);
             }
           }
         }
@@ -1097,12 +1690,12 @@ Return JSON:
           qData.imageUrl = generatedImageUrl;
           return res.json({
             success: true,
-            source: 'gemini-nano-banana',
+            source: imageSource,
             question: qData
           });
         }
       } catch (aiImgQErr) {
-        handleGeminiError(aiImgQErr);
+        handleGeminiError('generate-image-question', aiImgQErr);
       }
     }
 
@@ -1147,12 +1740,14 @@ Return JSON:
 // POST /api/transcribe - Audio speech-to-text using gemini-3.5-transcribe
 app.post('/api/transcribe', async (req, res) => {
   try {
-    const { base64Audio, mimeType = "audio/webm" } = req.body;
+    const { base64Audio, mimeType = "audio/webm" } = req.body || {};
     if (!base64Audio) {
       return res.status(400).json({ error: "Missing base64Audio parameter" });
     }
 
-    if (isGeminiAvailable && ai) {
+    const ai = getGeminiClient();
+    let lastErrMessage = '';
+    if (ai) {
       try {
         const audioPart = {
           inlineData: {
@@ -1172,13 +1767,14 @@ app.post('/api/transcribe', async (req, res) => {
           source: 'gemini-3.5-transcribe'
         });
       } catch (transcribeErr) {
-        handleGeminiError(transcribeErr);
+        handleGeminiError('transcribe', transcribeErr);
+        lastErrMessage = transcribeErr?.message || String(transcribeErr);
       }
     }
 
     return res.json({
       success: false,
-      error: "Transcription unavailable, check API key"
+      error: lastErrMessage || "Transcription unavailable; check GEMINI_API_KEY in Settings > Secrets"
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1250,7 +1846,7 @@ app.use((req, res, next) => {
     if (baseName.endsWith('.png')) {
       const svgAlternative = path.join(__dirname, baseName.replace(/\.png$/, '.svg'));
       if (fs.existsSync(svgAlternative)) {
-        return serveFileWithMime(res, svgAlternative);
+        return serveFileWithMime(req, res, svgAlternative);
       }
     }
   }

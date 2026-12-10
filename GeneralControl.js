@@ -36,6 +36,9 @@ function playLightsDownSound(){
 	var isTenQ = !!(window.GameVariables && ((window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length === 10) || window.GameVariables.IsTenQuestionFormat));
 	var cue = (window.GameVariables && window.GameVariables.LightsDownSounds) ? window.GameVariables.LightsDownSounds[level - 1] : "";
 	if(!cue) return;
+	if(typeof window.setStudioLightsMilestonePulse === 'function'){
+		window.setStudioLightsMilestonePulse(false);
+	}
 	clearTimeout(window._bgStopActiveTimeout);
 	clearTimeout(window._lightsDownStopTimeout);
 	if(!isTenQ && (level == 1 || window.GameVariables.IsFirstQuestionOfGame == true)){
@@ -130,7 +133,8 @@ function playCorrectAnswerSound(){
 	if(window.GameVariables && window.GameVariables.CorrectAnswerSounds && window.GameVariables.CorrectAnswerSounds[level - 1]){
 		soundFile = window.GameVariables.CorrectAnswerSounds[level - 1];
 	}
-	if(!isTenQ && window.GameVariables && window.GameVariables.SuperpowerEarnedOnLevel === level && window.GameVariables.SuperpowerEarnedBonus > 0){
+	var usedSuperpowerCorrect = !!(!isTenQ && window.GameVariables && window.GameVariables.SuperpowerEarnedOnLevel === level && window.GameVariables.SuperpowerEarnedBonus > 0);
+	if(usedSuperpowerCorrect){
 		soundFile = "q5_correct.mp3";
 	}
 
@@ -138,6 +142,10 @@ function playCorrectAnswerSound(){
 	startGeneralSound(soundFile, false);
 	if(window.GameVariables && window.GameVariables.GeneralSound){
 		window.GameVariables.GeneralSound.loop = false;
+	}
+
+	if((level === 5 || level === 10 || level === 15 || usedSuperpowerCorrect) && typeof window.setStudioLightsMilestonePulse === 'function'){
+		window.setStudioLightsMilestonePulse(true);
 	}
 }
 
@@ -148,6 +156,15 @@ function playWrongAnswerSound(){
 	stopShortActiveSound();
 	if(window.MillionaireFeatures && window.MillionaireFeatures.currentRemixAudio){
 		try { window.MillionaireFeatures.currentRemixAudio.pause(); } catch(e){}
+	}
+	if(typeof window.setStudioLightsMilestonePulse === 'function'){
+		window.setStudioLightsMilestonePulse(false);
+	}
+	if(typeof window.setStudioLightsAudienceVotingPulse === 'function'){
+		window.setStudioLightsAudienceVotingPulse(false);
+	}
+	if(typeof window.setStudioLightsDownBright === 'function'){
+		window.setStudioLightsDownBright(false);
 	}
 	if(typeof window.triggerWrongAnswerLighting === 'function'){
 		window.triggerWrongAnswerLighting();

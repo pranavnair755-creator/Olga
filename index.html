@@ -36,23 +36,31 @@
 		<script type="text/javascript" src="Scripts/SuperQuestionControl.js"></script>
 		<script type="text/javascript" src="Scripts/KeyboardController.js"></script>
 		<script type="text/javascript" src="Scripts/Init.js"></script>
+		<script type="text/javascript" src="StudioEnhancements.js"></script>
 		<script type="text/javascript" src="MillionaireFeatures.js"></script>
 		<script type="text/javascript" src="TournamentEngine.js"></script>
 		<script type="text/javascript" src="RapidFireEngine.js"></script>
 		<script type="text/javascript" src="GauntletEngine.js"></script>
+		<script type="text/javascript" src="ShuffleEngine.js"></script>
 
 		<style>
 			html, body {
 				margin: 0 !important;
 				padding: 0 !important;
-				width: 100vw !important;
+				width: 100% !important;
 				height: 100vh !important;
+				height: 100dvh !important;
 				overflow: hidden !important;
 				background: #020814 !important;
 			}
 			body {
-				width: 100vw !important;
+				width: 100% !important;
 				height: 100vh !important;
+				height: 100dvh !important;
+			}
+			button, select, input, a {
+				touch-action: manipulation;
+				-webkit-tap-highlight-color: transparent;
 			}
 			.stageContainerDiv {
 				width: 1920px;
@@ -461,14 +469,16 @@
 				left: 0 !important;
 				right: 0 !important;
 				bottom: 0 !important;
-				width: 100vw !important;
+				width: 100% !important;
 				height: 100vh !important;
+				height: 100dvh !important;
 				background: rgba(3, 7, 18, 0.88) !important;
 				backdrop-filter: blur(8px) !important;
 				-webkit-backdrop-filter: blur(8px) !important;
 				z-index: 9999999 !important;
 				overflow-y: auto !important;
-				padding: 30px 16px !important;
+				-webkit-overflow-scrolling: touch;
+				padding: 28px 16px !important;
 				box-sizing: border-box !important;
 				align-items: center !important;
 				justify-content: center !important;
@@ -489,7 +499,11 @@
 			#askTheHostModal,
 			#askTheHostModal *,
 			#keyboardHelpModal,
-			#keyboardHelpModal * {
+			#keyboardHelpModal *,
+			#studioLightPickerModal,
+			#studioLightPickerModal *,
+			#soloEndSummaryModal,
+			#soloEndSummaryModal * {
 				position: relative !important;
 				box-sizing: border-box !important;
 				top: auto !important;
@@ -507,7 +521,7 @@
 				padding: 24px 28px !important;
 				max-width: 960px !important;
 				width: 94% !important;
-				max-height: 90vh !important;
+				max-height: 90dvh !important;
 				overflow-y: auto !important;
 				color: #f8fafc !important;
 				font-family: system-ui, -apple-system, sans-serif !important;
@@ -515,6 +529,381 @@
 				flex-shrink: 0 !important;
 				display: flex !important;
 				flex-direction: column !important;
+			}
+			.studio-light-controls {
+				display: flex !important;
+				flex-wrap: wrap !important;
+				gap: 8px !important;
+				align-items: center !important;
+				margin-bottom: 12px !important;
+			}
+			.studio-light-controls button {
+				background: rgba(30, 41, 59, 0.85) !important;
+				border: 1px solid rgba(148, 163, 184, 0.35) !important;
+				color: #f8fafc !important;
+				border-radius: 8px !important;
+				padding: 7px 12px !important;
+				font-size: 12px !important;
+				font-weight: 700 !important;
+				cursor: pointer !important;
+				transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.12s ease !important;
+			}
+			.studio-light-controls button:hover {
+				border-color: #38bdf8 !important;
+				background: rgba(30, 58, 138, 0.55) !important;
+			}
+			.studio-light-controls input {
+				flex: 1 1 200px !important;
+				min-width: 160px !important;
+				background: rgba(15, 23, 42, 0.9) !important;
+				border: 1px solid rgba(56, 189, 248, 0.35) !important;
+				color: #f8fafc !important;
+				border-radius: 8px !important;
+				padding: 7px 11px !important;
+				font-size: 12.5px !important;
+				outline: none !important;
+			}
+			.studio-light-grid {
+				display: grid !important;
+				grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)) !important;
+				gap: 8px !important;
+				max-height: 410px !important;
+				overflow-y: auto !important;
+				padding: 4px 4px 4px 0 !important;
+			}
+			.studio-light-card {
+				display: flex !important;
+				align-items: center !important;
+				gap: 9px !important;
+				width: 100% !important;
+				text-align: left !important;
+				background: rgba(15, 23, 42, 0.82) !important;
+				border: 1px solid rgba(148, 163, 184, 0.22) !important;
+				border-radius: 9px !important;
+				padding: 8px 10px !important;
+				color: #e2e8f0 !important;
+				cursor: pointer !important;
+				transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease !important;
+			}
+			.studio-light-card:hover {
+				border-color: rgba(56, 189, 248, 0.65) !important;
+				background: rgba(30, 41, 59, 0.92) !important;
+				transform: translateY(-1px) !important;
+			}
+			.studio-light-card.is-active {
+				border-color: #fbbf24 !important;
+				background: rgba(30, 58, 138, 0.52) !important;
+				box-shadow: 0 0 14px rgba(251, 191, 36, 0.28) !important;
+			}
+			.studio-light-swatch {
+				width: 32px !important;
+				height: 22px !important;
+				border-radius: 6px !important;
+				flex-shrink: 0 !important;
+				border: 1px solid rgba(255, 255, 255, 0.28) !important;
+				box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45) !important;
+			}
+			.studio-light-info {
+				display: flex !important;
+				flex-direction: column !important;
+				min-width: 0 !important;
+				gap: 2px !important;
+			}
+			.studio-light-num {
+				font-size: 10px !important;
+				font-weight: 800 !important;
+				color: #38bdf8 !important;
+				letter-spacing: 0.4px !important;
+			}
+			.studio-light-card.is-active .studio-light-num {
+				color: #fbbf24 !important;
+			}
+			.studio-light-name {
+				font-size: 11.5px !important;
+				font-weight: 600 !important;
+				color: #f8fafc !important;
+				white-space: nowrap !important;
+				overflow: hidden !important;
+				text-overflow: ellipsis !important;
+			}
+			/* Final-5s Timer Critical Urgency */
+			.timerSecondsDiv.timer-critical > span:nth-child(1) {
+				background: linear-gradient(180deg, #ffffff 0%, #fca5a5 52%, #ef4444 100%) !important;
+				-webkit-background-clip: text !important;
+				filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.85)) !important;
+			}
+			.timerSecondsDiv.timer-critical .timerWreathBorder {
+				filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.9)) drop-shadow(0 0 22px rgba(220, 38, 38, 0.65)) !important;
+			}
+			.timerSecondsDiv.timer-critical .timer-wreath-glow-arc {
+				stroke: #f87171 !important;
+				opacity: 0.95 !important;
+			}
+			/* Slim Top-Left Solo Hot-Seat Broadcast HUD */
+			#soloHotSeatHud {
+				display: none;
+				position: fixed !important;
+				top: 56px !important;
+				left: 16px !important;
+				z-index: 90 !important;
+				align-items: center !important;
+				gap: 10px !important;
+				padding: 6px 12px !important;
+				border-radius: 10px !important;
+				background: rgba(5, 13, 29, 0.86) !important;
+				border: 1px solid rgba(56, 189, 248, 0.28) !important;
+				box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+				backdrop-filter: blur(12px) !important;
+				-webkit-backdrop-filter: blur(12px) !important;
+				font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+				font-variant-numeric: tabular-nums !important;
+				color: #e2e8f0 !important;
+				max-width: calc(100vw - 32px) !important;
+				flex-wrap: wrap !important;
+			}
+			#soloHotSeatHud * {
+				position: relative !important;
+				top: auto !important;
+				bottom: auto !important;
+				left: auto !important;
+				right: auto !important;
+				margin: 0 !important;
+				box-sizing: border-box !important;
+				letter-spacing: normal !important;
+			}
+			.hud-stat-group {
+				display: inline-flex !important;
+				align-items: baseline !important;
+				gap: 5px !important;
+				font-size: 12px !important;
+				white-space: nowrap !important;
+			}
+			.hud-stat-label {
+				font-size: 10px !important;
+				font-weight: 700 !important;
+				letter-spacing: 0.6px !important;
+				text-transform: uppercase !important;
+				color: #94a3b8 !important;
+			}
+			.hud-stat-val {
+				font-size: 12.5px !important;
+				font-weight: 800 !important;
+				color: #f8fafc !important;
+			}
+			.hud-stat-val--gold {
+				color: #fde047 !important;
+			}
+			.hud-stat-val--safe {
+				color: #4ade80 !important;
+			}
+			.hud-divider {
+				width: 1px !important;
+				height: 16px !important;
+				background: rgba(148, 163, 184, 0.24) !important;
+				flex-shrink: 0 !important;
+			}
+			#btnHudWalkAway {
+				background: rgba(30, 41, 59, 0.85) !important;
+				border: 1px solid rgba(251, 191, 36, 0.38) !important;
+				color: #fef08a !important;
+				border-radius: 7px !important;
+				padding: 4px 10px !important;
+				font-size: 11.5px !important;
+				font-weight: 700 !important;
+				cursor: pointer !important;
+				white-space: nowrap !important;
+				transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease !important;
+			}
+			#btnHudWalkAway:hover:not(:disabled) {
+				background: rgba(180, 83, 9, 0.42) !important;
+				border-color: #fbbf24 !important;
+			}
+			#btnHudWalkAway.is-armed {
+				background: linear-gradient(135deg, #d97706, #b45309) !important;
+				border-color: #fef08a !important;
+				color: #ffffff !important;
+			}
+			#btnHudWalkAway:disabled {
+				opacity: 0.42 !important;
+				cursor: default !important;
+				border-color: rgba(148, 163, 184, 0.25) !important;
+				color: #94a3b8 !important;
+			}
+			/* Phone-A-Friend Stage Caller Card (sits directly below PAF Clock inside .stageContainerDiv) */
+			#pafCallerCard {
+				display: none;
+				position: absolute !important;
+				right: 54px !important;
+				bottom: 392px !important;
+				width: 396px !important;
+				z-index: 42 !important;
+				flex-direction: column !important;
+				gap: 8px !important;
+				padding: 14px 16px !important;
+				border-radius: 12px !important;
+				background: linear-gradient(180deg, rgba(8, 18, 40, 0.94) 0%, rgba(3, 8, 20, 0.96) 100%) !important;
+				border: 1px solid rgba(56, 189, 248, 0.48) !important;
+				box-shadow: 0 18px 40px rgba(0, 0, 0, 0.78), 0 0 24px rgba(56, 189, 248, 0.2) !important;
+				font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+				color: #f8fafc !important;
+				pointer-events: none !important;
+			}
+			#pafCallerCard * {
+				position: relative !important;
+				top: auto !important;
+				bottom: auto !important;
+				left: auto !important;
+				right: auto !important;
+				margin: 0 !important;
+				box-sizing: border-box !important;
+				letter-spacing: normal !important;
+			}
+			.paf-card-head {
+				display: flex !important;
+				align-items: center !important;
+				justify-content: space-between !important;
+				gap: 10px !important;
+			}
+			.paf-caller-identity {
+				display: flex !important;
+				flex-direction: column !important;
+				min-width: 0 !important;
+			}
+			#pafCallerStatus {
+				font-size: 10px !important;
+				font-weight: 800 !important;
+				letter-spacing: 0.9px !important;
+				text-transform: uppercase !important;
+				color: #38bdf8 !important;
+			}
+			#pafCallerCard.is-talking #pafCallerStatus {
+				color: #4ade80 !important;
+			}
+			#pafCallerName {
+				font-size: 16px !important;
+				font-weight: 800 !important;
+				color: #ffffff !important;
+				line-height: 1.2 !important;
+			}
+			#pafCallerRole {
+				font-size: 11.5px !important;
+				color: #94a3b8 !important;
+			}
+			.paf-wave-eq {
+				display: flex !important;
+				align-items: flex-end !important;
+				gap: 3px !important;
+				height: 22px !important;
+				flex-shrink: 0 !important;
+			}
+			.paf-wave-bar {
+				width: 4px !important;
+				height: 5px !important;
+				border-radius: 2px !important;
+				background: #38bdf8 !important;
+				opacity: 0.55 !important;
+			}
+			#pafCallerCard.is-talking .paf-wave-bar {
+				background: #4ade80 !important;
+				opacity: 1 !important;
+				animation: pafVoicePulse 0.72s ease-in-out infinite !important;
+			}
+			#pafCallerCard.is-talking .paf-wave-bar:nth-child(2) { animation-delay: 0.14s !important; }
+			#pafCallerCard.is-talking .paf-wave-bar:nth-child(3) { animation-delay: 0.28s !important; }
+			#pafCallerCard.is-talking .paf-wave-bar:nth-child(4) { animation-delay: 0.42s !important; }
+			@keyframes pafVoicePulse {
+				0%, 100% { height: 5px; }
+				50% { height: 21px; }
+			}
+			#pafCallerMessage {
+				font-size: 13.5px !important;
+				line-height: 1.42 !important;
+				color: #e2e8f0 !important;
+				background: rgba(15, 23, 42, 0.72) !important;
+				border: 1px solid rgba(148, 163, 184, 0.2) !important;
+				border-radius: 8px !important;
+				padding: 8px 10px !important;
+			}
+			.paf-card-foot {
+				display: flex !important;
+				justify-content: flex-end !important;
+			}
+			#pafCallerConfidence {
+				font-size: 11px !important;
+				font-weight: 700 !important;
+				color: #fde047 !important;
+				font-variant-numeric: tabular-nums !important;
+			}
+			/* Career Summary Strip in Records Modal & End-of-Run Summary Modal */
+			.career-stats-strip {
+				display: grid !important;
+				grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+				gap: 10px !important;
+				margin-bottom: 14px !important;
+			}
+			.career-stat-box,
+			.summary-stat-box {
+				background: rgba(15, 23, 42, 0.78) !important;
+				border: 1px solid rgba(148, 163, 184, 0.24) !important;
+				border-radius: 10px !important;
+				padding: 10px 12px !important;
+				display: flex !important;
+				flex-direction: column !important;
+				gap: 3px !important;
+			}
+			.career-stat-kicker,
+			.summary-stat-kicker {
+				font-size: 10px !important;
+				font-weight: 700 !important;
+				letter-spacing: 0.7px !important;
+				text-transform: uppercase !important;
+				color: #94a3b8 !important;
+			}
+			.career-stat-val,
+			.summary-stat-val {
+				font-size: 18px !important;
+				font-weight: 800 !important;
+				color: #f8fafc !important;
+				font-variant-numeric: tabular-nums !important;
+			}
+			#soloEndPrizeValue {
+				font-family: 'Copperplate31bc', 'Copperplate Gothic', system-ui, sans-serif !important;
+				font-size: clamp(32px, 5vw, 46px) !important;
+				font-weight: 800 !important;
+				color: #fde047 !important;
+				font-variant-numeric: tabular-nums !important;
+				line-height: 1.08 !important;
+				text-shadow: 0 2px 18px rgba(250, 204, 21, 0.35) !important;
+			}
+			#soloEndPrizeValue.is-million {
+				color: #fef08a !important;
+				text-shadow: 0 0 28px rgba(250, 204, 21, 0.7) !important;
+			}
+			#soloEndPrizeValue.is-zero {
+				color: #cbd5e1 !important;
+				text-shadow: none !important;
+			}
+			.summary-stats-grid {
+				display: grid !important;
+				grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+				gap: 10px !important;
+				margin: 14px 0 !important;
+			}
+			@media (max-width: 900px) {
+				#soloHotSeatHud {
+					top: 60px !important;
+					left: 10px !important;
+					padding: 5px 10px !important;
+					gap: 8px !important;
+				}
+				.hud-topic-wrap,
+				.hud-topic-sep {
+					display: none !important;
+				}
+				.career-stats-strip,
+				.summary-stats-grid {
+					grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+				}
 			}
 			#tournamentModal .custom-modal-card {
 				min-height: 540px !important;
@@ -1543,6 +1932,551 @@
 				background: linear-gradient(180deg, rgba(12, 24, 52, 0.9) 0%, rgba(4, 9, 22, 0.96) 100%) !important;
 			}
 
+			/* WWTBAM Shuffle Format (2010-2011) Styles */
+			.welcome-mode-pane--shuffle {
+				background: radial-gradient(ellipse 90% 55% at 50% 0%, rgba(16, 185, 129, 0.12) 0%, transparent 65%), rgba(8, 25, 42, 0.74) !important;
+				border-color: rgba(52, 211, 153, 0.36) !important;
+				box-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.14), 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+			}
+			.welcome-mode-pane--shuffle:hover {
+				background: radial-gradient(ellipse 90% 55% at 50% 0%, rgba(16, 185, 129, 0.17) 0%, transparent 65%), rgba(10, 32, 54, 0.84) !important;
+				border-color: rgba(52, 211, 153, 0.62) !important;
+				box-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.22), 0 16px 38px rgba(0, 0, 0, 0.45) !important;
+			}
+			.welcome-mode-pane--shuffle .welcome-mode-kicker {
+				color: #34d399 !important;
+			}
+			.welcome-mode-pane--shuffle .welcome-mode-title {
+				color: #ecfdf5 !important;
+			}
+			.welcome-btn-shuffle {
+				background: linear-gradient(135deg, #059669 0%, #0d9488 100%) !important;
+				color: #ffffff !important;
+				border: 1px solid rgba(110, 231, 183, 0.56) !important;
+				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 24px rgba(5, 150, 105, 0.44) !important;
+			}
+			.shuffle-hud {
+				position: absolute !important;
+				top: 132px;
+				right: 36px;
+				width: 430px;
+				z-index: 92;
+				background: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(16, 185, 129, 0.14) 0%, transparent 65%), linear-gradient(180deg, rgba(10, 22, 42, 0.96) 0%, rgba(3, 8, 20, 0.98) 100%) !important;
+				border: 1px solid rgba(52, 211, 153, 0.56) !important;
+				border-radius: 14px !important;
+				padding: 15px 17px !important;
+				backdrop-filter: blur(12px) !important;
+				-webkit-backdrop-filter: blur(12px) !important;
+				box-shadow: 0 16px 40px rgba(0, 0, 0, 0.92), 0 0 28px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(167, 243, 208, 0.16) !important;
+				font-family: system-ui, -apple-system, sans-serif !important;
+				color: #f8fafc !important;
+				font-variant-numeric: tabular-nums !important;
+			}
+			.shuffle-hud *,
+			.shuffle-banner *,
+			.shuffle-center-card *,
+			.shuffle-summary-overlay * {
+				position: relative !important;
+				box-sizing: border-box !important;
+				top: auto !important;
+				bottom: auto !important;
+				left: auto !important;
+				right: auto !important;
+				margin: 0;
+				letter-spacing: normal !important;
+			}
+			.shuffle-hud p,
+			.shuffle-center-card p,
+			.shuffle-summary-overlay p {
+				margin: 0 !important;
+				width: auto !important;
+				font-family: system-ui, -apple-system, sans-serif !important;
+				text-shadow: none !important;
+			}
+			.shuffle-banner {
+				position: absolute !important;
+				top: 132px;
+				left: 0px !important;
+				width: 504px;
+				z-index: 90;
+				background: transparent !important;
+				border: none !important;
+				padding: 0 !important;
+				box-shadow: none !important;
+				font-family: Verdana, system-ui, -apple-system, sans-serif !important;
+				color: #ffffff !important;
+			}
+			.shuffle-bank-box {
+				background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(245, 158, 11, 0.14));
+				border: 1px solid rgba(251, 191, 36, 0.48);
+				border-radius: 10px;
+				padding: 10px 14px !important;
+				display: flex !important;
+				align-items: center !important;
+				justify-content: space-between !important;
+				margin-bottom: 11px !important;
+			}
+			.shuffle-r1-slots {
+				display: grid !important;
+				grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+				gap: 5px !important;
+				margin-bottom: 9px !important;
+			}
+			.shuffle-slot {
+				background: rgba(15, 23, 42, 0.86);
+				border: 1px solid rgba(148, 163, 184, 0.25);
+				border-radius: 6px;
+				padding: 5px 4px !important;
+				text-align: center;
+				display: flex !important;
+				flex-direction: column !important;
+				gap: 2px;
+			}
+			.shuffle-slot-q {
+				font-size: 9.5px;
+				font-weight: 800;
+				color: #94a3b8;
+			}
+			.shuffle-slot-v {
+				font-size: 10.5px;
+				font-weight: 800;
+				color: #cbd5e1;
+			}
+			.shuffle-slot.is-current {
+				border-color: #fde047;
+				background: rgba(245, 158, 11, 0.22);
+				box-shadow: 0 0 10px rgba(245, 158, 11, 0.32);
+			}
+			.shuffle-slot.is-current .shuffle-slot-q,
+			.shuffle-slot.is-current .shuffle-slot-v {
+				color: #fef08a;
+			}
+			.shuffle-slot.is-won {
+				border-color: #34d399;
+				background: rgba(16, 185, 129, 0.2);
+			}
+			.shuffle-slot.is-won .shuffle-slot-v {
+				color: #6ee7b7;
+			}
+			.shuffle-slot.is-lost {
+				border-color: #f87171;
+				background: rgba(239, 68, 68, 0.22);
+			}
+			.shuffle-slot.is-lost .shuffle-slot-v {
+				color: #fca5a5;
+			}
+			.shuffle-pool-grid {
+				display: flex !important;
+				flex-wrap: wrap !important;
+				gap: 4px !important;
+				margin-bottom: 10px !important;
+			}
+			.shuffle-pool-chip {
+				font-size: 10px;
+				font-weight: 700;
+				color: #d1fae5;
+				background: rgba(15, 23, 42, 0.78);
+				border: 1px solid rgba(52, 211, 153, 0.3);
+				border-radius: 4px;
+				padding: 2px 6px !important;
+			}
+			.shuffle-pool-chip.is-claimed {
+				opacity: 0.32;
+				text-decoration: line-through;
+				color: #94a3b8;
+				border-color: rgba(148, 163, 184, 0.2);
+			}
+			.shuffle-r2-rows {
+				display: flex !important;
+				flex-direction: column !important;
+				gap: 5px !important;
+				margin-bottom: 10px !important;
+			}
+			.shuffle-r2-row {
+				display: flex !important;
+				align-items: center !important;
+				justify-content: space-between !important;
+				padding: 6px 10px !important;
+				border-radius: 7px;
+				background: rgba(15, 23, 42, 0.85);
+				border: 1px solid rgba(148, 163, 184, 0.24);
+				font-size: 12.5px;
+				font-weight: 800;
+				color: #cbd5e1;
+			}
+			.shuffle-r2-row.is-current {
+				border-color: #fbbf24;
+				background: rgba(245, 158, 11, 0.22);
+				color: #fef08a;
+			}
+			.shuffle-r2-row.is-won {
+				border-color: #34d399;
+				background: rgba(16, 185, 129, 0.22);
+				color: #6ee7b7;
+			}
+			.shuffle-r2-row.is-lost {
+				border-color: #f87171;
+				background: rgba(239, 68, 68, 0.22);
+				color: #fecaca;
+			}
+			.shuffle-lifeline-row {
+				display: grid !important;
+				grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+				gap: 5px !important;
+				margin-bottom: 9px !important;
+			}
+			.shuffle-lifeline-btn {
+				background: rgba(15, 23, 42, 0.9);
+				border: 1px solid rgba(251, 191, 36, 0.45);
+				color: #fef3c7;
+				border-radius: 6px;
+				padding: 7px 4px !important;
+				font-size: 10.5px;
+				font-weight: 800;
+				cursor: pointer;
+				transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+			}
+			.shuffle-lifeline-btn:hover:not(:disabled) {
+				background: rgba(245, 158, 11, 0.24);
+				border-color: #fde047;
+			}
+			.shuffle-lifeline-btn:disabled {
+				opacity: 0.42;
+				cursor: not-allowed;
+			}
+			.shuffle-lifeline-btn.is-used {
+				opacity: 0.3;
+				text-decoration: line-through;
+				border-color: rgba(148, 163, 184, 0.25);
+				color: #94a3b8;
+			}
+			.shuffle-lifeline-btn.is-live {
+				border-color: #38bdf8;
+				background: rgba(14, 116, 144, 0.35);
+				color: #bae6fd;
+			}
+			.shuffle-walk-btn {
+				width: 100%;
+				background: linear-gradient(135deg, rgba(217, 119, 6, 0.28), rgba(180, 83, 9, 0.32));
+				border: 1px solid rgba(251, 191, 36, 0.56);
+				color: #fef08a;
+				border-radius: 6px;
+				padding: 8px 12px !important;
+				font-size: 12px;
+				font-weight: 800;
+				cursor: pointer;
+				transition: background-color 140ms ease;
+			}
+			.shuffle-walk-btn:hover:not(:disabled) {
+				background: linear-gradient(135deg, rgba(217, 119, 6, 0.45), rgba(180, 83, 9, 0.5));
+			}
+			.shuffle-walk-btn:disabled {
+				opacity: 0.4;
+				cursor: not-allowed;
+			}
+			.shuffle-banner-controls {
+				margin-left: 168px !important;
+				margin-top: 8px !important;
+				width: 336px !important;
+				padding: 10px 11px !important;
+				background: linear-gradient(180deg, rgba(4, 14, 48, 0.92), rgba(2, 8, 28, 0.95));
+				border: 1px solid rgba(254, 173, 19, 0.45);
+				border-radius: 8px;
+				box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+				display: flex !important;
+				flex-direction: column !important;
+				gap: 7px !important;
+				font-family: Verdana, system-ui, -apple-system, sans-serif !important;
+			}
+			.shuffle-banner-util-row {
+				display: grid !important;
+				grid-template-columns: 1.5fr 1fr 0.7fr !important;
+				gap: 5px !important;
+			}
+			.shuffle-util-btn {
+				background: rgba(15, 23, 42, 0.88);
+				border: 1px solid rgba(148, 163, 184, 0.36);
+				color: #e2e8f0;
+				border-radius: 6px;
+				padding: 6px 6px !important;
+				font-size: 10.5px;
+				font-weight: 700;
+				cursor: pointer;
+				white-space: nowrap;
+				transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+			}
+			.shuffle-util-btn:hover {
+				background: rgba(30, 58, 138, 0.55);
+				border-color: #93c5fd;
+				color: #ffffff;
+			}
+			.shuffle-util-btn.is-tree-open {
+				border-color: #fead13;
+				color: #fde68a;
+				background: rgba(180, 83, 9, 0.28);
+			}
+			.shuffle-banner-meta-line {
+				font-size: 10.5px;
+				font-weight: 600;
+				color: #cbd5e1;
+				text-align: center;
+				line-height: 1.35;
+				font-variant-numeric: tabular-nums;
+			}
+			.shuffle-center-card {
+				position: absolute !important;
+				top: 148px !important;
+				left: 50% !important;
+				transform: translateX(-50%) !important;
+				width: 780px;
+				max-height: 515px;
+				overflow-y: auto;
+				z-index: 95;
+				background: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(16, 185, 129, 0.16) 0%, transparent 65%), linear-gradient(180deg, rgba(11, 19, 41, 0.97) 0%, rgba(3, 7, 18, 0.99) 100%) !important;
+				border: 1px solid rgba(52, 211, 153, 0.62) !important;
+				border-radius: 18px !important;
+				padding: 26px 32px !important;
+				backdrop-filter: blur(12px) !important;
+				-webkit-backdrop-filter: blur(12px) !important;
+				box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95), 0 0 36px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(167, 243, 208, 0.18) !important;
+				text-align: center !important;
+				font-family: system-ui, -apple-system, sans-serif !important;
+				color: #f8fafc !important;
+				font-variant-numeric: tabular-nums !important;
+			}
+			.shuffle-card-kicker {
+				font-size: 11.5px;
+				font-weight: 800;
+				letter-spacing: 1.3px !important;
+				color: #34d399;
+				text-transform: uppercase;
+				margin-bottom: 10px !important;
+			}
+			.shuffle-card-title {
+				font-family: 'Copperplate31bc', 'Copperplate Gothic', sans-serif !important;
+				font-size: 28px;
+				font-weight: 900;
+				color: #fde68a;
+				margin-bottom: 10px !important;
+				text-wrap: balance;
+			}
+			.shuffle-card-copy {
+				font-size: 14px;
+				color: #cbd5e1;
+				line-height: 1.5;
+				max-width: 630px;
+				margin: 0 auto 16px !important;
+			}
+			.shuffle-value-slot {
+				font-family: 'Copperplate31bc', 'Copperplate Gothic', monospace !important;
+				font-size: 52px;
+				font-weight: 900;
+				color: #fde047;
+				background: rgba(15, 23, 42, 0.88);
+				border: 1.5px solid rgba(251, 191, 36, 0.55);
+				border-radius: 14px;
+				padding: 12px 26px !important;
+				display: inline-block;
+				min-width: 280px;
+				margin-bottom: 10px !important;
+				box-shadow: 0 0 28px rgba(245, 158, 11, 0.22);
+				transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+			}
+			.shuffle-value-slot.is-locked {
+				transform: scale(1.04);
+				border-color: #34d399;
+				color: #6ee7b7;
+				box-shadow: 0 0 34px rgba(16, 185, 129, 0.35);
+			}
+			.shuffle-bank-delta {
+				font-size: 14px;
+				color: #e2e8f0;
+				margin-bottom: 14px !important;
+			}
+			.shuffle-rule-grid {
+				display: grid !important;
+				grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important;
+				gap: 10px !important;
+				margin-bottom: 18px !important;
+				text-align: left !important;
+			}
+			.shuffle-rule-box {
+				background: rgba(15, 23, 42, 0.82);
+				border: 1px solid rgba(148, 163, 184, 0.24);
+				border-radius: 10px;
+				padding: 10px 12px !important;
+			}
+			.shuffle-rule-head {
+				font-size: 10.5px;
+				font-weight: 800;
+				color: #34d399;
+				text-transform: uppercase;
+				margin-bottom: 4px !important;
+			}
+			.shuffle-rule-val {
+				font-size: 12.5px;
+				font-weight: 700;
+				color: #f8fafc;
+				line-height: 1.35;
+			}
+			.shuffle-milestone-strip {
+				display: grid !important;
+				grid-template-columns: repeat(4, 1fr) !important;
+				gap: 8px !important;
+				margin-bottom: 16px !important;
+			}
+			.shuffle-milestone-strip > div {
+				background: rgba(15, 23, 42, 0.85);
+				border: 1px solid rgba(148, 163, 184, 0.28);
+				border-radius: 9px;
+				padding: 8px 6px !important;
+				display: flex !important;
+				flex-direction: column !important;
+				gap: 3px;
+			}
+			.shuffle-milestone-strip > div span {
+				font-size: 10.5px;
+				color: #94a3b8;
+				font-weight: 700;
+			}
+			.shuffle-milestone-strip > div strong {
+				font-size: 14.5px;
+				color: #fde68a;
+				font-weight: 900;
+			}
+			.shuffle-milestone-strip > div.is-top {
+				border-color: #fde047;
+				background: rgba(245, 158, 11, 0.18);
+			}
+			.shuffle-exp-box {
+				background: rgba(15, 23, 42, 0.85);
+				border: 1px solid rgba(148, 163, 184, 0.28);
+				border-radius: 10px;
+				padding: 12px 16px !important;
+				text-align: left !important;
+				margin-bottom: 16px !important;
+			}
+			.shuffle-exp-label {
+				font-size: 10px;
+				font-weight: 800;
+				color: #38bdf8;
+				text-transform: uppercase;
+				margin-bottom: 5px !important;
+			}
+			.shuffle-exp-text {
+				font-size: 13.5px;
+				color: #f8fafc;
+				line-height: 1.5;
+			}
+			.shuffle-confirm-actions {
+				display: flex !important;
+				justify-content: center !important;
+				gap: 12px !important;
+				flex-wrap: wrap !important;
+			}
+			.shuffle-cta-btn {
+				border-radius: 9px;
+				padding: 12px 26px !important;
+				font-size: 14px;
+				font-weight: 800;
+				cursor: pointer;
+				white-space: nowrap;
+				transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.16s ease;
+			}
+			.shuffle-cta-btn--primary {
+				background: linear-gradient(135deg, #059669, #0d9488);
+				color: #ffffff;
+				border: 1px solid rgba(110, 231, 183, 0.6);
+				box-shadow: 0 8px 22px rgba(5, 150, 105, 0.42);
+			}
+			.shuffle-cta-btn--gold {
+				background: linear-gradient(135deg, #d97706, #b45309);
+				color: #fffbeb;
+				border: 1px solid rgba(254, 240, 138, 0.55);
+				box-shadow: 0 8px 22px rgba(217, 119, 6, 0.4);
+			}
+			.shuffle-cta-btn--ghost {
+				background: rgba(255, 255, 255, 0.08);
+				color: #e2e8f0;
+				border: 1px solid rgba(255, 255, 255, 0.24);
+			}
+			.shuffle-summary-overlay {
+				position: absolute !important;
+				top: 50% !important;
+				left: 50% !important;
+				transform: translate(-50%, -50%) !important;
+				width: 840px;
+				max-height: 880px;
+				overflow-y: auto;
+				z-index: 96;
+				background: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(16, 185, 129, 0.16) 0%, transparent 65%), linear-gradient(180deg, rgba(11, 19, 41, 0.98) 0%, rgba(3, 7, 18, 0.99) 100%) !important;
+				border: 1px solid rgba(251, 191, 36, 0.68) !important;
+				border-radius: 18px !important;
+				padding: 28px 32px !important;
+				box-shadow: 0 28px 66px rgba(0, 0, 0, 0.95), 0 0 42px rgba(16, 185, 129, 0.25), inset 0 1px 0 rgba(254, 240, 138, 0.2) !important;
+				text-align: center !important;
+				font-family: system-ui, -apple-system, sans-serif !important;
+				color: #f8fafc !important;
+				font-variant-numeric: tabular-nums !important;
+			}
+			.shuffle-summary-overlay table {
+				position: static !important;
+				width: 100% !important;
+				border-collapse: collapse !important;
+				font-size: 12px !important;
+				text-align: left !important;
+				table-layout: auto !important;
+			}
+			.shuffle-summary-overlay thead,
+			.shuffle-summary-overlay tbody {
+				display: table-row-group !important;
+				width: 100% !important;
+			}
+			.shuffle-summary-overlay tr {
+				display: table-row !important;
+				position: static !important;
+			}
+			.shuffle-summary-overlay th,
+			.shuffle-summary-overlay td {
+				display: table-cell !important;
+				position: static !important;
+				font-family: system-ui, -apple-system, sans-serif !important;
+				font-variant-numeric: tabular-nums !important;
+			}
+			.shuffle-exp-strip {
+				position: absolute !important;
+				bottom: 288px !important;
+				left: 50% !important;
+				transform: translateX(-50%) !important;
+				width: 860px;
+				max-width: 90%;
+				z-index: 94;
+				background: linear-gradient(180deg, rgba(11, 19, 41, 0.95) 0%, rgba(3, 7, 18, 0.98) 100%) !important;
+				border: 1px solid rgba(52, 211, 153, 0.52) !important;
+				border-radius: 12px !important;
+				padding: 12px 18px !important;
+				box-shadow: 0 16px 38px rgba(0, 0, 0, 0.9), 0 0 24px rgba(16, 185, 129, 0.18) !important;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 16px;
+				font-family: system-ui, -apple-system, sans-serif !important;
+				color: #f8fafc !important;
+			}
+			.shuffle-exp-strip * {
+				position: relative !important;
+				box-sizing: border-box !important;
+				top: auto !important;
+				bottom: auto !important;
+				left: auto !important;
+				right: auto !important;
+				margin: 0;
+				letter-spacing: normal !important;
+			}
+			@media (prefers-reduced-motion: reduce) {
+				.shuffle-value-slot, .shuffle-cta-btn { transition: none !important; }
+			}
+
 			.confidence-meter-bg {
 				background: rgba(15, 23, 42, 0.8);
 				border: 1px solid rgba(148, 163, 184, 0.2);
@@ -1588,18 +2522,54 @@
 				flex-wrap: nowrap !important;
 				align-items: center !important;
 				justify-content: space-between !important;
-				gap: 16px !important;
+				gap: 14px !important;
 				background: linear-gradient(180deg, rgba(4, 11, 25, 0.93) 0%, rgba(3, 8, 19, 0.85) 100%) !important;
 				border-bottom: 1px solid rgba(251, 191, 36, 0.24) !important;
 				backdrop-filter: blur(16px) !important;
 				-webkit-backdrop-filter: blur(16px) !important;
 				box-shadow: 0 6px 26px rgba(0, 0, 0, 0.52), inset 0 -1px 0 rgba(255, 255, 255, 0.04) !important;
 				font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+				overflow: visible !important;
+			}
+			.topbar-collapsible-menu {
+				display: flex !important;
+				align-items: center !important;
+				justify-content: space-between !important;
+				flex: 1 1 auto !important;
+				min-width: 0 !important;
+				gap: 14px !important;
 				overflow-x: auto !important;
 				scrollbar-width: none !important;
 			}
-			#topAppBar::-webkit-scrollbar {
+			.topbar-collapsible-menu::-webkit-scrollbar {
 				display: none !important;
+			}
+			.topbar-mobile-quick {
+				display: none !important;
+				align-items: center !important;
+				gap: 6px !important;
+				flex-shrink: 0 !important;
+			}
+			.topbar-brand-short {
+				display: none !important;
+			}
+			.topbar-brand-full {
+				display: inline !important;
+			}
+			.mobile-topbar-backdrop {
+				display: none;
+				position: fixed !important;
+				top: 54px !important;
+				left: 0 !important;
+				right: 0 !important;
+				bottom: 0 !important;
+				background: rgba(2, 6, 23, 0.58) !important;
+				backdrop-filter: blur(4px) !important;
+				-webkit-backdrop-filter: blur(4px) !important;
+				z-index: 99990 !important;
+			}
+			.mobile-topbar-backdrop.is-open {
+				display: block !important;
 			}
 			.topbar-zone {
 				display: flex !important;
@@ -1683,6 +2653,7 @@
 				font-size: 11.5px !important;
 				display: inline-flex !important;
 				align-items: center !important;
+				justify-content: center !important;
 				gap: 5px !important;
 				transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease !important;
 			}
@@ -1712,6 +2683,7 @@
 				font-size: 11.5px !important;
 				display: inline-flex !important;
 				align-items: center !important;
+				justify-content: center !important;
 				gap: 5px !important;
 				transition: filter 0.16s ease, transform 0.14s ease !important;
 			}
@@ -1724,10 +2696,18 @@
 			}
 			#soundEnableHint {
 				position: fixed !important;
-				top: 56px !important;
+				top: 58px !important;
 				left: 50% !important;
 				transform: translateX(-50%) !important;
 				margin: 0 !important;
+				max-width: calc(100vw - 24px) !important;
+				text-align: center !important;
+			}
+			#gameToast {
+				max-width: min(92vw, 720px) !important;
+				white-space: normal !important;
+				text-align: center !important;
+				line-height: 1.35 !important;
 			}
 			#questionImageFrame div {
 				position: relative;
@@ -1744,22 +2724,28 @@
 				margin: 0;
 			}
 			#stageWelcomeOverlay {
-				position: absolute !important;
-				top: 0 !important;
+				position: fixed !important;
+				top: 48px !important;
 				left: 0 !important;
-				width: 1920px !important;
-				height: 1080px !important;
+				right: 0 !important;
+				bottom: 0 !important;
+				width: 100% !important;
+				height: auto !important;
 				z-index: 120 !important;
 				display: flex;
 				flex-direction: column !important;
 				align-items: center !important;
 				justify-content: center !important;
+				overflow-y: auto !important;
+				-webkit-overflow-scrolling: touch;
+				padding: 20px 24px 24px !important;
 				background: radial-gradient(ellipse 72% 68% at 50% 44%, rgba(4, 16, 36, 0.62) 0%, rgba(2, 7, 18, 0.36) 58%, transparent 94%) !important;
 			}
 			.welcome-studio-shell {
-				width: 92% !important;
-				max-width: 1260px !important;
-				padding: 30px 42px 24px !important;
+				width: 100% !important;
+				max-width: 1360px !important;
+				margin: auto !important;
+				padding: 26px 32px 22px !important;
 				background: radial-gradient(ellipse 85% 48% at 50% 0%, rgba(30, 64, 175, 0.24) 0%, rgba(14, 116, 144, 0.08) 45%, transparent 72%), linear-gradient(180deg, rgba(7, 17, 36, 0.96) 0%, rgba(3, 8, 19, 0.98) 100%) !important;
 				border: 1px solid rgba(251, 191, 36, 0.4) !important;
 				border-radius: 22px !important;
@@ -1844,11 +2830,16 @@
 			}
 			.welcome-modes-split {
 				display: grid !important;
-				grid-template-columns: 1fr 1fr !important;
-				gap: 24px !important;
+				grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+				gap: 18px !important;
 				width: 100% !important;
 				margin-bottom: 20px !important;
 				text-align: left !important;
+			}
+			@media (max-width: 1120px) and (min-width: 901px) {
+				.welcome-modes-split {
+					grid-template-columns: 1fr 1fr !important;
+				}
 			}
 			.welcome-mode-pane {
 				background: radial-gradient(ellipse 90% 55% at 50% 0%, rgba(245, 158, 11, 0.08) 0%, transparent 65%), rgba(10, 21, 46, 0.68) !important;
@@ -2130,13 +3121,433 @@
 			#stageWelcomeOverlay button:active {
 				transform: translateY(0px) scale(0.985);
 			}
-			@media (max-width: 1150px) {
+			@media (min-width: 1360px) {
+				.topbar-mode-segment {
+					margin-left: auto !important;
+					margin-right: auto !important;
+				}
+			}
+			@media (max-width: 1280px) {
 				.topbar-status-text, .topbar-meta-sep {
 					display: none !important;
 				}
 				#topAppBar {
-					padding: 0 10px !important;
+					padding: 0 12px !important;
+					gap: 10px !important;
+				}
+				.welcome-studio-shell {
+					padding: 22px 26px 20px !important;
+				}
+				.welcome-main-title {
+					font-size: 32px !important;
+				}
+			}
+			@media (max-height: 780px) and (min-width: 901px) {
+				#stageWelcomeOverlay {
+					align-items: flex-start !important;
+					justify-content: flex-start !important;
+					padding: 14px 20px 20px !important;
+				}
+				.welcome-hero-header {
+					gap: 6px !important;
+					margin-bottom: 14px !important;
+				}
+				#stageWelcomeOverlay .welcome-crest-wrap {
+					width: 72px !important;
+					height: 72px !important;
+				}
+				#stageWelcomeOverlay .welcome-crest-img {
+					width: 68px !important;
+					height: 68px !important;
+				}
+				.welcome-main-title {
+					font-size: 30px !important;
+				}
+				.welcome-mode-pane {
+					padding: 18px 22px !important;
+					gap: 12px !important;
+				}
+			}
+			@media (max-width: 900px) {
+				.topbar-status-text,
+				.topbar-meta-sep,
+				.topbar-brand-full {
+					display: none !important;
+				}
+				.topbar-brand-short {
+					display: inline !important;
+				}
+				#topAppBar {
+					height: 54px !important;
+					padding: 0 max(10px, env(safe-area-inset-left, 10px)) 0 max(10px, env(safe-area-inset-right, 10px)) !important;
 					gap: 8px !important;
+				}
+				.topbar-brand-title {
+					font-size: 13px !important;
+					letter-spacing: 0.8px !important;
+				}
+				.topbar-mobile-quick {
+					display: flex !important;
+					align-items: center !important;
+					gap: 6px !important;
+				}
+				.topbar-mobile-quick button {
+					min-height: 44px !important;
+					padding: 0 11px !important;
+					font-size: 12.5px !important;
+					border-radius: 9px !important;
+				}
+				#btnMobileNext {
+					background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%) !important;
+					border-color: rgba(125, 211, 252, 0.55) !important;
+					color: #ffffff !important;
+				}
+				#btnMobileDrawerToggle {
+					min-width: 44px !important;
+					padding: 0 12px !important;
+				}
+				.topbar-collapsible-menu {
+					display: none !important;
+					position: fixed !important;
+					top: 60px !important;
+					left: 10px !important;
+					right: 10px !important;
+					width: auto !important;
+					max-height: calc(100dvh - 76px) !important;
+					overflow-y: auto !important;
+					overflow-x: hidden !important;
+					flex-direction: column !important;
+					align-items: stretch !important;
+					justify-content: flex-start !important;
+					gap: 14px !important;
+					padding: 14px !important;
+					background: radial-gradient(ellipse 85% 48% at 50% 0%, rgba(14, 42, 82, 0.42) 0%, transparent 65%), linear-gradient(180deg, rgba(6, 17, 36, 0.98) 0%, rgba(2, 7, 18, 0.99) 100%) !important;
+					border: 1px solid rgba(251, 191, 36, 0.36) !important;
+					border-radius: 16px !important;
+					box-shadow: 0 24px 56px rgba(0, 0, 0, 0.88), 0 0 28px rgba(56, 189, 248, 0.16) !important;
+					backdrop-filter: blur(18px) !important;
+					-webkit-backdrop-filter: blur(18px) !important;
+					z-index: 100001 !important;
+				}
+				#topAppBar.is-mobile-drawer-open .topbar-collapsible-menu {
+					display: flex !important;
+				}
+				.topbar-mode-segment {
+					display: grid !important;
+					grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+					gap: 6px !important;
+					padding: 5px !important;
+					width: 100% !important;
+					border-radius: 12px !important;
+				}
+				.topbar-mode-btn {
+					min-height: 44px !important;
+					padding: 8px 10px !important;
+					font-size: 13px !important;
+					justify-content: center !important;
+					white-space: normal !important;
+					text-align: center !important;
+				}
+				.topbar-actions-zone {
+					display: grid !important;
+					grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+					gap: 8px !important;
+					width: 100% !important;
+				}
+				.topbar-actions-zone .topbar-action-btn,
+				.topbar-actions-zone .topbar-primary-btn {
+					min-height: 44px !important;
+					padding: 8px 10px !important;
+					font-size: 12.5px !important;
+					width: 100% !important;
+					white-space: normal !important;
+					text-align: center !important;
+					border-radius: 9px !important;
+				}
+				.topbar-actions-zone #userAuthBtn {
+					grid-column: 1 / -1 !important;
+					min-height: 46px !important;
+					font-size: 13.5px !important;
+				}
+
+				/* Mobile Welcome Overlay & Studio Cards */
+				#stageWelcomeOverlay {
+					top: 54px !important;
+					align-items: flex-start !important;
+					justify-content: flex-start !important;
+					padding: 14px 12px calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+				}
+				.welcome-studio-shell {
+					padding: 18px 16px 16px !important;
+					border-radius: 18px !important;
+					margin: 0 auto !important;
+				}
+				.welcome-hero-header {
+					gap: 6px !important;
+					margin-bottom: 16px !important;
+				}
+				#stageWelcomeOverlay .welcome-crest-wrap {
+					width: 68px !important;
+					height: 68px !important;
+					margin-bottom: 2px !important;
+				}
+				#stageWelcomeOverlay .welcome-crest-img {
+					width: 64px !important;
+					height: 64px !important;
+				}
+				.welcome-eyebrow {
+					font-size: 10px !important;
+					letter-spacing: 1.6px !important;
+				}
+				.welcome-main-title {
+					font-size: clamp(20px, 5.4vw, 30px) !important;
+					letter-spacing: 1.1px !important;
+				}
+				.welcome-subtitle {
+					font-size: 13px !important;
+				}
+				.welcome-modes-split {
+					grid-template-columns: 1fr !important;
+					gap: 14px !important;
+					margin-bottom: 14px !important;
+				}
+				.welcome-mode-pane {
+					padding: 16px !important;
+					gap: 14px !important;
+					border-radius: 14px !important;
+				}
+				.welcome-mode-title {
+					font-size: 18px !important;
+				}
+				.welcome-mode-desc {
+					font-size: 13px !important;
+					margin-bottom: 10px !important;
+				}
+				.welcome-spec-line {
+					gap: 6px 8px !important;
+					font-size: 12px !important;
+				}
+				.welcome-btn-primary {
+					min-height: 48px !important;
+					font-size: 14.5px !important;
+					white-space: normal !important;
+					line-height: 1.25 !important;
+					text-align: center !important;
+				}
+				.welcome-secondary-row {
+					flex-wrap: wrap !important;
+					gap: 8px !important;
+				}
+				.welcome-btn-secondary {
+					min-height: 44px !important;
+					min-width: 140px !important;
+					font-size: 13px !important;
+					white-space: normal !important;
+					text-align: center !important;
+				}
+				.welcome-ladder-row {
+					padding: 7px 6px !important;
+					font-size: 12px !important;
+					gap: 8px !important;
+				}
+				.welcome-setup-bar {
+					flex-direction: column !important;
+					align-items: stretch !important;
+					padding: 14px !important;
+					gap: 12px !important;
+					margin-bottom: 12px !important;
+				}
+				.welcome-setup-inputs {
+					display: grid !important;
+					grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+					gap: 10px !important;
+					width: 100% !important;
+				}
+				.welcome-setup-field {
+					min-width: 0 !important;
+				}
+				#stageWelcomeOverlay select,
+				#stageWelcomeOverlay input[type="text"] {
+					width: 100% !important;
+					max-width: 100% !important;
+					min-height: 44px !important;
+					font-size: 16px !important;
+				}
+				#introVolumeSlider {
+					flex: 1 1 auto !important;
+					width: auto !important;
+					min-width: 0 !important;
+					min-height: 44px !important;
+				}
+				.welcome-setup-actions {
+					display: grid !important;
+					grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+					gap: 8px !important;
+					width: 100% !important;
+				}
+				.welcome-quick-btn {
+					min-height: 44px !important;
+					padding: 8px 10px !important;
+					font-size: 12.5px !important;
+					white-space: normal !important;
+					display: inline-flex !important;
+					align-items: center !important;
+					justify-content: center !important;
+					text-align: center !important;
+				}
+				.welcome-footer-hints {
+					gap: 6px 10px !important;
+					font-size: 11.5px !important;
+					padding-top: 10px !important;
+					line-height: 1.4 !important;
+				}
+
+				/* Mobile Broadcast Control Deck (Bottom Sheet) */
+				#hostControlPanel {
+					width: calc(100vw - 16px) !important;
+					max-width: none !important;
+					bottom: max(8px, env(safe-area-inset-bottom, 8px)) !important;
+					max-height: 76dvh !important;
+					padding: 12px 14px 16px !important;
+					border-radius: 18px !important;
+					gap: 10px !important;
+				}
+				.hcp-header {
+					gap: 8px !important;
+					padding-bottom: 8px !important;
+				}
+				.hcp-header .toggle-btn {
+					min-height: 40px !important;
+					padding: 6px 14px !important;
+					font-size: 12px !important;
+				}
+				#hostControlPanel .hcp-tab-btn {
+					min-height: 38px !important;
+					padding: 6px 12px !important;
+					font-size: 12px !important;
+				}
+				.hcp-body {
+					flex-direction: column !important;
+					align-items: stretch !important;
+					justify-content: flex-start !important;
+					gap: 10px !important;
+				}
+				.hcp-group {
+					border-right: none !important;
+					border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+					padding: 0 0 10px 0 !important;
+					gap: 7px !important;
+				}
+				.hcp-group:last-child {
+					border-bottom: none !important;
+					padding-bottom: 0 !important;
+				}
+				.group-buttons {
+					display: grid !important;
+					grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)) !important;
+					gap: 8px !important;
+				}
+				.group-buttons.answer-keys {
+					grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+				}
+				#hostControlPanel button {
+					min-height: 44px !important;
+					padding: 8px 10px !important;
+					font-size: 12px !important;
+					white-space: normal !important;
+				}
+				.hcp-diff-wrap {
+					grid-column: 1 / -1 !important;
+					display: flex !important;
+					justify-content: space-between !important;
+					min-height: 44px !important;
+					padding: 4px 10px !important;
+				}
+				#hostControlPanel select,
+				#hostControlPanel input[type="text"] {
+					min-height: 44px !important;
+					font-size: 16px !important;
+				}
+				.hcp-settings-grid {
+					grid-template-columns: 1fr !important;
+					gap: 10px !important;
+				}
+				.hcp-setting-card {
+					padding: 12px !important;
+					gap: 10px !important;
+				}
+
+				/* Modals on Tablet/Mobile */
+				.custom-modal-overlay {
+					padding: 14px 10px calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+					align-items: flex-start !important;
+				}
+				.custom-modal-card {
+					width: 100% !important;
+					max-height: calc(100dvh - 28px) !important;
+					padding: 16px 14px !important;
+					border-radius: 14px !important;
+				}
+				.tourney-arena-grid,
+				.gauntlet-mode-grid,
+				.remix-card-grid,
+				.shortcuts-help-grid {
+					grid-template-columns: 1fr !important;
+				}
+				.tourney-question-pane,
+				.tourney-standings-pane {
+					min-height: 0 !important;
+				}
+			}
+			@media (max-width: 540px) {
+				.topbar-mobile-quick button {
+					padding: 0 9px !important;
+					font-size: 12px !important;
+				}
+				.welcome-setup-inputs {
+					grid-template-columns: 1fr !important;
+				}
+				.welcome-secondary-row {
+					flex-direction: column !important;
+				}
+				.welcome-setup-actions {
+					grid-template-columns: 1fr !important;
+				}
+				.welcome-ladder-row {
+					grid-template-columns: 1fr auto !important;
+					gap: 3px 10px !important;
+				}
+				.welcome-ladder-meta {
+					grid-column: 1 / 2 !important;
+					grid-row: 2 !important;
+				}
+				.welcome-ladder-pts {
+					grid-column: 2 / 3 !important;
+					grid-row: 1 / 3 !important;
+					align-self: center !important;
+				}
+				.hcp-setting-row {
+					flex-wrap: wrap !important;
+				}
+				.hcp-setting-row select,
+				.hcp-setting-row input[type="text"],
+				.hcp-setting-row input[type="range"] {
+					width: 100% !important;
+					max-width: 100% !important;
+				}
+				.remix-now-playing,
+				#btnModalChristmasSpecial,
+				.lyria-composer-panel > div:last-child {
+					flex-direction: column !important;
+					align-items: stretch !important;
+				}
+				.lyria-composer-panel input[type="text"],
+				.lyria-composer-panel button {
+					min-height: 44px !important;
+					font-size: 16px !important;
+				}
+				.tourney-options-grid {
+					grid-template-columns: 1fr !important;
 				}
 			}
 			@media (prefers-reduced-motion: reduce) {
@@ -2153,7 +3564,7 @@
 		<div id="studioStageBackdrop" aria-hidden="true">
 			<img src="/src/assets/images/christmas_stage_wallpaper_1796269302391.jpg" class="studio-backdrop-img" alt="" />
 			<div class="studio-backdrop-scrim"></div>
-			<div class="studio-lighting-rig">
+			<div class="studio-lighting-rig is-christmas-mode">
 				<div class="studio-spot-beam studio-spot-beam--left"></div>
 				<div class="studio-spot-beam studio-spot-beam--right"></div>
 				<div class="studio-spot-beam studio-spot-beam--center"></div>
@@ -2181,147 +3592,196 @@
 
 		<div id="stageWingOverlay" aria-hidden="true"></div>
 
-		<div class="stageContainerDiv">
-			<!-- On-Stage Welcome & Main Menu Mode Selector Overlay -->
-			<div id="stageWelcomeOverlay">
-				<div class="welcome-studio-shell">
-					<div class="welcome-hero-header">
-						<div class="welcome-crest-wrap">
-							<div class="welcome-crest-halo" aria-hidden="true"></div>
-							<div class="welcome-crest-ring" aria-hidden="true"></div>
-							<img src="Images/logo.png" alt="Who Wants To Be A Millionaire Crest" class="welcome-crest-img" />
-						</div>
-						<div class="welcome-eyebrow">Official Studio Edition &middot; Broadcast Hot Seat</div>
-						<h1 class="welcome-main-title">WHO WANTS TO BE A MILLIONAIRE</h1>
-						<p class="welcome-subtitle">
-							Personalize your contestant details and difficulty pool below, then choose a studio format to begin.
-						</p>
+		<!-- Responsive Main Menu & Mode Selector Overlay (Viewport-native so mobile & tablet render crisp 1:1) -->
+		<div id="stageWelcomeOverlay">
+			<div class="welcome-studio-shell">
+				<div class="welcome-hero-header">
+					<div class="welcome-crest-wrap">
+						<div class="welcome-crest-halo" aria-hidden="true"></div>
+						<div class="welcome-crest-ring" aria-hidden="true"></div>
+						<img src="Images/logo.png" alt="Who Wants To Be A Millionaire Crest" class="welcome-crest-img" />
 					</div>
+					<div class="welcome-eyebrow">Official Studio Edition &middot; Broadcast Hot Seat</div>
+					<h1 class="welcome-main-title">WHO WANTS TO BE A MILLIONAIRE</h1>
+					<p class="welcome-subtitle">
+						Personalize your contestant details and difficulty pool below, then choose a studio format to begin.
+					</p>
+				</div>
 
-					<div class="welcome-modes-split">
-						<!-- Mode 1: WHO WANTS TO BE A MILLIONAIRE? -->
-						<div class="welcome-mode-pane">
-							<div>
-								<div class="welcome-mode-kicker">Mode 01 &middot; Classic Hot Seat</div>
-								<h2 class="welcome-mode-title">WHO WANTS TO BE A MILLIONAIRE?</h2>
-								<p class="welcome-mode-desc">
-									Climb the iconic 15-question Money Tree with lifelines, guaranteed safety nets, and the 2&times; Superpower round on Q6&ndash;Q10.
-								</p>
-								<div class="welcome-spec-line">
-									<span>15 Questions</span>
-									<span class="welcome-spec-sep" aria-hidden="true">&middot;</span>
-									<span>$1,000,000 Grand Prize</span>
-									<span class="welcome-spec-sep" aria-hidden="true">&middot;</span>
-									<span>4 Classic Lifelines</span>
-									<span class="welcome-spec-sep" aria-hidden="true">&middot;</span>
-									<span>2&times; Superpower</span>
-								</div>
-							</div>
-							<div class="welcome-cta-stack">
-								<button type="button" class="welcome-btn-primary welcome-btn-classic" onclick="window.launchSoloGame();">
-									Play Classic Hot Seat ($1M)
-								</button>
-								<div class="welcome-secondary-row">
-									<button type="button" class="welcome-btn-secondary welcome-btn-tournament" onclick="$('#stageWelcomeOverlay').data('dismissed', true).stop(true,true).hide(); if(window.TournamentEngine){TournamentEngine.startTournamentGame();}">
-										10-Player Tournament
-									</button>
-									<button type="button" class="welcome-btn-secondary welcome-btn-rapid" onclick="$('#stageWelcomeOverlay').data('dismissed', true).stop(true,true).hide(); if(window.RapidFireEngine){RapidFireEngine.startRapidFireGame();}">
-										Rapid Fire (100Q)
-									</button>
-								</div>
+				<div class="welcome-modes-split">
+					<!-- Mode 1: WHO WANTS TO BE A MILLIONAIRE? -->
+					<div class="welcome-mode-pane">
+						<div>
+							<div class="welcome-mode-kicker">Mode 01 &middot; Classic Hot Seat</div>
+							<h2 class="welcome-mode-title">WHO WANTS TO BE A MILLIONAIRE?</h2>
+							<p class="welcome-mode-desc">
+								Climb the iconic 15-question Money Tree with lifelines, guaranteed safety nets, and the 2&times; Superpower round on Q6&ndash;Q10.
+							</p>
+							<div class="welcome-spec-line">
+								<span>15 Questions</span>
+								<span class="welcome-spec-sep" aria-hidden="true">&middot;</span>
+								<span>$1,000,000 Grand Prize</span>
+								<span class="welcome-spec-sep" aria-hidden="true">&middot;</span>
+								<span>4 Classic Lifelines</span>
+								<span class="welcome-spec-sep" aria-hidden="true">&middot;</span>
+								<span>2&times; Superpower</span>
 							</div>
 						</div>
-
-						<!-- Mode 2: THE GAUNTLET -->
-						<div class="welcome-mode-pane welcome-mode-pane--gauntlet">
-							<div>
-								<div class="welcome-mode-kicker">Mode 02 &middot; 5-Round Progressive Trial</div>
-								<h2 class="welcome-mode-title">THE GAUNTLET</h2>
-								<p class="welcome-mode-desc">
-									Conquer five escalating timed rounds with full answer explanations and a high-stakes elimination test before the Final Showdown.
-								</p>
-								<div class="welcome-ladder-list" aria-label="Gauntlet five round progression">
-									<div class="welcome-ladder-row">
-										<span class="welcome-ladder-name">01. Warm Up</span>
-										<span class="welcome-ladder-meta">5 Qs &middot; 15s clock</span>
-										<span class="welcome-ladder-pts">+100 pts</span>
-									</div>
-									<div class="welcome-ladder-row">
-										<span class="welcome-ladder-name">02. Speed Round</span>
-										<span class="welcome-ladder-meta">5 Qs &middot; 10s clock</span>
-										<span class="welcome-ladder-pts">+200 pts</span>
-									</div>
-									<div class="welcome-ladder-row">
-										<span class="welcome-ladder-name">03. Brain Breaker</span>
-										<span class="welcome-ladder-meta">5 Qs &middot; 20s clock</span>
-										<span class="welcome-ladder-pts">+300 pts</span>
-									</div>
-									<div class="welcome-ladder-row">
-										<span class="welcome-ladder-name">04. The Eliminator</span>
-										<span class="welcome-ladder-meta">5 Qs &middot; 15s &middot; <span style="color:#fda4af;">3 Strikes Out</span></span>
-										<span class="welcome-ladder-pts">+500 pts</span>
-									</div>
-									<div class="welcome-ladder-row">
-										<span class="welcome-ladder-name">05. Final Showdown</span>
-										<span class="welcome-ladder-meta">1 Q &middot; 30s championship</span>
-										<span class="welcome-ladder-pts" style="color:#fde68a;">+1,000 pts</span>
-									</div>
-								</div>
-							</div>
-							<div class="welcome-cta-stack">
-								<button type="button" class="welcome-btn-primary welcome-btn-gauntlet" onclick="$('#stageWelcomeOverlay').data('dismissed', true).stop(true,true).hide(); if(window.GauntletEngine){GauntletEngine.startGauntletGame();}">
-									Play The Gauntlet
+						<div class="welcome-cta-stack">
+							<button type="button" class="welcome-btn-primary welcome-btn-classic" onclick="window.launchSoloGame();">
+								Play Classic Hot Seat ($1M)
+							</button>
+							<div class="welcome-secondary-row">
+								<button type="button" class="welcome-btn-secondary welcome-btn-tournament" onclick="$('#stageWelcomeOverlay').data('dismissed', true).stop(true,true).hide(); if(window.TournamentEngine){TournamentEngine.startTournamentGame();}">
+									10-Player Tournament
+								</button>
+								<button type="button" class="welcome-btn-secondary welcome-btn-rapid" onclick="$('#stageWelcomeOverlay').data('dismissed', true).stop(true,true).hide(); if(window.RapidFireEngine){RapidFireEngine.startRapidFireGame();}">
+									Rapid Fire (100Q)
 								</button>
 							</div>
 						</div>
 					</div>
 
-					<!-- Adjustable Pre-Game Studio Setup Row -->
-					<div class="welcome-setup-bar">
-						<div class="welcome-setup-inputs">
-							<div class="welcome-setup-field">
-								<label for="introDifficultySelect">Question Difficulty</label>
-								<select id="introDifficultySelect" onchange="if(typeof window.updateDifficultyAndNotify==='function')window.updateDifficultyAndNotify(this.value);">
-									<option value="progressive">Progressive (Default)</option>
-									<option value="easy">Easy</option>
-									<option value="medium">Medium</option>
-									<option value="hard">Hard</option>
-								</select>
-							</div>
-							<div class="welcome-setup-field">
-								<label for="introContestantNameInput">Contestant Name</label>
-								<input id="introContestantNameInput" type="text" maxlength="36" placeholder="Your Name" style="width:170px;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('fullName', this.value, {silent:true});" />
-							</div>
-							<div class="welcome-setup-field">
-								<label for="introContestantLocInput">Hometown / City</label>
-								<input id="introContestantLocInput" type="text" maxlength="32" placeholder="Studio City" style="width:150px;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('location', this.value, {silent:true});" />
-							</div>
-							<div class="welcome-setup-field">
-								<label for="introVolumeSlider">Studio Volume (<span id="introVolumeVal">85%</span>)</label>
-								<div style="display:flex;align-items:center;gap:10px;min-height:40px;">
-									<input id="introVolumeSlider" type="range" min="0" max="1" step="0.05" value="0.85" style="width:105px;accent-color:#38bdf8;cursor:pointer;" oninput="if(typeof window.setRemixMasterVolume==='function')window.setRemixMasterVolume(this.value);" />
-									<button type="button" id="introMuteBtn" class="welcome-quick-btn" onclick="if(typeof window.toggleGameMute==='function')window.toggleGameMute();">Sound On</button>
+					<!-- Mode 2: THE GAUNTLET -->
+					<div class="welcome-mode-pane welcome-mode-pane--gauntlet">
+						<div>
+							<div class="welcome-mode-kicker">Mode 02 &middot; 5-Round Progressive Trial</div>
+							<h2 class="welcome-mode-title">THE GAUNTLET</h2>
+							<p class="welcome-mode-desc">
+								Conquer five escalating timed rounds with full answer explanations and a high-stakes elimination test before the Final Showdown.
+							</p>
+							<div class="welcome-ladder-list" aria-label="Gauntlet five round progression">
+								<div class="welcome-ladder-row">
+									<span class="welcome-ladder-name">01. Warm Up</span>
+									<span class="welcome-ladder-meta">5 Qs &middot; 15s clock</span>
+									<span class="welcome-ladder-pts">+100 pts</span>
+								</div>
+								<div class="welcome-ladder-row">
+									<span class="welcome-ladder-name">02. Speed Round</span>
+									<span class="welcome-ladder-meta">5 Qs &middot; 10s clock</span>
+									<span class="welcome-ladder-pts">+200 pts</span>
+								</div>
+								<div class="welcome-ladder-row">
+									<span class="welcome-ladder-name">03. Brain Breaker</span>
+									<span class="welcome-ladder-meta">5 Qs &middot; 20s clock</span>
+									<span class="welcome-ladder-pts">+300 pts</span>
+								</div>
+								<div class="welcome-ladder-row">
+									<span class="welcome-ladder-name">04. The Eliminator</span>
+									<span class="welcome-ladder-meta">5 Qs &middot; 15s &middot; <span style="color:#fda4af;">3 Strikes Out</span></span>
+									<span class="welcome-ladder-pts">+500 pts</span>
+								</div>
+								<div class="welcome-ladder-row">
+									<span class="welcome-ladder-name">05. Final Showdown</span>
+									<span class="welcome-ladder-meta">1 Q &middot; 30s championship</span>
+									<span class="welcome-ladder-pts" style="color:#fde68a;">+1,000 pts</span>
 								</div>
 							</div>
 						</div>
-						<div class="welcome-setup-actions">
-							<button type="button" id="introXmasBtn" class="welcome-quick-btn is-active" onclick="if(typeof window.setChristmasSpecialMode==='function')window.setChristmasSpecialMode();">Christmas: On</button>
-							<button type="button" class="welcome-quick-btn" onclick="if(typeof window.openStudioSettingsDeck==='function')window.openStudioSettingsDeck();" title="Adjust timers, reveal rules, stage scale, and host controls">Studio Settings</button>
-							<button type="button" class="welcome-quick-btn" onclick="if(typeof window.toggleKeyboardHelpModal==='function')window.toggleKeyboardHelpModal();" title="View full keyboard shortcuts guide">Controls</button>
+						<div class="welcome-cta-stack">
+							<button type="button" class="welcome-btn-primary welcome-btn-gauntlet" onclick="$('#stageWelcomeOverlay').data('dismissed', true).stop(true,true).hide(); if(window.GauntletEngine){GauntletEngine.startGauntletGame();}">
+								Play The Gauntlet
+							</button>
 						</div>
 					</div>
 
-					<div class="welcome-footer-hints">
-						<span>Click lozenges or press 1&ndash;4 / A&ndash;D to answer</span>
-						<span aria-hidden="true">&middot;</span>
-						<span>Lifelines: F (50:50), P (Phone), H (Host), A (Audience)</span>
-						<span aria-hidden="true">&middot;</span>
-						<span>Advance: Enter or Space</span>
-						<span aria-hidden="true">&middot;</span>
-						<span>Shortcuts: ?</span>
+					<!-- Mode 3: SHUFFLE FORMAT (2010-2011) -->
+					<div class="welcome-mode-pane welcome-mode-pane--shuffle">
+						<div>
+							<div class="welcome-mode-kicker">Mode 03 &middot; The Million-Dollar Shuffle</div>
+							<h2 class="welcome-mode-title">Shuffle Format</h2>
+							<p class="welcome-mode-desc">
+								Ten unpredictable questions. Four ultimate challenges. One million-dollar prize.
+							</p>
+							<div class="welcome-ladder-list" aria-label="Shuffle Format two round structure">
+								<div class="welcome-ladder-row">
+									<span class="welcome-ladder-name">Round 1: Shuffle</span>
+									<span class="welcome-ladder-meta">10 Qs &middot; Hidden $100&ndash;$25k</span>
+									<span class="welcome-ladder-pts" style="color:#6ee7b7;">Walk: 50%</span>
+								</div>
+								<div class="welcome-ladder-row">
+									<span class="welcome-ladder-name">Round 2: Q11&ndash;Q14</span>
+									<span class="welcome-ladder-meta">$100k &middot; $250k &middot; $500k &middot; $1M</span>
+									<span class="welcome-ladder-pts" style="color:#fde68a;">Walk: 100%</span>
+								</div>
+								<div class="welcome-ladder-row">
+									<span class="welcome-ladder-name">Safety Floors</span>
+									<span class="welcome-ladder-meta">R1 Wrong: $1k &middot; R2 Wrong: $25k</span>
+									<span class="welcome-ladder-pts" style="color:#7dd3fc;">Lifelines ON</span>
+								</div>
+							</div>
+						</div>
+						<div class="welcome-cta-stack">
+							<button type="button" class="welcome-btn-primary welcome-btn-shuffle" onclick="$('#stageWelcomeOverlay').data('dismissed', true).stop(true,true).hide(); if(window.ShuffleEngine){ShuffleEngine.startShuffleGame();}">
+								Play Shuffle Format
+							</button>
+						</div>
 					</div>
 				</div>
+
+				<!-- Adjustable Pre-Game Studio Setup Row -->
+				<div class="welcome-setup-bar">
+					<div class="welcome-setup-inputs">
+						<div class="welcome-setup-field">
+							<label for="introDifficultySelect">Question Difficulty</label>
+							<select id="introDifficultySelect" onchange="if(typeof window.updateDifficultyAndNotify==='function')window.updateDifficultyAndNotify(this.value);">
+								<option value="progressive">Progressive (Default)</option>
+								<option value="easy">Easy</option>
+								<option value="medium">Medium</option>
+								<option value="hard">Hard</option>
+							</select>
+						</div>
+						<div class="welcome-setup-field">
+							<label for="introTopicSelect">Quiz Topic</label>
+							<select id="introTopicSelect" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', this.value);">
+								<option value="all">All Topics (Mix)</option>
+								<option value="Science &amp; Space">Science &amp; Space</option>
+								<option value="History &amp; Myth">History &amp; Myth</option>
+								<option value="World Geography">World Geography</option>
+								<option value="Film, TV &amp; Music">Film, TV &amp; Music</option>
+								<option value="Literature &amp; Arts">Literature &amp; Arts</option>
+								<option value="Sports &amp; Games">Sports &amp; Games</option>
+								<option value="Holiday &amp; Winter">Holiday &amp; Winter</option>
+								<option value="custom">Custom Topic...</option>
+							</select>
+							<input id="introCustomTopicInput" type="text" maxlength="55" placeholder="e.g. 90s Cinema, Physics" style="display:none;margin-top:6px;width:170px;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', this.value, {silent:true});" />
+						</div>
+						<div class="welcome-setup-field">
+							<label for="introContestantNameInput">Contestant Name</label>
+							<input id="introContestantNameInput" type="text" maxlength="36" placeholder="Your Name" style="width:170px;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('fullName', this.value, {silent:true});" />
+						</div>
+						<div class="welcome-setup-field">
+							<label for="introContestantLocInput">Hometown / City</label>
+							<input id="introContestantLocInput" type="text" maxlength="32" placeholder="Studio City" style="width:150px;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('location', this.value, {silent:true});" />
+						</div>
+						<div class="welcome-setup-field">
+							<label for="introVolumeSlider">Studio Volume (<span id="introVolumeVal">85%</span>)</label>
+							<div style="display:flex;align-items:center;gap:10px;min-height:44px;">
+								<input id="introVolumeSlider" type="range" min="0" max="1" step="0.05" value="0.85" style="width:105px;accent-color:#38bdf8;cursor:pointer;" oninput="if(typeof window.setRemixMasterVolume==='function')window.setRemixMasterVolume(this.value);" />
+								<button type="button" id="introMuteBtn" class="welcome-quick-btn" onclick="if(typeof window.toggleGameMute==='function')window.toggleGameMute();">Sound On</button>
+							</div>
+						</div>
+					</div>
+					<div class="welcome-setup-actions">
+						<button type="button" id="introXmasBtn" class="welcome-quick-btn is-active" onclick="if(typeof window.setChristmasSpecialMode==='function')window.setChristmasSpecialMode();">Christmas: On</button>
+						<button type="button" class="welcome-quick-btn" onclick="if(typeof window.openStudioSettingsDeck==='function')window.openStudioSettingsDeck();" title="Adjust timers, reveal rules, stage scale, and host controls">Studio Settings</button>
+						<button type="button" class="welcome-quick-btn" onclick="if(typeof window.toggleKeyboardHelpModal==='function')window.toggleKeyboardHelpModal();" title="View full keyboard shortcuts guide">Controls</button>
+					</div>
+				</div>
+
+				<div class="welcome-footer-hints">
+					<span>Tap lozenges or press 1&ndash;4 / A&ndash;D to answer</span>
+					<span aria-hidden="true">&middot;</span>
+					<span>Lifelines: F (50:50), P (Phone), A (Audience), K (Host), S (Switch) &middot; H (Lights) &middot; W (Walk)</span>
+					<span aria-hidden="true">&middot;</span>
+					<span>Advance: Enter or Space</span>
+					<span aria-hidden="true">&middot;</span>
+					<span>Shortcuts: ?</span>
+				</div>
 			</div>
+		</div>
+
+		<div class="stageContainerDiv">
 
 			<!-- Transparent Stage Anchor (shares unified studio backdrop cleanly across all aspect ratios) -->
 			<div class="stageBackgroundDiv" style="pointer-events:none;"></div>
@@ -2866,6 +4326,98 @@
 				</div>
 			</div>
 
+			<!-- SHUFFLE FORMAT Left-Side Stage Straps & Native Broadcast Controls -->
+			<div id="shuffleStageBanner" class="shuffle-banner" style="display:none;">
+				<div class="tourney-template-strap">
+					<span id="shuffleBannerRoundText" style="display:block;width:100%;font-size:10px;font-weight:800;color:#6ee7b7;text-transform:uppercase;text-shadow:1.5px 1.5px 0 #000;line-height:1.2;">
+						SHUFFLE ROUND · QUESTION 1 OF 10
+					</span>
+				</div>
+				<div class="tourney-template-strap">
+					<span id="shuffleBannerCategoryText" style="display:block;width:100%;font-size:10.5px;font-weight:700;color:#ffffff;text-shadow:1.5px 1.5px 0 #000;line-height:1.2;">
+						GENERAL KNOWLEDGE · HIDDEN VALUE
+					</span>
+				</div>
+				<div class="tourney-template-strap">
+					<span id="shuffleBannerBankText" style="display:block;width:100%;font-family:'Copperplate31bc', 'Copperplate Gothic', monospace;font-size:16px;font-weight:900;color:#fde047;text-shadow:2px 2px 0 #000;">
+						BANK: $0
+					</span>
+				</div>
+				<button type="button" id="shuffleStageNextBtn" class="tourney-btn-lozenge" style="display:none;" onclick="ShuffleEngine.advanceStep();">
+					Reveal Answer →
+				</button>
+
+				<div id="shuffleBannerControls" class="shuffle-banner-controls">
+					<div class="shuffle-lifeline-row" style="margin-bottom:0 !important;">
+						<button type="button" id="shuffleBtnFF" class="shuffle-lifeline-btn" onclick="ShuffleEngine.use5050();" title="50:50 (Key: F)">50:50</button>
+						<button type="button" id="shuffleBtnPAF" class="shuffle-lifeline-btn" onclick="ShuffleEngine.usePAF();" title="Phone-A-Friend (Key: P)">PAF</button>
+						<button type="button" id="shuffleBtnATA" class="shuffle-lifeline-btn" onclick="ShuffleEngine.useATA();" title="Ask The Audience (Key: A)">ATA</button>
+						<button type="button" id="shuffleBtnATH" class="shuffle-lifeline-btn" onclick="ShuffleEngine.useATH();" title="Ask The Host (Key: K)">Host</button>
+						<button type="button" id="shuffleBtnSTQ" class="shuffle-lifeline-btn" onclick="ShuffleEngine.useSTQ();" title="Switch Question (Key: S)">Switch</button>
+					</div>
+					<button type="button" id="shuffleBtnWalkAway" class="shuffle-walk-btn" onclick="ShuffleEngine.requestWalkAway();" title="Walk Away (Key: W)">Walk Away (50%: $0)</button>
+					<div class="shuffle-banner-util-row">
+						<button type="button" id="shuffleBtnMoneyTree" class="shuffle-util-btn" onclick="ShuffleEngine.toggleMoneyTree();" title="Toggle Money Tree (Keys: ← or M)">Money Tree</button>
+						<button type="button" class="shuffle-util-btn" onclick="ShuffleEngine.returnToMainMenu();">Main Menu</button>
+						<button type="button" class="shuffle-util-btn" onclick="ShuffleEngine.exitToSoloMode();" style="border-color:rgba(239,68,68,0.45);color:#fca5a5;">Exit</button>
+					</div>
+					<div id="shuffleHudSafetyNote" class="shuffle-banner-meta-line">Wrong Answer: $1,000 · Walk Away: 50% of Bank</div>
+				</div>
+			</div>
+
+			<!-- SHUFFLE FORMAT Center Card (Round Intros, Wrong/Walked Summary, Walk Away Confirm) -->
+			<div id="shuffleCenterCard" class="shuffle-center-card" style="display:none;"></div>
+
+			<!-- SHUFFLE FORMAT Compact Explanation & Continue Strip (sits cleanly above Win Lozenge) -->
+			<div id="shuffleExplanationStrip" class="shuffle-exp-strip" style="display:none;"></div>
+
+			<!-- SHUFFLE FORMAT Final Summary Overlay -->
+			<div id="shuffleSummaryOverlay" class="shuffle-summary-overlay" style="display:none;">
+				<div id="shuffleSumBadge" class="shuffle-card-kicker" style="color:#fde047;">GAME COMPLETE</div>
+				<h2 style="font-family:'Copperplate31bc', 'Copperplate Gothic', sans-serif;font-size:28px;font-weight:900;color:#fde68a;margin-bottom:8px;">
+					SHUFFLE FORMAT RESULTS
+				</h2>
+				<p id="shuffleSumSubtitle" style="font-size:13.5px;color:#cbd5e1;max-width:650px;margin:0 auto 18px !important;line-height:1.5;"></p>
+
+				<div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:12px;margin-bottom:18px;">
+					<div style="background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.45);border-radius:10px;padding:12px 10px;">
+						<div style="font-size:10px;font-weight:800;color:#6ee7b7;text-transform:uppercase;">FINAL PRIZE WON</div>
+						<div id="shuffleSumPrize" style="font-size:24px;font-weight:900;color:#fff;margin-top:4px;">$0</div>
+					</div>
+					<div style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.42);border-radius:10px;padding:12px 10px;">
+						<div style="font-size:10px;font-weight:800;color:#7dd3fc;text-transform:uppercase;">QUESTIONS CORRECT</div>
+						<div id="shuffleSumCorrect" style="font-size:22px;font-weight:900;color:#38bdf8;margin-top:4px;">0 / 14</div>
+					</div>
+					<div style="background:rgba(245,158,11,0.14);border:1px solid rgba(251,191,36,0.45);border-radius:10px;padding:12px 10px;">
+						<div style="font-size:10px;font-weight:800;color:#fde68a;text-transform:uppercase;">HIGHEST MILESTONE</div>
+						<div id="shuffleSumMilestone" style="font-size:13.5px;font-weight:800;color:#fef08a;margin-top:6px;">None Yet</div>
+					</div>
+				</div>
+
+				<div style="background:rgba(15,23,42,0.86);border:1px solid rgba(148,163,184,0.28);border-radius:10px;overflow:hidden;margin-bottom:20px;max-height:280px;overflow-y:auto;">
+					<table>
+						<thead>
+							<tr style="background:rgba(30,41,59,0.9);color:#94a3b8;border-bottom:1px solid rgba(148,163,184,0.2);">
+								<th style="padding:7px 10px;">Question</th>
+								<th style="padding:7px 10px;">Category</th>
+								<th style="padding:7px 10px;text-align:right;">Value</th>
+								<th style="padding:7px 10px;text-align:right;">Outcome</th>
+							</tr>
+						</thead>
+						<tbody id="shuffleSummaryBreakdownBody"></tbody>
+					</table>
+				</div>
+
+				<div style="display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;">
+					<button type="button" onclick="ShuffleEngine.startShuffleGame();" class="shuffle-cta-btn shuffle-cta-btn--primary">
+						Replay Shuffle Format
+					</button>
+					<button type="button" onclick="ShuffleEngine.returnToMainMenu();" class="shuffle-cta-btn shuffle-cta-btn--ghost">
+						Return to Main Menu
+					</button>
+				</div>
+			</div>
+
 			<!-- Question Strap Div -->
 			<div class="questionStrapDiv">
 				<img src="Images/Large_Strap_Gradient.png" />
@@ -3281,6 +4833,7 @@
 			
 			<!-- Money Tree Div -->
 			<div class="moneyTreeDiv">
+				<video id="moneyTreeBgVideo" class="moneyTreeBgVideo" src="/public/assets/aistudio/Who_Wants_To_Be_A_Millionaire__-_Background_Video_Loop__360p__youtube___online-video-cutter.com__991aad5e.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video>
 				<div class="moneyTreeXmasDecor" aria-hidden="true">
 					<svg class="mt-xmas-svg" viewBox="0 0 760 1080" width="760" height="1080" fill="none" xmlns="http://www.w3.org/2000/svg">
 						<defs>
@@ -3372,29 +4925,29 @@
 						</g>
 					</svg>
 				</div>
-				<button type="button" onclick="slideOutMoneyTree();" title="Close Money Tree" style="position:absolute;top:66px;right:78px;background:rgba(10,14,35,0.9);border:1.5px solid #FEAD13;color:#FEAD13;width:36px;height:36px;border-radius:50%;font-size:18px;font-weight:bold;cursor:pointer;z-index:99;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(0,0,0,0.85);transition:background 0.15s ease, color 0.15s ease;" onmouseover="this.style.background='#FEAD13';this.style.color='#000';" onmouseout="this.style.background='rgba(10,14,35,0.9)';this.style.color='#FEAD13';">✕</button>
-				<div class="lifelineTreeHolderDiv pafLifeLine" style="top:100px;left:138px;transform:perspective(0px);cursor:pointer;" title="Phone A Friend" onclick="if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 80}));}else{pafPulseLifeLine();startGeneralSound('lifeline_1_on.mp3');}">
+				<button type="button" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.hideMoneyTree();}else{slideOutMoneyTree();}" title="Close Money Tree" style="position:absolute;top:66px;right:78px;background:rgba(10,14,35,0.9);border:1.5px solid #FEAD13;color:#FEAD13;width:36px;height:36px;border-radius:50%;font-size:18px;font-weight:bold;cursor:pointer;z-index:99;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(0,0,0,0.85);transition:background 0.15s ease, color 0.15s ease;" onmouseover="this.style.background='#FEAD13';this.style.color='#000';" onmouseout="this.style.background='rgba(10,14,35,0.9)';this.style.color='#FEAD13';">✕</button>
+				<div class="lifelineTreeHolderDiv pafLifeLine" style="top:100px;left:138px;transform:perspective(0px);cursor:pointer;" title="Phone A Friend" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.usePAF();}else if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 80}));}else{pafPulseLifeLine();startGeneralSound('lifeline_1_on.mp3');}">
 					<div class="lifelineTreeDiv">
 						<img src="Images/paf.png" class="lifelineTreeImg"/>
 						<img src="Images/paf_yellow.png" class="lifelineYellowTreeImg"/>
 						<img src="Images/lifeline_used.png" class="lifelineUsedImg"/>
 					</div>
 				</div>
-				<div class="lifelineTreeHolderDiv ffLifeLine" style="top:100px;left:318px;cursor:pointer;" title="50:50 Lifeline" onclick="if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 70}));}else{ffPulseLifeLine();startGeneralSound('lifeline_2_on.mp3');}">
+				<div class="lifelineTreeHolderDiv ffLifeLine" style="top:100px;left:318px;cursor:pointer;" title="50:50 Lifeline" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.use5050();}else if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 70}));}else{ffPulseLifeLine();startGeneralSound('lifeline_2_on.mp3');}">
 					<div class="lifelineTreeDiv" style="transform:perspective(0px);">
 						<img src="Images/5050.png" class="lifelineTreeImg"/>
 						<img src="Images/5050_yellow.png" class="lifelineYellowTreeImg"/>
 						<img src="Images/lifeline_used.png" class="lifelineUsedImg"/>
 					</div>
 				</div>
-				<div class="lifelineTreeHolderDiv ataLifeLine" style="top:100px;left:498px;cursor:pointer;" title="Ask The Audience" onclick="if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 65}));}else{ataPulseLifeLine();startGeneralSound('lifeline_3_on.mp3');}">
+				<div class="lifelineTreeHolderDiv ataLifeLine" style="top:100px;left:498px;cursor:pointer;" title="Ask The Audience" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.useATA();}else if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 65}));}else{ataPulseLifeLine();startGeneralSound('lifeline_3_on.mp3');}">
 					<div class="lifelineTreeDiv" style="transform:perspective(0px);">
 						<img src="Images/ata.png" class="lifelineTreeImg"/>
 						<img src="Images/ata_yellow.png" class="lifelineYellowTreeImg"/>
 						<img src="Images/lifeline_used.png" class="lifelineUsedImg"/>
 					</div>
 				</div>
-				<div class="lifelineTreeHolderDiv stqLifeLine" style="top:100px;left:760px;opacity:0;cursor:pointer;" title="Switch The Question (Key: S)" onclick="if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 83}));}else{stqPulseLifeLine();startGeneralSound('lifeline_4_on.mp3');}">
+				<div class="lifelineTreeHolderDiv stqLifeLine" style="top:100px;left:760px;opacity:0;cursor:pointer;" title="Switch The Question (Key: S)" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.useSTQ();}else if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 83}));}else{stqPulseLifeLine();startGeneralSound('lifeline_4_on.mp3');}">
 					<div class="lifelineTreeDiv" style="transform:perspective(0px);">
 						<img src="Images/stq.png" class="lifelineTreeImg"/>
 						<img src="Images/stq_yellow.png" class="lifelineYellowTreeImg"/>
@@ -3402,6 +4955,7 @@
 					</div>
 				</div>
 
+				<div id="shuffleTreeHeaderBanner" class="shuffle-tree-header" style="display:none;">SHUFFLE FORMAT · BANK: $0</div>
 				<table class="moneyTreeTable">
 					
 				</table>
@@ -3657,6 +5211,27 @@
 					<span>30</span>
 				</div>
 			</div>
+
+			<!-- Phone-A-Friend Live Stage Caller Card -->
+			<div id="pafCallerCard" aria-live="polite">
+				<div class="paf-card-head">
+					<div class="paf-caller-identity">
+						<span id="pafCallerStatus">CONNECTED · READY</span>
+						<span id="pafCallerName">Dr. Elena Vance</span>
+						<span id="pafCallerRole">Astrophysicist &amp; Quiz Captain</span>
+					</div>
+					<div class="paf-wave-eq" aria-hidden="true">
+						<span class="paf-wave-bar"></span>
+						<span class="paf-wave-bar"></span>
+						<span class="paf-wave-bar"></span>
+						<span class="paf-wave-bar"></span>
+					</div>
+				</div>
+				<div id="pafCallerMessage">"Hey! Read me the question and hit Start 30s when you're ready."</div>
+				<div class="paf-card-foot">
+					<span id="pafCallerConfidence">Awaiting Clock</span>
+				</div>
+			</div>
 			
 			<!-- Millionaire Winner Title Div -->
 			<div class="millionaireWinnerTitleDiv">
@@ -3847,7 +5422,7 @@
 			🔊 Click anywhere to enable sound &amp; music
 		</div>
 
-		<!-- Top Bar: Sleek 3-Zone Broadcast Studio Header -->
+		<!-- Top Bar: Sleek 3-Zone Broadcast Studio Header + Responsive Mobile Drawer -->
 		<header id="topAppBar">
 			<!-- Zone 1: Brand & Quiet Inline Status -->
 			<div class="topbar-zone topbar-brand-zone">
@@ -3856,37 +5431,77 @@
 						<polygon points="8,1 15,8 8,15 1,8" fill="none" stroke="#fbbf24" stroke-width="1.5"/>
 						<polygon points="8,4 12,8 8,12 4,8" fill="#fde68a"/>
 					</svg>
-					<span>Who Wants To Be A Millionaire</span>
+					<span class="topbar-brand-full">Who Wants To Be A Millionaire</span>
+					<span class="topbar-brand-short">WWTBAM</span>
 				</span>
 				<span class="topbar-meta-sep" aria-hidden="true">·</span>
 				<span id="userStatusText" class="topbar-status-text">Guest</span>
 			</div>
 
-			<!-- Zone 2: Clean Mode Segmented Switcher -->
-			<nav class="topbar-zone topbar-mode-segment" aria-label="Game modes">
-				<button id="btnTopSolo" class="topbar-mode-btn mode-active">Solo</button>
-				<button id="btnTopTournament" class="topbar-mode-btn mode-inactive">Tournament</button>
-				<button id="btnTopRapidFire" class="topbar-mode-btn mode-inactive">Rapid Fire</button>
-				<button id="btnTopGauntlet" class="topbar-mode-btn mode-inactive">The Gauntlet</button>
-			</nav>
+			<!-- Mobile Quick Controls (visible on <= 900px) -->
+			<div class="topbar-mobile-quick">
+				<button type="button" id="btnMobileMenu" class="topbar-action-btn" onclick="if(typeof window.showMainMenu==='function')window.showMainMenu();" title="Main Menu">Menu</button>
+				<button type="button" id="btnMobileNext" class="topbar-action-btn" title="Advance / Reveal Options">Next →</button>
+				<button type="button" id="btnMobileDeck" class="topbar-action-btn" aria-expanded="false" title="Open Broadcast Control Deck">Deck</button>
+				<button type="button" id="btnMobileDrawerToggle" class="topbar-action-btn" aria-expanded="false" aria-controls="topbarCollapsibleMenu" title="Modes & Studio Tools">☰</button>
+			</div>
 
-			<!-- Zone 3: Studio Actions & Primary Sign In -->
-			<div class="topbar-zone topbar-actions-zone">
-				<button id="btnTopMenu" class="topbar-action-btn" onclick="if(typeof window.showMainMenu==='function')window.showMainMenu();" title="Return to Main Menu / Mode Selector">Menu</button>
-				<button id="btnTopTree" class="topbar-action-btn" onclick="if(typeof toggleMoneyTreeDisplay==='function')toggleMoneyTreeDisplay();else pressKey(37);" title="Toggle Money Tree (Left Arrow)">Money Tree</button>
-				<button id="btnTopNext" class="topbar-action-btn" title="Next step / Reveal options (Right Arrow / Enter)">Next →</button>
-				<button id="btnTopLightsDown" class="topbar-action-btn" title="Lights Down cue & shift studio light colours">Lights Down</button>
-				<button id="btnTopNewGame" class="topbar-action-btn" onclick="if(typeof resetAndStartNewGame==='function')resetAndStartNewGame();" title="Start a fresh game">New Game</button>
-				<button id="btnToggleDeckTop" class="topbar-action-btn" aria-expanded="false" title="Open Broadcast Control Deck & Difficulty Settings">Host Deck</button>
-				<button id="btnTopRemixStudio" class="topbar-action-btn" title="Soundtrack Remix Studio">Audio</button>
-				<button id="btnChristmasSpecial" class="topbar-action-btn is-active" aria-pressed="true" title="Christmas Special Soundtrack ON (alternates Holiday Loop & Suspense Beds)">Christmas</button>
-				<button id="btnQuickMute" class="topbar-action-btn" aria-pressed="false" title="Mute / Unmute game sound"><span>Sound</span></button>
-				<button id="btnOpenHistory" class="topbar-action-btn" title="View game records">Records</button>
-				<button id="btnFullscreenToggle" class="topbar-action-btn" title="Toggle fullscreen view">Fullscreen</button>
-				<button id="btnOpenShortcuts" class="topbar-action-btn" title="Keyboard shortcuts guide (?)">?</button>
-				<button id="userAuthBtn" class="topbar-primary-btn">Sign In</button>
+			<!-- Collapsible Drawer on Mobile / Inline 2-Zone Container on Desktop -->
+			<div class="topbar-collapsible-menu" id="topbarCollapsibleMenu">
+				<!-- Zone 2: Clean Mode Segmented Switcher -->
+				<nav class="topbar-zone topbar-mode-segment" aria-label="Game modes">
+					<button id="btnTopSolo" class="topbar-mode-btn mode-active">Solo</button>
+					<button id="btnTopTournament" class="topbar-mode-btn mode-inactive">Tournament</button>
+					<button id="btnTopRapidFire" class="topbar-mode-btn mode-inactive">Rapid Fire</button>
+					<button id="btnTopGauntlet" class="topbar-mode-btn mode-inactive">The Gauntlet</button>
+					<button id="btnTopShuffle" class="topbar-mode-btn mode-inactive">Shuffle Format</button>
+				</nav>
+
+				<!-- Zone 3: Studio Actions & Primary Sign In -->
+				<div class="topbar-zone topbar-actions-zone">
+					<button id="btnTopMenu" class="topbar-action-btn" onclick="if(typeof window.showMainMenu==='function')window.showMainMenu();" title="Return to Main Menu / Mode Selector">Menu</button>
+					<button id="btnTopTree" class="topbar-action-btn" onclick="if(typeof toggleMoneyTreeDisplay==='function')toggleMoneyTreeDisplay();else pressKey(37);" title="Toggle Money Tree (Left Arrow)">Money Tree</button>
+					<button id="btnTopNext" class="topbar-action-btn" title="Next step / Reveal options (Right Arrow / Enter)">Next →</button>
+					<button id="btnTopLightsDown" class="topbar-action-btn" title="Lights Down cue & shift studio light colours">Lights Down</button>
+					<button id="btnTopStudioLights" class="topbar-action-btn" onclick="if(typeof window.openStudioLightPickerModal==='function')window.openStudioLightPickerModal();" title="Press H to cycle 100 Studio Light pairs, or click to pick any pair">Lights (H)</button>
+					<button id="btnTopNewGame" class="topbar-action-btn" onclick="if(typeof resetAndStartNewGame==='function')resetAndStartNewGame();" title="Start a fresh game">New Game</button>
+					<button id="btnToggleDeckTop" class="topbar-action-btn" aria-expanded="false" title="Open Broadcast Control Deck & Difficulty Settings">Host Deck</button>
+					<button id="btnTopRemixStudio" class="topbar-action-btn" title="Soundtrack Remix Studio">Audio</button>
+					<button id="btnChristmasSpecial" class="topbar-action-btn is-active" aria-pressed="true" title="Christmas Special Soundtrack ON (alternates Holiday Loop & Suspense Beds)">Christmas</button>
+					<button id="btnQuickMute" class="topbar-action-btn" aria-pressed="false" title="Mute / Unmute game sound"><span>Sound</span></button>
+					<button id="btnOpenHistory" class="topbar-action-btn" title="View game records">Records</button>
+					<button id="btnFullscreenToggle" class="topbar-action-btn" title="Toggle fullscreen view">Fullscreen</button>
+					<button id="btnOpenShortcuts" class="topbar-action-btn" title="Keyboard shortcuts guide (?)">?</button>
+					<button id="userAuthBtn" class="topbar-primary-btn">Sign In</button>
+				</div>
 			</div>
 		</header>
+		<div id="mobileTopDrawerBackdrop" class="mobile-topbar-backdrop" aria-hidden="true"></div>
+
+		<!-- Slim Solo Hot-Seat Broadcast Status HUD -->
+		<div id="soloHotSeatHud" aria-live="polite">
+			<div class="hud-stat-group">
+				<span class="hud-stat-label">Level</span>
+				<span id="hudSoloLevel" class="hud-stat-val">Q1 / 15</span>
+			</div>
+			<span class="hud-divider" aria-hidden="true"></span>
+			<div class="hud-stat-group">
+				<span class="hud-stat-label">Playing For</span>
+				<span id="hudSoloPlayingFor" class="hud-stat-val hud-stat-val--gold">$500</span>
+			</div>
+			<span class="hud-divider" aria-hidden="true"></span>
+			<div class="hud-stat-group">
+				<span class="hud-stat-label">Safety Net</span>
+				<span id="hudSoloSafetyNet" class="hud-stat-val hud-stat-val--safe">$0</span>
+			</div>
+			<span class="hud-divider hud-topic-sep" aria-hidden="true"></span>
+			<div class="hud-stat-group hud-topic-wrap">
+				<span class="hud-stat-label">Topic</span>
+				<span id="hudSoloTopic" class="hud-stat-val">Mixed Trivia</span>
+			</div>
+			<span class="hud-divider" aria-hidden="true"></span>
+			<button type="button" id="btnHudWalkAway" disabled onclick="if(typeof window.triggerHudWalkAway==='function')window.triggerHudWalkAway();" title="Take your banked winnings safely (press W or click twice to confirm)">Walk Away (Q2+)</button>
+		</div>
 
 		<!-- Host Control Panel (hidden off-screen until toggled from Host Deck button) -->
 		<div id="hostControlPanel" class="minimized">
@@ -3936,6 +5551,10 @@
 							<span class="btn-icon">⚔️</span>
 							<span class="btn-text">The Gauntlet</span>
 						</button>
+						<button id="btnHostShuffle" class="btn-gold" style="background:linear-gradient(135deg,#059669,#0d9488);border-color:#6ee7b7;color:#fff;font-weight:800;" title="Launch WWTBAM Shuffle Format (2010-2011)">
+							<span class="btn-icon">🔀</span>
+							<span class="btn-text">Shuffle Format</span>
+						</button>
 						<button id="btnFastestFinger" title="Activate or Step Fastest Finger First (Key: X)">
 							<span class="btn-key">X</span>
 							<span class="btn-text">FFF Step</span>
@@ -3962,6 +5581,10 @@
 						<button id="btnLightsDown" title="Trigger Lights Down & shift studio light colours">
 							<span class="btn-icon">💡</span>
 							<span class="btn-text">Lights Down</span>
+						</button>
+						<button id="btnStudioLightsPicker" onclick="if(typeof window.openStudioLightPickerModal==='function')window.openStudioLightPickerModal();" title="Choose any of the 100 Studio Light Pairs (Press H to cycle, Shift+H prev, Alt+H Auto)">
+							<span class="btn-key">H</span>
+							<span class="btn-text">Lights <span id="hostLightsCounterBadge" style="opacity:0.85;font-size:10px;">(Auto)</span></span>
 						</button>
 						<button id="btnTree" title="Show or hide money tree (Key: Left Arrow)">
 							<span class="btn-key">←</span>
@@ -4005,8 +5628,8 @@
 							<span class="btn-key">P</span>
 							<span class="btn-text">PAF</span>
 						</button>
-						<button id="btnATH" class="btn-gold" style="border-color:#38bdf8;" title="Ask The Host Lifeline (Key: H)">
-							<span class="btn-key">H</span>
+						<button id="btnATH" class="btn-gold" style="border-color:#38bdf8;" title="Ask The Host Lifeline">
+							<span class="btn-icon">🎙️</span>
 							<span class="btn-text">Ask Host</span>
 						</button>
 						<button id="btnATA" title="Ask The Audience (Key: A)">
@@ -4097,6 +5720,21 @@
 								<option value="previous" selected>Keep Previous Question</option>
 								<option value="safety">Drop to Safety Net</option>
 							</select>
+						</div>
+						<div class="hcp-setting-row" style="flex-wrap:wrap;gap:6px;">
+							<label class="hcp-setting-label" for="hostTopicSelect">Quiz Topic</label>
+							<select id="hostTopicSelect" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', this.value);">
+								<option value="all">All Topics (Mix)</option>
+								<option value="Science &amp; Space">Science &amp; Space</option>
+								<option value="History &amp; Myth">History &amp; Myth</option>
+								<option value="World Geography">World Geography</option>
+								<option value="Film, TV &amp; Music">Film, TV &amp; Music</option>
+								<option value="Literature &amp; Arts">Literature &amp; Arts</option>
+								<option value="Sports &amp; Games">Sports &amp; Games</option>
+								<option value="Holiday &amp; Winter">Holiday &amp; Winter</option>
+								<option value="custom">Custom Topic...</option>
+							</select>
+							<input id="hostCustomTopicInput" type="text" maxlength="55" placeholder="e.g. 90s Cinema, Physics" style="display:none;width:100%;margin-top:2px;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', this.value, {silent:true});" />
 						</div>
 					</div>
 
@@ -4459,9 +6097,28 @@
 				<div style="background:rgba(30,41,59,0.5);border:1px solid rgba(148,163,184,0.2);border-radius:8px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;">
 					<div>
 						<div style="font-size:13px;font-weight:700;color:#f8fafc;">Cloud Sync: <span style="color:#10b981;">Active</span></div>
-						<div style="font-size:11px;color:#94a3b8;">Every game session and score is automatically saved to your profile.</div>
+						<div style="font-size:11px;color:#94a3b8;">Every game session and score is automatically saved to your profile &amp; local career ledger.</div>
 					</div>
 					<button onclick="MillionaireFeatures.loginWithGoogle();" style="background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-weight:600;font-size:11.5px;">Google Account</button>
+				</div>
+
+				<div class="career-stats-strip">
+					<div class="career-stat-box">
+						<span class="career-stat-kicker">Games Completed</span>
+						<span id="careerStatPlayed" class="career-stat-val">0</span>
+					</div>
+					<div class="career-stat-box">
+						<span class="career-stat-kicker">Best Payout</span>
+						<span id="careerStatBest" class="career-stat-val" style="color:#fde047;">$0</span>
+					</div>
+					<div class="career-stat-box">
+						<span class="career-stat-kicker">$1M Crowns</span>
+						<span id="careerStatMillionaires" class="career-stat-val" style="color:#4ade80;">0</span>
+					</div>
+					<div class="career-stat-box">
+						<span class="career-stat-kicker">Highest Level</span>
+						<span id="careerStatBestQ" class="career-stat-val">—</span>
+					</div>
 				</div>
 
 				<div style="max-height:260px;overflow-y:auto;border:1px solid rgba(148,163,184,0.2);border-radius:8px;">
@@ -4542,7 +6199,7 @@
 					</div>
 					<button onclick="$('#keyboardHelpModal').fadeOut(200);" style="background:transparent;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
 				</div>
-				<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12.5px;max-height:380px;overflow-y:auto;">
+				<div class="shortcuts-help-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12.5px;max-height:380px;overflow-y:auto;">
 					<div style="background:rgba(30,41,59,0.5);border:1px solid rgba(148,163,184,0.2);border-radius:8px;padding:12px;">
 						<div style="font-weight:700;color:#38bdf8;margin-bottom:8px;">GAMEPLAY &amp; ANSWERS</div>
 						<div style="display:flex;flex-direction:column;gap:6px;color:#cbd5e1;">
@@ -4558,16 +6215,97 @@
 						<div style="font-weight:700;color:#38bdf8;margin-bottom:8px;">LIFELINES &amp; STUDIO</div>
 						<div style="display:flex;flex-direction:column;gap:6px;color:#cbd5e1;">
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">F</kbd> 50:50 · <kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">P</kbd> Phone · <kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">A</kbd> Audience</div>
-							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">H</kbd> Ask The Host · <kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">S</kbd> Switch Question</div>
+							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">K</kbd> Ask Host · <kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">S</kbd> Switch · <kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">W</kbd> Walk Away</div>
+							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">H</kbd> Studio Lights (100 Pairs) <span style="color:#94a3b8;font-size:11px;">(Shift+H prev · Alt+H Auto)</span></div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">B / V</kbd> 2x Superpower Buzzer (Q6–Q10, before options)</div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">X</kbd> Activate Fastest Finger First</div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">Esc</kbd> Close Host Deck / Modal / Exit Mode</div>
-							<div style="font-size:11.5px;color:#93c5fd;margin-top:2px;">Tip: Open <strong>Host Deck</strong> to filter Difficulty (Easy/Medium/Hard), customize timers, or adjust stage scale.</div>
+							<div style="font-size:11.5px;color:#93c5fd;margin-top:2px;">Tip: Open <strong>Lights (H)</strong> or press <strong>H</strong> anywhere to switch between 100 studio light pairs.</div>
 						</div>
 					</div>
 				</div>
 				<div style="display:flex;justify-content:flex-end;margin-top:16px;">
 					<button onclick="$('#keyboardHelpModal').fadeOut(200);" style="background:#0284c7;color:#fff;border:none;padding:8px 20px;border-radius:6px;cursor:pointer;font-weight:700;font-size:12px;">Close</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- 100 Studio Light Pairs Picker Modal -->
+		<div id="studioLightPickerModal" class="custom-modal-overlay" onclick="$(this).fadeOut(200);">
+			<div class="custom-modal-card" style="max-width:860px;" onclick="event.stopPropagation();">
+				<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:12px;margin-bottom:14px;gap:12px;">
+					<div style="display:flex;align-items:center;gap:12px;">
+						<div id="studioLightActiveSwatch" style="width:44px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,0.35);background:linear-gradient(90deg,#3b82f6,#22d3ee);flex-shrink:0;"></div>
+						<div>
+							<h3 style="margin:0;font-size:17px;color:#f8fafc;font-weight:700;">Studio Spotlight Pairs (100 Presets)</h3>
+							<p id="studioLightActiveLabel" style="margin:2px 0 0;font-size:12px;color:#93c5fd;">Active: Auto Mode Lighting — Press H anytime to cycle</p>
+						</div>
+					</div>
+					<button onclick="$('#studioLightPickerModal').fadeOut(200);" style="background:transparent;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
+				</div>
+				<div class="studio-light-controls">
+					<button type="button" onclick="if(typeof window.cycleCustomStudioLightPair==='function')window.cycleCustomStudioLightPair(-1);">← Prev (Shift+H)</button>
+					<button type="button" onclick="if(typeof window.cycleCustomStudioLightPair==='function')window.cycleCustomStudioLightPair(1);">Next (H) →</button>
+					<button type="button" onclick="if(typeof window.pickRandomStudioLightPair==='function')window.pickRandomStudioLightPair();">🎲 Random</button>
+					<button type="button" onclick="if(typeof window.setCustomStudioLightPair==='function')window.setCustomStudioLightPair(-1);">↺ Auto Lights (Alt+H)</button>
+					<input id="studioLightSearchInput" type="text" placeholder="Filter 100 light pairs by name or number..." oninput="if(typeof window.renderStudioLightPickerGrid==='function')window.renderStudioLightPickerGrid(this.value);" />
+				</div>
+				<div id="studioLightPickerGrid" class="studio-light-grid"></div>
+				<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px;flex-wrap:wrap;">
+					<span style="font-size:11.5px;color:#94a3b8;">Tip: Press <kbd style="background:#0f172a;border:1px solid #475569;padding:1px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">H</kbd> anytime during play to switch lights instantly.</span>
+					<button onclick="$('#studioLightPickerModal').fadeOut(200);" style="background:#0284c7;color:#fff;border:none;padding:8px 20px;border-radius:6px;cursor:pointer;font-weight:700;font-size:12px;">Done</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Solo End-of-Run Performance Summary Modal -->
+		<div id="soloEndSummaryModal" class="custom-modal-overlay" onclick="$(this).fadeOut(200);">
+			<div class="custom-modal-card" style="max-width:640px;" onclick="event.stopPropagation();">
+				<div style="display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid rgba(148,163,184,0.22);padding-bottom:14px;margin-bottom:16px;gap:12px;">
+					<div style="display:flex;flex-direction:column;gap:4px;">
+						<span id="soloEndOutcomeKicker" style="font-size:11px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:#38bdf8;">FINAL RUN COMPLETE</span>
+						<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+							<div id="soloEndPrizeValue">$0</div>
+							<span id="soloEndPersonalBest" style="display:none;background:rgba(250,204,21,0.16);border:1px solid rgba(250,204,21,0.55);color:#fef08a;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;">NEW PERSONAL BEST</span>
+						</div>
+					</div>
+					<button onclick="$('#soloEndSummaryModal').fadeOut(200);" style="background:transparent;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
+				</div>
+
+				<div class="summary-stats-grid">
+					<div class="summary-stat-box">
+						<span class="summary-stat-kicker">Cleared</span>
+						<span id="soloEndClearedStat" class="summary-stat-val">0 / 15</span>
+					</div>
+					<div class="summary-stat-box">
+						<span class="summary-stat-kicker">Avg Answer</span>
+						<span id="soloEndAvgSpeedStat" class="summary-stat-val">—</span>
+					</div>
+					<div class="summary-stat-box">
+						<span class="summary-stat-kicker">Fastest</span>
+						<span id="soloEndFastestStat" class="summary-stat-val" style="color:#4ade80;">—</span>
+					</div>
+					<div class="summary-stat-box">
+						<span class="summary-stat-kicker">2× Bonus</span>
+						<span id="soloEndBonusStat" class="summary-stat-val" style="color:#fde047;">$0</span>
+					</div>
+				</div>
+
+				<div style="background:rgba(30,41,59,0.52);border:1px solid rgba(148,163,184,0.22);border-radius:9px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+					<span style="font-size:11px;font-weight:700;letter-spacing:0.7px;text-transform:uppercase;color:#94a3b8;">Lifelines Used</span>
+					<span id="soloEndLifelinesStat" style="font-size:12.5px;font-weight:700;color:#e2e8f0;">None Used</span>
+				</div>
+
+				<div id="soloEndRecapBox" style="display:none;background:rgba(15,23,42,0.82);border:1px solid rgba(56,189,248,0.28);border-radius:10px;padding:12px 14px;margin-bottom:14px;">
+					<div style="font-size:10.5px;font-weight:800;letter-spacing:0.9px;text-transform:uppercase;color:#38bdf8;margin-bottom:5px;">Question Recap</div>
+					<div id="soloEndRecapQuestion" style="font-size:13px;color:#f8fafc;line-height:1.45;margin-bottom:6px;"></div>
+					<div id="soloEndRecapAnswer" style="font-size:12.5px;font-weight:700;color:#4ade80;"></div>
+				</div>
+
+				<div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:6px;">
+					<button type="button" onclick="$('#soloEndSummaryModal').hide(); if(typeof window.refreshMergedHistoryTable==='function')window.refreshMergedHistoryTable(); $('#gameHistoryModal').css('display','flex').hide().fadeIn(200);" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.35);color:#f8fafc;padding:9px 16px;border-radius:7px;cursor:pointer;font-weight:700;font-size:12.5px;">Career Records</button>
+					<button type="button" onclick="$('#soloEndSummaryModal').hide(); if(typeof window.showMainMenu==='function')window.showMainMenu();" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.35);color:#f8fafc;padding:9px 16px;border-radius:7px;cursor:pointer;font-weight:700;font-size:12.5px;">Main Menu</button>
+					<button type="button" onclick="$('#soloEndSummaryModal').hide(); if(typeof window.resetAndStartNewGame==='function')window.resetAndStartNewGame();" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);border:1px solid rgba(125,211,252,0.5);color:#fff;padding:9px 20px;border-radius:7px;cursor:pointer;font-weight:800;font-size:12.5px;box-shadow:0 6px 18px rgba(2,132,199,0.38);">Play Again</button>
 				</div>
 			</div>
 		</div>
@@ -4654,6 +6392,15 @@
 
 			window.triggerWrongAnswerLighting = function() {
 				window.__wrongAnswerLightingActive = true;
+				if (typeof window.setStudioLightsMilestonePulse === 'function') {
+					window.setStudioLightsMilestonePulse(false);
+				}
+				if (typeof window.setStudioLightsAudienceVotingPulse === 'function') {
+					window.setStudioLightsAudienceVotingPulse(false);
+				}
+				if (typeof window.setStudioLightsDownBright === 'function') {
+					window.setStudioLightsDownBright(false);
+				}
 				if (typeof window.updateStudioLighting === 'function') {
 					window.updateStudioLighting();
 				}
@@ -4718,8 +6465,15 @@
 			};
 
 			window.handleLightsDownButtonClick = function() {
+				window.__customStudioLightIndex = -1;
 				window.__wrongAnswerLightingActive = false;
+				if (typeof window.setStudioLightsMilestonePulse === 'function') {
+					window.setStudioLightsMilestonePulse(false);
+				}
 				var theme = window.triggerLightsDownLighting({ cycle: true });
+				if (typeof window.syncStudioLightUI === 'function') {
+					window.syncStudioLightUI();
+				}
 				var cueMap = {
 					'lights-down-1': 'q1_to_q5_lights_down.mp3',
 					'lights-down-2': 'lights_down_1.mp3',
@@ -4757,6 +6511,322 @@
 				}
 			};
 
+			window.__activeLightsDownAudio = null;
+			window.setStudioLightsDownBright = function(isBright) {
+				var rig = document.querySelector('#studioStageBackdrop .studio-lighting-rig');
+				if (!rig) return;
+				if (isBright) {
+					rig.classList.add('is-lights-down-bright');
+				} else {
+					window.__activeLightsDownAudio = null;
+					rig.classList.remove('is-lights-down-bright');
+				}
+			};
+
+			window.trackLightsDownAudioBrightness = function(audio) {
+				if (!audio) return;
+				window.__activeLightsDownAudio = audio;
+				var activateIfCurrent = function() {
+					if (window.__activeLightsDownAudio === audio && !audio._cancelled) {
+						window.setStudioLightsDownBright(true);
+					}
+				};
+				var clearIfCurrent = function() {
+					if (window.__activeLightsDownAudio === audio) {
+						window.setStudioLightsDownBright(false);
+					}
+				};
+				if (!audio.__lightsDownListenersBound && typeof audio.addEventListener === 'function') {
+					audio.__lightsDownListenersBound = true;
+					audio.addEventListener('play', activateIfCurrent);
+					audio.addEventListener('playing', activateIfCurrent);
+					audio.addEventListener('pause', clearIfCurrent);
+					audio.addEventListener('ended', clearIfCurrent);
+					audio.addEventListener('error', clearIfCurrent);
+				}
+				activateIfCurrent();
+			};
+
+			window.setStudioLightsMilestonePulse = function(isPulsing) {
+				var rig = document.querySelector('#studioStageBackdrop .studio-lighting-rig');
+				if (!rig) return;
+				if (isPulsing) {
+					rig.classList.add('is-milestone-pulsing');
+				} else {
+					rig.classList.remove('is-milestone-pulsing');
+				}
+			};
+
+			window.setStudioLightsAudienceVotingPulse = function(isPulsing) {
+				var rig = document.querySelector('#studioStageBackdrop .studio-lighting-rig');
+				if (!rig) return;
+				if (isPulsing) {
+					rig.classList.add('is-ata-voting-pulsing');
+				} else {
+					rig.classList.remove('is-ata-voting-pulsing');
+				}
+			};
+
+			// 100 Curated Studio Spotlight Light Pairs (selectable via 'H' key or Studio Light Picker)
+			window.__customStudioLightIndex = -1;
+			window.STUDIO_LIGHT_PAIRS = (function() {
+				function hexToRgb(hex) {
+					var clean = String(hex || '#38bdf8').replace('#', '');
+					if (clean.length === 3) {
+						clean = clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2];
+					}
+					var num = parseInt(clean, 16);
+					if (isNaN(num)) return { r: 56, g: 189, b: 248 };
+					return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+				}
+				function rgba(rgb, alpha) {
+					return 'rgba(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ', ' + alpha + ')';
+				}
+				function mixRgb(a, b) {
+					return {
+						r: Math.round((a.r + b.r) / 2),
+						g: Math.round((a.g + b.g) / 2),
+						b: Math.round((a.b + b.b) / 2)
+					};
+				}
+				var defs = [
+					['Electric Cyan & Sapphire', '#22d3ee', '#2563eb'],
+					['Royal Violet & Amber Gold', '#a855f7', '#facc15'],
+					['Crimson & Ice Blue', '#f43f5e', '#38bdf8'],
+					['Cobalt & Platinum Silver', '#3b82f6', '#e2e8f0'],
+					['Emerald & Cyan Pulse', '#10b981', '#06b6d4'],
+					['Deep Indigo & Solar Gold', '#4f46e5', '#f59e0b'],
+					['Midnight Teal & Champagne', '#14b8a6', '#fde68a'],
+					['Hot Magenta & Electric Blue', '#ec4899', '#3b82f6'],
+					['Studio Gold & Crimson', '#fbbf24', '#ef4444'],
+					['Arctic White & Sky Blue', '#f8fafc', '#0ea5e9'],
+					['Cyber Pink & Acid Cyan', '#ff2a85', '#00f5d4'],
+					['Laser Lime & Ultraviolet', '#84cc16', '#9333ea'],
+					['Synthwave Magenta & Sunset Orange', '#d946ef', '#f97316'],
+					['Neon Aqua & Electric Indigo', '#06b6d4', '#6366f1'],
+					['Hyper Coral & Neon Mint', '#fb7185', '#34d399'],
+					['Plasma Purple & Neon Chartreuse', '#a855f7', '#a3e635'],
+					['Vaporwave Pink & Turquoise', '#f472b6', '#2dd4bf'],
+					['Voltage Yellow & Cobalt', '#fde047', '#1d4ed8'],
+					['Neon Tangerine & Deep Violet', '#fb923c', '#7c3aed'],
+					['Laser Red & Cyber Ice', '#ff1e56', '#38bdf8'],
+					['Ruby & Sapphire', '#e11d48', '#2563eb'],
+					['Emerald & Amethyst', '#059669', '#9333ea'],
+					['Topaz & Aquamarine', '#f59e0b', '#2dd4bf'],
+					['Garnet & Champagne Pearl', '#be123c', '#fef08a'],
+					['Jade & Rose Quartz', '#10b981', '#f472b6'],
+					['Tanzanite & Citrine', '#6366f1', '#eab308'],
+					['Peridot & Royal Blue', '#84cc16', '#1d4ed8'],
+					['Opaline Cyan & Amethyst', '#67e8f9', '#c084fc'],
+					['Tourmaline & Amber', '#ec4899', '#d97706'],
+					['Onyx Violet & Diamond Blue', '#7e22ce', '#7dd3fc'],
+					['Solar Flare & Deep Crimson', '#fbbf24', '#dc2626'],
+					['Tangerine & Berry Rose', '#f97316', '#db2777'],
+					['Peach Glow & Dusk Indigo', '#fdba74', '#4f46e5'],
+					['Molten Gold & Ember Red', '#f59e0b', '#b91c1c'],
+					['Coral Sunrise & Twilight Purple', '#fb7185', '#7c3aed'],
+					['Sahara Amber & Teal Horizon', '#d97706', '#0d9488'],
+					['Marigold & Plum', '#eab308', '#a21caf'],
+					['Scarlet & Apricot', '#ef4444', '#fb923c'],
+					['Sunset Gold & Ocean Azure', '#facc15', '#0284c7'],
+					['Copper Bronze & Ice Cyan', '#ea580c', '#22d3ee'],
+					['Glacial Ice & Abyssal Blue', '#bae6fd', '#1e40af'],
+					['Seafoam Mint & Deep Teal', '#6ee7b7', '#0f766e'],
+					['Frost Blue & Lavender Mist', '#7dd3fc', '#c4b5fd'],
+					['Pacific Turquoise & Navy', '#14b8a6', '#1d4ed8'],
+					['Boreal Cyan & Arctic Silver', '#06b6d4', '#cbd5e1'],
+					['Lagoon Green & Sky Azure', '#34d399', '#38bdf8'],
+					['Deep Marine & Coral Reef', '#0369a1', '#fb7185'],
+					['Polar Mint & Periwinkle', '#a7f3d0', '#818cf8'],
+					['Glacier White & Electric Teal', '#e0f2fe', '#0d9488'],
+					['Storm Blue & Gold Lightning', '#3b82f6', '#fde047'],
+					['Aurora Green & Cosmic Violet', '#22c55e', '#8b5cf6'],
+					['Nebula Rose & Starlight Cyan', '#f43f5e', '#67e8f9'],
+					['Stardust Gold & Deep Space Blue', '#fde047', '#3730a3'],
+					['Pulsar Magenta & Aqua', '#e879f9', '#22d3ee'],
+					['Milky Way Violet & Mint', '#a855f7', '#6ee7b7'],
+					['Orion Blue & Betelgeuse Red', '#2563eb', '#ef4444'],
+					['Supernova Peach & Indigo', '#fca5a5', '#6366f1'],
+					['Comet Cyan & Solar Amber', '#38bdf8', '#fbbf24'],
+					['Quasar Pink & Cobalt', '#f472b6', '#1d4ed8'],
+					['Eclipse Silver & Crimson', '#cbd5e1', '#e11d48'],
+					['Rainforest Green & Sunbeam', '#16a34a', '#facc15'],
+					['Lime Zest & Turquoise', '#a3e635', '#14b8a6'],
+					['Sage Mint & Terracotta', '#4ade80', '#ea580c'],
+					['Matcha & Cherry Blossom', '#84cc16', '#f9a8d4'],
+					['Pine Emerald & Warm Honey', '#059669', '#fbbf24'],
+					['Citrus Orange & Key Lime', '#f97316', '#84cc16'],
+					['Spring Clover & Lilac', '#22c55e', '#c084fc'],
+					['Cactus Teal & Desert Rose', '#0d9488', '#fb7185'],
+					['Meadow Gold & Sky Blue', '#eab308', '#38bdf8'],
+					['Moss Emerald & Ruby Berry', '#10b981', '#be123c'],
+					['Cotton Candy Pink & Baby Blue', '#f9a8d4', '#93c5fd'],
+					['Soft Lavender & Buttercream', '#d8b4fe', '#fef08a'],
+					['Mint Cream & Blush Rose', '#a7f3d0', '#fda4af'],
+					['Periwinkle & Apricot Mist', '#a5b4fc', '#fdba74'],
+					['Lilac Bloom & Seafoam', '#e879f9', '#5eead4'],
+					['Rosewater & Glacier Sky', '#fbcfe8', '#7dd3fc'],
+					['Champagne Ivory & Orchid', '#fef3c7', '#c084fc'],
+					['Pistachio & Peach Sorbet', '#bef264', '#fca5a5'],
+					['Wisteria & Aqua Mist', '#c4b5fd', '#67e8f9'],
+					['Coral Pastel & Sky Lavender', '#fda4af', '#818cf8'],
+					['Yuletide Holly & Scarlet', '#16a34a', '#ef4444'],
+					['Frosted Peppermint & Ice', '#fb7185', '#e0f2fe'],
+					['Championship Gold & Trophy White', '#facc15', '#f8fafc'],
+					['Velvet Maroon & Brass Gold', '#9f1239', '#f59e0b'],
+					['Fireworks Red & Spark Blue', '#dc2626', '#0ea5e9'],
+					['Carnival Magenta & Lime', '#db2777', '#84cc16'],
+					['Gala Silver & Royal Purple', '#e2e8f0', '#7c3aed'],
+					['Velvet Plum & Rose Gold', '#86198f', '#fda4af'],
+					['Spotlight Amber & Studio Teal', '#fbbf24', '#0d9488'],
+					['Finale Platinum & Gold', '#f1f5f9', '#eab308'],
+					['Crimson & Emerald', '#ef4444', '#10b981'],
+					['Cobalt & Tangerine', '#2563eb', '#f97316'],
+					['Magenta & Electric Cyan', '#ec4899', '#06b6d4'],
+					['Indigo & Neon Lime', '#4f46e5', '#a3e635'],
+					['Gold & Royal Violet', '#f59e0b', '#7c3aed'],
+					['Scarlet & Turquoise', '#e11d48', '#14b8a6'],
+					['Pure Cyan Pair', '#22d3ee', '#06b6d4'],
+					['Twin Gold Finale', '#fbbf24', '#eab308'],
+					['Dual Amethyst Showcase', '#a855f7', '#c084fc'],
+					['Supernova White & Azure', '#f8fafc', '#3b82f6']
+				];
+				return defs.map(function(entry, idx) {
+					var L = hexToRgb(entry[1]);
+					var R = hexToRgb(entry[2]);
+					var M = mixRgb(L, R);
+					return {
+						id: idx + 1,
+						name: entry[0],
+						leftColor: entry[1],
+						rightColor: entry[2],
+						leftTop: rgba(L, '0.62'),
+						leftMid: rgba(L, '0.28'),
+						rightTop: rgba(R, '0.62'),
+						rightMid: rgba(R, '0.28'),
+						centerTop: rgba(M, '0.44'),
+						centerMid: rgba(M, '0.20'),
+						horizonPrimary: rgba(L, '0.52'),
+						horizonSecondary: rgba(R, '0.42'),
+						ambient: rgba(M, '0.26')
+					};
+				});
+			})();
+
+			window.syncStudioLightUI = function() {
+				var idx = window.__customStudioLightIndex;
+				var pairs = window.STUDIO_LIGHT_PAIRS || [];
+				var isCustom = (typeof idx === 'number' && idx >= 0 && idx < pairs.length);
+				var activePair = isCustom ? pairs[idx] : null;
+				var badge = document.getElementById('hostLightsCounterBadge');
+				if (badge) {
+					badge.textContent = activePair ? ('#' + activePair.id + '/100') : '(Auto)';
+				}
+				var topBtn = document.getElementById('btnTopStudioLights');
+				if (topBtn) {
+					topBtn.textContent = activePair ? ('Lights #' + activePair.id) : 'Lights (H)';
+					topBtn.classList.toggle('is-active', !!activePair);
+				}
+				var swatch = document.getElementById('studioLightActiveSwatch');
+				if (swatch) {
+					swatch.style.background = activePair
+						? ('linear-gradient(90deg, ' + activePair.leftColor + ', ' + activePair.rightColor + ')')
+						: 'linear-gradient(90deg, #3b82f6, #22d3ee)';
+				}
+				var label = document.getElementById('studioLightActiveLabel');
+				if (label) {
+					label.textContent = activePair
+						? ('Active #' + activePair.id + '/100: ' + activePair.name + ' (Press H for next)')
+						: 'Active: Auto Mode Lighting — Press H anytime to cycle 100 pairs';
+				}
+				var cards = document.querySelectorAll('#studioLightPickerGrid .studio-light-card');
+				for (var i = 0; i < cards.length; i++) {
+					var cIdx = Number(cards[i].getAttribute('data-light-idx'));
+					cards[i].classList.toggle('is-active', isCustom && cIdx === idx);
+				}
+			};
+
+			window.setCustomStudioLightPair = function(index) {
+				var pairs = window.STUDIO_LIGHT_PAIRS || [];
+				window.__wrongAnswerLightingActive = false;
+				if (typeof index !== 'number' || index < 0 || index >= pairs.length) {
+					window.__customStudioLightIndex = -1;
+					if (typeof window.updateStudioLighting === 'function') {
+						window.updateStudioLighting();
+					}
+					window.syncStudioLightUI();
+					return -1;
+				}
+				window.__customStudioLightIndex = index;
+				window.__lightsDownLightingTheme = null;
+				if (typeof window.updateStudioLighting === 'function') {
+					window.updateStudioLighting();
+				}
+				window.syncStudioLightUI();
+				return index;
+			};
+
+			window.cycleCustomStudioLightPair = function(step) {
+				var pairs = window.STUDIO_LIGHT_PAIRS || [];
+				if (!pairs.length) return -1;
+				var delta = (typeof step === 'number' && step !== 0) ? step : 1;
+				var cur = (typeof window.__customStudioLightIndex === 'number') ? window.__customStudioLightIndex : -1;
+				var next;
+				if (cur < 0 || cur >= pairs.length) {
+					next = delta > 0 ? 0 : (pairs.length - 1);
+				} else {
+					next = ((cur + delta) % pairs.length + pairs.length) % pairs.length;
+				}
+				return window.setCustomStudioLightPair(next);
+			};
+
+			window.pickRandomStudioLightPair = function() {
+				var pairs = window.STUDIO_LIGHT_PAIRS || [];
+				if (!pairs.length) return -1;
+				var idx = Math.floor(Math.random() * pairs.length);
+				if (pairs.length > 1 && idx === window.__customStudioLightIndex) {
+					idx = (idx + 1) % pairs.length;
+				}
+				return window.setCustomStudioLightPair(idx);
+			};
+
+			window.renderStudioLightPickerGrid = function(filterText) {
+				var grid = document.getElementById('studioLightPickerGrid');
+				if (!grid) return;
+				var pairs = window.STUDIO_LIGHT_PAIRS || [];
+				var q = String(filterText || '').trim().toLowerCase();
+				var html = [];
+				for (var i = 0; i < pairs.length; i++) {
+					var p = pairs[i];
+					if (q) {
+						var hay = ('#' + p.id + ' ' + p.id + ' ' + p.name).toLowerCase();
+						if (hay.indexOf(q) === -1) continue;
+					}
+					var isAct = (window.__customStudioLightIndex === i) ? ' is-active' : '';
+					html.push(
+						'<button type="button" class="studio-light-card' + isAct + '" data-light-idx="' + i + '" onclick="window.setCustomStudioLightPair(' + i + ');">' +
+							'<span class="studio-light-swatch" style="background:linear-gradient(90deg,' + p.leftColor + ',' + p.rightColor + ');"></span>' +
+							'<span class="studio-light-info">' +
+								'<span class="studio-light-num">#' + p.id + '</span>' +
+								'<span class="studio-light-name">' + p.name + '</span>' +
+							'</span>' +
+						'</button>'
+					);
+				}
+				if (!html.length) {
+					grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:18px;font-size:13px;">No matching light pairs found.</div>';
+				} else {
+					grid.innerHTML = html.join('');
+				}
+				window.syncStudioLightUI();
+			};
+
+			window.openStudioLightPickerModal = function() {
+				var searchEl = document.getElementById('studioLightSearchInput');
+				window.renderStudioLightPickerGrid(searchEl ? searchEl.value : '');
+				$('#studioLightPickerModal').css('display', 'flex').hide().fadeIn(200);
+			};
+
 			// Dynamically update studio backdrop spotlight beams & horizon glow by mode, format, and question/round tier
 			window.updateStudioLighting = function(options) {
 				var rig = document.querySelector('#studioStageBackdrop .studio-lighting-rig');
@@ -4791,15 +6861,28 @@
 					}
 				}
 
+				var customIdx = window.__customStudioLightIndex;
+				var customPairs = window.STUDIO_LIGHT_PAIRS || [];
+				var customPair = (!window.__wrongAnswerLightingActive && typeof customIdx === 'number' && customIdx >= 0 && customIdx < customPairs.length)
+					? customPairs[customIdx]
+					: null;
+
 				var key = 'solo-q1-5';
 				if (window.__wrongAnswerLightingActive) {
 					key = 'wrong-answer';
+				} else if (customPair) {
+					key = 'custom-h-' + customPair.id;
 				} else if (activeLifelineKey) {
 					key = activeLifelineKey;
 				} else if (window.__lightsDownLightingTheme) {
 					key = window.__lightsDownLightingTheme;
 				} else if (gv.IsSuperQuestionOpen) {
 					key = 'super-question';
+				} else if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
+					var sRound = (options && typeof options.shuffleRound === 'number')
+						? options.shuffleRound
+						: (Number(window.ShuffleEngine.round) || 1);
+					key = (sRound === 2) ? 'shuffle-r2' : 'shuffle-r1';
 				} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
 					var gRound = (options && typeof options.gauntletRound === 'number')
 						? options.gauntletRound
@@ -5078,10 +7161,34 @@
 						horizonPrimary: 'rgba(234, 179, 8, 0.48)',
 						horizonSecondary: 'rgba(147, 51, 234, 0.36)',
 						ambient: 'rgba(234, 179, 8, 0.22)'
+					},
+					// Shuffle Format Round 1: electric emerald and deep cobalt
+					'shuffle-r1': {
+						leftTop: 'rgba(16, 185, 129, 0.52)',
+						leftMid: 'rgba(5, 150, 105, 0.22)',
+						rightTop: 'rgba(56, 189, 248, 0.50)',
+						rightMid: 'rgba(2, 132, 199, 0.22)',
+						centerTop: 'rgba(110, 231, 183, 0.34)',
+						centerMid: 'rgba(56, 189, 248, 0.16)',
+						horizonPrimary: 'rgba(5, 150, 105, 0.46)',
+						horizonSecondary: 'rgba(2, 132, 199, 0.36)',
+						ambient: 'rgba(16, 185, 129, 0.20)'
+					},
+					// Shuffle Format Round 2 ($1M Round): molten crimson and royal gold
+					'shuffle-r2': {
+						leftTop: 'rgba(245, 158, 11, 0.54)',
+						leftMid: 'rgba(180, 83, 9, 0.24)',
+						rightTop: 'rgba(239, 68, 68, 0.52)',
+						rightMid: 'rgba(185, 28, 28, 0.22)',
+						centerTop: 'rgba(254, 240, 138, 0.38)',
+						centerMid: 'rgba(248, 113, 113, 0.18)',
+						horizonPrimary: 'rgba(217, 119, 6, 0.50)',
+						horizonSecondary: 'rgba(185, 28, 28, 0.38)',
+						ambient: 'rgba(217, 119, 6, 0.22)'
 					}
 				};
 
-				var light = lightingThemes[key] || lightingThemes['solo-q1-5'];
+				var light = customPair || lightingThemes[key] || lightingThemes['solo-q1-5'];
 				rig.style.setProperty('--studio-beam-left-top', light.leftTop);
 				rig.style.setProperty('--studio-beam-left-mid', light.leftMid);
 				rig.style.setProperty('--studio-beam-right-top', light.rightTop);
@@ -5092,6 +7199,10 @@
 				rig.style.setProperty('--studio-horizon-secondary', light.horizonSecondary);
 				rig.style.setProperty('--studio-ambient-tint', light.ambient);
 				rig.setAttribute('data-lighting-theme', key);
+				var isXmasOn = (typeof window.isChristmasSpecialModeActive === 'function')
+					? window.isChristmasSpecialModeActive()
+					: !(gv && gv.IsChristmasSpecialMode === false);
+				rig.classList.toggle('is-christmas-mode', !!isXmasOn);
 				return key;
 			};
 
@@ -5101,31 +7212,43 @@
 				var $tourney = $('#btnTopTournament');
 				var $rf = $('#btnTopRapidFire');
 				var $gauntlet = $('#btnTopGauntlet');
+				var $shuffle = $('#btnTopShuffle');
 				$solo.removeClass('mode-active mode-inactive');
 				$tourney.removeClass('mode-active mode-inactive');
 				$rf.removeClass('mode-active mode-inactive');
 				$gauntlet.removeClass('mode-active mode-inactive');
+				$shuffle.removeClass('mode-active mode-inactive');
 
 				if (mode === 'tournament') {
 					$tourney.addClass('mode-active');
 					$solo.addClass('mode-inactive');
 					$rf.addClass('mode-inactive');
 					$gauntlet.addClass('mode-inactive');
+					$shuffle.addClass('mode-inactive');
 				} else if (mode === 'rapidfire') {
 					$rf.addClass('mode-active');
 					$solo.addClass('mode-inactive');
 					$tourney.addClass('mode-inactive');
 					$gauntlet.addClass('mode-inactive');
+					$shuffle.addClass('mode-inactive');
 				} else if (mode === 'gauntlet') {
 					$gauntlet.addClass('mode-active');
 					$solo.addClass('mode-inactive');
 					$tourney.addClass('mode-inactive');
 					$rf.addClass('mode-inactive');
+					$shuffle.addClass('mode-inactive');
+				} else if (mode === 'shuffle') {
+					$shuffle.addClass('mode-active');
+					$solo.addClass('mode-inactive');
+					$tourney.addClass('mode-inactive');
+					$rf.addClass('mode-inactive');
+					$gauntlet.addClass('mode-inactive');
 				} else {
 					$solo.addClass('mode-active');
 					$tourney.addClass('mode-inactive');
 					$rf.addClass('mode-inactive');
 					$gauntlet.addClass('mode-inactive');
+					$shuffle.addClass('mode-inactive');
 				}
 
 				if (typeof window.updateBorderGlintByMode === 'function') {
@@ -5143,6 +7266,9 @@
 				}
 				if (window.GauntletEngine && window.GauntletEngine.isActive) {
 					window.GauntletEngine.exitToSoloMode(false);
+				}
+				if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
+					window.ShuffleEngine.exitToSoloMode(false);
 				}
 				if (window.GameVariables) {
 					window.GameVariables.SoloRunId = (window.GameVariables.SoloRunId || 0) + 1;
@@ -5185,6 +7311,7 @@
 				$('.fastestFingerRevealOrderDiv').stop(true, true).css('right', '-760px');
 				if (typeof hideQuestionAndAnswerStraps === 'function') hideQuestionAndAnswerStraps();
 				if (typeof resetAnswerStraps === 'function') resetAnswerStraps();
+				if (window.GameVariables) window.GameVariables.LastWonQuestionLevel = 0;
 				if (typeof slideOutMoneyTree === 'function') slideOutMoneyTree();
 				if (typeof hideAmountWon === 'function') hideAmountWon();
 				if (typeof hideTotalPrizeMoneyStrap === 'function') hideTotalPrizeMoneyStrap();
@@ -5196,6 +7323,15 @@
 				window.__lightsDownLightingTheme = null;
 				if (typeof window.setStudioLightsTimerPulse === 'function') {
 					window.setStudioLightsTimerPulse(false);
+				}
+				if (typeof window.setStudioLightsMilestonePulse === 'function') {
+					window.setStudioLightsMilestonePulse(false);
+				}
+				if (typeof window.setStudioLightsAudienceVotingPulse === 'function') {
+					window.setStudioLightsAudienceVotingPulse(false);
+				}
+				if (typeof window.setStudioLightsDownBright === 'function') {
+					window.setStudioLightsDownBright(false);
 				}
 				if (typeof window.setActiveModeIndicator === 'function') window.setActiveModeIndicator('solo');
 				$('#stageWelcomeOverlay').data('dismissed', false).stop(true, true).css({ display: 'flex', opacity: 0 }).animate({ opacity: 1 }, 200);
@@ -5395,12 +7531,15 @@
 				var stage = document.querySelector('.stageContainerDiv');
 				if (!stage) return;
 				var topBar = document.getElementById('topAppBar');
-				var w = window.innerWidth || document.documentElement.clientWidth || 1920;
-				var h = window.innerHeight || document.documentElement.clientHeight || 1080;
-				var topSafe = topBar ? Math.ceil(topBar.getBoundingClientRect().height) + 4 : 50;
-				var bottomSafe = 8;
-				var availW = Math.max(320, w);
-				var availH = Math.max(240, h - topSafe - bottomSafe);
+				var vv = window.visualViewport;
+				var w = Math.round((vv && vv.width) || window.innerWidth || document.documentElement.clientWidth || 1920);
+				var h = Math.round((vv && vv.height) || window.innerHeight || document.documentElement.clientHeight || 1080);
+				var topBarH = topBar ? Math.ceil(topBar.getBoundingClientRect().height) : 48;
+				var topSafe = topBarH + (w <= 900 ? 6 : 4);
+				var bottomSafe = w <= 900 ? 12 : 8;
+				var horizMargin = w <= 900 ? 8 : 0;
+				var availW = Math.max(300, w - horizMargin);
+				var availH = Math.max(200, h - topSafe - bottomSafe);
 				var baseScale = Math.min(availW / 1920, availH / 1080);
 				var userFitMult = (window.GameVariables && Number(window.GameVariables.StageFitScale)) || 1.0;
 				var scale = baseScale * userFitMult;
@@ -5427,6 +7566,9 @@
 			}
 			window.fitStageToViewport = fitStage;
 			window.addEventListener('resize', fitStage);
+			if (window.visualViewport) {
+				window.visualViewport.addEventListener('resize', fitStage);
+			}
 			window.addEventListener('orientationchange', function() {
 				setTimeout(fitStage, 80);
 			});
@@ -5564,6 +7706,9 @@
 			});
 
 			document.getElementById('btnOpenHistory').addEventListener('click', function() {
+				if (typeof window.refreshMergedHistoryTable === 'function') {
+					window.refreshMergedHistoryTable();
+				}
 				$('#gameHistoryModal').css('display', 'flex').hide().fadeIn(200);
 			});
 
@@ -5620,6 +7765,21 @@
 			var btnHostGauntlet = document.getElementById('btnHostGauntlet');
 			if (btnHostGauntlet) btnHostGauntlet.addEventListener('click', toggleGauntletMode);
 
+			// Shuffle Format Mode Listeners
+			function toggleShuffleMode() {
+				if (window.ShuffleEngine) {
+					if (window.ShuffleEngine.isActive) {
+						window.ShuffleEngine.exitToSoloMode();
+					} else {
+						window.ShuffleEngine.startShuffleGame();
+					}
+				}
+			}
+			var btnTopShuffle = document.getElementById('btnTopShuffle');
+			if (btnTopShuffle) btnTopShuffle.addEventListener('click', toggleShuffleMode);
+			var btnHostShuffle = document.getElementById('btnHostShuffle');
+			if (btnHostShuffle) btnHostShuffle.addEventListener('click', toggleShuffleMode);
+
 			// Solo Mode Top Bar Listener
 			var btnTopSolo = document.getElementById('btnTopSolo');
 			if (btnTopSolo) {
@@ -5638,8 +7798,6 @@
 				btnATH.addEventListener('click', function() {
 					if (typeof window.askTheHostLifeline === 'function') {
 						window.askTheHostLifeline();
-					} else {
-						pressKey(72);
 					}
 				});
 			}
@@ -5656,7 +7814,9 @@
 
 			// Direct on-stage answer click to lock in A, B, C, D
 			$('#answerA').on('click', function() {
-				if (window.TournamentEngine && window.TournamentEngine.isActive) {
+				if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
+					window.ShuffleEngine.handleAnswer('a');
+				} else if (window.TournamentEngine && window.TournamentEngine.isActive) {
 					window.TournamentEngine.handleStageAnswer('a');
 				} else if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 					window.RapidFireEngine.handleAnswer('a');
@@ -5669,7 +7829,9 @@
 				}
 			});
 			$('#answerB').on('click', function() {
-				if (window.TournamentEngine && window.TournamentEngine.isActive) {
+				if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
+					window.ShuffleEngine.handleAnswer('b');
+				} else if (window.TournamentEngine && window.TournamentEngine.isActive) {
 					window.TournamentEngine.handleStageAnswer('b');
 				} else if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 					window.RapidFireEngine.handleAnswer('b');
@@ -5682,7 +7844,9 @@
 				}
 			});
 			$('#answerC').on('click', function() {
-				if (window.TournamentEngine && window.TournamentEngine.isActive) {
+				if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
+					window.ShuffleEngine.handleAnswer('c');
+				} else if (window.TournamentEngine && window.TournamentEngine.isActive) {
 					window.TournamentEngine.handleStageAnswer('c');
 				} else if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 					window.RapidFireEngine.handleAnswer('c');
@@ -5695,7 +7859,9 @@
 				}
 			});
 			$('#answerD').on('click', function() {
-				if (window.TournamentEngine && window.TournamentEngine.isActive) {
+				if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
+					window.ShuffleEngine.handleAnswer('d');
+				} else if (window.TournamentEngine && window.TournamentEngine.isActive) {
 					window.TournamentEngine.handleStageAnswer('d');
 				} else if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 					window.RapidFireEngine.handleAnswer('d');
@@ -5722,8 +7888,8 @@
 				if (typeof unlockAudioEngine === 'function') {
 					unlockAudioEngine();
 				}
-				var clickedControlOrButton = !!(e && e.target && $(e.target).closest('button, a, input, select, label, #topAppBar, #hostControlPanel').length);
-				if (!clickedControlOrButton && !$('#stageWelcomeOverlay').data('dismissed') && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive) && $('#stageWelcomeOverlay').is(':visible') && window.GameVariables && window.GameVariables.IsInCommercial && (!window.GameVariables.GeneralSound || window.GameVariables.GeneralSound.paused)) {
+				var clickedControlOrButton = !!(e && e.target && $(e.target).closest('button, a, input, select, label, #topAppBar, #hostControlPanel, #mobileTopDrawerBackdrop').length);
+				if (!clickedControlOrButton && !$('#stageWelcomeOverlay').data('dismissed') && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive) && (!window.ShuffleEngine || !window.ShuffleEngine.isActive) && $('#stageWelcomeOverlay').is(':visible') && window.GameVariables && window.GameVariables.IsInCommercial && (!window.GameVariables.GeneralSound || window.GameVariables.GeneralSound.paused)) {
 					startGeneralSound("main_theme.mp3", true);
 				}
 			});
@@ -5800,6 +7966,9 @@
 				if (window.GauntletEngine && window.GauntletEngine.isActive) {
 					window.GauntletEngine.exitToSoloMode(false);
 				}
+				if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
+					window.ShuffleEngine.exitToSoloMode(false);
+				}
 				$('#stageWelcomeOverlay').stop(true, true).hide();
 				$('#tournamentStageHUD').stop(true, true).hide();
 				$('#tournamentStageBanner').stop(true, true).hide();
@@ -5808,6 +7977,7 @@
 				$('#rapidFireStageBanner').stop(true, true).hide();
 				$('#rapidFireSummaryOverlay').stop(true, true).hide();
 				$('#gauntletStageHUD, #gauntletStageBanner, #gauntletRoundIntroCard, #gauntletExplanationCard, #gauntletSummaryOverlay').stop(true, true).hide();
+				$('#shuffleStageBanner, #shuffleCenterCard, #shuffleExplanationStrip, #shuffleSummaryOverlay').stop(true, true).hide();
 				$('.logoContainerDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
 
 				if (typeof pauseTimer === 'function') {
@@ -5835,6 +8005,12 @@
 				window.__athLifelineActive = false;
 				window.__ffLifelineActive = false;
 				window.__wrongAnswerLightingActive = false;
+				if (typeof window.setStudioLightsMilestonePulse === 'function') {
+					window.setStudioLightsMilestonePulse(false);
+				}
+				if (typeof window.setStudioLightsAudienceVotingPulse === 'function') {
+					window.setStudioLightsAudienceVotingPulse(false);
+				}
 				$('#btnPAF .btn-text').text('PAF');
 				$('#btnATA .btn-text').text('ATA');
 				if (typeof window.syncLifelineBorderGlint === 'function') {
@@ -5951,6 +8127,7 @@
 					(window.TournamentEngine && window.TournamentEngine.isActive) ||
 					(window.RapidFireEngine && window.RapidFireEngine.isActive) ||
 					(window.GauntletEngine && window.GauntletEngine.isActive) ||
+					(window.ShuffleEngine && window.ShuffleEngine.isActive) ||
 					(window.GameVariables && (window.GameVariables.IsTenQuestionFormat || (window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length !== 15) || window.GameVariables.QuestionInProgress || (window.GameVariables.QuestionLevel && window.GameVariables.QuestionLevel > 1)))
 				);
 				if (window.TournamentEngine && window.TournamentEngine.isActive) {
@@ -5961,6 +8138,9 @@
 				}
 				if (window.GauntletEngine && window.GauntletEngine.isActive) {
 					window.GauntletEngine.exitToSoloMode(false);
+				}
+				if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
+					window.ShuffleEngine.exitToSoloMode(false);
 				}
 				if (typeof window.setActiveModeIndicator === 'function') {
 					window.setActiveModeIndicator('solo');
@@ -5994,6 +8174,9 @@
 				if (window.GauntletEngine && window.GauntletEngine.isActive) {
 					window.GauntletEngine.exitToSoloMode(false);
 				}
+				if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
+					window.ShuffleEngine.exitToSoloMode(false);
+				}
 				if (typeof window.hideFffContestantHud === 'function') {
 					window.hideFffContestantHud();
 				}
@@ -6021,7 +8204,7 @@
 				if (!window.GameVariables.QuestionsAndAnswers || window.GameVariables.QuestionsAndAnswers.length === 0) {
 					if (typeof fetchAndLoadQuestions === 'function') {
 						fetchAndLoadQuestions(function() {
-							if (window.GameVariables.SoloRunId !== launchRunId || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive)) return;
+							if (window.GameVariables.SoloRunId !== launchRunId || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive) || (window.ShuffleEngine && window.ShuffleEngine.isActive)) return;
 							window.launchSoloGame();
 						});
 					}
@@ -6030,6 +8213,7 @@
 				if (typeof window.resetSuperQuestionAndSuperpowerState === 'function') {
 					window.resetSuperQuestionAndSuperpowerState();
 				}
+				window.GameVariables.LastWonQuestionLevel = 0;
 				window.GameVariables.QuestionLevel = 1;
 				window.GameVariables.QuestionInProgress = false;
 				window.GameVariables.QuestionSequenceCounter = 0;
@@ -6048,6 +8232,15 @@
 				if (typeof window.setStudioLightsTimerPulse === 'function') {
 					window.setStudioLightsTimerPulse(false);
 				}
+				if (typeof window.setStudioLightsMilestonePulse === 'function') {
+					window.setStudioLightsMilestonePulse(false);
+				}
+				if (typeof window.setStudioLightsAudienceVotingPulse === 'function') {
+					window.setStudioLightsAudienceVotingPulse(false);
+				}
+				if (typeof window.setStudioLightsDownBright === 'function') {
+					window.setStudioLightsDownBright(false);
+				}
 				if (typeof window.updateStudioLighting === 'function') {
 					window.updateStudioLighting({ questionLevel: 1 });
 				}
@@ -6064,8 +8257,24 @@
 			var hcpHeader = document.querySelector('#hostControlPanel .hcp-header');
 			var btnTogglePanel = document.getElementById('btnTogglePanel');
 			var btnToggleDeckTop = document.getElementById('btnToggleDeckTop');
+			var btnMobileDeck = document.getElementById('btnMobileDeck');
+			var topAppBarEl = document.getElementById('topAppBar');
+			var btnMobileDrawerToggle = document.getElementById('btnMobileDrawerToggle');
+			var mobileTopDrawerBackdrop = document.getElementById('mobileTopDrawerBackdrop');
+			function setMobileTopDrawerOpen(open) {
+				var isOpen = !!open;
+				if (topAppBarEl) topAppBarEl.classList.toggle('is-mobile-drawer-open', isOpen);
+				if (mobileTopDrawerBackdrop) mobileTopDrawerBackdrop.classList.toggle('is-open', isOpen);
+				if (btnMobileDrawerToggle) {
+					btnMobileDrawerToggle.classList.toggle('is-active', isOpen);
+					btnMobileDrawerToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+					btnMobileDrawerToggle.textContent = isOpen ? '✕' : '☰';
+				}
+			}
+			window.setMobileTopDrawerOpen = setMobileTopDrawerOpen;
 			function setHostDeckOpen(open) {
 				isPanelMinimized = !open;
+				if (open) setMobileTopDrawerOpen(false);
 				if (panelEl) {
 					panelEl.classList.toggle('minimized', isPanelMinimized);
 				}
@@ -6075,6 +8284,10 @@
 				if (btnToggleDeckTop) {
 					btnToggleDeckTop.classList.toggle('is-active', !isPanelMinimized);
 					btnToggleDeckTop.setAttribute('aria-expanded', isPanelMinimized ? 'false' : 'true');
+				}
+				if (btnMobileDeck) {
+					btnMobileDeck.classList.toggle('is-active', !isPanelMinimized);
+					btnMobileDeck.setAttribute('aria-expanded', isPanelMinimized ? 'false' : 'true');
 				}
 				if (open && typeof window.syncStudioSettingsUI === 'function') {
 					window.syncStudioSettingsUI();
@@ -6120,6 +8333,32 @@
 					setHostDeckOpen(isPanelMinimized);
 				});
 			}
+			if (btnMobileDeck) {
+				btnMobileDeck.addEventListener('click', function() {
+					setHostDeckOpen(isPanelMinimized);
+				});
+			}
+			if (btnMobileDrawerToggle) {
+				btnMobileDrawerToggle.addEventListener('click', function() {
+					var isCurrentlyOpen = topAppBarEl && topAppBarEl.classList.contains('is-mobile-drawer-open');
+					setMobileTopDrawerOpen(!isCurrentlyOpen);
+				});
+			}
+			if (mobileTopDrawerBackdrop) {
+				mobileTopDrawerBackdrop.addEventListener('click', function() {
+					setMobileTopDrawerOpen(false);
+				});
+			}
+			var collapsibleMenuEl = document.getElementById('topbarCollapsibleMenu');
+			if (collapsibleMenuEl) {
+				collapsibleMenuEl.addEventListener('click', function(e) {
+					var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+					if (!btn || window.innerWidth > 900) return;
+					if (btn.id !== 'btnQuickMute' && btn.id !== 'btnChristmasSpecial') {
+						setMobileTopDrawerOpen(false);
+					}
+				});
+			}
 			var btnChristmasSpecial = document.getElementById('btnChristmasSpecial');
 			if (btnChristmasSpecial) {
 				btnChristmasSpecial.addEventListener('click', function() {
@@ -6152,20 +8391,35 @@
 				});
 			}
 			var btnTopNext = document.getElementById('btnTopNext');
+			function triggerTopNextAction() {
+				if (window.GameVariables && window.GameVariables.IsSuperQuestionOpen && typeof window.advanceSuperQuestionStep === 'function') {
+					window.advanceSuperQuestionStep();
+				} else if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
+					window.ShuffleEngine.advanceStep();
+				} else if (window.TournamentEngine && window.TournamentEngine.isActive) {
+					window.TournamentEngine.advanceStageStep();
+				} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
+					window.GauntletEngine.advanceStep();
+				} else {
+					pressKey(39);
+				}
+			}
 			if (btnTopNext) {
-				btnTopNext.addEventListener('click', function() {
-					if (window.GameVariables && window.GameVariables.IsSuperQuestionOpen && typeof window.advanceSuperQuestionStep === 'function') {
-						window.advanceSuperQuestionStep();
-					} else if (window.TournamentEngine && window.TournamentEngine.isActive) {
-						window.TournamentEngine.advanceStageStep();
-					} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
-						window.GauntletEngine.advanceStep();
-					} else {
-						pressKey(39);
-					}
-				});
+				btnTopNext.addEventListener('click', triggerTopNextAction);
+			}
+			var btnMobileNext = document.getElementById('btnMobileNext');
+			if (btnMobileNext) {
+				btnMobileNext.addEventListener('click', triggerTopNextAction);
 			}
 			$('.questionStrapDiv').on('click', function() {
+				if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
+					if (window.ShuffleEngine.phase === 'question_prompt') {
+						window.ShuffleEngine.revealOptions();
+					} else if (window.ShuffleEngine.phase === 'await_value_reveal') {
+						window.ShuffleEngine.revealRound1Value();
+					}
+					return;
+				}
 				if (window.GauntletEngine && window.GauntletEngine.isActive) {
 					if (window.GauntletEngine.phase === 'question_prompt') {
 						window.GauntletEngine.revealOptions();
@@ -6183,14 +8437,30 @@
 				}
 			});
 			$('.winStrapDiv').on('click', function() {
+				if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
+					if (window.ShuffleEngine.phase === 'explanation') {
+						window.ShuffleEngine.advanceStep();
+					}
+					return;
+				}
 				if (window.GameVariables && (window.GameVariables.QuestionSequenceCounter === 8 || window.GameVariables.QuestionSequenceCounter === 9) && !(window.TournamentEngine && window.TournamentEngine.isActive) && !(window.RapidFireEngine && window.RapidFireEngine.isActive) && !(window.GauntletEngine && window.GauntletEngine.isActive)) {
 					pressKey(39);
 				}
 			});
 			document.addEventListener('keydown', function(e) {
-				if (e.key === 'Escape' && !isPanelMinimized) {
-					e._hostPanelClosedByEsc = true;
-					setHostDeckOpen(false);
+				if (e.key === 'Escape') {
+					if (topAppBarEl && topAppBarEl.classList.contains('is-mobile-drawer-open')) {
+						setMobileTopDrawerOpen(false);
+					}
+					if (!isPanelMinimized) {
+						e._hostPanelClosedByEsc = true;
+						setHostDeckOpen(false);
+					}
+				}
+			});
+			window.addEventListener('resize', function() {
+				if (window.innerWidth > 900) {
+					setMobileTopDrawerOpen(false);
 				}
 			});
 		</script>

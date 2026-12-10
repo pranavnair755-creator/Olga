@@ -446,6 +446,9 @@
       if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
         window.RapidFireEngine.exitToSoloMode(false);
       }
+      if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
+        window.ShuffleEngine.exitToSoloMode(false);
+      }
       if (typeof window.resetSuperQuestionAndSuperpowerState === 'function') {
         window.resetSuperQuestionAndSuperpowerState();
       }
@@ -548,11 +551,12 @@
 
       var self = this;
       var diffFilter = (window.GameVariables && window.GameVariables.QuestionDifficultyFilter) || 'progressive';
+      var topicFilter = (window.GameVariables && window.GameVariables.QuestionTopicFilter) || 'all';
       $.ajax({
         type: "POST",
         url: "/api/generate-questions?t=" + Date.now(),
         contentType: "application/json; charset=utf-8",
-        data: JSON.stringify({ mode: "gauntlet", difficultyFilter: diffFilter, roundId: Date.now() }),
+        data: JSON.stringify({ mode: "gauntlet", difficultyFilter: diffFilter, topic: topicFilter, roundId: Date.now() }),
         dataType: "json",
         timeout: 12000,
         success: function(data) {
