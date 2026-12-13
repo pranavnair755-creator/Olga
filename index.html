@@ -8,6 +8,36 @@
 		<meta property="og:title" content="Who Wants To Be A Millionaire" />
 		<meta property="og:description" content="Interactive Who Wants To Be A Millionaire game show simulator with authentic graphics, sound effects, lifelines, money tree, and timers." />
 
+		<script>
+			(function() {
+				try {
+					var mode = null;
+					if (window.localStorage) {
+						var direct = window.localStorage.getItem('wwtbam_perf_mode');
+						if (direct === 'high' || direct === 'lite') mode = direct;
+						else if (!direct || direct === 'auto') {
+							var raw = window.localStorage.getItem('wwtbam_studio_settings_v1');
+							if (raw) {
+								var parsed = JSON.parse(raw);
+								if (parsed && (parsed.perfMode === 'high' || parsed.perfMode === 'lite')) mode = parsed.perfMode;
+							}
+						}
+					}
+					if (!mode) {
+						var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+						var nav = window.navigator || {};
+						var conn = nav.connection || nav.mozConnection || nav.webkitConnection;
+						var saveData = !!(conn && conn.saveData);
+						var cores = Number(nav.hardwareConcurrency || 0);
+						var mem = Number(nav.deviceMemory || 0);
+						var narrowTouch = (window.innerWidth > 0 && window.innerWidth <= 900) && ('ontouchstart' in window || (nav.maxTouchPoints || 0) > 0);
+						mode = (reduced || saveData || (cores > 0 && cores <= 4) || (mem > 0 && mem <= 4) || narrowTouch) ? 'lite' : 'high';
+					}
+					document.documentElement.setAttribute('data-perf-mode', mode);
+				} catch (e) {}
+			})();
+		</script>
+
 		<link rel="shortcut icon" href="Images/favicon.ico" type="image/x-icon" />
 		<link rel="icon" href="Images/favicon.ico" type="image/x-icon" />
 
@@ -249,15 +279,87 @@
 				color: #fef3c7;
 			}
 			.hcp-body {
-				display: flex;
-				flex-wrap: wrap !important;
-				align-items: center !important;
-				justify-content: center !important;
+				display: block;
+				width: 100% !important;
+			}
+			.hcp-live-grid {
+				display: grid !important;
+				grid-template-columns: minmax(0, 1fr) 276px !important;
 				gap: 12px !important;
+				align-items: stretch !important;
+				width: 100% !important;
+			}
+			.hcp-section {
+				background: rgba(10, 20, 42, 0.52) !important;
+				border: 1px solid rgba(148, 163, 184, 0.18) !important;
+				border-radius: 10px !important;
+				padding: 9px 11px !important;
+				display: flex !important;
+				flex-direction: column !important;
+				gap: 8px !important;
+			}
+			.hcp-section-audio {
+				background: rgba(8, 22, 46, 0.72) !important;
+				border-color: rgba(56, 189, 248, 0.28) !important;
+				justify-content: space-between !important;
+			}
+			.hcp-section-header {
+				display: flex !important;
+				align-items: center !important;
+				justify-content: space-between !important;
+				gap: 8px !important;
+				padding-bottom: 5px !important;
+				border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+			}
+			.hcp-section-title {
+				font-size: 10px !important;
+				font-weight: 800 !important;
+				letter-spacing: 0.9px !important;
+				text-transform: uppercase !important;
+				color: #cbd5e1 !important;
+			}
+			.hcp-section-audio .hcp-section-title {
+				color: #7dd3fc !important;
+			}
+			.hcp-gameplay-grid {
+				display: grid !important;
+				grid-template-columns: repeat(auto-fit, minmax(210px, auto)) !important;
+				gap: 8px 12px !important;
+				align-items: start !important;
+			}
+			.hcp-audio-grid {
+				display: grid !important;
+				grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+				gap: 6px !important;
+				width: 100% !important;
+			}
+			.hcp-audio-vol-row {
+				display: flex !important;
+				align-items: center !important;
+				justify-content: space-between !important;
+				gap: 8px !important;
+				padding-top: 6px !important;
+				border-top: 1px solid rgba(148, 163, 184, 0.14) !important;
+				font-variant-numeric: tabular-nums;
+			}
+			#hostControlPanel button.hcp-audio-toggle {
+				justify-content: space-between !important;
+				padding: 6px 9px !important;
+				width: 100% !important;
+			}
+			#hostControlPanel button.hcp-audio-toggle.is-audio-on {
+				background: linear-gradient(180deg, rgba(2, 132, 199, 0.34) 0%, rgba(12, 74, 110, 0.48) 100%) !important;
+				border-color: rgba(56, 189, 248, 0.6) !important;
+				color: #e0f2fe !important;
+			}
+			#hostControlPanel button.hcp-audio-toggle.is-muted {
+				background: linear-gradient(180deg, rgba(153, 27, 27, 0.55) 0%, rgba(127, 29, 29, 0.72) 100%) !important;
+				border-color: rgba(248, 113, 113, 0.65) !important;
+				color: #fecaca !important;
 			}
 			.hcp-settings-grid {
 				display: grid !important;
-				grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important;
+				grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
 				gap: 10px !important;
 				width: 100% !important;
 			}
@@ -303,12 +405,13 @@
 				display: flex !important;
 				flex-direction: column !important;
 				gap: 4px !important;
-				padding: 2px 10px !important;
-				border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
-			}
-			.hcp-group:last-child {
+				padding: 2px 6px !important;
 				border-right: none !important;
-				padding-right: 0 !important;
+			}
+			.hcp-group-wide {
+				grid-column: 1 / -1 !important;
+				padding-bottom: 6px !important;
+				border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
 			}
 			.group-label {
 				font-size: 9.5px;
@@ -503,7 +606,9 @@
 			#studioLightPickerModal,
 			#studioLightPickerModal *,
 			#soloEndSummaryModal,
-			#soloEndSummaryModal * {
+			#soloEndSummaryModal *,
+			#shuffleAiExpandModal,
+			#shuffleAiExpandModal * {
 				position: relative !important;
 				box-sizing: border-box !important;
 				top: auto !important;
@@ -2065,26 +2170,139 @@
 			.shuffle-slot.is-lost .shuffle-slot-v {
 				color: #fca5a5;
 			}
-			.shuffle-pool-grid {
+			.shuffle-pool-wrap {
+				background: rgba(8, 17, 42, 0.72);
+				border: 1px solid rgba(52, 211, 153, 0.28);
+				border-radius: 7px;
+				padding: 6px 7px !important;
+			}
+			.shuffle-pool-header {
 				display: flex !important;
-				flex-wrap: wrap !important;
+				align-items: center !important;
+				justify-content: space-between !important;
+				font-size: 9px;
+				font-weight: 800;
+				letter-spacing: 0.7px !important;
+				color: #6ee7b7;
+				text-transform: uppercase;
+				margin-bottom: 5px !important;
+			}
+			.shuffle-pool-remaining {
+				color: #fde68a;
+				font-variant-numeric: tabular-nums;
+			}
+			.shuffle-pool-grid {
+				display: grid !important;
+				grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
 				gap: 4px !important;
-				margin-bottom: 10px !important;
 			}
 			.shuffle-pool-chip {
-				font-size: 10px;
-				font-weight: 700;
+				position: relative !important;
+				overflow: hidden !important;
+				font-family: Verdana, system-ui, -apple-system, sans-serif !important;
+				font-size: 9.5px;
+				font-weight: 800;
+				font-variant-numeric: tabular-nums;
 				color: #d1fae5;
-				background: rgba(15, 23, 42, 0.78);
-				border: 1px solid rgba(52, 211, 153, 0.3);
-				border-radius: 4px;
-				padding: 2px 6px !important;
+				background: linear-gradient(180deg, rgba(15, 29, 60, 0.92), rgba(9, 17, 38, 0.95));
+				border: 1px solid rgba(52, 211, 153, 0.34);
+				border-radius: 5px;
+				padding: 4px 2px !important;
+				text-align: center;
+				white-space: nowrap;
+				cursor: pointer;
+				user-select: none;
+				will-change: transform, opacity;
+				transform: translateY(0) scale(1);
+				transition:
+					transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+					box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+					border-color 200ms ease,
+					background 200ms ease,
+					color 200ms ease,
+					opacity 280ms ease;
+			}
+			.shuffle-pool-chip::before {
+				content: "";
+				position: absolute;
+				inset: 0;
+				background: linear-gradient(110deg, transparent 15%, rgba(255, 255, 255, 0.24) 50%, transparent 85%);
+				transform: translateX(-120%);
+				opacity: 0;
+				pointer-events: none;
+				transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+			}
+			.shuffle-pool-chip:not(.is-claimed):hover {
+				transform: translateY(-2px) scale(1.06);
+				color: #ffffff;
+				background: linear-gradient(180deg, rgba(16, 185, 129, 0.34), rgba(6, 95, 70, 0.42));
+				border-color: rgba(110, 231, 183, 0.88);
+				box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45), 0 0 12px rgba(52, 211, 153, 0.38);
+				z-index: 2;
+			}
+			.shuffle-pool-chip:not(.is-claimed):hover::before {
+				transform: translateX(120%);
+				opacity: 1;
+			}
+			.shuffle-pool-chip:not(.is-claimed):focus-visible {
+				outline: 2px solid #fde047;
+				outline-offset: 1px;
+			}
+			.shuffle-pool-chip:not(.is-claimed):active {
+				transform: translateY(0px) scale(0.95);
+				transition-duration: 90ms;
+			}
+			.shuffle-pool-chip.is-selected:not(.is-claimed) {
+				color: #fef9c3;
+				background: linear-gradient(180deg, rgba(245, 158, 11, 0.38), rgba(180, 83, 9, 0.42));
+				border-color: #fde047;
+				box-shadow: 0 0 14px rgba(251, 191, 36, 0.46), inset 0 1px 0 rgba(254, 240, 138, 0.32);
+				animation: shufflePoolChipSelect 340ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+			}
+			.shuffle-pool-chip.is-selected:not(.is-claimed):hover {
+				transform: translateY(-2px) scale(1.07);
+				box-shadow: 0 6px 16px rgba(0, 0, 0, 0.48), 0 0 18px rgba(253, 224, 71, 0.58);
 			}
 			.shuffle-pool-chip.is-claimed {
-				opacity: 0.32;
+				opacity: 0.34;
 				text-decoration: line-through;
 				color: #94a3b8;
+				background: rgba(15, 23, 42, 0.58);
 				border-color: rgba(148, 163, 184, 0.2);
+				box-shadow: none;
+				cursor: default;
+				transform: translateY(0) scale(0.97);
+			}
+			.shuffle-pool-chip.is-just-claimed {
+				opacity: 1;
+				text-decoration: none;
+				color: #ffffff;
+				background: linear-gradient(180deg, rgba(16, 185, 129, 0.62), rgba(245, 158, 11, 0.48));
+				border-color: #fde047;
+				box-shadow: 0 0 16px rgba(253, 224, 71, 0.72), 0 0 24px rgba(52, 211, 153, 0.45);
+				animation: shufflePoolChipClaimed 1.35s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+				z-index: 3;
+			}
+			@keyframes shufflePoolChipSelect {
+				0%   { transform: scale(0.92); box-shadow: 0 0 0 rgba(253, 224, 71, 0); }
+				55%  { transform: translateY(-2px) scale(1.1); box-shadow: 0 0 18px rgba(253, 224, 71, 0.72); }
+				100% { transform: translateY(0) scale(1); box-shadow: 0 0 14px rgba(251, 191, 36, 0.46); }
+			}
+			@keyframes shufflePoolChipClaimed {
+				0%   { transform: scale(0.95); filter: brightness(1); }
+				24%  { transform: scale(1.14); filter: brightness(1.32); }
+				58%  { transform: scale(1.04); filter: brightness(1.12); opacity: 0.95; }
+				100% { transform: scale(0.97); filter: brightness(1); opacity: 0.38; }
+			}
+			@media (prefers-reduced-motion: reduce) {
+				.shuffle-pool-chip,
+				.shuffle-pool-chip::before,
+				.shuffle-pool-chip.is-selected:not(.is-claimed),
+				.shuffle-pool-chip.is-just-claimed {
+					animation: none !important;
+					transition: none !important;
+					transform: none !important;
+				}
 			}
 			.shuffle-r2-rows {
 				display: flex !important;
@@ -2192,6 +2410,9 @@
 				display: grid !important;
 				grid-template-columns: 1.5fr 1fr 0.7fr !important;
 				gap: 5px !important;
+			}
+			.shuffle-banner-util-row.is-no-tree {
+				grid-template-columns: 1.2fr 0.8fr !important;
 			}
 			.shuffle-util-btn {
 				background: rgba(15, 23, 42, 0.88);
@@ -2473,8 +2694,124 @@
 				margin: 0;
 				letter-spacing: normal !important;
 			}
+			.shuffle-ai-expand-btn {
+				width: 100%;
+				background: linear-gradient(135deg, rgba(6, 78, 59, 0.72), rgba(14, 116, 144, 0.56));
+				border: 1px solid rgba(52, 211, 153, 0.62);
+				color: #d1fae5;
+				border-radius: 6px;
+				padding: 6px 10px !important;
+				font-size: 11px;
+				font-weight: 800;
+				cursor: pointer;
+				display: flex !important;
+				align-items: center !important;
+				justify-content: space-between !important;
+				gap: 8px;
+				transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+			}
+			.shuffle-ai-expand-btn:hover {
+				background: linear-gradient(135deg, rgba(5, 150, 105, 0.78), rgba(2, 132, 199, 0.68));
+				border-color: #6ee7b7;
+				color: #ffffff;
+			}
+			.shuffle-ai-count {
+				font-size: 10px;
+				font-weight: 800;
+				color: #fde68a;
+				font-variant-numeric: tabular-nums;
+			}
+			.shuffle-ai-preset-grid {
+				display: grid !important;
+				grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+				gap: 7px !important;
+			}
+			.shuffle-ai-preset-btn {
+				background: rgba(15, 23, 42, 0.9) !important;
+				border: 1px solid rgba(148, 163, 184, 0.32) !important;
+				color: #e2e8f0 !important;
+				border-radius: 7px !important;
+				padding: 7px 10px !important;
+				font-size: 11.5px !important;
+				font-weight: 700 !important;
+				text-align: left !important;
+				cursor: pointer !important;
+				transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease !important;
+			}
+			.shuffle-ai-preset-btn:hover,
+			.shuffle-ai-preset-btn.is-selected {
+				background: rgba(16, 185, 129, 0.22) !important;
+				border-color: #34d399 !important;
+				color: #ecfdf5 !important;
+			}
+			.shuffle-ai-field-label {
+				display: block !important;
+				font-size: 10.5px !important;
+				font-weight: 800 !important;
+				color: #6ee7b7 !important;
+				text-transform: uppercase !important;
+				letter-spacing: 0.7px !important;
+				margin-bottom: 6px !important;
+			}
+			.shuffle-ai-input,
+			.shuffle-ai-select {
+				width: 100% !important;
+				background: rgba(15, 23, 42, 0.94) !important;
+				border: 1px solid rgba(52, 211, 153, 0.42) !important;
+				border-radius: 8px !important;
+				color: #f8fafc !important;
+				padding: 9px 12px !important;
+				font-size: 13px !important;
+				font-family: system-ui, -apple-system, sans-serif !important;
+				outline: none !important;
+			}
+			.shuffle-ai-input:focus,
+			.shuffle-ai-select:focus {
+				border-color: #fde047 !important;
+				box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.22) !important;
+			}
+			.shuffle-ai-preview-item {
+				background: rgba(15, 23, 42, 0.85) !important;
+				border: 1px solid rgba(148, 163, 184, 0.24) !important;
+				border-radius: 8px !important;
+				padding: 9px 11px !important;
+				margin-bottom: 7px !important;
+				text-align: left !important;
+			}
 			@media (prefers-reduced-motion: reduce) {
 				.shuffle-value-slot, .shuffle-cta-btn { transition: none !important; }
+			}
+
+			html[data-perf-mode="lite"] #topAppBar,
+			html[data-perf-mode="lite"] #hostControlPanel,
+			html[data-perf-mode="lite"] .tourney-stage-hud,
+			html[data-perf-mode="lite"] .rapid-fire-hud,
+			html[data-perf-mode="lite"] .gauntlet-hud,
+			html[data-perf-mode="lite"] .gauntlet-center-card,
+			html[data-perf-mode="lite"] .fff-contestant-hud,
+			html[data-perf-mode="lite"] .shuffle-hud,
+			html[data-perf-mode="lite"] .shuffle-center-card,
+			html[data-perf-mode="lite"] .custom-modal-overlay,
+			html[data-perf-mode="lite"] .remix-modal-card,
+			html[data-perf-mode="lite"] .hcp-toast {
+				backdrop-filter: none !important;
+				-webkit-backdrop-filter: none !important;
+			}
+			html[data-perf-mode="lite"] #hostControlPanel,
+			html[data-perf-mode="lite"] #topAppBar,
+			html[data-perf-mode="lite"] .custom-modal-overlay {
+				background: rgba(4, 11, 24, 0.96) !important;
+				box-shadow: 0 10px 24px rgba(0, 0, 0, 0.78) !important;
+			}
+			html[data-perf-mode="lite"] .eq-bar {
+				animation: none !important;
+				transform: scaleY(0.55) !important;
+			}
+			html[data-perf-mode="lite"] .tourney-timer-pulse,
+			html[data-perf-mode="lite"] .rf-streak-flame,
+			html[data-perf-mode="lite"] .gauntlet-badge-pulse,
+			html[data-perf-mode="lite"] .shuffle-hud-pulse {
+				animation: none !important;
 			}
 
 			.confidence-meter-bg {
@@ -3427,9 +3764,14 @@
 					font-size: 12px !important;
 				}
 				.hcp-body {
-					flex-direction: column !important;
-					align-items: stretch !important;
-					justify-content: flex-start !important;
+					display: block !important;
+				}
+				.hcp-live-grid {
+					grid-template-columns: 1fr !important;
+					gap: 10px !important;
+				}
+				.hcp-gameplay-grid {
+					grid-template-columns: 1fr !important;
 					gap: 10px !important;
 				}
 				.hcp-group {
@@ -3568,6 +3910,12 @@
 				<div class="studio-spot-beam studio-spot-beam--left"></div>
 				<div class="studio-spot-beam studio-spot-beam--right"></div>
 				<div class="studio-spot-beam studio-spot-beam--center"></div>
+				<div class="studio-floor-light studio-floor-light--left"></div>
+				<div class="studio-floor-light studio-floor-light--right"></div>
+				<div class="studio-bw-beam studio-bw-beam--left"></div>
+				<div class="studio-bw-beam studio-bw-beam--right"></div>
+				<div class="studio-floor-pool studio-floor-pool--left"></div>
+				<div class="studio-floor-pool studio-floor-pool--right"></div>
 				<div class="studio-horizon-glow"></div>
 			</div>
 			<svg class="xmas-stars-svg" viewBox="0 0 1920 340" preserveAspectRatio="xMidYMin slice">
@@ -3628,7 +3976,7 @@
 							</div>
 						</div>
 						<div class="welcome-cta-stack">
-							<button type="button" class="welcome-btn-primary welcome-btn-classic" onclick="window.launchSoloGame();">
+							<button type="button" class="welcome-btn-primary welcome-btn-classic" onclick="if(typeof window.switchToClassicSoloMode==='function'){window.switchToClassicSoloMode();}else{window.launchSoloGame();}">
 								Play Classic Hot Seat ($1M)
 							</button>
 							<div class="welcome-secondary-row">
@@ -4334,11 +4682,6 @@
 					</span>
 				</div>
 				<div class="tourney-template-strap">
-					<span id="shuffleBannerCategoryText" style="display:block;width:100%;font-size:10.5px;font-weight:700;color:#ffffff;text-shadow:1.5px 1.5px 0 #000;line-height:1.2;">
-						GENERAL KNOWLEDGE · HIDDEN VALUE
-					</span>
-				</div>
-				<div class="tourney-template-strap">
 					<span id="shuffleBannerBankText" style="display:block;width:100%;font-family:'Copperplate31bc', 'Copperplate Gothic', monospace;font-size:16px;font-weight:900;color:#fde047;text-shadow:2px 2px 0 #000;">
 						BANK: $0
 					</span>
@@ -4360,6 +4703,17 @@
 						<button type="button" id="shuffleBtnMoneyTree" class="shuffle-util-btn" onclick="ShuffleEngine.toggleMoneyTree();" title="Toggle Money Tree (Keys: ← or M)">Money Tree</button>
 						<button type="button" class="shuffle-util-btn" onclick="ShuffleEngine.returnToMainMenu();">Main Menu</button>
 						<button type="button" class="shuffle-util-btn" onclick="ShuffleEngine.exitToSoloMode();" style="border-color:rgba(239,68,68,0.45);color:#fca5a5;">Exit</button>
+					</div>
+					<button type="button" id="shuffleBtnAiExpand" class="shuffle-ai-expand-btn" onclick="ShuffleEngine.openAiExpandModal();" title="Generate custom Shuffle Format questions using Gemini AI">
+						<span>✨ AI Question Expansion</span>
+						<span id="shuffleAiDeckCountBadge" class="shuffle-ai-count">+0 Pack</span>
+					</button>
+					<div id="shuffleRound1PoolWrap" class="shuffle-pool-wrap">
+						<div class="shuffle-pool-header">
+							<span>ROUND 1 VALUE POOL</span>
+							<span id="shufflePoolRemainingBadge" class="shuffle-pool-remaining">10 LEFT</span>
+						</div>
+						<div id="shuffleRound1PoolGrid" class="shuffle-pool-grid" role="group" aria-label="Shuffle Round 1 Value Pool"></div>
 					</div>
 					<div id="shuffleHudSafetyNote" class="shuffle-banner-meta-line">Wrong Answer: $1,000 · Walk Away: 50% of Bank</div>
 				</div>
@@ -4411,6 +4765,9 @@
 				<div style="display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;">
 					<button type="button" onclick="ShuffleEngine.startShuffleGame();" class="shuffle-cta-btn shuffle-cta-btn--primary">
 						Replay Shuffle Format
+					</button>
+					<button type="button" onclick="ShuffleEngine.openAiExpandModal();" class="shuffle-cta-btn shuffle-cta-btn--gold">
+						✨ AI Question Expansion
 					</button>
 					<button type="button" onclick="ShuffleEngine.returnToMainMenu();" class="shuffle-cta-btn shuffle-cta-btn--ghost">
 						Return to Main Menu
@@ -4650,6 +5007,7 @@
 					<div class="winBevelGlint winBevelGlintTop"></div>
 					<div class="winBevelGlint winBevelGlintBottom"></div>
 				</div>
+				<canvas id="shuffleLozengeBurstCanvas" width="1920" height="384"></canvas>
 				<div class="winBorderGoldGlintMask">
 					<div class="winBorderGoldRimWash"></div>
 					<div class="winBorderGoldGlint"></div>
@@ -4833,7 +5191,7 @@
 			
 			<!-- Money Tree Div -->
 			<div class="moneyTreeDiv">
-				<video id="moneyTreeBgVideo" class="moneyTreeBgVideo" src="/public/assets/aistudio/Who_Wants_To_Be_A_Millionaire__-_Background_Video_Loop__360p__youtube___online-video-cutter.com__991aad5e.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video>
+				<video id="moneyTreeBgVideo" class="moneyTreeBgVideo" src="/public/assets/aistudio/Who_Wants_To_Be_A_Millionaire__-_Background_Video_Loop__360p__youtube___online-video-cutter.com__991aad5e.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
 				<div class="moneyTreeXmasDecor" aria-hidden="true">
 					<svg class="mt-xmas-svg" viewBox="0 0 760 1080" width="760" height="1080" fill="none" xmlns="http://www.w3.org/2000/svg">
 						<defs>
@@ -4959,6 +5317,7 @@
 				<table class="moneyTreeTable">
 					
 				</table>
+				<div id="shuffleR2TreeFooter" class="shuffle-r2-tree-footer" style="display:none;"></div>
 				<img src="Images/tree_seperator.png" />
 			</div>
 			
@@ -5522,162 +5881,187 @@
 			</div>
 			
 			<div class="hcp-body" id="hcpPaneLive">
-				<!-- Group: Game Setup & Difficulty -->
-				<div class="hcp-group">
-					<span class="group-label">GAME MODES &amp; DIFFICULTY</span>
-					<div class="group-buttons">
-						<div class="hcp-diff-wrap" title="Filter the question pool to Progressive, Easy, Medium, or Hard before starting a new game">
-							<label for="hostDifficultySelect">Difficulty</label>
-							<select id="hostDifficultySelect" onchange="if(typeof window.updateDifficultyAndNotify==='function')window.updateDifficultyAndNotify(this.value);">
-								<option value="progressive">Progressive (Default)</option>
-								<option value="easy">Easy</option>
-								<option value="medium">Medium</option>
-								<option value="hard">Hard</option>
-							</select>
+				<div class="hcp-live-grid">
+					<!-- Gameplay Actions Zone -->
+					<div class="hcp-section hcp-section-gameplay">
+						<div class="hcp-section-header">
+							<span class="hcp-section-title">Gameplay Actions</span>
 						</div>
-						<button id="btnNewGame" class="btn-gold" title="Start a fresh game with the selected Difficulty pool">
-							<span class="btn-icon">🔄</span>
-							<span class="btn-text">New Game</span>
-						</button>
-						<button id="btnHostTournament" class="btn-gold" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-weight:800;" title="Launch 10-Player Knockout Tournament">
-							<span class="btn-icon">⚡</span>
-							<span class="btn-text">Tournament</span>
-						</button>
-						<button id="btnHostRapidFire" class="btn-gold" style="background:linear-gradient(135deg,#e11d48,#f97316);border-color:#fda4af;color:#fff;font-weight:800;" title="Launch Rapid Fire Streak Mode (Max 100 Questions)">
-							<span class="btn-icon">🔥</span>
-							<span class="btn-text">Rapid Fire</span>
-						</button>
-						<button id="btnHostGauntlet" class="btn-primary" title="Launch The Gauntlet (5 Progressive Rounds)">
-							<span class="btn-icon">⚔️</span>
-							<span class="btn-text">The Gauntlet</span>
-						</button>
-						<button id="btnHostShuffle" class="btn-gold" style="background:linear-gradient(135deg,#059669,#0d9488);border-color:#6ee7b7;color:#fff;font-weight:800;" title="Launch WWTBAM Shuffle Format (2010-2011)">
-							<span class="btn-icon">🔀</span>
-							<span class="btn-text">Shuffle Format</span>
-						</button>
-						<button id="btnFastestFinger" title="Activate or Step Fastest Finger First (Key: X)">
-							<span class="btn-key">X</span>
-							<span class="btn-text">FFF Step</span>
-						</button>
-						<button id="btnPlayTheme" class="btn-primary" title="Play or loop Main Theme Music">
-							<span class="btn-icon">🎵</span>
-							<span class="btn-text">Theme</span>
-						</button>
-						<button id="btnComm" title="Toggle commercial break (Key: C)">
-							<span class="btn-key">C</span>
-							<span class="btn-text">Resume</span>
-						</button>
-					</div>
-				</div>
+						<div class="hcp-gameplay-grid">
+							<!-- Group: Game Setup & Difficulty -->
+							<div class="hcp-group hcp-group-wide">
+								<span class="group-label">GAME MODES &amp; DIFFICULTY</span>
+								<div class="group-buttons">
+									<div class="hcp-diff-wrap" title="Filter the question pool to Progressive, Easy, Medium, or Hard before starting a new game">
+										<label for="hostDifficultySelect">Difficulty</label>
+										<select id="hostDifficultySelect" onchange="if(typeof window.updateDifficultyAndNotify==='function')window.updateDifficultyAndNotify(this.value);">
+											<option value="progressive">Progressive (Default)</option>
+											<option value="easy">Easy</option>
+											<option value="medium">Medium</option>
+											<option value="hard">Hard</option>
+										</select>
+									</div>
+									<button id="btnNewGame" class="btn-gold" title="Start a fresh game with the selected Difficulty pool">
+										<span class="btn-icon">🔄</span>
+										<span class="btn-text">New Game</span>
+									</button>
+									<button id="btnHostTournament" class="btn-gold" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-weight:800;" title="Launch 10-Player Knockout Tournament">
+										<span class="btn-icon">⚡</span>
+										<span class="btn-text">Tournament</span>
+									</button>
+									<button id="btnHostRapidFire" class="btn-gold" style="background:linear-gradient(135deg,#e11d48,#f97316);border-color:#fda4af;color:#fff;font-weight:800;" title="Launch Rapid Fire Streak Mode (Max 100 Questions)">
+										<span class="btn-icon">🔥</span>
+										<span class="btn-text">Rapid Fire</span>
+									</button>
+									<button id="btnHostGauntlet" class="btn-primary" title="Launch The Gauntlet (5 Progressive Rounds)">
+										<span class="btn-icon">⚔️</span>
+										<span class="btn-text">The Gauntlet</span>
+									</button>
+									<button id="btnHostShuffle" class="btn-gold" style="background:linear-gradient(135deg,#059669,#0d9488);border-color:#6ee7b7;color:#fff;font-weight:800;" title="Launch WWTBAM Shuffle Format (2010-2011)">
+										<span class="btn-icon">🔀</span>
+										<span class="btn-text">Shuffle Format</span>
+									</button>
+									<button id="btnFastestFinger" title="Activate or Step Fastest Finger First (Key: X)">
+										<span class="btn-key">X</span>
+										<span class="btn-text">FFF Step</span>
+									</button>
+									<button id="btnComm" title="Toggle commercial break (Key: C)">
+										<span class="btn-key">C</span>
+										<span class="btn-text">Resume</span>
+									</button>
+								</div>
+							</div>
 
-				<!-- Group: Progression -->
-				<div class="hcp-group">
-					<span class="group-label">STEP</span>
-					<div class="group-buttons">
-						<button id="btnNext" class="btn-primary" title="Advance question sequence (Key: Right Arrow)">
-							<span class="btn-key">→</span>
-							<span class="btn-text">Next Action</span>
-						</button>
-						<button id="btnLightsDown" title="Trigger Lights Down & shift studio light colours">
-							<span class="btn-icon">💡</span>
-							<span class="btn-text">Lights Down</span>
-						</button>
-						<button id="btnStudioLightsPicker" onclick="if(typeof window.openStudioLightPickerModal==='function')window.openStudioLightPickerModal();" title="Choose any of the 100 Studio Light Pairs (Press H to cycle, Shift+H prev, Alt+H Auto)">
-							<span class="btn-key">H</span>
-							<span class="btn-text">Lights <span id="hostLightsCounterBadge" style="opacity:0.85;font-size:10px;">(Auto)</span></span>
-						</button>
-						<button id="btnTree" title="Show or hide money tree (Key: Left Arrow)">
-							<span class="btn-key">←</span>
-							<span class="btn-text">Tree</span>
-						</button>
-					</div>
-				</div>
+							<!-- Group: Progression -->
+							<div class="hcp-group">
+								<span class="group-label">STEP &amp; STAGE</span>
+								<div class="group-buttons">
+									<button id="btnNext" class="btn-primary" title="Advance question sequence (Key: Right Arrow)">
+										<span class="btn-key">→</span>
+										<span class="btn-text">Next Action</span>
+									</button>
+									<button id="btnLightsDown" title="Trigger Lights Down &amp; shift studio light colours">
+										<span class="btn-icon">💡</span>
+										<span class="btn-text">Lights Down</span>
+									</button>
+									<button id="btnStudioLightsPicker" onclick="if(typeof window.openStudioLightPickerModal==='function')window.openStudioLightPickerModal();" title="Choose any of the 100 Studio Light Pairs (Press H to cycle, Shift+H prev, Alt+H Auto)">
+										<span class="btn-key">H</span>
+										<span class="btn-text">Lights <span id="hostLightsCounterBadge" style="opacity:0.85;font-size:10px;">(Auto)</span></span>
+									</button>
+									<button id="btnTree" title="Show or hide money tree (Key: Left Arrow)">
+										<span class="btn-key">←</span>
+										<span class="btn-text">Tree</span>
+									</button>
+								</div>
+							</div>
 
-				<!-- Group: Answer Choices -->
-				<div class="hcp-group">
-					<span class="group-label">LOCK ANSWER</span>
-					<div class="group-buttons answer-keys">
-						<button id="btnAnsA" title="Lock in Option A (Key: 1)">
-							<span class="btn-key">1</span>
-							<span class="btn-opt">A</span>
-						</button>
-						<button id="btnAnsB" title="Lock in Option B (Key: 2)">
-							<span class="btn-key">2</span>
-							<span class="btn-opt">B</span>
-						</button>
-						<button id="btnAnsC" title="Lock in Option C (Key: 3)">
-							<span class="btn-key">3</span>
-							<span class="btn-opt">C</span>
-						</button>
-						<button id="btnAnsD" title="Lock in Option D (Key: 4)">
-							<span class="btn-key">4</span>
-							<span class="btn-opt">D</span>
-						</button>
-					</div>
-				</div>
+							<!-- Group: Answer Choices -->
+							<div class="hcp-group">
+								<span class="group-label">LOCK ANSWER</span>
+								<div class="group-buttons answer-keys">
+									<button id="btnAnsA" title="Lock in Option A (Key: 1)">
+										<span class="btn-key">1</span>
+										<span class="btn-opt">A</span>
+									</button>
+									<button id="btnAnsB" title="Lock in Option B (Key: 2)">
+										<span class="btn-key">2</span>
+										<span class="btn-opt">B</span>
+									</button>
+									<button id="btnAnsC" title="Lock in Option C (Key: 3)">
+										<span class="btn-key">3</span>
+										<span class="btn-opt">C</span>
+									</button>
+									<button id="btnAnsD" title="Lock in Option D (Key: 4)">
+										<span class="btn-key">4</span>
+										<span class="btn-opt">D</span>
+									</button>
+								</div>
+							</div>
 
-				<!-- Group: Lifelines -->
-				<div class="hcp-group">
-					<span class="group-label">LIFELINES</span>
-					<div class="group-buttons">
-						<button id="btn5050" class="btn-gold" title="50:50 Lifeline (Key: F)">
-							<span class="btn-key">F</span>
-							<span class="btn-text">50:50</span>
-						</button>
-						<button id="btnPAF" class="btn-gold" title="Phone-A-Friend (Key: P)">
-							<span class="btn-key">P</span>
-							<span class="btn-text">PAF</span>
-						</button>
-						<button id="btnATH" class="btn-gold" style="border-color:#38bdf8;" title="Ask The Host Lifeline">
-							<span class="btn-icon">🎙️</span>
-							<span class="btn-text">Ask Host</span>
-						</button>
-						<button id="btnATA" title="Ask The Audience (Key: A)">
-							<span class="btn-key">A</span>
-							<span class="btn-text">ATA</span>
-						</button>
-						<button id="btnSTQ" class="btn-gold" title="Switch The Question (Key: S)">
-							<span class="btn-key">S</span>
-							<span class="btn-text">Switch</span>
-						</button>
-						<button id="btnSuperpowerBuzzer" class="btn-gold" style="display:none;border-color:#facc15;background:linear-gradient(135deg,#991b1b,#d97706);color:#fff;" title="2x Superpower Buzzer (Q6-Q10 before options, Key: B or V)">
-							<span class="btn-key">B / V</span>
-							<span class="btn-text">2x Buzzer</span>
-						</button>
-					</div>
-				</div>
+							<!-- Group: Lifelines -->
+							<div class="hcp-group">
+								<span class="group-label">LIFELINES</span>
+								<div class="group-buttons">
+									<button id="btn5050" class="btn-gold" title="50:50 Lifeline (Key: F)">
+										<span class="btn-key">F</span>
+										<span class="btn-text">50:50</span>
+									</button>
+									<button id="btnPAF" class="btn-gold" title="Phone-A-Friend (Key: P)">
+										<span class="btn-key">P</span>
+										<span class="btn-text">PAF</span>
+									</button>
+									<button id="btnATH" class="btn-gold" style="border-color:#38bdf8;" title="Ask The Host Lifeline">
+										<span class="btn-icon">🎙️</span>
+										<span class="btn-text">Ask Host</span>
+									</button>
+									<button id="btnATA" title="Ask The Audience (Key: A)">
+										<span class="btn-key">A</span>
+										<span class="btn-text">ATA</span>
+									</button>
+									<button id="btnSTQ" class="btn-gold" title="Switch The Question (Key: S)">
+										<span class="btn-key">S</span>
+										<span class="btn-text">Switch</span>
+									</button>
+									<button id="btnSuperpowerBuzzer" class="btn-gold" style="display:none;border-color:#facc15;background:linear-gradient(135deg,#991b1b,#d97706);color:#fff;" title="2x Superpower Buzzer (Q6-Q10 before options, Key: B or V)">
+										<span class="btn-key">B / V</span>
+										<span class="btn-text">2x Buzzer</span>
+									</button>
+								</div>
+							</div>
 
-				<!-- Group: Displays -->
-				<div class="hcp-group">
-					<span class="group-label">DISPLAYS</span>
-					<div class="group-buttons">
-						<button id="btnTimer" title="Pause or resume timer (Key: 0)">
-							<span class="btn-key">0</span>
-							<span class="btn-text">Timer</span>
-						</button>
-						<button id="btnTPM" class="btn-winnings" title="Total prize money strap (Key: Down Arrow)">
-							<span class="btn-key">↓</span>
-							<span class="btn-text">Total Prize</span>
-						</button>
+							<!-- Group: Displays & Question Tools -->
+							<div class="hcp-group">
+								<span class="group-label">DISPLAYS &amp; TOOLS</span>
+								<div class="group-buttons">
+									<button id="btnTimer" title="Pause or resume timer (Key: 0)">
+										<span class="btn-key">0</span>
+										<span class="btn-text">Timer</span>
+									</button>
+									<button id="btnTPM" class="btn-winnings" title="Total prize money strap (Key: Down Arrow)">
+										<span class="btn-key">↓</span>
+										<span class="btn-text">Total Prize</span>
+									</button>
+									<button id="btnVoiceAnswer" title="Speak to answer or command">
+										<span class="btn-icon">🎙️</span>
+										<span class="btn-text">Voice Input</span>
+									</button>
+									<button id="btnAIPictureQ" class="btn-cyan" title="Generate Picture Question">
+										<span class="btn-icon">🖼️</span>
+										<span class="btn-text">Picture Q</span>
+									</button>
+								</div>
+							</div>
+						</div>
 					</div>
-				</div>
 
-				<!-- Group: Audio & AI Features -->
-				<div class="hcp-group">
-					<span class="group-label">AUDIO & AI</span>
-					<div class="group-buttons">
-						<button id="btnOpenRemixStudio" class="btn-primary" title="Open Soundtrack Remix Studio & Jukebox (Lyria)">
-							<span class="btn-icon">🎧</span>
-							<span class="btn-text">Remix Studio</span>
-						</button>
-						<button id="btnVoiceAnswer" title="Speak to answer or command (Gemini 3.5 Transcribe)">
-							<span class="btn-icon">🎙️</span>
-							<span class="btn-text">Voice Input</span>
-						</button>
-						<button id="btnAIPictureQ" class="btn-cyan" title="Generate AI Picture Question (Gemini Nano Banana)">
-							<span class="btn-icon">🖼️</span>
-							<span class="btn-text">Picture Q</span>
-						</button>
+					<!-- Audio Toggles & Soundtrack Zone -->
+					<div class="hcp-section hcp-section-audio">
+						<div class="hcp-section-header">
+							<span class="hcp-section-title">Audio Toggles</span>
+						</div>
+						<div class="hcp-audio-grid">
+							<button type="button" id="hcpMuteToggleBtn" class="hcp-audio-toggle is-audio-on" onclick="if(typeof window.toggleGameMute==='function')window.toggleGameMute();" aria-pressed="false" title="Mute or unmute all studio audio">
+								<span class="btn-text">Sound: On</span>
+							</button>
+							<button type="button" id="hcpAudienceToggleBtn" class="hcp-audio-toggle is-audio-on" onclick="if(typeof window.updateStudioSetting==='function' && window.GameVariables)window.updateStudioSetting('audienceReactionsEnabled', window.GameVariables.AudienceReactionsEnabled === false);" aria-pressed="true" title="Toggle crowd applause and reactions">
+								<span class="btn-text">Audience: On</span>
+							</button>
+							<button type="button" id="hcpXmasAudioToggleBtn" class="hcp-audio-toggle is-audio-on" onclick="if(typeof window.setChristmasSpecialMode==='function')window.setChristmasSpecialMode();" aria-pressed="true" title="Toggle alternating holiday music loop">
+								<span class="btn-text">Holiday: On</span>
+							</button>
+							<button type="button" id="btnPlayTheme" class="btn-primary" title="Play or loop Main Theme Music">
+								<span class="btn-icon">🎵</span>
+								<span class="btn-text">Theme</span>
+							</button>
+						</div>
+						<div class="hcp-audio-vol-row">
+							<label class="hcp-setting-label" for="hcpLiveVolumeSlider">Vol <span id="hcpLiveVolumeVal">85%</span></label>
+							<input id="hcpLiveVolumeSlider" type="range" min="0" max="1" step="0.05" value="0.85" style="width:110px;accent-color:#38bdf8;cursor:pointer;" oninput="if(typeof window.setRemixMasterVolume==='function')window.setRemixMasterVolume(this.value);" />
+							<button type="button" id="btnOpenRemixStudio" class="btn-primary" title="Open Soundtrack Remix Studio &amp; Jukebox">
+								<span class="btn-icon">🎧</span>
+								<span class="btn-text">Remix</span>
+							</button>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -5739,7 +6123,7 @@
 					</div>
 
 					<div class="hcp-setting-card">
-						<span class="group-label">STAGE DISPLAY &amp; AUDIO</span>
+						<span class="group-label">STAGE DISPLAY</span>
 						<div class="hcp-setting-row">
 							<label class="hcp-setting-label" for="hostStageScaleSelect">Stage Viewport Scale</label>
 							<select id="hostStageScaleSelect" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('stageFitScale', this.value);">
@@ -5749,19 +6133,39 @@
 							</select>
 						</div>
 						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="hostPerfModeSelect">Graphics Quality</label>
+							<select id="hostPerfModeSelect" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('perfMode', this.value);" title="Choose Lite Mode on low-end devices or phones to reduce blur, video, and particle overhead">
+								<option value="auto" selected>Auto (Adaptive)</option>
+								<option value="high">High Visuals</option>
+								<option value="lite">Lite (Smooth Low-End)</option>
+							</select>
+						</div>
+						<div class="hcp-setting-row">
 							<label class="hcp-setting-label" for="hostTimerDisplayToggle">Show Timer Seconds</label>
 							<input id="hostTimerDisplayToggle" type="checkbox" checked style="width:16px;height:16px;accent-color:#38bdf8;cursor:pointer;" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('showTimerDigits', this.checked);" />
+						</div>
+						<div class="hcp-setting-row" style="justify-content:flex-end;gap:6px;padding-top:2px;">
+							<button type="button" class="btn-gold" onclick="if(typeof resetAndStartNewGame==='function')resetAndStartNewGame();" title="Start a fresh game using the selected Difficulty and rules">🔄 Apply &amp; New Game</button>
+						</div>
+					</div>
+
+					<div class="hcp-setting-card">
+						<span class="group-label">AUDIO TOGGLES &amp; VOLUME</span>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="hostMuteAudioToggle">Mute All Audio</label>
+							<input id="hostMuteAudioToggle" type="checkbox" style="width:16px;height:16px;accent-color:#38bdf8;cursor:pointer;" onchange="if(typeof window.toggleGameMute==='function' && (!!this.checked !== !!window.isGameMuted))window.toggleGameMute();" />
 						</div>
 						<div class="hcp-setting-row">
 							<label class="hcp-setting-label" for="hostAudienceAudioToggle">Audience Reactions</label>
 							<input id="hostAudienceAudioToggle" type="checkbox" checked style="width:16px;height:16px;accent-color:#38bdf8;cursor:pointer;" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('audienceReactionsEnabled', this.checked);" />
 						</div>
 						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="hostXmasAudioToggle">Holiday Music Loop</label>
+							<input id="hostXmasAudioToggle" type="checkbox" checked style="width:16px;height:16px;accent-color:#38bdf8;cursor:pointer;" onchange="if(typeof window.setChristmasSpecialMode==='function')window.setChristmasSpecialMode(this.checked);" />
+						</div>
+						<div class="hcp-setting-row">
 							<label class="hcp-setting-label" for="hostVolumeSlider">Master Volume (<span id="hostVolumeVal">85%</span>)</label>
 							<input id="hostVolumeSlider" type="range" min="0" max="1" step="0.05" value="0.85" style="width:120px;accent-color:#38bdf8;cursor:pointer;" oninput="if(typeof window.setRemixMasterVolume==='function')window.setRemixMasterVolume(this.value);" />
-						</div>
-						<div class="hcp-setting-row" style="justify-content:flex-end;gap:6px;padding-top:2px;">
-							<button type="button" class="btn-gold" onclick="if(typeof resetAndStartNewGame==='function')resetAndStartNewGame();" title="Start a fresh game using the selected Difficulty and rules">🔄 Apply &amp; New Game</button>
 						</div>
 					</div>
 
@@ -6186,6 +6590,75 @@
 			</div>
 		</div>
 
+		<!-- Shuffle Format Gemini AI Question Expansion Modal -->
+		<div id="shuffleAiExpandModal" class="custom-modal-overlay" onclick="if(window.ShuffleEngine){ShuffleEngine.closeAiExpandModal();}else{$(this).fadeOut(200);}">
+			<div class="custom-modal-card" style="max-width:680px;border-color:rgba(52,211,153,0.58) !important;" onclick="event.stopPropagation();">
+				<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(52,211,153,0.24);padding-bottom:12px;margin-bottom:16px;">
+					<div>
+						<div style="font-size:10.5px;font-weight:800;color:#34d399;text-transform:uppercase;letter-spacing:1.1px;margin-bottom:3px;">SHUFFLE FORMAT · GEMINI AI DECK STUDIO</div>
+						<h3 style="margin:0;font-size:18px;color:#fde68a;font-weight:800;font-family:'Copperplate31bc','Copperplate Gothic',sans-serif;">AI QUESTION EXPANSION</h3>
+						<p style="margin:3px 0 0;font-size:12px;color:#94a3b8;">Generate fresh Round 1 Shuffle challenges, Round 2 Million-Dollar questions, or extra Switch reserves.</p>
+					</div>
+					<button type="button" onclick="if(window.ShuffleEngine){ShuffleEngine.closeAiExpandModal();}else{$('#shuffleAiExpandModal').fadeOut(200);}" style="background:transparent;border:none;color:#94a3b8;font-size:20px;cursor:pointer;padding:4px 8px;">✕</button>
+				</div>
+
+				<div style="margin-bottom:14px;">
+					<label for="shuffleAiTopicInput" class="shuffle-ai-field-label">Expansion Theme or Custom Topic</label>
+					<input id="shuffleAiTopicInput" type="text" class="shuffle-ai-input" maxlength="100" placeholder="e.g. Space Exploration, 1990s Cinema, World Mythology, Olympic Sports..." />
+				</div>
+
+				<div style="margin-bottom:14px;">
+					<div class="shuffle-ai-field-label">Quick Theme Presets</div>
+					<div class="shuffle-ai-preset-grid">
+						<button type="button" class="shuffle-ai-preset-btn is-selected" data-theme="Diverse General Knowledge" onclick="if(window.ShuffleEngine)ShuffleEngine.selectAiTopicPreset('Diverse General Knowledge', this);">All Topics (Broadcast Mix)</button>
+						<button type="button" class="shuffle-ai-preset-btn" data-theme="Science, Space &amp; Quantum Physics" onclick="if(window.ShuffleEngine)ShuffleEngine.selectAiTopicPreset('Science, Space & Quantum Physics', this);">Science &amp; Space</button>
+						<button type="button" class="shuffle-ai-preset-btn" data-theme="World History, Empires &amp; Treaties" onclick="if(window.ShuffleEngine)ShuffleEngine.selectAiTopicPreset('World History, Empires & Treaties', this);">World History</button>
+						<button type="button" class="shuffle-ai-preset-btn" data-theme="Cinema, Music &amp; Pop Culture" onclick="if(window.ShuffleEngine)ShuffleEngine.selectAiTopicPreset('Cinema, Music & Pop Culture', this);">Cinema &amp; Music</button>
+						<button type="button" class="shuffle-ai-preset-btn" data-theme="World Geography, Landmarks &amp; Capitals" onclick="if(window.ShuffleEngine)ShuffleEngine.selectAiTopicPreset('World Geography, Landmarks & Capitals', this);">World Geography</button>
+						<button type="button" class="shuffle-ai-preset-btn" data-theme="Literature, Art &amp; Classical Mythology" onclick="if(window.ShuffleEngine)ShuffleEngine.selectAiTopicPreset('Literature, Art & Classical Mythology', this);">Literature &amp; Myth</button>
+					</div>
+				</div>
+
+				<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+					<div>
+						<label for="shuffleAiTargetSelect" class="shuffle-ai-field-label">Expansion Target</label>
+						<select id="shuffleAiTargetSelect" class="shuffle-ai-select">
+							<option value="all">Full Shuffle Pack (8 R1 + 4 R2 + 4 Switch)</option>
+							<option value="round1">Round 1 Shuffle Pool (10 Unpredictable Qs)</option>
+							<option value="round2">Round 2 Million-Dollar Pool ($100k–$1M)</option>
+							<option value="switch">Switch Reserve Pool (6 Extra Switches)</option>
+						</select>
+					</div>
+					<div>
+						<label for="shuffleAiDiffSelect" class="shuffle-ai-field-label">Difficulty Calibration</label>
+						<select id="shuffleAiDiffSelect" class="shuffle-ai-select">
+							<option value="authentic">Authentic Shuffle (R1 Mixed, R2 Escalating)</option>
+							<option value="championship">Championship (Harder Broadcast Mix)</option>
+							<option value="accessible">Accessible (Broad Audience Friendly)</option>
+						</select>
+					</div>
+				</div>
+
+				<div id="shuffleAiPackSummaryBar" style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(15,23,42,0.86);border:1px solid rgba(56,189,248,0.28);border-radius:8px;padding:9px 12px;margin-bottom:14px;font-size:12px;color:#cbd5e1;">
+					<span id="shuffleAiPackSummaryText">Saved AI Expansion Reserve: 0 Round 1 · 0 Round 2 · 0 Switch</span>
+					<button type="button" id="shuffleAiClearBtn" onclick="if(window.ShuffleEngine)ShuffleEngine.clearAiExpandedPack();" style="background:rgba(239,68,68,0.16);border:1px solid rgba(248,113,113,0.4);color:#fca5a5;border-radius:6px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;">Clear Pack</button>
+				</div>
+
+				<div id="shuffleAiStatusBox" style="display:none;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;line-height:1.45;"></div>
+
+				<div id="shuffleAiPreviewWrap" style="display:none;margin-bottom:14px;">
+					<div class="shuffle-ai-field-label" style="color:#fde68a !important;">Generated Expansion Preview</div>
+					<div id="shuffleAiPreviewList" style="max-height:190px;overflow-y:auto;padding-right:4px;"></div>
+				</div>
+
+				<div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;">
+					<button type="button" onclick="if(window.ShuffleEngine)ShuffleEngine.closeAiExpandModal();" class="shuffle-cta-btn shuffle-cta-btn--ghost" style="padding:9px 16px !important;font-size:12.5px !important;">Close</button>
+					<button type="button" id="shuffleAiInjectBtn" onclick="if(window.ShuffleEngine)ShuffleEngine.runAiExpansion('inject');" class="shuffle-cta-btn shuffle-cta-btn--primary" style="padding:9px 18px !important;font-size:12.5px !important;">✨ Generate &amp; Expand Upcoming Slots</button>
+					<button type="button" id="shuffleAiFreshRunBtn" onclick="if(window.ShuffleEngine)ShuffleEngine.runAiExpansion('new_game');" class="shuffle-cta-btn shuffle-cta-btn--gold" style="padding:9px 18px !important;font-size:12.5px !important;">Generate &amp; Start New Run →</button>
+				</div>
+			</div>
+		</div>
+
 		<!-- Keyboard Shortcuts & Broadcast Guide Modal -->
 		<div id="keyboardHelpModal" class="custom-modal-overlay" onclick="$(this).fadeOut(200);">
 			<div class="custom-modal-card" style="max-width:660px;" onclick="event.stopPropagation();">
@@ -6315,7 +6788,9 @@
 			window.updateBorderGlintByMode = function(mode, options) {
 				var resolvedMode = mode;
 				if (!resolvedMode) {
-					if (window.GauntletEngine && window.GauntletEngine.isActive) {
+					if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
+						resolvedMode = 'shuffle';
+					} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
 						resolvedMode = 'gauntlet';
 					} else if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 						resolvedMode = 'rapidfire';
@@ -6338,6 +6813,13 @@
 						stageGradient: 'linear-gradient(72deg, transparent 0%, transparent 15%, rgba(255, 255, 255, 0.01) 25%, rgba(180, 215, 255, 0.08) 36%, rgba(255, 255, 255, 0.22) 45%, rgba(255, 255, 255, 0.52) 50%, rgba(210, 235, 255, 0.28) 54%, rgba(255, 255, 255, 0.12) 60%, rgba(180, 215, 255, 0.04) 70%, transparent 82%, transparent 100%)',
 						stageShadow: 'blur(0.5px) drop-shadow(0 0 12px rgba(190, 230, 255, 0.45))'
 					},
+					shuffle: {
+						sideGradient: 'linear-gradient(66deg, transparent 0%, transparent 24%, rgba(255, 255, 255, 0.28) 38%, rgba(255, 255, 255, 0.94) 48%, #ffffff 50%, rgba(255, 255, 255, 0.94) 52%, rgba(255, 255, 255, 0.28) 62%, transparent 76%, transparent 100%)',
+						sideBlend: 'screen',
+						sideShadow: 'drop-shadow(0 0 5px rgba(255, 255, 255, 0.92))',
+						stageGradient: 'linear-gradient(72deg, transparent 0%, transparent 15%, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.24) 36%, rgba(255, 255, 255, 0.72) 45%, #ffffff 50%, rgba(255, 255, 255, 0.72) 54%, rgba(255, 255, 255, 0.24) 60%, rgba(255, 255, 255, 0.06) 70%, transparent 82%, transparent 100%)',
+						stageShadow: 'blur(0.4px) drop-shadow(0 0 12px rgba(255, 255, 255, 0.75))'
+					},
 					tournament: {
 						sideGradient: 'linear-gradient(66deg, transparent 0%, transparent 26%, rgba(255, 255, 255, 0.25) 39%, rgba(255, 255, 255, 0.92) 48%, rgba(255, 255, 255, 1) 50%, rgba(255, 255, 255, 0.92) 52%, rgba(255, 255, 255, 0.25) 61%, transparent 74%, transparent 100%)',
 						sideBlend: 'screen',
@@ -6354,9 +6836,11 @@
 					}
 				};
 
-				var effectivePaletteKey = (resolvedMode === 'rapidfire')
-					? 'rapidfire'
-					: ((resolvedMode === 'tournament' || isTenQ) ? 'tournament' : 'solo');
+				var effectivePaletteKey = (resolvedMode === 'shuffle')
+					? 'shuffle'
+					: ((resolvedMode === 'rapidfire')
+						? 'rapidfire'
+						: ((resolvedMode === 'tournament' || isTenQ) ? 'tournament' : 'solo'));
 				var palette = themes[effectivePaletteKey] || themes.solo;
 
 				var rootStyle = document.documentElement.style;
@@ -6370,10 +6854,13 @@
 				if (stageEl) {
 					stageEl.setAttribute('data-game-mode', resolvedMode);
 				}
+				if (document.body) {
+					document.body.setAttribute('data-game-mode', resolvedMode);
+				}
 
-				$('.currentLevelStrapDiv, .currentCategoryStrapDiv').toggleClass('ten-question-format', isTenQ);
+				$('.currentLevelStrapDiv, .currentCategoryStrapDiv').toggleClass('ten-question-format', isTenQ && resolvedMode !== 'shuffle');
 				var qLevel = (window.GameVariables && window.GameVariables.QuestionLevel) ? window.GameVariables.QuestionLevel : 1;
-				if (isTenQ || qLevel >= 15) {
+				if ((isTenQ || qLevel >= 15) && resolvedMode !== 'shuffle') {
 					$('.sideStrapGoldImg').css('opacity', 1);
 				} else {
 					$('.sideStrapGoldImg').css('opacity', 0);
@@ -6846,10 +7333,19 @@
 					welcomeVisible = (window.getComputedStyle(welcomeEl).display !== 'none');
 				}
 
+				var se = window.ShuffleEngine;
+				var shuffleLifelineKey = null;
+				if (se && se.isActive) {
+					if (se._pafStep && se._pafStep > 0) shuffleLifelineKey = 'lifeline-paf';
+					else if (se._ataStep && se._ataStep > 0) shuffleLifelineKey = 'lifeline-ata';
+					else if (se._stqStep && se._stqStep > 0) shuffleLifelineKey = 'lifeline-stq';
+				}
 				var activeLifelineKey = null;
 				if (!welcomeVisible) {
 					if (window.__ffLifelineActive) {
 						activeLifelineKey = 'lifeline-ff';
+					} else if (shuffleLifelineKey) {
+						activeLifelineKey = shuffleLifelineKey;
 					} else if (gv.pafLifeLineSequenceCounter && gv.pafLifeLineSequenceCounter > 0) {
 						activeLifelineKey = 'lifeline-paf';
 					} else if (gv.ataLifeLineSequenceCounter && gv.ataLifeLineSequenceCounter > 0) {
@@ -7199,9 +7695,10 @@
 				rig.style.setProperty('--studio-horizon-secondary', light.horizonSecondary);
 				rig.style.setProperty('--studio-ambient-tint', light.ambient);
 				rig.setAttribute('data-lighting-theme', key);
-				var isXmasOn = (typeof window.isChristmasSpecialModeActive === 'function')
+				var isShuffleActive = !!(window.ShuffleEngine && window.ShuffleEngine.isActive);
+				var isXmasOn = !isShuffleActive && ((typeof window.isChristmasSpecialModeActive === 'function')
 					? window.isChristmasSpecialModeActive()
-					: !(gv && gv.IsChristmasSpecialMode === false);
+					: !(gv && gv.IsChristmasSpecialMode === false));
 				rig.classList.toggle('is-christmas-mode', !!isXmasOn);
 				return key;
 			};
@@ -7271,6 +7768,17 @@
 					window.ShuffleEngine.exitToSoloMode(false);
 				}
 				if (window.GameVariables) {
+					var hadActiveOrModifiedSolo = !!(
+						window.GameVariables.IsTenQuestionFormat ||
+						window.GameVariables._isTournamentFinaleMode ||
+						(window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length !== 15) ||
+						window.GameVariables.QuestionInProgress ||
+						(window.GameVariables.QuestionLevel && window.GameVariables.QuestionLevel > 1) ||
+						window.GameVariables.IsPAFLifeLineUsed ||
+						window.GameVariables.IsFFLifeLineUsed ||
+						window.GameVariables.IsATALifeLineUsed ||
+						window.GameVariables.IsSTQLifeLineUsed
+					);
 					window.GameVariables.SoloRunId = (window.GameVariables.SoloRunId || 0) + 1;
 					window.GameVariables.QuestionInProgress = false;
 					window.GameVariables.IsPlayingFasestFinger = false;
@@ -7283,6 +7791,10 @@
 					clearTimeout(window.GameVariables.ShowWinnerTimeout);
 					clearTimeout(window.GameVariables.ScaleTreeTimeout);
 					clearTimeout(window.GameVariables.PAFClockTimeout);
+					if (typeof restoreClassicSoloVariables === 'function') {
+						restoreClassicSoloVariables();
+					}
+					window.GameVariables._needsClassicSoloReset = hadActiveOrModifiedSolo;
 				}
 				clearTimeout(window.__ataVoteTimeout);
 				clearTimeout(window.__ataDoneTimeout);
@@ -7424,27 +7936,46 @@
 			}
 
 			function syncStageWingExtensions() {
+				if (document.hidden) return;
+				var st = __stageScaleState;
+				if ((st.winW - st.scaledW) <= 2) {
+					if (__wingSyncCache && __wingSyncCache.overlay && __wingSyncCache.overlay.style.display !== 'none') {
+						__wingSyncCache.overlay.style.display = 'none';
+					}
+					return;
+				}
 				var cache = initWingSyncCache();
 				if (!cache) return;
-				var st = __stageScaleState;
 				var marginLeft = st.left;
 				var marginRight = st.winW - (st.left + st.scaledW);
 
 				if (marginLeft <= 1.5 && marginRight <= 1.5) {
-					cache.overlay.style.display = 'none';
+					if (cache.overlay.style.display !== 'none') cache.overlay.style.display = 'none';
 					return;
 				}
 
-				cache.overlay.style.display = 'block';
-				cache.overlay.style.top = st.top + 'px';
-				cache.overlay.style.height = Math.round(st.scaledH) + 'px';
+				if (cache.overlay.style.display !== 'block') cache.overlay.style.display = 'block';
+				var ovTop = st.top + 'px';
+				var ovH = Math.round(st.scaledH) + 'px';
+				if (cache.lastOvTop !== ovTop) { cache.overlay.style.top = ovTop; cache.lastOvTop = ovTop; }
+				if (cache.lastOvH !== ovH) { cache.overlay.style.height = ovH; cache.lastOvH = ovH; }
 
-				cache.leftBand.style.left = '0px';
-				cache.leftBand.style.width = Math.max(0, Math.ceil(marginLeft + 1.5)) + 'px';
+				var leftW = Math.max(0, Math.ceil(marginLeft + 1.5)) + 'px';
+				if (cache.lastLeftW !== leftW) {
+					cache.leftBand.style.left = '0px';
+					cache.leftBand.style.width = leftW;
+					cache.lastLeftW = leftW;
+				}
 
 				var rightStart = Math.max(0, Math.floor(st.left + st.scaledW - 1.5));
-				cache.rightBand.style.left = rightStart + 'px';
-				cache.rightBand.style.width = Math.max(0, st.winW - rightStart) + 'px';
+				var rightStartStr = rightStart + 'px';
+				var rightWStr = Math.max(0, st.winW - rightStart) + 'px';
+				if (cache.lastRightStart !== rightStartStr || cache.lastRightW !== rightWStr) {
+					cache.rightBand.style.left = rightStartStr;
+					cache.rightBand.style.width = rightWStr;
+					cache.lastRightStart = rightStartStr;
+					cache.lastRightW = rightWStr;
+				}
 
 				var stageTop = st.top;
 				var stageBottom = st.top + st.scaledH;
@@ -7473,50 +8004,78 @@
 					}
 				}
 
-				for (var i = 0; i < cache.items.length; i++) {
-					var item = cache.items[i];
+				// Batch all reads first to avoid forced layout thrashing
+				var itemStates = new Array(cache.items.length);
+				for (var r = 0; r < cache.items.length; r++) {
+					var rItem = cache.items[r];
 					if (welcomeActive) {
-						item.leftRail.style.opacity = '0';
-						item.rightRail.style.opacity = '0';
+						itemStates[r] = { lOp: '0', rOp: '0', top: null, h: null };
 						continue;
 					}
-					var effOp = getEffectiveStageOpacity(item.el, cache.stage);
+					var effOp = getEffectiveStageOpacity(rItem.el, cache.stage);
 					if (effOp <= 0.01) {
-						item.leftRail.style.opacity = '0';
-						item.rightRail.style.opacity = '0';
+						itemStates[r] = { lOp: '0', rOp: '0', top: null, h: null };
 						continue;
 					}
-					var rect = item.el.getBoundingClientRect();
+					var rect = rItem.el.getBoundingClientRect();
 					if (rect.height < 2 || rect.bottom <= stageTop || rect.top >= stageBottom) {
-						item.leftRail.style.opacity = '0';
-						item.rightRail.style.opacity = '0';
+						itemStates[r] = { lOp: '0', rOp: '0', top: null, h: null };
 						continue;
 					}
-					var yRatio = item.yCenter / item.nativeH;
-					var scaledBarH = Math.max(1.5, item.barH * (rect.height / item.nativeH));
+					var yRatio = rItem.yCenter / rItem.nativeH;
+					var scaledBarH = Math.max(1.5, rItem.barH * (rect.height / rItem.nativeH));
 					var localTop = (rect.top - stageTop) + (yRatio * rect.height) - (scaledBarH / 2);
+					var opStr = String(effOp);
+					itemStates[r] = {
+						top: localTop.toFixed(1) + 'px',
+						h: scaledBarH.toFixed(1) + 'px',
+						lOp: opStr,
+						rOp: (rItem.z < 44 && rightPanelCoversEdge) ? '0' : opStr
+					};
+				}
 
-					var topStr = localTop.toFixed(2) + 'px';
-					var hStr = scaledBarH.toFixed(2) + 'px';
-					item.leftRail.style.top = topStr;
-					item.leftRail.style.height = hStr;
-					item.leftRail.style.opacity = String(effOp);
-
-					item.rightRail.style.top = topStr;
-					item.rightRail.style.height = hStr;
-					item.rightRail.style.opacity = (item.z < 44 && rightPanelCoversEdge) ? '0' : String(effOp);
+				// Apply only changed DOM styles
+				for (var w = 0; w < cache.items.length; w++) {
+					var wItem = cache.items[w];
+					var s = itemStates[w];
+					if (s.top !== null && wItem.lastTop !== s.top) {
+						wItem.leftRail.style.top = s.top;
+						wItem.rightRail.style.top = s.top;
+						wItem.lastTop = s.top;
+					}
+					if (s.h !== null && wItem.lastH !== s.h) {
+						wItem.leftRail.style.height = s.h;
+						wItem.rightRail.style.height = s.h;
+						wItem.lastH = s.h;
+					}
+					if (wItem.lastLOp !== s.lOp) {
+						wItem.leftRail.style.opacity = s.lOp;
+						wItem.lastLOp = s.lOp;
+					}
+					if (wItem.lastROp !== s.rOp) {
+						wItem.rightRail.style.opacity = s.rOp;
+						wItem.lastROp = s.rOp;
+					}
 				}
 			}
 
+			var __wingLastTick = 0;
 			function scheduleWingSyncBurst(durationMs) {
+				if (document.hidden) return;
 				var st = __stageScaleState;
 				if ((st.winW - st.scaledW) <= 2) return;
+				var isLite = (typeof window.isLitePerformanceMode === 'function') ? window.isLitePerformanceMode() : (document.documentElement.getAttribute('data-perf-mode') === 'lite');
+				var maxDur = isLite ? Math.min(durationMs || 600, 650) : (durationMs || 700);
 				var now = (window.performance && performance.now) ? performance.now() : Date.now();
-				__wingBurstUntil = Math.max(__wingBurstUntil, now + (durationMs || 700));
+				__wingBurstUntil = Math.max(__wingBurstUntil, now + maxDur);
 				if (__wingRafId) return;
 				var tick = function() {
-					syncStageWingExtensions();
+					if (document.hidden) { __wingRafId = 0; return; }
 					var t = (window.performance && performance.now) ? performance.now() : Date.now();
+					if (!isLite || (t - __wingLastTick) >= 55) {
+						__wingLastTick = t;
+						syncStageWingExtensions();
+					}
 					if (t < __wingBurstUntil) {
 						__wingRafId = window.requestAnimationFrame(tick);
 					} else {
@@ -7564,10 +8123,18 @@
 				__stageScaleState.winH = h;
 				syncStageWingExtensions();
 			}
+			var __fitStageRaf = 0;
+			function scheduleFitStage() {
+				if (__fitStageRaf) return;
+				__fitStageRaf = window.requestAnimationFrame(function() {
+					__fitStageRaf = 0;
+					fitStage();
+				});
+			}
 			window.fitStageToViewport = fitStage;
-			window.addEventListener('resize', fitStage);
+			window.addEventListener('resize', scheduleFitStage);
 			if (window.visualViewport) {
-				window.visualViewport.addEventListener('resize', fitStage);
+				window.visualViewport.addEventListener('resize', scheduleFitStage);
 			}
 			window.addEventListener('orientationchange', function() {
 				setTimeout(fitStage, 80);
@@ -7581,9 +8148,20 @@
 					fsBtn.textContent = isFs ? 'Exit Full' : 'Fullscreen';
 				}
 			});
+			document.addEventListener('visibilitychange', function() {
+				if (document.hidden) {
+					if (typeof window.pauseMoneyTreeBgVideo === 'function') window.pauseMoneyTreeBgVideo();
+				} else {
+					var mt = document.querySelector('.moneyTreeDiv');
+					if (mt && parseFloat(window.getComputedStyle(mt).opacity) > 0.2 && typeof window.playMoneyTreeBgVideo === 'function') {
+						window.playMoneyTreeBgVideo();
+					}
+					scheduleFitStage();
+				}
+			});
 			if (typeof ResizeObserver !== 'undefined') {
 				try {
-					var stageResizeObserver = new ResizeObserver(fitStage);
+					var stageResizeObserver = new ResizeObserver(scheduleFitStage);
 					stageResizeObserver.observe(document.documentElement);
 				} catch (e) {}
 			}
@@ -7593,7 +8171,7 @@
 				if (stageEl && typeof MutationObserver !== 'undefined') {
 					try {
 						var wingMutationObs = new MutationObserver(function() {
-							scheduleWingSyncBurst(1200);
+							scheduleWingSyncBurst(650);
 						});
 						wingMutationObs.observe(stageEl, {
 							attributes: true,
@@ -8071,28 +8649,19 @@
 
 			function restoreClassicSoloVariables() {
 				if (!window.GameVariables) return;
+				window.GameVariables._launchingTenQFinale = false;
+				window.GameVariables._isTournamentFinaleMode = false;
 				window.GameVariables.IsTenQuestionFormat = false;
-				if (typeof window.resetSuperQuestionAndSuperpowerState === 'function') {
-					window.resetSuperQuestionAndSuperpowerState();
-				}
-				if (typeof window.updateBorderGlintByMode === 'function') {
-					window.updateBorderGlintByMode('solo', { isTenQuestionFormat: false });
-				} else {
-					$('.currentLevelStrapDiv, .currentCategoryStrapDiv').removeClass('ten-question-format');
-					$('.sideStrapGoldImg').css('opacity', 0);
-				}
-				window.__wrongAnswerLightingActive = false;
-				window.__lightsDownLightingTheme = null;
-				if (typeof window.updateStudioLighting === 'function') {
-					window.updateStudioLighting({ isTenQuestionFormat: false });
-				}
 				window.GameVariables.PrizeAmounts = [500,1000,1500,2000,2500,5000,10000,20000,30000,50000,75000,125000,250000,500000,1000000];
 				window.GameVariables.NumberPrefix = "$";
+				window.GameVariables.UseTopPrizeText = true;
 				window.GameVariables.TopPrizeQuestionNumber = 15;
+				window.GameVariables.TopPrizeLevelStrapQuestionNumber = 15;
 				window.GameVariables.STQUnlockedLevel = 11;
 				window.GameVariables.FirstTierTimer = Number(window.GameVariables._userFirstTierTimer || 3);
 				window.GameVariables.SecondTierTimer = Number(window.GameVariables._userSecondTierTimer || 4);
 				window.GameVariables.TopPrizeText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","$1 MILLION"];
+				window.GameVariables.TopPrizeLevelStrapText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","$1 MILLION"];
 				window.GameVariables.LightsDownSounds = ["q1_to_q5_lights_down.mp3","","","","","lights_down_1.mp3","lights_down_2.mp3","lights_down_3.mp3","lights_down_4.mp3","lights_down_5.mp3","lights_down_1.mp3","lights_down_2.mp3","lights_down_3.mp3","lights_down_4.mp3","lights_down_5.mp3"];
 				window.GameVariables.RoundBackgroundSounds = [
 					"q1_to_q5_bed.mp3",
@@ -8114,7 +8683,28 @@
 				window.GameVariables.FinalAnswerSounds = ["","","","","","final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3","final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3"];
 				window.GameVariables.CorrectAnswerSounds = ["q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q5_correct.mp3","q6_correct.mp3","q7_correct.mp3","q8_correct.mp3","q9_correct.mp3","q10_correct.mp3","q11_correct.mp3","q12_correct.mp3","q13_correct.mp3","q14_correct.mp3","q15_correct.mp3"];
 				window.GameVariables.WrongAnswerSounds = ["q1_to_q5_lose.mp3","q1_to_q5_lose.mp3","q1_to_q5_lose.mp3","q1_to_q5_lose.mp3","q1_to_q5_lose.mp3","q6_lose.mp3","q7_lose.mp3","q8_lose.mp3","q9_lose.mp3","q10_lose.mp3","q11_lose.mp3","q12_lose.mp3","q13_lose.mp3","q14_lose.mp3","q15_lose.mp3"];
+				if (typeof window.resetSuperQuestionAndSuperpowerState === 'function') {
+					window.resetSuperQuestionAndSuperpowerState();
+				}
+				if (typeof stqLifeLineSlideOut === 'function') {
+					stqLifeLineSlideOut();
+				}
+				if (typeof renderMoneyTreeTable === 'function') {
+					renderMoneyTreeTable();
+				}
+				if (typeof window.updateBorderGlintByMode === 'function') {
+					window.updateBorderGlintByMode('solo', { isTenQuestionFormat: false });
+				} else {
+					$('.currentLevelStrapDiv, .currentCategoryStrapDiv').removeClass('ten-question-format');
+					$('.sideStrapGoldImg').css('opacity', 0);
+				}
+				window.__wrongAnswerLightingActive = false;
+				window.__lightsDownLightingTheme = null;
+				if (typeof window.updateStudioLighting === 'function') {
+					window.updateStudioLighting({ isTenQuestionFormat: false });
+				}
 			}
+			window.restoreClassicSoloVariables = restoreClassicSoloVariables;
 
 			window.switchToClassicSoloMode = function() {
 				$('#stageWelcomeOverlay').data('dismissed', true).stop(true, true).hide();
@@ -8122,13 +8712,27 @@
 				if (window.GameVariables) {
 					window.GameVariables.IsInCommercial = false;
 					window.GameVariables.IsExplainingRules = false;
+					window.GameVariables._launchingTenQFinale = false;
 				}
 				var wasSpecialMode = !!(
 					(window.TournamentEngine && window.TournamentEngine.isActive) ||
 					(window.RapidFireEngine && window.RapidFireEngine.isActive) ||
 					(window.GauntletEngine && window.GauntletEngine.isActive) ||
 					(window.ShuffleEngine && window.ShuffleEngine.isActive) ||
-					(window.GameVariables && (window.GameVariables.IsTenQuestionFormat || (window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length !== 15) || window.GameVariables.QuestionInProgress || (window.GameVariables.QuestionLevel && window.GameVariables.QuestionLevel > 1)))
+					(window.GameVariables && (
+						window.GameVariables.IsTenQuestionFormat ||
+						window.GameVariables._isTournamentFinaleMode ||
+						window.GameVariables._needsClassicSoloReset ||
+						(window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length !== 15) ||
+						window.GameVariables.TopPrizeQuestionNumber !== 15 ||
+						window.GameVariables.STQUnlockedLevel !== 11 ||
+						window.GameVariables.QuestionInProgress ||
+						(window.GameVariables.QuestionLevel && window.GameVariables.QuestionLevel > 1) ||
+						window.GameVariables.IsPAFLifeLineUsed ||
+						window.GameVariables.IsFFLifeLineUsed ||
+						window.GameVariables.IsATALifeLineUsed ||
+						window.GameVariables.IsSTQLifeLineUsed
+					))
 				);
 				if (window.TournamentEngine && window.TournamentEngine.isActive) {
 					window.TournamentEngine.exitToSoloMode(false);
@@ -8156,6 +8760,10 @@
 			// Launch Solo Hot Seat Game directly onto stage
 			window.launchSoloGame = function() {
 				$('#stageWelcomeOverlay').data('dismissed', true).stop(true, true).hide();
+				var isLaunchingFinale = !!(window.GameVariables && window.GameVariables._launchingTenQFinale);
+				if (window.GameVariables) {
+					window.GameVariables._launchingTenQFinale = false;
+				}
 				if (typeof window.setActiveModeIndicator === 'function') {
 					window.setActiveModeIndicator('solo');
 				}
@@ -8176,6 +8784,25 @@
 				}
 				if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
 					window.ShuffleEngine.exitToSoloMode(false);
+				}
+				if (!isLaunchingFinale) {
+					restoreClassicSoloVariables();
+					if (window.GameVariables && window.GameVariables._needsClassicSoloReset) {
+						window.GameVariables._needsClassicSoloReset = false;
+						window.GameVariables.IsPAFLifeLineUsed = false;
+						window.GameVariables.IsFFLifeLineUsed = false;
+						window.GameVariables.IsATALifeLineUsed = false;
+						window.GameVariables.IsSTQLifeLineUsed = false;
+						window.GameVariables.IsSTQLifeLineActiveAtStart = false;
+						$('.lifelineUsedImg').css('opacity', 0);
+						$('.lifelineUsedStrapImg').css('opacity', 0);
+						$('#btn5050, #btnPAF, #btnATA, #btnSTQ').removeClass('btn-used');
+						$('#btnPAF .btn-text').text('PAF');
+						$('#btnATA .btn-text').text('ATA');
+						if (typeof window.syncLifelineBorderGlint === 'function') window.syncLifelineBorderGlint();
+						$('.totalPrizeMoneyWonDiv').html("$0");
+						$('.winningsP').html("$0");
+					}
 				}
 				if (typeof window.hideFffContestantHud === 'function') {
 					window.hideFffContestantHud();
@@ -8205,6 +8832,9 @@
 					if (typeof fetchAndLoadQuestions === 'function') {
 						fetchAndLoadQuestions(function() {
 							if (window.GameVariables.SoloRunId !== launchRunId || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive) || (window.ShuffleEngine && window.ShuffleEngine.isActive)) return;
+							if (isLaunchingFinale && window.GameVariables) {
+								window.GameVariables._launchingTenQFinale = true;
+							}
 							window.launchSoloGame();
 						});
 					}
@@ -8248,7 +8878,11 @@
 					window.updateSuperpowerHud();
 				}
 				if (typeof showToastNotification === 'function') {
-					showToastNotification("🎄 Solo Mode Ready! Press [→] or [Next →] for Lights Down & Question 1.");
+					if (isLaunchingFinale) {
+						showToastNotification("🌟 10-Question Finale Ready! Press [→] or [Next →] for Lights Down & Question 1.");
+					} else {
+						showToastNotification("🎄 Solo Mode Ready (15 Questions + Super Sandook)! Press [→] or [Next →] for Question 1.");
+					}
 				}
 			};
 
@@ -8301,7 +8935,7 @@
 				var settingsPane = document.getElementById('hcpPaneSettings');
 				var btnLive = document.getElementById('btnHcpTabLive');
 				var btnSettings = document.getElementById('btnHcpTabSettings');
-				if (livePane) livePane.style.display = isSettings ? 'none' : 'flex';
+				if (livePane) livePane.style.display = isSettings ? 'none' : 'block';
 				if (settingsPane) settingsPane.style.display = isSettings ? 'block' : 'none';
 				if (btnLive) btnLive.classList.toggle('is-active', !isSettings);
 				if (btnSettings) btnSettings.classList.toggle('is-active', isSettings);

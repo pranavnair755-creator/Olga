@@ -117,38 +117,55 @@
     }
   ];
 
+  var _gauntletScoreFmt = new Intl.NumberFormat('en-US');
+  function formatGauntletPoints(val) {
+    if (typeof window.formatStudioNumber === 'function') {
+      return window.formatStudioNumber(val, 'en-US');
+    }
+    return _gauntletScoreFmt.format(Number(val) || 0);
+  }
+  var _gauntletTimerFmtCache = { sys: null, fmt: null };
+  function formatGauntletTimerSec(val) {
+    var sys = (window.GameVariables && window.GameVariables.TimerNumberingSystem) || 'latn';
+    if (!_gauntletTimerFmtCache.fmt || _gauntletTimerFmtCache.sys !== sys) {
+      _gauntletTimerFmtCache.sys = sys;
+      _gauntletTimerFmtCache.fmt = new Intl.NumberFormat('en', { numberingSystem: sys });
+    }
+    return _gauntletTimerFmtCache.fmt.format(val);
+  }
+
   // Offline/emergency client fallback pools (21 balanced, accessible progressive questions across 5 rounds)
   var LOCAL_FALLBACK_BY_ROUND = {
     1: [
-      { category: "Space", question: "Which planet in our solar system is commonly called the Red Planet?", a: "Venus", b: "Mars", c: "Jupiter", d: "Saturn", correct: "b", explanation: "Iron oxide dust on Mars's surface gives the planet its distinctive reddish color." },
-      { category: "Geography", question: "In which European city does the Eiffel Tower stand?", a: "London", b: "Rome", c: "Paris", d: "Madrid", correct: "c", explanation: "Built for the 1889 World's Fair, the Eiffel Tower is the most famous landmark in Paris, France." },
-      { category: "Science", question: "What is the standard chemical formula for water?", a: "CO2", b: "H2O", c: "O2", d: "NaCl", correct: "b", explanation: "Each water molecule consists of two hydrogen atoms bonded to one oxygen atom (H₂O)." },
-      { category: "Nature", question: "Which mammal is the largest living animal on Earth?", a: "African elephant", b: "Blue whale", c: "Giraffe", d: "Polar bear", correct: "b", explanation: "Blue whales can reach lengths over 30 meters, making them the largest animals known to have lived." },
-      { category: "Mathematics", question: "How many straight sides does a hexagon have?", a: "Five", b: "Six", c: "Seven", d: "Eight", correct: "b", explanation: "From the Greek 'hex' meaning six, a hexagon is a six-sided polygon." }
+      { category: "Geography", question: "Which ocean separates Europe and Africa from North and South America?", a: "Indian Ocean", b: "Atlantic Ocean", c: "Arctic Ocean", d: "Pacific Ocean", correct: "b", explanation: "The Atlantic Ocean stretches between the Americas on the west and Europe and Africa on the east." },
+      { category: "Space", question: "What is the name of the natural satellite that orbits Earth?", a: "Phobos", b: "The Moon", c: "Europa", d: "Titan", correct: "b", explanation: "Earth has one large natural satellite, commonly called the Moon." },
+      { category: "Mathematics", question: "How many degrees measure a standard right angle?", a: "45", b: "90", c: "120", d: "180", correct: "b", explanation: "Perpendicular lines meet at a right angle of exactly 90 degrees." },
+      { category: "Nature", question: "Which winged insect develops inside a pupa or chrysalis from a caterpillar?", a: "Dragonfly", b: "Butterfly", c: "Grasshopper", d: "Ladybug", correct: "b", explanation: "A caterpillar transforms during metamorphosis inside a chrysalis into an adult butterfly." },
+      { category: "Cuisine", question: "From which cereal grain is traditional Japanese sake fermented?", a: "Wheat", b: "Rice", c: "Barley", d: "Oats", correct: "b", explanation: "Traditional sake is brewed by polishing and fermenting special varieties of rice." }
     ],
     2: [
-      { category: "World Capitals", question: "What is the capital city of Japan?", a: "Kyoto", b: "Osaka", c: "Tokyo", d: "Yokohama", correct: "c", explanation: "Tokyo has served as Japan's capital since 1868, when Emperor Meiji moved the seat from Kyoto." },
-      { category: "Art", question: "Who painted the famous portrait 'Mona Lisa'?", a: "Pablo Picasso", b: "Leonardo da Vinci", c: "Vincent van Gogh", d: "Claude Monet", correct: "b", explanation: "Italian Renaissance master Leonardo da Vinci painted the Mona Lisa in the early 16th century." },
-      { category: "Biology", question: "Which gas do green plants absorb from the air for photosynthesis?", a: "Nitrogen", b: "Carbon dioxide", c: "Argon", d: "Helium", correct: "b", explanation: "Plants take in carbon dioxide (CO₂) and water, using sunlight to make glucose and release oxygen." },
-      { category: "Physics", question: "At standard sea-level pressure, at what temperature Celsius does pure water freeze?", a: "-10°C", b: "0°C", c: "32°C", d: "100°C", correct: "b", explanation: "On the Celsius scale, 0°C marks the freezing point of water and 100°C marks its boiling point." },
-      { category: "Sports", question: "How many players from one team are allowed on the field at once in standard soccer?", a: "9", b: "10", c: "11", d: "12", correct: "c", explanation: "A regulation soccer team fields 11 players at a time, including one goalkeeper." }
+      { category: "World Capitals", question: "What is the capital city of Canada?", a: "Toronto", b: "Vancouver", c: "Ottawa", d: "Montreal", correct: "c", explanation: "Ottawa, in eastern Ontario along the Ottawa River, became Canada's capital in 1857." },
+      { category: "Human Body", question: "Which mineral inside hemoglobin binds oxygen in human red blood cells?", a: "Calcium", b: "Iron", c: "Potassium", d: "Zinc", correct: "b", explanation: "Iron atoms at the center of heme groups enable red blood cells to carry oxygen from the lungs." },
+      { category: "Art", question: "Which Spanish artist co-founded Cubism and painted the anti-war mural 'Guernica'?", a: "Salvador Dali", b: "Pablo Picasso", c: "Joan Miro", d: "Francisco Goya", correct: "b", explanation: "Pablo Picasso painted 'Guernica' in 1937 in response to the bombing during the Spanish Civil War." },
+      { category: "Physics", question: "Which fundamental force keeps Earth and the other planets in orbit around the Sun?", a: "Magnetism", b: "Gravity", c: "Friction", d: "Buoyancy", correct: "b", explanation: "Mutual gravitational attraction between the Sun and each planet maintains orbital motion." },
+      { category: "Sports", question: "How many minutes long is one regulation half in international association football (soccer)?", a: "35", b: "40", c: "45", d: "50", correct: "c", explanation: "A standard soccer match consists of two 45-minute halves, totaling 90 minutes plus stoppage time." }
     ],
     3: [
-      { category: "Chemistry", question: "What is the chemical symbol for Gold on the periodic table?", a: "Gd", b: "Go", c: "Au", d: "Ag", correct: "c", explanation: "Gold's symbol 'Au' comes from its Latin name, aurum, meaning 'shining dawn.'" },
-      { category: "World Capitals", question: "What is the capital city of Australia?", a: "Sydney", b: "Melbourne", c: "Canberra", d: "Brisbane", correct: "c", explanation: "Canberra was chosen in 1908 as a compromise between rivals Sydney and Melbourne to become Australia's capital." },
-      { category: "Human Body", question: "Which organ in the human body produces the hormone insulin?", a: "Liver", b: "Pancreas", c: "Kidney", d: "Spleen", correct: "b", explanation: "Beta cells in the pancreas release insulin to help regulate blood glucose levels." },
-      { category: "History", question: "In which year did World War II end?", a: "1943", b: "1944", c: "1945", d: "1947", correct: "c", explanation: "World War II ended in 1945 following Germany's surrender in May and Japan's surrender in September." },
-      { category: "Science", question: "Which metal is liquid at standard room temperature?", a: "Aluminum", b: "Mercury", c: "Zinc", d: "Nickel", correct: "b", explanation: "Mercury melts at -38.8°C, making it the only elemental metal that is liquid at room temperature." }
+      { category: "Chemistry", question: "Which chemical element has the symbol 'Cu' on the periodic table?", a: "Cobalt", b: "Copper", c: "Carbon", d: "Calcium", correct: "b", explanation: "Copper's symbol 'Cu' comes from its Latin name, cuprum." },
+      { category: "World Capitals", question: "Which Swiss city serves as the de facto federal capital where the Swiss Parliament meets?", a: "Zurich", b: "Geneva", c: "Bern", d: "Basel", correct: "c", explanation: "Bern was designated Switzerland's federal city in 1848 and houses the national parliament." },
+      { category: "Biology", question: "Which dome-shaped sheet of muscle beneath the lungs contracts to draw air inward during breathing?", a: "Deltoid", b: "Diaphragm", c: "Trapezius", d: "Pectoralis", correct: "b", explanation: "When the thoracic diaphragm contracts and flattens, chest volume rises and air flows into the lungs." },
+      { category: "History", question: "In which year did the Berlin Wall fall, opening passage between East and West Berlin?", a: "1985", b: "1989", c: "1991", d: "1993", correct: "b", explanation: "Citizens crossed freely through checkpoints on November 9, 1989, heralding German reunification." },
+      { category: "Science", question: "Which pure metallic element is the highest electrical conductor at room temperature?", a: "Gold", b: "Silver", c: "Aluminum", d: "Platinum", correct: "b", explanation: "Silver possesses the highest electrical and thermal conductivity of all elements." }
     ],
     4: [
-      { category: "Biology", question: "Which Scottish scientist discovered penicillin in 1928?", a: "Louis Pasteur", b: "Alexander Fleming", c: "Robert Koch", d: "Edward Jenner", correct: "b", explanation: "Alexander Fleming discovered that Penicillium mold produced an antibacterial substance he named penicillin." },
-      { category: "Geography", question: "Which strait separates Spain from Morocco and links the Atlantic Ocean to the Mediterranean Sea?", a: "Bosphorus Strait", b: "Strait of Gibraltar", c: "Strait of Hormuz", d: "Bering Strait", correct: "b", explanation: "The Strait of Gibraltar narrows to about 14 kilometers between southern Spain and northern Morocco." },
-      { category: "Literature", question: "Who wrote the classic dystopian novel '1984'?", a: "Aldous Huxley", b: "George Orwell", c: "Ray Bradbury", d: "H. G. Wells", correct: "b", explanation: "George Orwell published 'Nineteen Eighty-Four' in 1949, introducing terms such as 'Big Brother' and 'Doublethink.'" },
-      { category: "Geography", question: "Which South American country shares Lake Titicaca with Peru?", a: "Chile", b: "Bolivia", c: "Paraguay", d: "Ecuador", correct: "b", explanation: "High in the Andes Mountains, Lake Titicaca sits on the border between Peru and landlocked Bolivia." },
-      { category: "Music History", question: "Which classical composer completed his Ninth Symphony while profoundly deaf?", a: "Wolfgang Amadeus Mozart", b: "Ludwig van Beethoven", c: "Franz Schubert", d: "Johann Sebastian Bach", correct: "b", explanation: "Ludwig van Beethoven premiered his Ninth ('Choral') Symphony in Vienna in 1824 despite severe deafness." }
+      { category: "History", question: "Which classical Greek physician is remembered as the 'Father of Medicine' and linked to a famous ethical oath?", a: "Galen", b: "Hippocrates", c: "Aristotle", d: "Archimedes", correct: "b", explanation: "Hippocrates of Kos helped separate medical inquiry from superstition in the 5th century BCE." },
+      { category: "Geography", question: "Which narrow maritime passage connects the Persian Gulf with the Gulf of Oman?", a: "Strait of Malacca", b: "Strait of Hormuz", c: "Bab-el-Mandeb", d: "Dardanelles", correct: "b", explanation: "The Strait of Hormuz sits between Iran and the Arabian Peninsula and links the Persian Gulf to the open sea." },
+      { category: "Literature", question: "Who wrote the 1932 dystopian novel 'Brave New World'?", a: "George Orwell", b: "Aldous Huxley", c: "Ray Bradbury", d: "E. M. Forster", correct: "b", explanation: "Aldous Huxley envisioned a scientifically stratified consumer society in 'Brave New World'." },
+      { category: "Geography", question: "Which sovereign kingdom in southern Africa is an enclave completely surrounded by South Africa?", a: "Eswatini", b: "Lesotho", c: "Botswana", d: "Malawi", correct: "b", explanation: "The mountainous Kingdom of Lesotho lies entirely within the borders of South Africa." },
+      { category: "Music History", question: "Which Russian composer shocked Paris audiences in 1913 with the ballet 'The Rite of Spring'?", a: "Sergei Rachmaninoff", b: "Igor Stravinsky", c: "Dmitri Shostakovich", d: "Modest Mussorgsky", correct: "b", explanation: "Igor Stravinsky's rhythmic ballet score provoked one of the most famous premieres in music history." }
     ],
     5: [
-      { category: "Grand Finale", question: "In 1953, Rosalind Franklin's X-ray diffraction 'Photo 51' provided crucial evidence for the double-helix structure of which molecule?", a: "Insulin", b: "DNA", c: "Hemoglobin", d: "Chlorophyll", correct: "b", explanation: "Rosalind Franklin and Raymond Gosling captured Photo 51 at King's College London, revealing the helical geometry of DNA." }
+      { category: "Grand Finale", question: "Which German astronomer published 'Harmonices Mundi' in 1619, stating his third law of planetary motion?", a: "Tycho Brahe", b: "Johannes Kepler", c: "Nicolaus Copernicus", d: "Christiaan Huygens", correct: "b", explanation: "Johannes Kepler proved that the square of a planet's orbital period is proportional to the cube of its semi-major axis." }
     ]
   };
 
@@ -241,7 +258,17 @@
     _lightsDownCutTimeout: null,
     _bgCutTimeout: null,
     _promptTimerShowTimeout: null,
+    _optTimeouts: [],
     _startGameTime: 0,
+
+    clearOptTimeouts: function() {
+      if (this._optTimeouts && this._optTimeouts.length) {
+        for (var i = 0; i < this._optTimeouts.length; i++) {
+          clearTimeout(this._optTimeouts[i]);
+        }
+      }
+      this._optTimeouts = [];
+    },
 
     resetStats: function() {
       this.roundIndex = 0;
@@ -331,10 +358,7 @@
       }
       var fillEl = document.querySelector('.timerBarFillDiv');
       if (fillEl) fillEl.style.scale = '0% 1';
-      var fmt = new Intl.NumberFormat('en', {
-        numberingSystem: (window.GameVariables && window.GameVariables.TimerNumberingSystem) || 'latn'
-      }).format(durationSec);
-      $('.timerSecondsDiv>span').text(fmt);
+      $('.timerSecondsDiv>span').text(formatGauntletTimerSec(durationSec));
       this._lastTimerSecDisplay = durationSec;
       this._lastTimerBarFrame = 0;
     },
@@ -379,6 +403,11 @@
       }
 
       var totalMs = durationSec * 1000;
+      var fillEl = document.querySelector('.timerBarFillDiv');
+      var $secSpan = $('.timerSecondsDiv>span');
+      var $hudTimer = $('#gauntletHudTimer');
+      var lastFillPct = -1;
+      var tickMs = (typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode()) ? 90 : 45;
       this._timerInterval = setInterval(function() {
         if (!self.isActive || self._runId !== runId || self._questionToken !== qToken || self.phase !== 'question') {
           clearInterval(self._timerInterval);
@@ -387,20 +416,29 @@
         }
         var elapsedMs = Date.now() - self._timerStartMs;
         var remainingMs = Math.max(0, totalMs - elapsedMs);
-        var secRemaining = Math.ceil(remainingMs / 1000);
-
-        if (secRemaining !== self._lastTimerSecDisplay) {
-          self._lastTimerSecDisplay = secRemaining;
-          var fmt = new Intl.NumberFormat('en', {
-            numberingSystem: (window.GameVariables && window.GameVariables.TimerNumberingSystem) || 'latn'
-          }).format(secRemaining);
-          $('.timerSecondsDiv>span').text(fmt);
-          $('#gauntletHudTimer').text(secRemaining + 's');
+        if (remainingMs <= 0) {
+          self.stopStageTimer(true);
+          $('#timerBar60Img').css('opacity', 1);
+          if (fillEl) fillEl.style.scale = '100% 1';
+          $secSpan.text('0');
+          $hudTimer.text('0s');
+          self.handleTimeout(runId, qToken);
+          return;
+        }
+        if (document.hidden) {
+          return;
         }
 
-        var fillPct = Math.min(100, (elapsedMs / totalMs) * 100);
-        var fillEl = document.querySelector('.timerBarFillDiv');
-        if (fillEl) {
+        var secRemaining = Math.ceil(remainingMs / 1000);
+        if (secRemaining !== self._lastTimerSecDisplay) {
+          self._lastTimerSecDisplay = secRemaining;
+          $secSpan.text(formatGauntletTimerSec(secRemaining));
+          $hudTimer.text(secRemaining + 's');
+        }
+
+        var fillPct = Math.round(Math.min(100, (elapsedMs / totalMs) * 100) * 10) / 10;
+        if (fillEl && fillPct !== lastFillPct) {
+          lastFillPct = fillPct;
           fillEl.style.scale = fillPct + '% 1';
         }
 
@@ -414,16 +452,7 @@
           }
           self._lastTimerBarFrame = frame;
         }
-
-        if (remainingMs <= 0) {
-          self.stopStageTimer(true);
-          $('#timerBar60Img').css('opacity', 1);
-          if (fillEl) fillEl.style.scale = '100% 1';
-          $('.timerSecondsDiv>span').text('0');
-          $('#gauntletHudTimer').text('0s');
-          self.handleTimeout(runId, qToken);
-        }
-      }, 45);
+      }, tickMs);
     },
 
     stopAllAudio: function() {
@@ -601,7 +630,7 @@
 
       var diffFilter = (window.GameVariables && window.GameVariables.QuestionDifficultyFilter) || 'progressive';
       var diffSuffix = diffFilter !== 'progressive' ? (' · ' + diffFilter.toUpperCase()) : '';
-      $('#gauntletHudScore').text(this.totalScore.toLocaleString() + ' PTS');
+      $('#gauntletHudScore').text(formatGauntletPoints(this.totalScore) + ' PTS');
       $('#gauntletHudAccuracy').text(this.totalCorrect + ' / ' + this.totalAnswered + ' (' + accPct + '%)');
       $('#gauntletHudRoundName').text('R' + r.id + '/5 · ' + r.name + diffSuffix);
       $('#gauntletHudQProgress').text((this.questionInRoundIndex + 1) + ' / ' + r.questionCount);
@@ -609,7 +638,7 @@
         ? this._lastTimerSecDisplay
         : r.timeSec;
       $('#gauntletHudTimer').text(timerShown + 's');
-      $('#gauntletHudPointsValue').text('+' + r.points.toLocaleString() + ' PTS');
+      $('#gauntletHudPointsValue').text('+' + formatGauntletPoints(r.points) + ' PTS');
 
       // Update 5 round indicator segments
       for (var i = 0; i < ROUNDS.length; i++) {
@@ -642,7 +671,7 @@
 
       // Left banner straps
       $('#gauntletBannerRoundText').text('ROUND ' + r.id + '/5 · ' + r.name + ' · Q' + (this.questionInRoundIndex + 1) + '/' + r.questionCount);
-      $('#gauntletBannerScoreText').text('SCORE: ' + this.totalScore.toLocaleString() + ' PTS');
+      $('#gauntletBannerScoreText').text('SCORE: ' + formatGauntletPoints(this.totalScore) + ' PTS');
     },
 
     showRoundIntro: function(rIdx) {
@@ -710,6 +739,7 @@
       }
 
       clearTimeout(this._revealTimeout);
+      this.clearOptTimeouts();
       this.clearAudioCutTimeouts();
       if (window.GameVariables) {
         clearTimeout(window.GameVariables.ShowAnswerTimeout);
@@ -819,14 +849,15 @@
       $('.timerStrapDiv').stop(true, true).show().css({ transition: '', opacity: 1 }).transition({ perspective: 0, bottom: '408px' }, 250, 'linear', function() {
         $('.timerStrapDiv').transition({ perspective: 4096, bottom: '399px' }, 375, 'linear');
       });
-      setTimeout(function() {
+      this.clearOptTimeouts();
+      this._optTimeouts.push(setTimeout(function() {
         if (!self.isActive || self._runId !== runId || self._questionToken !== qToken) return;
         $('.answerGroupADiv').stop(true, true).transition({ perspective: 4096, bottom: '0px' }, 500, 'cubic-bezier(0.5, 1.35, 0.5, 1)');
-      }, 0);
-      setTimeout(function() {
+      }, 0));
+      this._optTimeouts.push(setTimeout(function() {
         if (!self.isActive || self._runId !== runId || self._questionToken !== qToken) return;
         $('.answerGroupBDiv').stop(true, true).transition({ perspective: 4096, bottom: '0px' }, 500, 'cubic-bezier(0.5, 1.25, 0.5, 1)');
-      }, 80);
+      }, 80));
 
       if (typeof revealAllAnswersAtOnce === 'function') {
         revealAllAnswersAtOnce();
@@ -898,9 +929,13 @@
       this.clearAudioCutTimeouts();
 
       var optUpper = opt.toUpperCase();
-      // Lock in chosen WWTBAM lozenge orange and wait for user to reveal the answer
-      $('#answer' + optUpper + ' .finalImg').css('opacity', 1);
-      $('#answer' + optUpper + ' .letterP, #answer' + optUpper + ' .answerP').css({ 'color': '#000000', 'text-shadow': 'none' });
+      // Lock in chosen WWTBAM lozenge (1s Diamond Flash + Swooping Orange) and wait for user to reveal the answer
+      if (typeof window.triggerAnswerLockAnimation === 'function') {
+        window.triggerAnswerLockAnimation(optUpper);
+      } else {
+        $('#answer' + optUpper + ' .finalImg').css('opacity', 1);
+        $('#answer' + optUpper + ' .letterP, #answer' + optUpper + ' .answerP').css({ 'color': '#000000', 'text-shadow': 'none' });
+      }
 
       // Round 1 has NO final answer theme (continuous bed); Rounds 2-5 play Final Answer & cut bed after 200ms
       var cues = this.getRoundQuestionCues(this.roundIndex, this.questionInRoundIndex);
@@ -977,6 +1012,9 @@
 
       clearTimeout(this._revealTimeout);
       this.clearAudioCutTimeouts();
+      if (typeof window.clearAnswerLockAnimation === 'function') {
+        window.clearAnswerLockAnimation(true);
+      }
       if (window.GameVariables) {
         clearTimeout(window.GameVariables.ShowAnswerTimeout);
       }
@@ -1096,7 +1134,7 @@
       if (isCorrect) {
         $card.css('border-color', '#10b981');
         $badge.css({ background: 'rgba(16, 185, 129, 0.2)', borderColor: 'rgba(52, 211, 153, 0.65)', color: '#4ade80' })
-          .text('CORRECT!  +' + r.points.toLocaleString() + ' PTS');
+          .text('CORRECT!  +' + formatGauntletPoints(r.points) + ' PTS');
         $sub.html('Confirmed: <strong style="color:#4ade80;">(' + correctUpper + ') ' + escHtml(correctText) + '</strong>');
       } else if (timedOut) {
         $card.css('border-color', '#ef4444');
@@ -1238,7 +1276,7 @@
         $('#gauntletSummarySubtitle').text('You reached the Final Showdown and completed all five rounds in ' + elapsedSec + 's.');
       }
 
-      $('#gauntletSumScore').text(this.totalScore.toLocaleString() + ' PTS');
+      $('#gauntletSumScore').text(formatGauntletPoints(this.totalScore) + ' PTS');
       $('#gauntletSumAccuracy').text(accuracyPct + '% (' + this.totalCorrect + '/' + this.totalAnswered + ')');
       $('#gauntletSumRounds').text(roundsCleared + ' / 5');
       $('#gauntletSumRank').text(rank.title).css('color', rank.tierColor);
@@ -1255,7 +1293,7 @@
           '<tr style="border-bottom:1px solid rgba(148,163,184,0.14);">' +
             '<td style="padding:7px 10px;font-weight:700;color:#fde68a;">R' + st.id + ' · ' + st.name + '</td>' +
             '<td style="padding:7px 10px;text-align:center;color:#e2e8f0;">' + st.correct + ' / ' + st.attempted + '</td>' +
-            '<td style="padding:7px 10px;text-align:right;font-weight:700;color:#fbbf24;">' + st.points.toLocaleString() + ' pts</td>' +
+            '<td style="padding:7px 10px;text-align:right;font-weight:700;color:#fbbf24;">' + formatGauntletPoints(st.points) + ' pts</td>' +
             '<td style="padding:7px 10px;text-align:right;">' + statusLabel + '</td>' +
           '</tr>';
       }
@@ -1275,6 +1313,7 @@
 
     exitToSoloMode: function(resetGame) {
       clearTimeout(this._revealTimeout);
+      this.clearOptTimeouts();
       if (window.GameVariables) {
         clearTimeout(window.GameVariables.ShowAnswerTimeout);
       }

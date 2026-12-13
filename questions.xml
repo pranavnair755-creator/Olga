@@ -1,135 +1,135 @@
 <questions>
 	<fastest difficulty="0">
-		<text>Starting with the earliest, arrange these iconic Christmas works in chronological order by year of release.</text>
-		<a>"White Christmas" recorded by Bing Crosby</a>
-		<b>"Home Alone" film release</b>
-		<c>"A Christmas Carol" by Charles Dickens</c>
-		<d>"Rudolph the Red-Nosed Reindeer" TV special</d>
+		<text>Starting with the smallest, arrange these four countries in ascending order by total land area.</text>
+		<a>Belgium</a>
+		<b>Mongolia</b>
+		<c>Peru</c>
+		<d>Portugal</d>
 		<correctOrder>
-			<one>c</one>
-			<two>a</two>
-			<three>d</three>
+			<one>a</one>
+			<two>d</two>
+			<three>c</three>
 			<four>b</four>
 		</correctOrder>
 	</fastest>
 	<question>
-		<category>Holiday Classics</category>
-		<text>Which reindeer famously leads Santa Claus's sleigh with a glowing red nose?</text>
-		<a correct="no">Blitzen</a>
-		<b correct="yes">Rudolph</b>
-		<c correct="no">Dasher</c>
-		<d correct="no">Comet</d>
+		<category>Everyday Science</category>
+		<text>Which honey-making insect lives in hives organized around a single egg-laying queen?</text>
+		<a correct="no">Dragonfly</a>
+		<b correct="yes">Honeybee</b>
+		<c correct="no">Cicada</c>
+		<d correct="no">Ladybug</d>
+	</question>
+	<question>
+		<category>World Landmarks</category>
+		<text>In which Italian city are historic waterways navigated by flat-bottomed boats called gondolas?</text>
+		<a correct="no">Milan</a>
+		<b correct="no">Naples</b>
+		<c correct="yes">Venice</c>
+		<d correct="no">Bologna</d>
 	</question>
 	<question>
 		<category>Geometry</category>
-		<text>How many flat faces does a standard six-sided cube have?</text>
-		<a correct="no">Four</a>
-		<b correct="no">Five</b>
-		<c correct="yes">Six</c>
-		<d correct="no">Eight</d>
+		<text>What name is given to a polygon with exactly eight straight sides and eight angles?</text>
+		<a correct="yes">Octagon</a>
+		<b correct="no">Heptagon</b>
+		<c correct="no">Nonagon</c>
+		<d correct="no">Decagon</d>
 	</question>
 	<question>
-		<category>Winter Traditions</category>
-		<text>Hanging a sprig of which white-berried evergreen plant above a doorway invites a traditional holiday kiss?</text>
-		<a correct="yes">Mistletoe</a>
-		<b correct="no">Rosemary</b>
-		<c correct="no">Lavender</c>
-		<d correct="no">Basil</d>
+		<category>Food &amp; Culinary</category>
+		<text>Guacamole, a traditional Mexican dip, is mashed primarily from which creamy green fruit?</text>
+		<a correct="no">Kiwi</a>
+		<b correct="no">Tomatillo</b>
+		<c correct="no">Honeydew</c>
+		<d correct="yes">Avocado</d>
 	</question>
 	<question>
-		<category>Chemistry</category>
-		<text>What is the chemical symbol for Iron on the periodic table?</text>
-		<a correct="no">Ir</a>
-		<b correct="no">In</b>
-		<c correct="no">Io</c>
-		<d correct="yes">Fe</d>
+		<category>Classical Literature</category>
+		<text>Which English playwright wrote the tragedy "Hamlet", set largely at Elsinore Castle in Denmark?</text>
+		<a correct="no">Christopher Marlowe</a>
+		<b correct="yes">William Shakespeare</b>
+		<c correct="no">Ben Jonson</c>
+		<d correct="no">John Milton</d>
 	</question>
 	<question>
-		<category>Holiday Literature</category>
-		<text>In Charles Dickens' "A Christmas Carol", what is the surname of the miser visited by three spirits on Christmas Eve?</text>
-		<a correct="no">Marley</a>
-		<b correct="yes">Scrooge</b>
-		<c correct="no">Cratchit</c>
-		<d correct="no">Fezziwig</d>
-	</question>
-	<question>
-		<category>World Geography</category>
-		<text>Which North Atlantic island nation is home to the world's northernmost national capital, Reykjavik?</text>
-		<a correct="no">Greenland</a>
-		<b correct="no">Norway</b>
-		<c correct="yes">Iceland</c>
-		<d correct="no">Finland</d>
-	</question>
-	<question>
-		<category>Classical Music</category>
-		<text>Which Russian composer wrote the festive holiday ballet "The Nutcracker"?</text>
-		<a correct="no">Sergei Rachmaninoff</a>
-		<b correct="no">Igor Stravinsky</b>
-		<c correct="no">Nikolai Rimsky-Korsakov</c>
-		<d correct="yes">Pyotr Ilyich Tchaikovsky</d>
+		<category>Human Anatomy</category>
+		<text>Which rigid tissue forms the protective rib cage shielding the heart and lungs?</text>
+		<a correct="no">Cartilage only</a>
+		<b correct="no">Tendon</b>
+		<c correct="yes">Bone</c>
+		<d correct="no">Ligament</d>
 	</question>
 	<question>
 		<category>Astronomy</category>
-		<text>Which bright star in the constellation Ursa Minor aligns closely with Earth's north celestial pole?</text>
-		<a correct="no">Sirius</a>
-		<b correct="yes">Polaris</b>
-		<c correct="no">Betelgeuse</c>
-		<d correct="no">Vega</d>
-	</question>
-	<question>
-		<category>Cultural History</category>
-		<text>In which European country did the modern tradition of bringing a decorated evergreen Christmas tree indoors originate?</text>
-		<a correct="no">Switzerland</a>
-		<b correct="no">Austria</b>
-		<c correct="yes">Germany</c>
-		<d correct="no">Sweden</d>
-	</question>
-	<question>
-		<category>Physics</category>
-		<text>On which temperature scale does pure water freeze at 32 degrees and boil at 212 degrees at standard pressure?</text>
-		<a correct="no">Celsius</a>
-		<b correct="no">Kelvin</b>
-		<c correct="no">Rankine</c>
-		<d correct="yes">Fahrenheit</d>
+		<text>Which dwarf planet orbits inside the main asteroid belt between Mars and Jupiter?</text>
+		<a correct="no">Eris</a>
+		<b correct="no">Haumea</b>
+		<c correct="no">Makemake</c>
+		<d correct="yes">Ceres</d>
 	</question>
 	<question>
 		<category>World History</category>
-		<text>In which year of World War I did opposing soldiers lay down weapons along parts of the Western Front for the Christmas Truce?</text>
-		<a correct="yes">1914</a>
-		<b correct="no">1915</b>
-		<c correct="no">1916</c>
-		<d correct="no">1917</d>
+		<text>Which ancient Mesoamerican civilization built the terraced temple-city of Chichen Itza on the Yucatan Peninsula?</text>
+		<a correct="no">Inca</a>
+		<b correct="yes">Maya</b>
+		<c correct="no">Olmec</c>
+		<d correct="no">Aztec</d>
 	</question>
 	<question>
-		<category>Botany</category>
-		<text>Native to Mexico, which vibrant red-bracted plant became an iconic Christmas houseplant worldwide?</text>
-		<a correct="no">Amaryllis</a>
-		<b correct="yes">Poinsettia</b>
-		<c correct="no">Hydrangea</c>
-		<d correct="no">Camellia</d>
+		<category>Classical Music</category>
+		<text>Which Italian opera composer wrote "La Traviata", "Rigoletto", and "Aida"?</text>
+		<a correct="no">Giacomo Puccini</a>
+		<b correct="no">Gioachino Rossini</b>
+		<c correct="yes">Giuseppe Verdi</c>
+		<d correct="no">Gaetano Donizetti</d>
 	</question>
 	<question>
-		<category>Oceanography</category>
-		<text>Which warm ocean current keeps winter harbors along Norway's coast largely ice-free despite high northern latitudes?</text>
-		<a correct="no">Labrador Current</a>
-		<b correct="no">Humboldt Current</b>
-		<c correct="yes">North Atlantic Drift</c>
-		<d correct="no">Oyashio Current</d>
+		<category>Physics</category>
+		<text>Which optical phenomenon explains why a straight spoon appears bent when placed half-submerged in a glass of water?</text>
+		<a correct="no">Diffraction</a>
+		<b correct="no">Polarization</b>
+		<c correct="no">Dispersion</c>
+		<d correct="yes">Refraction</d>
 	</question>
 	<question>
-		<category>American Literature</category>
-		<text>In O. Henry's Christmas classic "The Gift of the Magi", what does Della sell to buy a platinum fob chain for Jim's watch?</text>
-		<a correct="no">Her silver locket</a>
-		<b correct="no">Her family heirloom ring</b>
-		<c correct="no">Her winter coat</c>
-		<d correct="yes">Her long hair</d>
+		<category>Geography</category>
+		<text>Which African river is the only major world river to cross the Equator twice along its main course?</text>
+		<a correct="yes">Congo River</a>
+		<b correct="no">Zambezi River</b>
+		<c correct="no">Niger River</c>
+		<d correct="no">Limpopo River</d>
+	</question>
+	<question>
+		<category>Biochemistry</category>
+		<text>Which macromolecule class includes starch, cellulose, and glycogen built from simple sugar units?</text>
+		<a correct="no">Lipids</a>
+		<b correct="yes">Carbohydrates</b>
+		<c correct="no">Nucleic acids</c>
+		<d correct="no">Polypeptides</d>
+	</question>
+	<question>
+		<category>World Capitals</category>
+		<text>What is the administrative and constitutional capital city of Kazakhstan, renamed back from Nur-Sultan in 2022?</text>
+		<a correct="no">Almaty</a>
+		<b correct="no">Shymkent</b>
+		<c correct="yes">Astana</c>
+		<d correct="no">Karaganda</d>
+	</question>
+	<question>
+		<category>Art History</category>
+		<text>Which Dutch Golden Age painter created "Girl with a Pearl Earring" around 1665?</text>
+		<a correct="no">Frans Hals</a>
+		<b correct="no">Jan Steen</b>
+		<c correct="no">Rembrandt van Rijn</c>
+		<d correct="yes">Johannes Vermeer</d>
 	</question>
 	<question>
 		<category>1 MILLION Grand Finale</category>
-		<text>In 1843, Sir Henry Cole commissioned artist John Callcott Horsley in London to produce the world's first commercial what?</text>
-		<a correct="no">Snow globe</a>
-		<b correct="yes">Christmas card</b>
-		<c correct="no">Electric tree light strand</c>
-		<d correct="no">Glass tree ornament</d>
+		<text>Which mathematician formulated the incompleteness theorems in 1931 showing inherent limits in axiomatic arithmetic systems?</text>
+		<a correct="no">David Hilbert</a>
+		<b correct="yes">Kurt Godel</b>
+		<c correct="no">Bertrand Russell</c>
+		<d correct="no">Henri Poincare</d>
 	</question>
 </questions>

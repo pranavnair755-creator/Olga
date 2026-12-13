@@ -153,10 +153,11 @@
     lastHudKey: ''
   };
 
+  var _seUsFormatter = new Intl.NumberFormat('en-US');
   function formatMoneyShort(num) {
     var n = Number(num) || 0;
     if (n >= 1000000) return '$1,000,000';
-    return '$' + new Intl.NumberFormat('en-US').format(n);
+    return '$' + _seUsFormatter.format(n);
   }
 
   window.StudioAnalytics = {
@@ -318,8 +319,27 @@
   /* =========================================================================
    * 3. HOT-SEAT LIVE BROADCAST HUD & SAFE WALK-AWAY BUTTON
    * ========================================================================= */
+  var _hudCache = null;
+  function getHudNodes() {
+    if (_hudCache && _hudCache.hud && document.body && document.body.contains(_hudCache.hud)) {
+      return _hudCache;
+    }
+    _hudCache = {
+      hud: document.getElementById('soloHotSeatHud'),
+      level: document.getElementById('hudSoloLevel'),
+      playingFor: document.getElementById('hudSoloPlayingFor'),
+      safetyNet: document.getElementById('hudSoloSafetyNet'),
+      topic: document.getElementById('hudSoloTopic'),
+      walkBtn: document.getElementById('btnHudWalkAway'),
+      welcome: document.getElementById('stageWelcomeOverlay')
+    };
+    return _hudCache;
+  }
+
   window.updateSoloHotSeatHud = function() {
-    var hud = document.getElementById('soloHotSeatHud');
+    if (document.hidden) return;
+    var nodes = getHudNodes();
+    var hud = nodes.hud;
     if (!hud) return;
 
     var gv = window.GameVariables || {};
@@ -331,11 +351,16 @@
       gv.IsPlayingFasestFinger ||
       gv.IsSuperQuestionOpen
     );
-    var welcomeVisible = $('#stageWelcomeOverlay').is(':visible');
+    var welcomeVisible = !!(nodes.welcome && nodes.welcome.style.display !== 'none' && $(nodes.welcome).is(':visible'));
     var shouldShow = !isSpecialMode && !welcomeVisible && !gv.IsInCommercial && gv.QuestionSequenceCounter !== 99;
 
-    hud.style.display = shouldShow ? 'flex' : 'none';
-    if (!shouldShow) return;
+    if (!shouldShow) {
+      if (_state.lastHudKey !== 'hidden') {
+        _state.lastHudKey = 'hidden';
+        hud.style.display = 'none';
+      }
+      return;
+    }
 
     var level = Math.max(1, Number(gv.QuestionLevel) || 1);
     var amounts = Array.isArray(gv.PrizeAmounts) && gv.PrizeAmounts.length ? gv.PrizeAmounts : [500,1000,1500,2000,2500,5000,10000,20000,30000,50000,75000,125000,250000,500000,1000000];
@@ -349,14 +374,19 @@
     var forText = formatMoneyShort(playingFor);
     var safeText = formatMoneyShort(safeNet);
     var topicLabel = (gv.QuestionTopicFilter && gv.QuestionTopicFilter !== 'all') ? gv.QuestionTopicFilter : 'Mixed Trivia';
-
-    $('#hudSoloLevel').text(qText);
-    $('#hudSoloPlayingFor').text(forText);
-    $('#hudSoloSafetyNet').text(safeText);
-    $('#hudSoloTopic').text(topicLabel);
-
     var canWalk = !!(gv.QuestionInProgress && level >= 2 && gv.QuestionSequenceCounter === -1 && !gv.IsWalkingAway);
-    var walkBtn = document.getElementById('btnHudWalkAway');
+    var hudKey = [shouldShow, qText, forText, safeText, topicLabel, canWalk, _state.walkAwayConfirmArmed, bankedNow].join('|');
+
+    if (_state.lastHudKey === hudKey) return;
+    _state.lastHudKey = hudKey;
+
+    if (hud.style.display !== 'flex') hud.style.display = 'flex';
+    if (nodes.level) nodes.level.textContent = qText;
+    if (nodes.playingFor) nodes.playingFor.textContent = forText;
+    if (nodes.safetyNet) nodes.safetyNet.textContent = safeText;
+    if (nodes.topic) nodes.topic.textContent = topicLabel;
+
+    var walkBtn = nodes.walkBtn;
     if (walkBtn) {
       walkBtn.disabled = !canWalk;
       if (!canWalk) {
@@ -415,7 +445,8 @@
   var _pafState = {
     hintData: null,
     talkRevealed: false,
-    fetchRunId: -1
+    fetchRunId: -1,
+    talkTimeout: null
   };
 
   function chooseLocalPersona(cat) {
@@ -511,7 +542,9 @@
     var corr = String((qObj && qObj.CorrectAnswer) || gv.CurrentCorrectAnswer || 'a').toLowerCase();
     if (activeLetters.indexOf(corr) === -1 && activeLetters.length) corr = activeLetters[0];
 
-    setTimeout(function() {
+    clearTimeout(_pafState.talkTimeout);
+    _pafState.talkTimeout = setTimeout(function() {
+      _pafState.talkTimeout = null;
       if (!_pafState.talkRevealed || !document.getElementById('pafCallerCard') || document.getElementById('pafCallerCard').style.display === 'none') return;
       if (_pafState.hintData && _pafState.hintData.advice) {
         $('#pafCallerMessage').text('"' + _pafState.hintData.advice + '"');
@@ -526,6 +559,8 @@
   };
 
   window.pafCallerClose = function(immediate) {
+    clearTimeout(_pafState.talkTimeout);
+    _pafState.talkTimeout = null;
     var card = document.getElementById('pafCallerCard');
     if (!card) return;
     _pafState.talkRevealed = false;
@@ -609,7 +644,7 @@
     // Periodic lightweight sync for Hot-Seat HUD without touching game loops
     setInterval(function() {
       window.updateSoloHotSeatHud();
-    }, 350);
+    }, 900);
 
     window.refreshLocalCareerDisplay();
   });

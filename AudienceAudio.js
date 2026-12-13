@@ -84,6 +84,8 @@
   function registerSource(node, cleanupMs) {
     _activeSources.push(node);
     var tId = setTimeout(function() {
+      var tIdx = _activeTimers.indexOf(tId);
+      if (tIdx !== -1) _activeTimers.splice(tIdx, 1);
       var idx = _activeSources.indexOf(node);
       if (idx !== -1) _activeSources.splice(idx, 1);
       try {
@@ -94,6 +96,7 @@
   }
 
   function canPlay(type, cooldownMs) {
+    if (typeof document !== 'undefined' && document.hidden) return false;
     if (getTargetMasterGain() <= 0.001) return false;
     var now = Date.now();
     var last = _lastPlayedByType[type] || 0;
@@ -218,7 +221,10 @@
     registerSource(washGain, Math.ceil((duration + 0.25) * 1000));
 
     // Layer 2: Stochastic overlapping hand-clap transients across stereo field
-    var clapCount = Math.min(64, Math.max(18, Math.round(duration * 16 * intensity)));
+    var isLiteAud = typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode();
+    var clapCount = isLiteAud
+      ? Math.min(24, Math.max(10, Math.round(duration * 9 * intensity)))
+      : Math.min(64, Math.max(18, Math.round(duration * 16 * intensity)));
     for (var i = 0; i < clapCount; i++) {
       var progress = i / clapCount;
       // Denser in the swell peak, tapering off smoothly in the tail
@@ -319,6 +325,8 @@
 
     // Brief hushed crowd murmur immediately following the shock intake
     var followTimer = setTimeout(function() {
+      var fIdx = _activeTimers.indexOf(followTimer);
+      if (fIdx !== -1) _activeTimers.splice(fIdx, 1);
       playMurmur({ durationMs: 1150, intensity: 0.42 * intensity, tension: 0.65, cooldownMs: 100 });
     }, 260);
     _activeTimers.push(followTimer);

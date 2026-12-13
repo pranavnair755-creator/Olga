@@ -1,3 +1,5 @@
+var __winUsFormatter = new Intl.NumberFormat('en-US');
+
 function stopWinStrapSparkleBurst(){
 	clearTimeout(window.__winSparkleDelayTimeout);
 	clearTimeout(window.__winSparkleTimeout);
@@ -13,18 +15,16 @@ function stopWinStrapSparkleBurst(){
 }
 
 function drawWinStarFlare(ctx, x, y, arm, r, g, b, alpha){
-	ctx.save();
-	ctx.translate(x, y);
+	var k = arm * 0.14;
 	ctx.fillStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + alpha.toFixed(3) + ')';
 	ctx.beginPath();
-	ctx.moveTo(0, -arm);
-	ctx.quadraticCurveTo(arm * 0.14, -arm * 0.14, arm, 0);
-	ctx.quadraticCurveTo(arm * 0.14, arm * 0.14, 0, arm);
-	ctx.quadraticCurveTo(-arm * 0.14, arm * 0.14, -arm, 0);
-	ctx.quadraticCurveTo(-arm * 0.14, -arm * 0.14, 0, -arm);
+	ctx.moveTo(x, y - arm);
+	ctx.quadraticCurveTo(x + k, y - k, x + arm, y);
+	ctx.quadraticCurveTo(x + k, y + k, x, y + arm);
+	ctx.quadraticCurveTo(x - k, y + k, x - arm, y);
+	ctx.quadraticCurveTo(x - k, y - k, x, y - arm);
 	ctx.closePath();
 	ctx.fill();
-	ctx.restore();
 }
 
 function startWinStrapSparkleBurst(isSuperpowerGold){
@@ -37,9 +37,10 @@ function startWinStrapSparkleBurst(isSuperpowerGold){
 	var ctx = canvas.getContext('2d');
 	if(!ctx) return;
 
+	var isLite = typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode();
 	var isGold = !!isSuperpowerGold;
 	var TOTAL_DURATION = 2000;
-	var PARTICLE_COUNT = isGold ? 210 : 180;
+	var PARTICLE_COUNT = isLite ? (isGold ? 60 : 48) : (isGold ? 210 : 180);
 	var COLORS = [
 		{ r: 255, g: 255, b: 255 }, // Brilliant white-gold core
 		{ r: 255, g: 251, b: 235 }, // Luminous cream gold
@@ -78,6 +79,7 @@ function startWinStrapSparkleBurst(isSuperpowerGold){
 
 	var startTime = null;
 	var lastTime = null;
+	var lastDrawTs = 0;
 
 	function frame(ts){
 		if(!startTime){
@@ -85,6 +87,21 @@ function startWinStrapSparkleBurst(isSuperpowerGold){
 			lastTime = ts;
 		}
 		var elapsed = ts - startTime;
+		if(document.hidden){
+			lastTime = ts;
+			if(elapsed < TOTAL_DURATION + 120){
+				window.__winSparkleRafId = requestAnimationFrame(frame);
+			} else {
+				ctx.clearRect(0, 0, 1920, 192);
+				window.__winSparkleRafId = null;
+			}
+			return;
+		}
+		if(isLite && lastDrawTs && (ts - lastDrawTs) < 32){
+			window.__winSparkleRafId = requestAnimationFrame(frame);
+			return;
+		}
+		lastDrawTs = ts;
 		var dt = Math.min(0.05, (ts - lastTime) / 1000);
 		lastTime = ts;
 
@@ -122,18 +139,24 @@ function startWinStrapSparkleBurst(isSuperpowerGold){
 			if(p.isStar){
 				var armNow = p.arm * (0.82 + 0.18 * shimmer);
 				drawWinStarFlare(ctx, p.x, p.y, armNow, p.color.r, p.color.g, p.color.b, alpha);
-				drawWinStarFlare(ctx, p.x, p.y, armNow * 0.56, 255, 255, 240, Math.min(1, alpha * 0.96));
+				if(!isLite){
+					drawWinStarFlare(ctx, p.x, p.y, armNow * 0.56, 255, 255, 240, Math.min(1, alpha * 0.96));
+				}
 				ctx.fillStyle = 'rgba(255,255,255,' + Math.min(1, alpha).toFixed(3) + ')';
 				ctx.beginPath();
 				ctx.arc(p.x, p.y, 1.25, 0, Math.PI * 2);
 				ctx.fill();
 			} else {
 				var tailX = p.x - p.dir * p.streakLen * Math.min(1.15, Math.abs(p.vx) / 340);
-				var grad = ctx.createLinearGradient(tailX, p.y, p.x, p.y);
-				grad.addColorStop(0, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',0)');
-				grad.addColorStop(0.65, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.72).toFixed(3) + ')');
-				grad.addColorStop(1, 'rgba(255,252,230,' + (alpha * 0.96).toFixed(3) + ')');
-				ctx.strokeStyle = grad;
+				if(isLite){
+					ctx.strokeStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.82).toFixed(3) + ')';
+				} else {
+					var grad = ctx.createLinearGradient(tailX, p.y, p.x, p.y);
+					grad.addColorStop(0, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',0)');
+					grad.addColorStop(0.65, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.72).toFixed(3) + ')');
+					grad.addColorStop(1, 'rgba(255,252,230,' + (alpha * 0.96).toFixed(3) + ')');
+					ctx.strokeStyle = grad;
+				}
 				ctx.lineWidth = p.size * 1.25;
 				ctx.lineCap = 'round';
 				ctx.beginPath();
@@ -161,6 +184,226 @@ function startWinStrapSparkleBurst(isSuperpowerGold){
 	window.__winSparkleRafId = requestAnimationFrame(frame);
 }
 
+function stopShuffleLozengeParticleBurst(){
+	if(window.__shuffleLozengeBurstRafId){
+		cancelAnimationFrame(window.__shuffleLozengeBurstRafId);
+		window.__shuffleLozengeBurstRafId = null;
+	}
+	clearTimeout(window.__shuffleLozengeBurstClassTimeout);
+	var canvas = document.getElementById('shuffleLozengeBurstCanvas');
+	if(canvas){
+		var ctx = canvas.getContext('2d');
+		if(ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+	}
+}
+
+function startShuffleLozengeParticleBurst(revealedAmount){
+	stopShuffleLozengeParticleBurst();
+
+	var canvas = document.getElementById('shuffleLozengeBurstCanvas');
+	if(!canvas) return;
+	if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+	var ctx = canvas.getContext('2d');
+	if(!ctx) return;
+
+	var isLite = typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode();
+	var amount = Number(revealedAmount) || 0;
+	var isHighValue = amount >= 10000;
+	var TOTAL_DURATION = 2250;
+	var PARTICLE_COUNT = isLite ? (isHighValue ? 64 : 48) : (isHighValue ? 210 : 165);
+	var CX = 960;
+	var CY = 192;
+
+	var PALETTE = [
+		{ r: 255, g: 255, b: 255 },
+		{ r: 254, g: 249, b: 195 },
+		{ r: 253, g: 224, b: 71 },
+		{ r: 245, g: 158, b: 11 },
+		{ r: 110, g: 231, b: 183 },
+		{ r: 52,  g: 211, b: 153 }
+	];
+
+	var particles = [];
+	for(var i = 0; i < PARTICLE_COUNT; i++){
+		var angle = Math.random() * Math.PI * 2;
+		var originX = CX + (Math.random() - 0.5) * 320;
+		var originY = CY + (Math.random() - 0.5) * 44;
+		var isWaveTwo = i >= Math.floor(PARTICLE_COUNT * 0.68);
+		var speedBase = isWaveTwo ? (160 + Math.random() * 320) : (260 + Math.pow(Math.random(), 0.72) * (isHighValue ? 640 : 540));
+		var vx = Math.cos(angle) * speedBase * 1.45;
+		var vy = Math.sin(angle) * speedBase * 0.72;
+		var color = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+		var kind = (i % 6 === 0) ? 'star' : ((i % 4 === 0) ? 'orb' : 'spark');
+
+		particles.push({
+			x: originX,
+			y: originY,
+			px: originX,
+			py: originY,
+			vx: vx,
+			vy: vy,
+			kind: kind,
+			radius: kind === 'orb' ? (2.4 + Math.random() * 3.8) : (1.4 + Math.random() * 2.2),
+			arm: (isHighValue ? 6.5 : 5.2) + Math.random() * 7.5,
+			delay: isWaveTwo ? (120 + Math.random() * 260) : (Math.random() * 75),
+			life: isWaveTwo ? (1100 + Math.random() * 850) : (950 + Math.random() * 850),
+			twinkleFreq: 6 + Math.random() * 9,
+			phase: Math.random() * Math.PI * 2,
+			color: color
+		});
+	}
+
+	var startTime = null;
+	var lastTime = null;
+	var lastDrawTs = 0;
+
+	function frame(ts){
+		if(!startTime){
+			startTime = ts;
+			lastTime = ts;
+		}
+		var elapsed = ts - startTime;
+		if(document.hidden){
+			lastTime = ts;
+			if(elapsed < TOTAL_DURATION + 120){
+				window.__shuffleLozengeBurstRafId = requestAnimationFrame(frame);
+			} else {
+				ctx.clearRect(0, 0, 1920, 384);
+				window.__shuffleLozengeBurstRafId = null;
+			}
+			return;
+		}
+		if(isLite && lastDrawTs && (ts - lastDrawTs) < 32){
+			window.__shuffleLozengeBurstRafId = requestAnimationFrame(frame);
+			return;
+		}
+		lastDrawTs = ts;
+		var dt = Math.min(0.05, (ts - lastTime) / 1000);
+		lastTime = ts;
+
+		ctx.clearRect(0, 0, 1920, 384);
+		ctx.globalCompositeOperation = 'lighter';
+
+		if(elapsed < 680){
+			var uFlash = elapsed / 680;
+			var flashAlpha = Math.pow(1 - uFlash, 2.1);
+			var haloRx = 260 + uFlash * 520;
+			var haloRy = 64 + uFlash * 105;
+
+			ctx.save();
+			ctx.translate(CX, CY);
+			ctx.scale(1, haloRy / haloRx);
+			if(isLite){
+				ctx.fillStyle = 'rgba(253, 224, 71, ' + (flashAlpha * 0.28).toFixed(3) + ')';
+			} else {
+				var radial = ctx.createRadialGradient(0, 0, 8, 0, 0, haloRx);
+				radial.addColorStop(0, 'rgba(255, 255, 255, ' + (flashAlpha * 0.58).toFixed(3) + ')');
+				radial.addColorStop(0.28, 'rgba(253, 224, 71, ' + (flashAlpha * 0.42).toFixed(3) + ')');
+				radial.addColorStop(0.62, 'rgba(52, 211, 153, ' + (flashAlpha * 0.24).toFixed(3) + ')');
+				radial.addColorStop(1, 'rgba(16, 185, 129, 0)');
+				ctx.fillStyle = radial;
+			}
+			ctx.beginPath();
+			ctx.arc(0, 0, haloRx, 0, Math.PI * 2);
+			ctx.fill();
+
+			if(uFlash < 0.85){
+				var ringAlpha = Math.pow(1 - uFlash / 0.85, 1.5) * 0.72;
+				ctx.strokeStyle = 'rgba(254, 240, 138, ' + ringAlpha.toFixed(3) + ')';
+				ctx.lineWidth = Math.max(1.5, 5.5 * (1 - uFlash));
+				ctx.beginPath();
+				ctx.arc(0, 0, 90 + uFlash * 560, 0, Math.PI * 2);
+				ctx.stroke();
+			}
+			ctx.restore();
+		}
+
+		var drag = Math.exp(-2.15 * dt);
+		var anyAlive = elapsed < 680;
+
+		for(var i = 0; i < particles.length; i++){
+			var p = particles[i];
+			var age = elapsed - p.delay;
+			if(age < 0){
+				anyAlive = true;
+				continue;
+			}
+			if(age >= p.life) continue;
+
+			anyAlive = true;
+			p.px = p.x;
+			p.py = p.y;
+			p.x += p.vx * dt;
+			p.y += p.vy * dt;
+			p.vx *= drag;
+			p.vy *= drag;
+			p.vy -= 18 * dt;
+
+			var u = age / p.life;
+			var env = u < 0.08 ? (u / 0.08) : Math.pow(1 - (u - 0.08) / 0.92, 1.35);
+			var twinkle = 0.68 + 0.32 * Math.sin((age / 1000) * p.twinkleFreq + p.phase);
+			var alpha = Math.max(0, Math.min(1, env * twinkle));
+			if(alpha <= 0.02) continue;
+
+			if(p.kind === 'star'){
+				var armNow = p.arm * (0.72 + 0.28 * twinkle) * (1 - u * 0.35);
+				drawWinStarFlare(ctx, p.x, p.y, armNow * 1.4, p.color.r, p.color.g, p.color.b, alpha * 0.82);
+				if(!isLite){
+					drawWinStarFlare(ctx, p.x, p.y, armNow * 0.65, 255, 255, 255, Math.min(1, alpha));
+				}
+			} else if(p.kind === 'orb'){
+				var glowR = p.radius * (2.6 + (1 - u) * 0.9);
+				ctx.fillStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.34).toFixed(3) + ')';
+				ctx.beginPath();
+				ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2);
+				ctx.fill();
+
+				ctx.fillStyle = 'rgba(255, 255, 255, ' + (alpha * 0.92).toFixed(3) + ')';
+				ctx.beginPath();
+				ctx.arc(p.x, p.y, p.radius * 0.72, 0, Math.PI * 2);
+				ctx.fill();
+			} else {
+				var tailX = p.x - p.vx * 0.042;
+				var tailY = p.y - p.vy * 0.042;
+				if(isLite){
+					ctx.strokeStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.85).toFixed(3) + ')';
+				} else {
+					var grad = ctx.createLinearGradient(tailX, tailY, p.x, p.y);
+					grad.addColorStop(0, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',0)');
+					grad.addColorStop(0.55, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.78).toFixed(3) + ')');
+					grad.addColorStop(1, 'rgba(255, 255, 255, ' + Math.min(1, alpha).toFixed(3) + ')');
+					ctx.strokeStyle = grad;
+				}
+				ctx.lineWidth = p.radius * 1.35;
+				ctx.lineCap = 'round';
+				ctx.beginPath();
+				ctx.moveTo(tailX, tailY);
+				ctx.lineTo(p.x, p.y);
+				ctx.stroke();
+
+				if(!isLite){
+					ctx.fillStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.36).toFixed(3) + ')';
+					ctx.beginPath();
+					ctx.arc(p.x, p.y, p.radius * 2.2, 0, Math.PI * 2);
+					ctx.fill();
+				}
+			}
+		}
+
+		ctx.globalCompositeOperation = 'source-over';
+
+		if(anyAlive && elapsed < TOTAL_DURATION + 120){
+			window.__shuffleLozengeBurstRafId = requestAnimationFrame(frame);
+		} else {
+			ctx.clearRect(0, 0, 1920, 384);
+			window.__shuffleLozengeBurstRafId = null;
+		}
+	}
+
+	window.__shuffleLozengeBurstRafId = requestAnimationFrame(frame);
+}
+
 function showAmountWon(){
 	var gv = window.GameVariables || {};
 	var level = gv.QuestionLevel || 1;
@@ -171,13 +414,13 @@ function showAmountWon(){
 	var amount = baseAmount + bonusAmount;
 	var text = (baseAmount >= 1000000 && bonusAmount === 0)
 		? "$1 MILLION"
-		: ("$" + new Intl.NumberFormat('en-US').format(amount));
+		: ("$" + __winUsFormatter.format(amount));
 	$('.winningsP').html(text);
 	$('.totalPrizeMoneyWonDiv').html(text);
 	var $bonusBadge = $('#winStrapBonusBadge');
 	if($bonusBadge.length){
 		if(isSuperpowerLevel){
-			$bonusBadge.text('⚡ INCLUDES +$' + new Intl.NumberFormat('en-US').format(bonusAmount) + ' 2X SUPERPOWER BONUS!').show();
+			$bonusBadge.text('⚡ INCLUDES +$' + __winUsFormatter.format(bonusAmount) + ' 2X SUPERPOWER BONUS!').show();
 		} else {
 			$bonusBadge.hide().text('');
 		}
@@ -203,8 +446,9 @@ function showAmountWon(){
 
 function hideAmountWon(){
 	stopWinStrapSparkleBurst();
+	stopShuffleLozengeParticleBurst();
 	$('#winStrapBonusBadge').hide().text('');
-	$('.winStrapDiv').removeClass('win-sparkle-active win-superpower-gold').css('opacity', 0);
+	$('.winStrapDiv').removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst').css('opacity', 0);
 }
 
 function reduceAmountWon(){
@@ -223,7 +467,7 @@ function reduceAmountWon(){
 	else {
 		baseWon = q10Safe;
 	}
-	var wonText = "$" + new Intl.NumberFormat('en-US').format(baseWon);
+	var wonText = "$" + __winUsFormatter.format(baseWon);
 	$('.totalPrizeMoneyWonDiv').html(wonText);
 	$('.winningsP').html(wonText);
 	return wonText;
@@ -273,8 +517,9 @@ function startTpmGoldParticles(){
 	var ctx = canvas.getContext('2d');
 	if(!ctx) return;
 
+	var isLite = typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode();
 	var TOTAL_DURATION = 4200;
-	var PARTICLE_COUNT = 88;
+	var PARTICLE_COUNT = isLite ? 32 : 88;
 	var COLORS = [
 		{ r: 255, g: 253, b: 235 },
 		{ r: 254, g: 249, b: 195 },
@@ -286,7 +531,7 @@ function startTpmGoldParticles(){
 
 	var particles = [];
 	for(var i = 0; i < PARTICLE_COUNT; i++){
-		var isBurst = i < 36;
+		var isBurst = i < (isLite ? 14 : 36);
 		var dir = (i % 2 === 0) ? -1 : 1;
 		var delay = isBurst ? (Math.random() * 220) : (180 + Math.random() * 1900);
 		var life = isBurst ? (1600 + Math.random() * 1200) : (1300 + Math.random() * 1100);
@@ -308,6 +553,7 @@ function startTpmGoldParticles(){
 
 	var startTime = null;
 	var lastTime = null;
+	var lastDrawTs = 0;
 
 	function frame(ts){
 		if(!startTime){
@@ -315,6 +561,21 @@ function startTpmGoldParticles(){
 			lastTime = ts;
 		}
 		var elapsed = ts - startTime;
+		if(document.hidden){
+			lastTime = ts;
+			if(elapsed < TOTAL_DURATION + 120){
+				window.__tpmParticleRafId = requestAnimationFrame(frame);
+			} else {
+				ctx.clearRect(0, 0, 1920, 387);
+				window.__tpmParticleRafId = null;
+			}
+			return;
+		}
+		if(isLite && lastDrawTs && (ts - lastDrawTs) < 34){
+			window.__tpmParticleRafId = requestAnimationFrame(frame);
+			return;
+		}
+		lastDrawTs = ts;
 		var dt = Math.min(0.05, (ts - lastTime) / 1000);
 		lastTime = ts;
 
@@ -345,10 +606,12 @@ function startTpmGoldParticles(){
 			var alpha = Math.max(0, Math.min(0.85, env * twinkle * 0.78));
 			if(alpha <= 0.02) continue;
 
-			ctx.fillStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.34).toFixed(3) + ')';
-			ctx.beginPath();
-			ctx.arc(p.x, p.y, p.size * 2.4, 0, Math.PI * 2);
-			ctx.fill();
+			if(!isLite){
+				ctx.fillStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.34).toFixed(3) + ')';
+				ctx.beginPath();
+				ctx.arc(p.x, p.y, p.size * 2.4, 0, Math.PI * 2);
+				ctx.fill();
+			}
 
 			ctx.fillStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + alpha.toFixed(3) + ')';
 			ctx.beginPath();
@@ -399,7 +662,8 @@ function showTotalPrizeMoneyStrap(){
 		var countDuration = 520;
 		var startVal = Math.floor(numericAmount * 0.25);
 		var countStart = null;
-		var formatter = new Intl.NumberFormat('en-US');
+		var lastCountTs = 0;
+		var isLite = typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode();
 
 		function stepCount(ts){
 			if(!window.GameVariables || !window.GameVariables.IsTotalPrizeMoneyShowing){
@@ -410,10 +674,15 @@ function showTotalPrizeMoneyStrap(){
 			}
 			if(!countStart) countStart = ts;
 			var p = Math.min(1, (ts - countStart) / countDuration);
+			if(isLite && p < 1 && lastCountTs && (ts - lastCountTs) < 34){
+				window.__tpmCountRafId = requestAnimationFrame(stepCount);
+				return;
+			}
+			lastCountTs = ts;
 			var eased = 1 - Math.pow(1 - p, 3);
 			if(p < 1){
 				var currentVal = Math.round(startVal + (numericAmount - startVal) * eased);
-				$wonEl.text(prefix + formatter.format(currentVal));
+				$wonEl.text(prefix + __winUsFormatter.format(currentVal));
 				window.__tpmCountRafId = requestAnimationFrame(stepCount);
 			} else {
 				$wonEl.text(finalText);

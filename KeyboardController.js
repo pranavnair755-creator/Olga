@@ -45,7 +45,7 @@ $(document).ready(function(){
 				}
 				return;
 			}
-			var $openModal = $('#remixStudioModal, #gameHistoryModal, #askTheHostModal, #keyboardHelpModal, #pictureZoomModal, #studioLightPickerModal, #soloEndSummaryModal').filter(':visible');
+			var $openModal = $('#remixStudioModal, #gameHistoryModal, #askTheHostModal, #keyboardHelpModal, #pictureZoomModal, #studioLightPickerModal, #soloEndSummaryModal, #shuffleAiExpandModal, #stageRulesOverlay').filter(':visible');
 			if($openModal.length > 0) {
 				if($openModal.is('#askTheHostModal') && typeof window.closeAskTheHostModal === 'function'){
 					window.closeAskTheHostModal();
@@ -176,6 +176,9 @@ $(document).ready(function(){
 
 		// SHUFFLE FORMAT (2010-2011) HOTKEY ROUTING (isolated from Solo handlers)
 		if(window.ShuffleEngine && window.ShuffleEngine.isActive) {
+			if($('#shuffleAiExpandModal').is(':visible')) {
+				return;
+			}
 			if(e.keyCode == 49 || e.keyCode == 97) { // 1, Num1
 				window.ShuffleEngine.handleAnswer('a');
 				return;
@@ -534,7 +537,7 @@ $(document).ready(function(){
 				window.GameVariables.TimerReady = false;
 			}
 		}
-		else if(e.keyCode == 39 || ((e.keyCode == 13 || e.keyCode == 32) && !$(e.target).is('button, a, select') && !$('#remixStudioModal, #gameHistoryModal, #askTheHostModal, #keyboardHelpModal, #pictureZoomModal, #studioLightPickerModal, #soloEndSummaryModal').is(':visible'))) // key 'right arrow', Enter, or Space for question navigation
+		else if(e.keyCode == 39 || ((e.keyCode == 13 || e.keyCode == 32) && !$(e.target).is('button, a, select') && !$('#remixStudioModal, #gameHistoryModal, #askTheHostModal, #keyboardHelpModal, #pictureZoomModal, #studioLightPickerModal, #soloEndSummaryModal, #shuffleAiExpandModal, #stageRulesOverlay').is(':visible'))) // key 'right arrow', Enter, or Space for question navigation
 		{
 			if(e.keyCode == 32) e.preventDefault();
 			if($('#stageWelcomeOverlay').is(':visible')){
@@ -685,7 +688,8 @@ $(document).ready(function(){
 						});
 						if(typeof showToastNotification === 'function'){
 							if(spEarnedThisQ > 0){
-								showToastNotification("⚡ CORRECT WITH 2X SUPERPOWER! +$" + new Intl.NumberFormat('en-US').format(spEarnedThisQ) + " bonus earned! Press [→] Next.");
+								var spFmt = (typeof window.formatStudioNumber === 'function') ? window.formatStudioNumber(spEarnedThisQ, 'en-US') : new Intl.NumberFormat('en-US').format(spEarnedThisQ);
+								showToastNotification("⚡ CORRECT WITH 2X SUPERPOWER! +$" + spFmt + " bonus earned! Press [→] Next.");
 							} else {
 								showToastNotification("✨ CORRECT! Press [→] Next to show winnings.");
 							}
@@ -718,7 +722,7 @@ $(document).ready(function(){
 						}
 
 						setTimeout(function(){
-							if(window.GameVariables.SoloRunId !== runIdStep7 || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive)) return;
+							if(window.GameVariables.SoloRunId !== runIdStep7 || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive) || (window.ShuffleEngine && window.ShuffleEngine.isActive)) return;
 							$('.answerGroupBDiv').transition({perspective:4096, 'bottom':'-412px'}, 400, 'linear');
 							$('.answerGroupADiv').transition({perspective:4096, 'bottom':'-412px'}, 400, 'linear');
 							$('.questionStrapDiv').transition({perspective:4096, 'bottom':'-192px'}, 400, 'linear', function(){
@@ -834,7 +838,7 @@ $(document).ready(function(){
 						window.StudioAnalytics.finishSoloRun('timeup', finalWonTimeUp, 2400);
 					}
 					setTimeout(function(){
-						if(window.GameVariables.SoloRunId !== runIdTimeUp || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive)) return;
+						if(window.GameVariables.SoloRunId !== runIdTimeUp || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive) || (window.ShuffleEngine && window.ShuffleEngine.isActive)) return;
 						$('.answerGroupBDiv').transition({perspective:4096, 'bottom':'-412px'}, 400, 'linear');
 						$('.answerGroupADiv').transition({perspective:4096, 'bottom':'-412px'}, 400, 'linear');
 						$('.questionStrapDiv').transition({perspective:4096, 'bottom':'-290px'}, 400, 'linear', function(){
@@ -1017,7 +1021,7 @@ $(document).ready(function(){
 					setTimeout(stopLifelinePassiveSound, 200);
 					$('#ataPercentStrapA, #ataPercentStrapB, #ataPercentStrapC, #ataPercentStrapD').parent().transition({perspective:0, opacity:1}, 250, 'linear');
 					setTimeout(function(){
-						if(window.GameVariables.SoloRunId === runIdAtAtaReveal && window.GameVariables.QuestionInProgress && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive)){
+						if(window.GameVariables.SoloRunId === runIdAtAtaReveal && window.GameVariables.QuestionInProgress && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive) && (!window.ShuffleEngine || !window.ShuffleEngine.isActive)){
 							playBackgroundSound();
 						}
 					}, 400);
@@ -1189,7 +1193,7 @@ $(document).ready(function(){
 				setTimeout(stopLifelineActiveSound, 500);
 				var runIdGameOver = window.GameVariables.SoloRunId;
 				setTimeout(function(){
-					if(window.GameVariables.SoloRunId === runIdGameOver && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive)){
+					if(window.GameVariables.SoloRunId === runIdGameOver && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive) && (!window.ShuffleEngine || !window.ShuffleEngine.isActive)){
 						startShortPassiveSound("close_theme.mp3");
 					}
 				}, 2000);
@@ -1405,13 +1409,16 @@ $(document).ready(function(){
 					}
 				}
 				else if(window.GameVariables.stqLifeLineSequenceCounter == 4){
+					var stqRunId = window.GameVariables.SoloRunId;
 					$('.questionStrapDiv').transition({perspective:4096, 'bottom':'229px'}, 250, 'linear', function(){
 						$('.questionStrapDiv').transition({perspective:4096, 'bottom':'220px'}, 375, 'linear');
 					});
 					setTimeout(function(){
+						if(!window.GameVariables || window.GameVariables.SoloRunId !== stqRunId || !window.GameVariables.QuestionInProgress) return;
 						$('.answerGroupADiv').transition({perspective:4096, 'bottom':'0px'}, 500, 'cubic-bezier(0.5, 1.35, 0.5, 1)');
 					}, 0);
 					setTimeout(function(){
+						if(!window.GameVariables || window.GameVariables.SoloRunId !== stqRunId || !window.GameVariables.QuestionInProgress) return;
 						$('.answerGroupBDiv').transition({perspective:4096, 'bottom':'0px'}, 500, 'cubic-bezier(0.5, 1.25, 0.5, 1)');
 					}, 50);
 					if(window.GameVariables.QuestionLevel < 11){
@@ -1546,7 +1553,7 @@ $(document).ready(function(){
 					var walkAmounts = Array.isArray(gvWalk.PrizeAmounts) ? gvWalk.PrizeAmounts : [];
 					var walkBonus = (!gvWalk.IsTenQuestionFormat && gvWalk.SuperpowerEarnedBonus) ? gvWalk.SuperpowerEarnedBonus : 0;
 					var walkVal = walkLvl > 1 ? ((walkAmounts[walkLvl - 2] || 0) + walkBonus) : 0;
-					var walkText = "$" + new Intl.NumberFormat('en-US').format(walkVal);
+					var walkText = "$" + (typeof window.formatStudioNumber === 'function' ? window.formatStudioNumber(walkVal, 'en-US') : new Intl.NumberFormat('en-US').format(walkVal));
 					$('.totalPrizeMoneyWonDiv').html(walkText);
 					$('.winningsP').html(walkText);
 					$('.answerGroupBDiv').transition({perspective:4096, 'bottom':'-390px'}, 375, 'linear');

@@ -1,5 +1,6 @@
 function hideMillionaireLogo(){
 	window.GameVariables.IsLogoShowing = false;
+	$('#logoBeam1Img, #logoBeam2Img').stop(true, true);
 	$('.logoContainerDiv').stop(true, true).transition({perspective:0,opacity:0}, 400, 'linear', function(){
 		if(!window.GameVariables.IsLogoShowing){
 			$(this).hide();
@@ -18,13 +19,18 @@ function showMillionaireLogo(){
 }
 
 function animateLogoBeams(){
+	if(!window.GameVariables || !window.GameVariables.IsLogoShowing || document.hidden || (typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode())){
+		return;
+	}
 	$('#logoBeam1Img').transition({perspective:0, opacity:0.75}, 2000, 'linear', function(){
+		if(!window.GameVariables || !window.GameVariables.IsLogoShowing) return;
 		$('#logoBeam1Img').transition({perspective:0, opacity:1}, 2000, 'linear');
 	});
 	
 	$('#logoBeam2Img').transition({perspective:0, opacity:1}, 2000, 'linear', function(){
+		if(!window.GameVariables || !window.GameVariables.IsLogoShowing) return;
 		$('#logoBeam2Img').transition({perspective:0, opacity:0.75}, 2000, 'linear', function(){
-			if(window.GameVariables.IsLogoShowing == true){
+			if(window.GameVariables && window.GameVariables.IsLogoShowing == true){
 				animateLogoBeams();
 			}
 		});
@@ -108,13 +114,17 @@ function playBackgroundSound(){
 function playFinalAnswerSound(){
 	var level = (window.GameVariables && window.GameVariables.QuestionLevel) ? window.GameVariables.QuestionLevel : 1;
 	var customCue = (window.GameVariables && window.GameVariables.FinalAnswerSounds) ? window.GameVariables.FinalAnswerSounds[level - 1] : "";
+	clearTimeout(window._finalAnswerStopPassiveTimeout);
+	window._finalAnswerStopPassiveTimeout = null;
 	if(level > 5 || customCue){
 		startLongActiveSound(customCue || "final_answer_1.mp3");
-		setTimeout(stopLongPassiveSound, 200);
+		window._finalAnswerStopPassiveTimeout = setTimeout(stopLongPassiveSound, 200);
 	}
 }
 
 function playCorrectAnswerSound(){
+	clearTimeout(window._finalAnswerStopPassiveTimeout);
+	window._finalAnswerStopPassiveTimeout = null;
 	var level = (window.GameVariables && window.GameVariables.QuestionLevel) ? window.GameVariables.QuestionLevel : 1;
 	var isTenQ = !!(window.GameVariables && ((window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length === 10) || window.GameVariables.IsTenQuestionFormat));
 	// In 10-question round (45sec_UK cue), stop music when right answer is revealed so it plays again on next question.
@@ -150,6 +160,8 @@ function playCorrectAnswerSound(){
 }
 
 function playWrongAnswerSound(){
+	clearTimeout(window._finalAnswerStopPassiveTimeout);
+	window._finalAnswerStopPassiveTimeout = null;
 	// Immediately stop all background suspense music, beds, and hot-seat cues
 	stopLongPassiveSound();
 	stopLongActiveSound();

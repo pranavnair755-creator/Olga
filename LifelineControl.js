@@ -4,7 +4,16 @@
 
 window.syncLifelineBorderGlint = function(){
 	var gv = window.GameVariables || {};
+	var se = window.ShuffleEngine;
+	var shuffleLifelineActive = !!(
+		se && se.isActive && (
+			(se._pafStep && se._pafStep > 0) ||
+			(se._ataStep && se._ataStep > 0) ||
+			(se._stqStep && se._stqStep > 0)
+		)
+	);
 	var isLifelineInUse = !!(
+		shuffleLifelineActive ||
 		(gv.pafLifeLineSequenceCounter && gv.pafLifeLineSequenceCounter > 0) ||
 		(gv.ataLifeLineSequenceCounter && gv.ataLifeLineSequenceCounter > 0) ||
 		(gv.stqLifeLineSequenceCounter && gv.stqLifeLineSequenceCounter > 0) ||
@@ -77,8 +86,20 @@ function pafLifeLineDisable(){
 	$('.pafStrapLifeLine .lifelineStrapImg').css('opacity', 1);
 }
 
+function formatPafNumber(val){
+	var sys = (window.GameVariables && window.GameVariables.PaFNumberingSystem) || 'latn';
+	if(typeof window.formatStudioNumber === 'function'){
+		return window.formatStudioNumber(val, 'en', { numberingSystem: sys });
+	}
+	return String(val);
+}
+
 function pafAnimateAtom(){
+	if((typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode()) || !window.GameVariables || !window.GameVariables.pafLifeLineSequenceCounter){
+		return;
+	}
 	$('.pafAtomDiv').transition({perspective:0, 'rotate':'360deg'}, 100000, 'linear', function(){
+		if(!window.GameVariables || !window.GameVariables.pafLifeLineSequenceCounter) return;
 		$('.pafAtomDiv').transition({perspective:0, 'rotate':'0deg'}, 0, 'linear');
 		pafAnimateAtom();
 	});
@@ -88,7 +109,7 @@ function pafRevealClock(autoStart){
 	clearTimeout(window.GameVariables.PAFClockTimeout);
 	window.GameVariables.PAFTimeConsumed = 0;
 	window.GameVariables.PAFClockPaused = false;
-	$('.pafClockTimeDiv>span').html(new Intl.NumberFormat('en', { numberingSystem: window.GameVariables.PaFNumberingSystem }).format(30));
+	$('.pafClockTimeDiv>span').text(formatPafNumber(30));
 	for(var barIdx = 0; barIdx < 30; barIdx++){
 		$('#pafBarTimer' + barIdx + 'Img').css('opacity', 0);
 	}
@@ -146,10 +167,10 @@ function pafCountDownClock(timeConsumed){
 	window.GameVariables.PAFTimeConsumed = timeConsumed;
 
 	if(timeConsumed == 30){
-		$('.pafClockTimeDiv>span').html(new Intl.NumberFormat('en', { numberingSystem: window.GameVariables.PaFNumberingSystem }).format(0));
+		$('.pafClockTimeDiv>span').text(formatPafNumber(0));
 	}
 	else{
-		$('.pafClockTimeDiv>span').html(new Intl.NumberFormat('en', { numberingSystem: window.GameVariables.PaFNumberingSystem }).format(30 - timeConsumed));
+		$('.pafClockTimeDiv>span').text(formatPafNumber(30 - timeConsumed));
 	}
 
 	if(timeConsumed == 0){
@@ -196,8 +217,9 @@ function pafHideClock(silent){
 		window.syncLifelineBorderGlint();
 	}
 	if(typeof window.pafCallerClose === 'function') window.pafCallerClose();
+	$('.pafAtomDiv').stop(true, false);
 	$('.pafClockDiv').stop(true, true).transition({perspective:0, right:'-400px'}, 750, 'ease-in', function(){
-		$('.pafClockTimeDiv>span').html(new Intl.NumberFormat('en', { numberingSystem: window.GameVariables.PaFNumberingSystem }).format(30));
+		$('.pafClockTimeDiv>span').text(formatPafNumber(30));
 		$('#pafBarTimer0Img').css('opacity', 0);
 		pafLifeLineDisable();
 	});
@@ -393,6 +415,7 @@ function startATAVotingSimulation() {
 	$('#ataOverlayActionBtn').text('Reveal Results');
 
 	var tick = function () {
+		if (document.hidden) return;
 		var letters = ['A', 'B', 'C', 'D'];
 		for (var i = 0; i < letters.length; i++) {
 			var l = letters[i];
@@ -406,7 +429,8 @@ function startATAVotingSimulation() {
 		}
 	};
 	tick();
-	ataVotingIntervalId = setInterval(tick, 130);
+	var ataIntervalMs = (typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode()) ? 240 : 130;
+	ataVotingIntervalId = setInterval(tick, ataIntervalMs);
 }
 
 window.startATAVotingSimulation = startATAVotingSimulation;
@@ -544,7 +568,10 @@ function revealGraphPercentages(){
 
 	var fmt = function (pct) {
 		try {
-			return new Intl.NumberFormat('en', { style: "percent", numberingSystem: gv.AtANumberingSystem }).format(pct / 100);
+			if (typeof window.formatStudioNumber === 'function') {
+				return window.formatStudioNumber(pct / 100, 'en', { style: 'percent', numberingSystem: gv.AtANumberingSystem || 'latn' });
+			}
+			return pct + "%";
 		} catch (e) {
 			return pct + "%";
 		}

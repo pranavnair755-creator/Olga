@@ -53,14 +53,19 @@ function init(){
 	}
 	
 	if(window.GameVariables.ContestantFirstName != ""){
-		$('.contestantNameAndLocationDiv .contestantNameP').html(window.GameVariables.ContestantFirstName + " " + window.GameVariables.ContestantLastName);
-		$('.contestantNameAndLocationDiv .contestantLocationP').html(window.GameVariables.ContestantLocation);
-		$('.millionaireWinnerNameDiv').html(window.GameVariables.ContestantFirstName + " " + window.GameVariables.ContestantLastName);
+		var fullContestant = (window.GameVariables.ContestantFirstName + " " + window.GameVariables.ContestantLastName).trim();
+		$('.contestantNameAndLocationDiv .contestantNameP').text(fullContestant);
+		$('.contestantNameAndLocationDiv .contestantLocationP').text(window.GameVariables.ContestantLocation);
+		$('.millionaireWinnerNameDiv').text(fullContestant);
 	}
 	
-	$('.totalPrizeDiv').html(window.GameVariables.TotalPrizeText);
-	$('.millionaireWinnerDiv').html(window.GameVariables.MillionaireText);
-	$('.pafClockTimeDiv>span').html(new Intl.NumberFormat('en', { numberingSystem: window.GameVariables.PaFNumberingSystem }).format(30));
+	$('.totalPrizeDiv').text(window.GameVariables.TotalPrizeText);
+	$('.millionaireWinnerDiv').text(window.GameVariables.MillionaireText);
+	$('.pafClockTimeDiv>span').text(
+		typeof window.formatStudioNumber === 'function'
+			? window.formatStudioNumber(30, 'en', { numberingSystem: window.GameVariables.PaFNumberingSystem })
+			: String(30)
+	);
 	
 	document.querySelector('.moneyTreeTable').style.scale = window.GameVariables.TreeScale + '% 100%';
 	$('.moneyTreeAmountTd').css({'background-position-x':window.GameVariables.TreeBackgroundPosition});
@@ -92,7 +97,7 @@ function setStartingQuestionLevel(level){
 function getAllQuestionsForGame(){
 	var initRunId = window.GameVariables.SoloRunId;
 	fetchAndLoadQuestions(function(){
-		if(window.GameVariables.SoloRunId === initRunId && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive)){
+		if(window.GameVariables.SoloRunId === initRunId && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive) && (!window.ShuffleEngine || !window.ShuffleEngine.isActive)){
 			setQuestion(false);
 		}
 	});
@@ -106,6 +111,7 @@ function fetchAndLoadQuestions(callback){
 		type: "POST",
 		url: "/api/generate-questions?t=" + new Date().getTime(),
 		contentType: "application/json; charset=utf-8",
+		timeout: 12000,
 		data: JSON.stringify({
 			mode: isTenQ ? "tournament_finale" : "solo",
 			format: isTenQ ? "10q" : "15q",
@@ -154,102 +160,82 @@ function fetchAndLoadQuestions(callback){
 						return qAndA;
 					});
 				}
+				if(typeof callback === 'function') callback();
 			} else {
-				getAllQuestionsFromXmlFallback();
+				getAllQuestionsFromXmlFallback(callback);
 			}
-			if(typeof callback === 'function') callback();
 		},
 		error: function(){
-			getAllQuestionsFromXmlFallback();
-			if(typeof callback === 'function') callback();
+			getAllQuestionsFromXmlFallback(callback);
 		}
 	});
 }
 
-function getAllQuestionsFromXmlFallback(){
-	$.ajax({
-        type: "GET",
-        url: "Questions/questions.xml",
-        dataType: "xml",
-		async: false,
-        success: function(xml) {
+function parseXmlQuestionsIntoList(xml, targetList){
+	$(xml).find('question').each(function(){
+		var $node = $(this);
+		var aEl = $node.find('a')[0];
+		var bEl = $node.find('b')[0];
+		var cEl = $node.find('c')[0];
+		var dEl = $node.find('d')[0];
+		if(!aEl || !bEl || !cEl || !dEl) return;
+		var qAndA = new QuestionAndAnswer();
+		var rawCat = ($node.find('category')[0] && $node.find('category')[0].textContent) || "";
+		var qText = ($node.find('text')[0] && $node.find('text')[0].textContent || "").replace("++++","<br />");
+		var catTag = (typeof window.resolveQuestionCategoryTag === 'function')
+			? window.resolveQuestionCategoryTag(rawCat, qText)
+			: (rawCat || "General Knowledge");
+		qAndA.Category = catTag;
+		qAndA.CategoryTag = catTag;
+		qAndA.Question = qText;
+		qAndA.AnswerA = aEl.textContent || "";
+		qAndA.AnswerB = bEl.textContent || "";
+		qAndA.AnswerC = cEl.textContent || "";
+		qAndA.AnswerD = dEl.textContent || "";
+
+		if(aEl.getAttribute('correct') === "yes") qAndA.CorrectAnswer = "a";
+		else if(bEl.getAttribute('correct') === "yes") qAndA.CorrectAnswer = "b";
+		else if(cEl.getAttribute('correct') === "yes") qAndA.CorrectAnswer = "c";
+		else if(dEl.getAttribute('correct') === "yes") qAndA.CorrectAnswer = "d";
+		else qAndA.CorrectAnswer = "a";
+
+		targetList.push(qAndA);
+	});
+}
+
+function getAllQuestionsFromXmlFallback(doneCb){
+	var mainReq = $.ajax({
+		type: "GET",
+		url: "Questions/questions.xml",
+		dataType: "xml",
+		timeout: 8000,
+		success: function(xml) {
 			window.GameVariables.QuestionsAndAnswers = [];
-			$(xml).find('question').each(function(){
-				var qAndA = new QuestionAndAnswer();
-				var rawCat = ($(this).find('category')[0] && $(this).find('category')[0].textContent) || "";
-				var qText = ($(this).find('text')[0] && $(this).find('text')[0].textContent || "").replace("++++","<br />");
-				var catTag = (typeof window.resolveQuestionCategoryTag === 'function')
-					? window.resolveQuestionCategoryTag(rawCat, qText)
-					: (rawCat || "General Knowledge");
-				qAndA.Category = catTag;
-				qAndA.CategoryTag = catTag;
-				qAndA.Question = qText;
-				qAndA.AnswerA = $(this).find('a')[0].textContent;
-				qAndA.AnswerB = $(this).find('b')[0].textContent;
-				qAndA.AnswerC = $(this).find('c')[0].textContent;
-				qAndA.AnswerD = $(this).find('d')[0].textContent;
-				
-				if($(this).find('a')[0].attributes[0].value == "yes"){
-					qAndA.CorrectAnswer = "a";
-				}
-				else if($(this).find('b')[0].attributes[0].value == "yes"){
-					qAndA.CorrectAnswer = "b";
-				}
-				else if($(this).find('c')[0].attributes[0].value == "yes"){
-					qAndA.CorrectAnswer = "c";
-				}
-				else if($(this).find('d')[0].attributes[0].value == "yes"){
-					qAndA.CorrectAnswer = "d";
-				}
-				window.GameVariables.QuestionsAndAnswers.push(qAndA);
-			});
-        }
-    });
-	
-	$.ajax({
-        type: "GET",
-        url: "Questions/switchQuestions.xml",
-        dataType: "xml",
-		async: false,
-        success: function(xml) {
+			parseXmlQuestionsIntoList(xml, window.GameVariables.QuestionsAndAnswers);
+		}
+	});
+
+	var switchReq = $.ajax({
+		type: "GET",
+		url: "Questions/switchQuestions.xml",
+		dataType: "xml",
+		timeout: 8000,
+		success: function(xml) {
 			window.GameVariables.SwitchQuestionsAndAnswers = [];
-			$(xml).find('question').each(function(){
-				var qAndA = new QuestionAndAnswer();
-				var rawCat = ($(this).find('category')[0] && $(this).find('category')[0].textContent) || "";
-				var qText = ($(this).find('text')[0] && $(this).find('text')[0].textContent || "").replace("++++","<br />");
-				var catTag = (typeof window.resolveQuestionCategoryTag === 'function')
-					? window.resolveQuestionCategoryTag(rawCat, qText)
-					: (rawCat || "General Knowledge");
-				qAndA.Category = catTag;
-				qAndA.CategoryTag = catTag;
-				qAndA.Question = qText;
-				qAndA.AnswerA = $(this).find('a')[0].textContent;
-				qAndA.AnswerB = $(this).find('b')[0].textContent;
-				qAndA.AnswerC = $(this).find('c')[0].textContent;
-				qAndA.AnswerD = $(this).find('d')[0].textContent;
-				
-				if($(this).find('a')[0].attributes[0].value == "yes"){
-					qAndA.CorrectAnswer = "a";
-				}
-				else if($(this).find('b')[0].attributes[0].value == "yes"){
-					qAndA.CorrectAnswer = "b";
-				}
-				else if($(this).find('c')[0].attributes[0].value == "yes"){
-					qAndA.CorrectAnswer = "c";
-				}
-				else if($(this).find('d')[0].attributes[0].value == "yes"){
-					qAndA.CorrectAnswer = "d";
-				}
-				window.GameVariables.SwitchQuestionsAndAnswers.push(qAndA);
-			});
-        }
-    });
+			parseXmlQuestionsIntoList(xml, window.GameVariables.SwitchQuestionsAndAnswers);
+		}
+	});
+
+	$.when(mainReq, switchReq).always(function(){
+		if(typeof doneCb === 'function') doneCb();
+	});
 }
 
 function resetAndStartNewGame(onComplete){
 	showToastNotification("🔄 Generating brand new questions & resetting game...");
 	
 	window.GameVariables.SoloRunId = (window.GameVariables.SoloRunId || 0) + 1;
+	window.GameVariables._needsClassicSoloReset = false;
 	var resetRunId = window.GameVariables.SoloRunId;
 
 	clearTimeout(window.GameVariables.ShowAnswerTimeout);
@@ -393,7 +379,7 @@ function resetAndStartNewGame(onComplete){
 
 	// Fetch fresh questions from backend API
 	fetchAndLoadQuestions(function(){
-		if(window.GameVariables.SoloRunId !== resetRunId || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive)){
+		if(window.GameVariables.SoloRunId !== resetRunId || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive) || (window.ShuffleEngine && window.ShuffleEngine.isActive)){
 			return;
 		}
 		if(typeof window.launchSoloGame === 'function'){

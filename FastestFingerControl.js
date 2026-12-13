@@ -4,8 +4,8 @@ function revealFastestFingerQuestion(){
 
 function revealFastestFingerContestants(){
 	$('.contestantNameAndLocationDiv').css('opacity', 1);
-	$('.contestantNameP').html(window.GameVariables.FastestFingerContestants[window.GameVariables.RevealFastestFingerContestantCounter].FirstName + ' ' + window.GameVariables.FastestFingerContestants[window.GameVariables.RevealFastestFingerContestantCounter].LastName);
-	$('.contestantLocationP').html(window.GameVariables.FastestFingerContestants[window.GameVariables.RevealFastestFingerContestantCounter].Location);
+	$('.contestantNameP').text(window.GameVariables.FastestFingerContestants[window.GameVariables.RevealFastestFingerContestantCounter].FirstName + ' ' + window.GameVariables.FastestFingerContestants[window.GameVariables.RevealFastestFingerContestantCounter].LastName);
+	$('.contestantLocationP').text(window.GameVariables.FastestFingerContestants[window.GameVariables.RevealFastestFingerContestantCounter].Location);
 	window.GameVariables.RevealFastestFingerContestantCounter++;
 }
 function hideContestantNameAndLocation(){
@@ -55,7 +55,24 @@ function hideFastestFingerContestants(){
 	$('.fastestFingerContestantsDiv').css('opacity', 0);
 }
 
+var _fffRevealWinnersTimeout = null;
+var _fffQuickTimeouts = [];
+
+function clearFffAsyncTimeouts(){
+	clearTimeout(_fffRevealWinnersTimeout);
+	_fffRevealWinnersTimeout = null;
+	for(var q = 0; q < _fffQuickTimeouts.length; q++){
+		clearTimeout(_fffQuickTimeouts[q]);
+	}
+	_fffQuickTimeouts = [];
+}
+
 function revealFastestFingerWinnersAndTimes(){
+	clearTimeout(_fffRevealWinnersTimeout);
+	_fffRevealWinnersTimeout = null;
+	if(!window.GameVariables || !window.GameVariables.IsPlayingFasestFinger){
+		return;
+	}
 	window.GameVariables.RevealFastestFingerWinnersCounter++;
 	
 	if(window.GameVariables.RevealFastestFingerWinnersCounter <= 10){
@@ -66,7 +83,7 @@ function revealFastestFingerWinnersAndTimes(){
 			$(targetId + ' .fastestContestantTimeP').css('opacity', 1);
 		}
 		
-		setTimeout(revealFastestFingerWinnersAndTimes, 100);
+		_fffRevealWinnersTimeout = setTimeout(revealFastestFingerWinnersAndTimes, 100);
 	}else{
 		window.GameVariables.RevealFastestFingerWinnersCounter = 0;
 	}
@@ -88,11 +105,11 @@ function showTheFastestFingerWinner(){
 	$('.fastestFingerContestantsDiv').css('opacity', 0);
 	$('#fastestContestant').css('opacity', 1);
 	clearTimeout(window.GameVariables.ShowWinnerTimeout);
-	$('#fastestContestant .fastestContestantNameP').html(window.GameVariables.FastestFingerContestants[window.GameVariables.FastestFingerConstestantWinner - 1].FirstName + ' ' + window.GameVariables.FastestFingerContestants[window.GameVariables.FastestFingerConstestantWinner - 1].LastName);
-	$('#fastestContestant .fastestContestantTimeP').html(window.GameVariables.FastestFingerContestantTimes[window.GameVariables.FastestFingerConstestantWinner - 1]);
-	$('.millionaireWinnerNameDiv').html(window.GameVariables.FastestFingerContestants[window.GameVariables.FastestFingerConstestantWinner - 1].FirstName + ' ' + window.GameVariables.FastestFingerContestants[window.GameVariables.FastestFingerConstestantWinner - 1].LastName);
-	$('.contestantNameP').html(window.GameVariables.FastestFingerContestants[window.GameVariables.FastestFingerConstestantWinner - 1].FirstName + ' ' + window.GameVariables.FastestFingerContestants[window.GameVariables.FastestFingerConstestantWinner - 1].LastName)
-	$('.contestantLocationP').html(window.GameVariables.FastestFingerContestants[window.GameVariables.FastestFingerConstestantWinner - 1].Location);
+	$('#fastestContestant .fastestContestantNameP').text(window.GameVariables.FastestFingerContestants[window.GameVariables.FastestFingerConstestantWinner - 1].FirstName + ' ' + window.GameVariables.FastestFingerContestants[window.GameVariables.FastestFingerConstestantWinner - 1].LastName);
+	$('#fastestContestant .fastestContestantTimeP').text(window.GameVariables.FastestFingerContestantTimes[window.GameVariables.FastestFingerConstestantWinner - 1]);
+	$('.millionaireWinnerNameDiv').text(window.GameVariables.FastestFingerContestants[window.GameVariables.FastestFingerConstestantWinner - 1].FirstName + ' ' + window.GameVariables.FastestFingerContestants[window.GameVariables.FastestFingerConstestantWinner - 1].LastName);
+	$('.contestantNameP').text(window.GameVariables.FastestFingerContestants[window.GameVariables.FastestFingerConstestantWinner - 1].FirstName + ' ' + window.GameVariables.FastestFingerContestants[window.GameVariables.FastestFingerConstestantWinner - 1].LastName);
+	$('.contestantLocationP').text(window.GameVariables.FastestFingerContestants[window.GameVariables.FastestFingerConstestantWinner - 1].Location);
 }
 
 function hideTheFastestFingerWinner(){
@@ -103,159 +120,159 @@ var lastFastestFingerIdx = -1;
 
 var fastestFingerQuestionsList = [
 	{
-		question: "Starting with the earliest theatrical release, arrange these beloved holiday films chronologically:",
-		a: "Home Alone",
-		b: "It's a Wonderful Life",
-		c: "Elf",
-		d: "The Nightmare Before Christmas",
+		question: "Starting with the earliest theatrical release, arrange these Christopher Nolan films chronologically:",
+		a: "Interstellar",
+		b: "Memento",
+		c: "Oppenheimer",
+		d: "Inception",
 		order: [
-			{ letter: "B:", text: "It's a Wonderful Life (1946)" },
-			{ letter: "A:", text: "Home Alone (1990)" },
-			{ letter: "D:", text: "The Nightmare Before Christmas (1993)" },
-			{ letter: "C:", text: "Elf (2003)" }
+			{ letter: "B:", text: "Memento (2000)" },
+			{ letter: "D:", text: "Inception (2010)" },
+			{ letter: "A:", text: "Interstellar (2014)" },
+			{ letter: "C:", text: "Oppenheimer (2023)" }
 		]
 	},
 	{
-		question: "Starting with the smallest, arrange these planets in our solar system by equatorial diameter:",
-		a: "Earth",
-		b: "Neptune",
-		c: "Mercury",
-		d: "Mars",
+		question: "Starting with the lowest atomic number, arrange these noble gases on the periodic table:",
+		a: "Argon",
+		b: "Helium",
+		c: "Krypton",
+		d: "Neon",
 		order: [
-			{ letter: "C:", text: "Mercury (~4,879 km)" },
-			{ letter: "D:", text: "Mars (~6,779 km)" },
-			{ letter: "A:", text: "Earth (~12,742 km)" },
-			{ letter: "B:", text: "Neptune (~49,244 km)" }
+			{ letter: "B:", text: "Helium (2)" },
+			{ letter: "D:", text: "Neon (10)" },
+			{ letter: "A:", text: "Argon (18)" },
+			{ letter: "C:", text: "Krypton (36)" }
 		]
 	},
 	{
-		question: "Starting on December 24, arrange these festive year-end dates in strict calendar order:",
-		a: "New Year's Day",
-		b: "Christmas Eve",
-		c: "New Year's Eve",
-		d: "Christmas Day",
+		question: "Starting with the earliest invention, arrange these communication breakthroughs chronologically:",
+		a: "Morse Telegraph",
+		b: "Gutenberg Printing Press",
+		c: "World Wide Web",
+		d: "Bell's Telephone",
 		order: [
-			{ letter: "B:", text: "Christmas Eve (Dec 24)" },
-			{ letter: "D:", text: "Christmas Day (Dec 25)" },
-			{ letter: "C:", text: "New Year's Eve (Dec 31)" },
-			{ letter: "A:", text: "New Year's Day (Jan 1)" }
+			{ letter: "B:", text: "Gutenberg Printing Press (~1440)" },
+			{ letter: "A:", text: "Morse Telegraph (1837)" },
+			{ letter: "D:", text: "Bell's Telephone (1876)" },
+			{ letter: "C:", text: "World Wide Web (1989)" }
 		]
 	},
 	{
-		question: "Starting with the earliest birth year, arrange these pioneering physicists chronologically:",
-		a: "Michael Faraday",
-		b: "Galileo Galilei",
-		c: "Albert Einstein",
-		d: "Isaac Newton",
+		question: "Starting from the farthest north and moving south, arrange these European capitals by latitude:",
+		a: "Rome",
+		b: "Reykjavik",
+		c: "Paris",
+		d: "Valletta",
 		order: [
-			{ letter: "B:", text: "Galileo Galilei (1564)" },
-			{ letter: "D:", text: "Isaac Newton (1643)" },
-			{ letter: "A:", text: "Michael Faraday (1791)" },
-			{ letter: "C:", text: "Albert Einstein (1879)" }
+			{ letter: "B:", text: "Reykjavik (64.1° N)" },
+			{ letter: "C:", text: "Paris (48.9° N)" },
+			{ letter: "A:", text: "Rome (41.9° N)" },
+			{ letter: "D:", text: "Valletta (35.9° N)" }
 		]
 	},
 	{
-		question: "Starting with the shortest, arrange these world rivers by approximate total length:",
-		a: "Amazon River",
-		b: "River Thames",
-		c: "Nile River",
-		d: "Danube River",
+		question: "Starting with the fewest active players per side, arrange these sports:",
+		a: "Basketball",
+		b: "Singles Tennis",
+		c: "Rugby Union",
+		d: "Baseball",
 		order: [
-			{ letter: "B:", text: "River Thames (~346 km)" },
-			{ letter: "D:", text: "Danube River (~2,850 km)" },
-			{ letter: "A:", text: "Amazon River (~6,400 km)" },
-			{ letter: "C:", text: "Nile River (~6,650 km)" }
+			{ letter: "B:", text: "Singles Tennis (1 player)" },
+			{ letter: "A:", text: "Basketball (5 players)" },
+			{ letter: "D:", text: "Baseball (9 players)" },
+			{ letter: "C:", text: "Rugby Union (15 players)" }
 		]
 	},
 	{
-		question: "Starting from the softest volume, arrange these Italian musical dynamics from quietest to loudest:",
-		a: "Forte (f)",
-		b: "Pianissimo (pp)",
-		c: "Fortissimo (ff)",
-		d: "Piano (p)",
+		question: "Starting with the earliest founding year, arrange these automobile makers chronologically:",
+		a: "Toyota",
+		b: "Ford Motor Company",
+		c: "Tesla",
+		d: "Honda",
 		order: [
-			{ letter: "B:", text: "Pianissimo (pp)" },
-			{ letter: "D:", text: "Piano (p)" },
-			{ letter: "A:", text: "Forte (f)" },
-			{ letter: "C:", text: "Fortissimo (ff)" }
+			{ letter: "B:", text: "Ford Motor Company (1903)" },
+			{ letter: "A:", text: "Toyota (1937)" },
+			{ letter: "D:", text: "Honda (1948)" },
+			{ letter: "C:", text: "Tesla (2003)" }
 		]
 	},
 	{
-		question: "Starting closest to Earth's surface, arrange these layers of Earth's atmosphere upward:",
-		a: "Mesosphere",
-		b: "Troposphere",
-		c: "Thermosphere",
-		d: "Stratosphere",
+		question: "Starting with the smallest surface area, arrange these four Earth oceans from smallest to largest:",
+		a: "Indian Ocean",
+		b: "Arctic Ocean",
+		c: "Pacific Ocean",
+		d: "Atlantic Ocean",
 		order: [
-			{ letter: "B:", text: "Troposphere" },
-			{ letter: "D:", text: "Stratosphere" },
-			{ letter: "A:", text: "Mesosphere" },
-			{ letter: "C:", text: "Thermosphere" }
+			{ letter: "B:", text: "Arctic Ocean" },
+			{ letter: "A:", text: "Indian Ocean" },
+			{ letter: "D:", text: "Atlantic Ocean" },
+			{ letter: "C:", text: "Pacific Ocean" }
 		]
 	},
 	{
-		question: "Starting with the smallest, arrange these continents by total land area:",
-		a: "Europe",
-		b: "Asia",
-		c: "Australia",
-		d: "North America",
+		question: "Starting with the smallest factor, arrange these SI metric prefixes from smallest to largest:",
+		a: "Kilo",
+		b: "Milli",
+		c: "Mega",
+		d: "Micro",
 		order: [
-			{ letter: "C:", text: "Australia" },
-			{ letter: "A:", text: "Europe" },
-			{ letter: "D:", text: "North America" },
-			{ letter: "B:", text: "Asia" }
+			{ letter: "D:", text: "Micro (10^-6)" },
+			{ letter: "B:", text: "Milli (10^-3)" },
+			{ letter: "A:", text: "Kilo (10^3)" },
+			{ letter: "C:", text: "Mega (10^6)" }
 		]
 	},
 	{
-		question: "Starting with the earliest, arrange these Winter Olympic host cities chronologically:",
-		a: "Nagano",
-		b: "Innsbruck",
-		c: "PyeongChang",
-		d: "Sarajevo",
+		question: "Starting with the earliest launch, arrange these landmarks of space exploration chronologically:",
+		a: "Apollo 11",
+		b: "Sputnik 1",
+		c: "Voyager 1",
+		d: "Hubble Space Telescope",
 		order: [
-			{ letter: "B:", text: "Innsbruck (1964)" },
-			{ letter: "D:", text: "Sarajevo (1984)" },
-			{ letter: "A:", text: "Nagano (1998)" },
-			{ letter: "C:", text: "PyeongChang (2018)" }
+			{ letter: "B:", text: "Sputnik 1 (1957)" },
+			{ letter: "A:", text: "Apollo 11 (1969)" },
+			{ letter: "C:", text: "Voyager 1 (1977)" },
+			{ letter: "D:", text: "Hubble Space Telescope (1990)" }
 		]
 	},
 	{
-		question: "Arrange these Indian-origin Nobel Prize laureates chronologically by the year they won:",
-		a: "Amartya Sen",
-		b: "Rabindranath Tagore",
-		c: "Kailash Satyarthi",
-		d: "C. V. Raman",
+		question: "Starting with the earliest birth year, arrange these classical composers chronologically:",
+		a: "Wolfgang Amadeus Mozart",
+		b: "Antonio Vivaldi",
+		c: "Frederic Chopin",
+		d: "Pyotr Ilyich Tchaikovsky",
 		order: [
-			{ letter: "B:", text: "Rabindranath Tagore (1913)" },
-			{ letter: "D:", text: "C. V. Raman (1930)" },
-			{ letter: "A:", text: "Amartya Sen (1998)" },
-			{ letter: "C:", text: "Kailash Satyarthi (2014)" }
+			{ letter: "B:", text: "Antonio Vivaldi (1678)" },
+			{ letter: "A:", text: "Wolfgang Amadeus Mozart (1756)" },
+			{ letter: "C:", text: "Frederic Chopin (1810)" },
+			{ letter: "D:", text: "Pyotr Ilyich Tchaikovsky (1840)" }
 		]
 	},
 	{
-		question: "Starting with the longest wavelength, arrange these regions of the electromagnetic spectrum:",
-		a: "Visible light",
-		b: "Radio waves",
-		c: "Gamma rays",
-		d: "Infrared",
+		question: "Starting with the shortest duration, arrange these musical notes in 4/4 time:",
+		a: "Quarter note",
+		b: "Sixteenth note",
+		c: "Whole note",
+		d: "Half note",
 		order: [
-			{ letter: "B:", text: "Radio waves" },
-			{ letter: "D:", text: "Infrared" },
-			{ letter: "A:", text: "Visible light" },
-			{ letter: "C:", text: "Gamma rays" }
+			{ letter: "B:", text: "Sixteenth note (1/4 beat)" },
+			{ letter: "A:", text: "Quarter note (1 beat)" },
+			{ letter: "D:", text: "Half note (2 beats)" },
+			{ letter: "C:", text: "Whole note (4 beats)" }
 		]
 	},
 	{
-		question: "Starting with the earliest opening, arrange these famous bridges chronologically:",
-		a: "Golden Gate Bridge",
-		b: "Brooklyn Bridge",
-		c: "Millau Viaduct",
-		d: "Tower Bridge",
+		question: "Starting from softest to hardest, arrange these reference minerals on the Mohs scale:",
+		a: "Quartz",
+		b: "Talc",
+		c: "Diamond",
+		d: "Calcite",
 		order: [
-			{ letter: "B:", text: "Brooklyn Bridge (1883)" },
-			{ letter: "D:", text: "Tower Bridge (1894)" },
-			{ letter: "A:", text: "Golden Gate Bridge (1937)" },
-			{ letter: "C:", text: "Millau Viaduct (2004)" }
+			{ letter: "B:", text: "Talc (1)" },
+			{ letter: "D:", text: "Calcite (3)" },
+			{ letter: "A:", text: "Quartz (7)" },
+			{ letter: "C:", text: "Diamond (10)" }
 		]
 	}
 ];
@@ -426,7 +443,10 @@ window.hideFffContestantHud = function(){
 	}
 };
 
+var _lastFffRosterKey = '';
+
 window.resetFffContestantHud = function(){
+	clearFffAsyncTimeouts();
 	clearInterval(_fffTimerInterval);
 	_fffTimerInterval = null;
 	_fffTimerRunning = false;
@@ -434,6 +454,7 @@ window.resetFffContestantHud = function(){
 	_fffUserLocked = false;
 	_fffUserElapsedSec = null;
 	_fffTimerDurationSec = 20;
+	_lastFffRosterKey = '';
 
 	var $hud = $('#fastestFingerContestantHUD');
 	$hud.removeClass('is-warning is-critical is-locked');
@@ -481,6 +502,24 @@ window.renderFffHudRoster = function(elapsedSec, revealFinalWinner){
 	var winners = window.GameVariables.FastestFingerContestantWinners || [];
 	var winIdx = (window.GameVariables.FastestFingerConstestantWinner || 1) - 1;
 	var hasElapsed = typeof elapsedSec === 'number';
+	var expired = hasElapsed && elapsedSec >= _fffTimerDurationSec;
+
+	var stateKey = (_fffUserLocked ? 'L' : 'U') + '|' + (_fffUserOrder.length) + '|' + (_fffTimerRunning ? 1 : 0) + '|' + (revealFinalWinner ? 1 : 0) + '|' + winIdx + '|' + (expired ? 1 : 0);
+	var aiLocks = '';
+	var nameKey = '';
+	for(var k = 0; k < 10; k++){
+		var kc = list[k] || {};
+		nameKey += (kc.FirstName || '') + (kc.LastName || '') + ',';
+		if(k > 0){
+			aiLocks += (hasElapsed && elapsedSec >= Number(times[k] || 20)) ? '1' : '0';
+		}
+	}
+	var fullKey = stateKey + '|' + aiLocks + '|' + nameKey;
+	if(fullKey === _lastFffRosterKey && $grid[0].childElementCount > 0){
+		return;
+	}
+	_lastFffRosterKey = fullKey;
+
 	var html = '';
 
 	for(var i = 0; i < 10; i++){
@@ -499,7 +538,7 @@ window.renderFffHudRoster = function(elapsedSec, revealFinalWinner){
 				rowClasses += ' is-locked';
 			} else if(_fffUserOrder.length > 0 && _fffTimerRunning){
 				statusText = _fffUserOrder.length + '/4';
-			} else if(hasElapsed && elapsedSec >= _fffTimerDurationSec){
+			} else if(expired){
 				statusText = 'No Lock';
 			}
 		} else {
@@ -521,8 +560,9 @@ window.renderFffHudRoster = function(elapsedSec, revealFinalWinner){
 			statusText = 'WIN ' + tVal.toFixed(2) + 's';
 		}
 
+		var safeName = name.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 		html += '<div class="' + rowClasses + '">' +
-			'<span class="fff-roster-name">' + (i + 1) + '. ' + name.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>' +
+			'<span class="fff-roster-name">' + (i + 1) + '. ' + safeName + '</span>' +
 			'<span class="fff-roster-status">' + statusText + '</span>' +
 		'</div>';
 	}
@@ -537,6 +577,7 @@ window.startFffCountdownTimer = function(durationSec){
 	_fffUserOrder = [];
 	_fffUserLocked = false;
 	_fffUserElapsedSec = null;
+	_lastFffRosterKey = '';
 
 	// Clear any previous highlight on A-D lozenges
 	$('.finalImg, .correctImg').css('opacity', 0);
@@ -546,14 +587,21 @@ window.startFffCountdownTimer = function(durationSec){
 	$('#fffClearOrderBtn').prop('disabled', false).css('opacity', 1);
 
 	var $hud = $('#fastestFingerContestantHUD');
+	var $timerSec = $('#fffHudTimerSec');
+	var $ring = $('#fffHudRingProgress');
+	var $bar = $('#fffHudProgressBar');
 	$hud.show().removeClass('is-warning is-critical is-locked');
 	$('#fffQuickStartBtn').hide();
 	$('#fffHudStateLabel').text('COUNTDOWN RUNNING');
 	$('#fffHudSubHint').text('Pick A–D in order (click lozenges or press 1–4) before 0.0s!');
-	$('#fffHudTimerSec').text(_fffTimerDurationSec.toFixed(1) + 's');
-	$('#fffHudRingProgress').attr('stroke-dashoffset', '0');
-	$('#fffHudProgressBar').css('transform', 'scaleX(1)');
+	$timerSec.text(_fffTimerDurationSec.toFixed(1) + 's');
+	$ring.attr('stroke-dashoffset', '0');
+	$bar.css('transform', 'scaleX(1)');
 	window.renderFffHudRoster(0, false);
+
+	var lastSecStr = '';
+	var lastTier = '';
+	var tickMs = (typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode()) ? 100 : 50;
 
 	_fffTimerInterval = setInterval(function(){
 		if(!window.GameVariables || !window.GameVariables.IsPlayingFasestFinger){
@@ -564,27 +612,36 @@ window.startFffCountdownTimer = function(durationSec){
 		}
 		var elapsedSec = (Date.now() - _fffTimerStartMs) / 1000;
 		var remaining = Math.max(0, _fffTimerDurationSec - elapsedSec);
+		if(remaining <= 0){
+			window.handleFffCountdownExpired();
+			return;
+		}
+		if(document.hidden){
+			return;
+		}
 		var ratio = Math.max(0, Math.min(1, remaining / _fffTimerDurationSec));
+		var secStr = remaining.toFixed(1) + 's';
+		if(secStr !== lastSecStr){
+			lastSecStr = secStr;
+			$timerSec.text(secStr);
+		}
+		$ring.attr('stroke-dashoffset', (_fffRingCircumference * (1 - ratio)).toFixed(2));
+		$bar.css('transform', 'scaleX(' + ratio.toFixed(4) + ')');
 
-		$('#fffHudTimerSec').text(remaining.toFixed(1) + 's');
-		$('#fffHudRingProgress').attr('stroke-dashoffset', (_fffRingCircumference * (1 - ratio)).toFixed(2));
-		$('#fffHudProgressBar').css('transform', 'scaleX(' + ratio.toFixed(4) + ')');
-
-		$hud.removeClass('is-warning is-critical');
+		var tier = '';
 		if(!_fffUserLocked){
-			if(remaining <= 3.5){
-				$hud.addClass('is-critical');
-			} else if(remaining <= 8.0){
-				$hud.addClass('is-warning');
-			}
+			if(remaining <= 3.5) tier = 'crit';
+			else if(remaining <= 8.0) tier = 'warn';
+		}
+		if(tier !== lastTier){
+			lastTier = tier;
+			$hud.removeClass('is-warning is-critical');
+			if(tier === 'crit') $hud.addClass('is-critical');
+			else if(tier === 'warn') $hud.addClass('is-warning');
 		}
 
 		window.renderFffHudRoster(elapsedSec, false);
-
-		if(remaining <= 0){
-			window.handleFffCountdownExpired();
-		}
-	}, 50);
+	}, tickMs);
 };
 
 window.stopFffCountdownTimer = function(finalStateLabel){
@@ -699,12 +756,14 @@ window.quickStartFffRound = function(){
 	$('.answerGroupADiv').stop(true, true).transition({ perspective: 4096, bottom: '-256px' }, 0);
 	$('.questionStrapDiv').stop(true, true).transition({ perspective: 4096, bottom: '220px', rotateX: '0deg' }, 320, 'ease-out');
 	revealFastestFingerQuestion();
-	setTimeout(function(){
+	_fffQuickTimeouts.push(setTimeout(function(){
+		if(!window.GameVariables || !window.GameVariables.IsPlayingFasestFinger) return;
 		$('.answerGroupADiv').transition({ perspective: 4096, bottom: '0px' }, 420, 'cubic-bezier(0.5, 1.35, 0.5, 1)');
-	}, 0);
-	setTimeout(function(){
+	}, 0));
+	_fffQuickTimeouts.push(setTimeout(function(){
+		if(!window.GameVariables || !window.GameVariables.IsPlayingFasestFinger) return;
 		$('.answerGroupBDiv').transition({perspective: 4096, bottom: '0px' }, 420, 'cubic-bezier(0.5, 1.25, 0.5, 1)');
-	}, 50);
+	}, 50));
 	revealAllAnswersAtOnce();
 	startShortPassiveSound("fastest_finger_think.mp3");
 	window.GameVariables.FastestFingerSequenceCounter = 15;
@@ -720,6 +779,7 @@ window.quickStartFffRound = function(){
 };
 
 window.exitFastestFingerMode = function(){
+	clearFffAsyncTimeouts();
 	if(typeof window.hideFffContestantHud === 'function'){
 		window.hideFffContestantHud();
 	}

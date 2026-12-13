@@ -1,122 +1,122 @@
 <questions>
 	<question>
-		<category>Winter Weather</category>
-		<text>How many primary points of symmetry does a classic dendritic ice crystal snowflake naturally exhibit?</text>
-		<a correct="no">Four</a>
-		<b correct="yes">Six</b>
-		<c correct="no">Eight</c>
-		<d correct="no">Twelve</d>
+		<category>Nature</category>
+		<text>Which nocturnal flying mammal navigates in the dark by emitting high-frequency sound waves for echolocation?</text>
+		<a correct="no">Flying squirrel</a>
+		<b correct="yes">Bat</b>
+		<c correct="no">Barn owl</c>
+		<d correct="no">Sugar glider</d>
 	</question>
 	<question>
-		<category>Holiday Cuisine</category>
-		<text>Panettone, a tall dome-shaped sweet bread studded with candied fruit, originated in which Italian city?</text>
-		<a correct="yes">Milan</a>
-		<b correct="no">Naples</b>
-		<c correct="no">Venice</c>
-		<d correct="no">Florence</d>
+		<category>World Geography</category>
+		<text>In which South American nation is the Atacama Desert, Earth's driest non-polar desert, predominantly located?</text>
+		<a correct="yes">Chile</a>
+		<b correct="no">Ecuador</b>
+		<c correct="no">Paraguay</c>
+		<d correct="no">Colombia</d>
 	</question>
 	<question>
-		<category>Science</category>
-		<text>Which element is added to table salt in many countries to help prevent thyroid deficiency?</text>
-		<a correct="no">Fluorine</a>
-		<b correct="yes">Iodine</b>
-		<c correct="no">Potassium</c>
-		<d correct="no">Zinc</d>
+		<category>Everyday Chemistry</category>
+		<text>Sodium bicarbonate, commonly added to baked goods as a leavening agent, is popularly known by what household name?</text>
+		<a correct="no">Epsom salt</a>
+		<b correct="yes">Baking soda</b>
+		<c correct="no">Cream of tartar</c>
+		<d correct="no">Cornstarch</d>
 	</question>
 	<question>
-		<category>Music History</category>
-		<text>Which famous Christmas carol was originally written as a poem in 1816 by Austrian priest Joseph Mohr and set to guitar music by Franz Gruber?</text>
-		<a correct="no">O Holy Night</a>
-		<b correct="no">Hark! The Herald Angels Sing</b>
-		<c correct="yes">Silent Night</c>
-		<d correct="no">Deck the Halls</d>
-	</question>
-	<question>
-		<category>Geography</category>
-		<text>Rovaniemi, widely promoted as the official hometown of Santa Claus, lies near the Arctic Circle in which country?</text>
-		<a correct="no">Sweden</a>
-		<b correct="no">Norway</b>
-		<c correct="no">Denmark</c>
-		<d correct="yes">Finland</d>
-	</question>
-	<question>
-		<category>Human Anatomy</category>
-		<text>Which organ inside the human abdomen produces insulin to regulate blood sugar levels?</text>
-		<a correct="no">Spleen</a>
-		<b correct="yes">Pancreas</b>
-		<c correct="no">Gallbladder</c>
-		<d correct="no">Kidney</d>
-	</question>
-	<question>
-		<category>Space Exploration</category>
-		<text>On Christmas Eve 1968, which NASA crewed spacecraft became the first to orbit the Moon and capture the "Earthrise" photograph?</text>
-		<a correct="no">Apollo 7</a>
-		<b correct="yes">Apollo 8</b>
-		<c correct="no">Apollo 10</c>
-		<d correct="no">Gemini 12</d>
-	</question>
-	<question>
-		<category>Holiday Cinema</category>
-		<text>In the 2003 comedy "Elf", to which U.S. city does Buddy travel from the North Pole to find his father?</text>
-		<a correct="no">Chicago</a>
-		<b correct="no">Boston</b>
-		<c correct="yes">New York City</c>
-		<d correct="no">Philadelphia</d>
-	</question>
-	<question>
-		<category>Indian Heritage</category>
-		<text>In which coastal Indian state is the 16th-century Basilica of Bom Jesus, a UNESCO World Heritage church, located?</text>
-		<a correct="no">Kerala</a>
-		<b correct="yes">Goa</b>
-		<c correct="no">Tamil Nadu</c>
-		<d correct="no">Maharashtra</d>
-	</question>
-	<question>
-		<category>Chemistry</category>
-		<text>Which silvery liquid metal was historically used in clinical fever thermometers before digital sensors replaced it?</text>
-		<a correct="no">Cadmium</a>
-		<b correct="no">Bismuth</b>
-		<c correct="yes">Mercury</c>
-		<d correct="no">Gallium</d>
-	</question>
-	<question>
-		<category>World Landmarks</category>
-		<text>Every December since 1947, which Nordic capital city gifts London a towering Norwegian spruce for Trafalgar Square?</text>
-		<a correct="no">Stockholm</a>
-		<b correct="no">Copenhagen</b>
-		<c correct="yes">Oslo</c>
-		<d correct="no">Helsinki</d>
-	</question>
-	<question>
-		<category>Literature</category>
-		<text>Which Victorian novelist wrote "Little Women", opening the story on Christmas Eve with the March sisters?</text>
-		<a correct="yes">Louisa May Alcott</a>
-		<b correct="no">Charlotte Bronte</b>
-		<c correct="no">George Eliot</c>
-		<d correct="no">Elizabeth Gaskell</d>
-	</question>
-	<question>
-		<category>Astronomy</category>
-		<text>What is the name of the largest moon of Neptune, famous for its nitrogen ice geysers and retrograde orbit?</text>
-		<a correct="no">Oberon</a>
-		<b correct="yes">Triton</b>
-		<c correct="no">Enceladus</c>
-		<d correct="no">Miranda</d>
+		<category>Cinema</category>
+		<text>Which 1993 black-and-white historical drama won Steven Spielberg his first Academy Award for Best Director?</text>
+		<a correct="no">Saving Private Ryan</a>
+		<b correct="no">Amistad</b>
+		<c correct="yes">Schindler's List</c>
+		<d correct="no">Empire of the Sun</d>
 	</question>
 	<question>
 		<category>Sports</category>
-		<text>In ice hockey, how many skaters plus a goaltender does each team normally have on the ice at full strength?</text>
-		<a correct="no">5 total players</a>
-		<b correct="yes">6 total players</b>
-		<c correct="no">7 total players</c>
-		<d correct="no">8 total players</d>
+		<text>In baseball, how many defensive players take the field at one time for the fielding team?</text>
+		<a correct="no">Seven</a>
+		<b correct="no">Eight</b>
+		<c correct="no">Ten</c>
+		<d correct="yes">Nine</d>
 	</question>
 	<question>
-		<category>History of Inventions</category>
-		<text>In 1882, which colleague of Thomas Edison wired the first electric Christmas tree lights in New York City?</text>
-		<a correct="yes">Edward Hibberd Johnson</a>
-		<b correct="no">George Westinghouse</b>
-		<c correct="no">Charles Steinmetz</c>
-		<d correct="no">Lewis Latimer</d>
+		<category>Botany</category>
+		<text>Cork used for bottle stoppers is harvested from the outer bark of which Mediterranean oak tree?</text>
+		<a correct="no">Redwood</a>
+		<b correct="yes">Cork oak</b>
+		<c correct="no">Eucalyptus</c>
+		<d correct="no">Paper birch</d>
+	</question>
+	<question>
+		<category>Space Exploration</category>
+		<text>Which NASA rover landed inside Jezero Crater on Mars in February 2021 carrying the Ingenuity helicopter?</text>
+		<a correct="no">Curiosity</a>
+		<b correct="yes">Perseverance</b>
+		<c correct="no">Opportunity</c>
+		<d correct="no">Spirit</d>
+	</question>
+	<question>
+		<category>Music</category>
+		<text>Which brass instrument uses a telescoping slide rather than valves to change pitch?</text>
+		<a correct="no">French horn</a>
+		<b correct="no">Tuba</b>
+		<c correct="yes">Trombone</c>
+		<d correct="no">Euphonium</d>
+	</question>
+	<question>
+		<category>Indian Heritage</category>
+		<text>Built in the 13th century along the Bay of Bengal, the Sun Temple shaped like a giant stone chariot is in which Indian town?</text>
+		<a correct="no">Hampi</a>
+		<b correct="yes">Konark</b>
+		<c correct="no">Madurai</c>
+		<d correct="no">Khajuraho</d>
+	</question>
+	<question>
+		<category>Geology</category>
+		<text>What scale from I to XII measures earthquake intensity by observed shaking effects rather than seismic wave magnitude?</text>
+		<a correct="no">Beaufort scale</a>
+		<b correct="no">Saffir-Simpson scale</b>
+		<c correct="yes">Mercalli scale</c>
+		<d correct="no">Fujita scale</d>
+	</question>
+	<question>
+		<category>World Capitals</category>
+		<text>Which European capital is bisected into historic districts of Buda and Pest by the Danube River?</text>
+		<a correct="no">Prague</a>
+		<b correct="no">Belgrade</b>
+		<c correct="yes">Budapest</c>
+		<d correct="no">Bratislava</d>
+	</question>
+	<question>
+		<category>Literature</category>
+		<text>Who wrote the 1925 American novel "The Great Gatsby", narrated by Nick Carraway?</text>
+		<a correct="yes">F. Scott Fitzgerald</a>
+		<b correct="no">Ernest Hemingway</b>
+		<c correct="no">William Faulkner</c>
+		<d correct="no">John Dos Passos</d>
+	</question>
+	<question>
+		<category>Astronomy</category>
+		<text>What is the name of the innermost and smallest of Uranus's five classical major moons, famous for its giant fault canyons?</text>
+		<a correct="no">Iapetus</a>
+		<b correct="yes">Miranda</b>
+		<c correct="no">Ganymede</c>
+		<d correct="no">Phobos</d>
+	</question>
+	<question>
+		<category>Economics</category>
+		<text>Which central banking institution serves as the monetary authority for countries inside the Eurozone?</text>
+		<a correct="no">Bank for International Settlements</a>
+		<b correct="yes">European Central Bank</b>
+		<c correct="no">European Investment Bank</c>
+		<d correct="no">World Bank</d>
+	</question>
+	<question>
+		<category>Computing History</category>
+		<text>Which computer pioneer wrote the first published algorithm intended for Charles Babbage's Analytical Engine?</text>
+		<a correct="yes">Ada Lovelace</a>
+		<b correct="no">Katherine Johnson</b>
+		<c correct="no">Hedy Lamarr</c>
+		<d correct="no">Joan Clarke</d>
 	</question>
 </questions>

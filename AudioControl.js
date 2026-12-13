@@ -140,12 +140,23 @@ function safePlay(audio){
 	}
 }
 
+function cancelAudioPlayback(audio){
+	if(!audio) return;
+	audio._cancelled = true;
+	try { audio.pause(); } catch(e){}
+	if(Array.isArray(blockedAudios) && blockedAudios.length > 0){
+		blockedAudios = blockedAudios.filter(function(a){
+			return a && !a._cancelled;
+		});
+	}
+}
+
 /* Stop the long active sound */
 function stopLongActiveSound(){
 	try{
 		if(window.GameVariables && window.GameVariables.LongActiveSound && window.GameVariables.RelieveActiveSound == false){
 			var prevAudio = window.GameVariables.LongActiveSound;
-			prevAudio.pause();
+			cancelAudioPlayback(prevAudio);
 			if(window.__activeLightsDownAudio === prevAudio && typeof window.setStudioLightsDownBright === 'function'){
 				window.setStudioLightsDownBright(false);
 			}
@@ -161,6 +172,7 @@ function startLongActiveSound(filename){
 	try{
 		stopLongActiveSound();
 		window.GameVariables.LongActiveSound = new Audio(resolveAudioSrc(filename));
+		window.GameVariables.LongActiveSound._cancelled = false;
 		if(String(filename || '').toLowerCase().indexOf('lights_down') !== -1 && typeof window.trackLightsDownAudioBrightness === 'function'){
 			window.trackLightsDownAudioBrightness(window.GameVariables.LongActiveSound);
 		}
@@ -176,8 +188,10 @@ function startLongActiveSound(filename){
 /* Stop the long passive sound */
 function stopLongPassiveSound(opts){
 	try{
+		clearTimeout(window._fadeOutLongPassiveTimeout);
+		window._fadeOutLongPassiveTimeout = null;
 		if(window.GameVariables && window.GameVariables.LongPassiveSound){
-			window.GameVariables.LongPassiveSound.pause();
+			cancelAudioPlayback(window.GameVariables.LongPassiveSound);
 		}
 		if(!(opts && opts._keepChristmasAlternation) && typeof window.stopChristmasAlternatingMusic === 'function'){
 			window.stopChristmasAlternatingMusic(220);
@@ -189,24 +203,29 @@ function stopLongPassiveSound(opts){
 }
 
 function fadeOutLongPassiveSound(vol){
+	clearTimeout(window._fadeOutLongPassiveTimeout);
+	window._fadeOutLongPassiveTimeout = null;
 	if(!window.GameVariables || !window.GameVariables.LongPassiveSound) return;
-	if(vol < 0.05){
-		vol = 0;
+	var curVol = (typeof vol === 'number') ? vol : (window.GameVariables.LongPassiveSound.volume || 0);
+	if(curVol < 0.05){
+		curVol = 0;
 	}
 	else {
-		vol = vol - 0.05;
+		curVol = curVol - 0.05;
 	}
 	
-	window.GameVariables.LongPassiveSound.volume = vol;
+	window.GameVariables.LongPassiveSound.volume = Math.max(0, Math.min(1, curVol));
 	
-	if(vol > 0){
-		setTimeout(function(){
-			fadeOutLongPassiveSound(vol);
+	if(curVol > 0){
+		window._fadeOutLongPassiveTimeout = setTimeout(function(){
+			fadeOutLongPassiveSound(curVol);
 		}, 50);
 	}
 	else {
 		stopLongPassiveSound();
-		window.GameVariables.LongPassiveSound.volume = 0;
+		if(window.GameVariables && window.GameVariables.LongPassiveSound){
+			window.GameVariables.LongPassiveSound.volume = 0;
+		}
 	}
 }
 
@@ -221,11 +240,14 @@ function resolveAudioSrc(filename){
 /* Start the long passive sound with the specified filename */
 function startLongPassiveSound(filename, loop, opts){
 	try{
+		clearTimeout(window._fadeOutLongPassiveTimeout);
+		window._fadeOutLongPassiveTimeout = null;
 		if(!(opts && opts._fromChristmasAlternator) && typeof window.stopChristmasAlternatingMusic === 'function'){
 			window.stopChristmasAlternatingMusic(180);
 		}
 		stopLongPassiveSound({ _keepChristmasAlternation: true });
 		window.GameVariables.LongPassiveSound = new Audio(resolveAudioSrc(filename));
+		window.GameVariables.LongPassiveSound._cancelled = false;
 		if(loop === false){
 			window.GameVariables.LongPassiveSound.loop = false;
 		} else if(loop === true){
@@ -253,7 +275,7 @@ function startLongPassiveSound(filename, loop, opts){
 function stopShortActiveSound(){
 	try{
 		if(window.GameVariables && window.GameVariables.ShortActiveSound){
-			window.GameVariables.ShortActiveSound.pause();
+			cancelAudioPlayback(window.GameVariables.ShortActiveSound);
 		}
 	}
 	catch(e){
@@ -266,6 +288,7 @@ function startShortActiveSound(filename){
 	try{
 		stopShortActiveSound();
 		window.GameVariables.ShortActiveSound = new Audio(resolveAudioSrc(filename));
+		window.GameVariables.ShortActiveSound._cancelled = false;
 		safePlay(window.GameVariables.ShortActiveSound);
 	}
 	catch(e){
@@ -278,7 +301,7 @@ function startShortActiveSound(filename){
 function stopShortPassiveSound(){
 	try{
 		if(window.GameVariables && window.GameVariables.ShortPassiveSound){
-			window.GameVariables.ShortPassiveSound.pause();
+			cancelAudioPlayback(window.GameVariables.ShortPassiveSound);
 		}
 	}
 	catch(e){
@@ -291,6 +314,7 @@ function startShortPassiveSound(filename){
 	try{
 		stopShortPassiveSound();
 		window.GameVariables.ShortPassiveSound = new Audio(resolveAudioSrc(filename));
+		window.GameVariables.ShortPassiveSound._cancelled = false;
 		safePlay(window.GameVariables.ShortPassiveSound);
 	}
 	catch(e){
@@ -303,7 +327,7 @@ function startShortPassiveSound(filename){
 function stopLifelineActiveSound(){
 	try{
 		if(window.GameVariables && window.GameVariables.LifelineActiveSound){
-			window.GameVariables.LifelineActiveSound.pause();
+			cancelAudioPlayback(window.GameVariables.LifelineActiveSound);
 		}
 	}
 	catch(e){
@@ -316,6 +340,7 @@ function startLifelineActiveSound(filename){
 	try{
 		stopLifelineActiveSound();
 		window.GameVariables.LifelineActiveSound = new Audio(resolveAudioSrc(filename));
+		window.GameVariables.LifelineActiveSound._cancelled = false;
 		safePlay(window.GameVariables.LifelineActiveSound);
 	}
 	catch(e){
@@ -328,7 +353,7 @@ function startLifelineActiveSound(filename){
 function stopLifelinePassiveSound(){
 	try{
 		if(window.GameVariables && window.GameVariables.LifelinePassiveSound){
-			window.GameVariables.LifelinePassiveSound.pause();
+			cancelAudioPlayback(window.GameVariables.LifelinePassiveSound);
 		}
 	}
 	catch(e){
@@ -341,6 +366,7 @@ function startLifelinePassiveSound(filename){
 	try{
 		stopLifelinePassiveSound();
 		window.GameVariables.LifelinePassiveSound = new Audio(resolveAudioSrc(filename));
+		window.GameVariables.LifelinePassiveSound._cancelled = false;
 		safePlay(window.GameVariables.LifelinePassiveSound);
 	}
 	catch(e){
@@ -657,15 +683,20 @@ function startGeneralSound(filename, loop){
 			holidayLoopState.isPlaying = true;
 			holidayLoopState.nextNoteTime = ctx.currentTime + 0.05;
 			clearInterval(holidayLoopState.schedulerId);
+			var isLiteLoop = typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode();
 			holidayLoopState.schedulerId = setInterval(function(){
-				if(!holidayLoopState.isPlaying || !window._globalAudioCtx) return;
-				var lookAhead = 0.25;
-				while(holidayLoopState.nextNoteTime < window._globalAudioCtx.currentTime + lookAhead){
+				if(!holidayLoopState.isPlaying || !window._globalAudioCtx || document.hidden) return;
+				var nowTime = window._globalAudioCtx.currentTime;
+				if(holidayLoopState.nextNoteTime < nowTime - 0.35){
+					holidayLoopState.nextNoteTime = nowTime + 0.05;
+				}
+				var lookAhead = isLiteLoop ? 0.3 : 0.25;
+				while(holidayLoopState.nextNoteTime < nowTime + lookAhead){
 					scheduleHolidayStep(window._globalAudioCtx, holidayLoopState.stepIndex, holidayLoopState.nextNoteTime);
 					holidayLoopState.nextNoteTime += 0.3125;
 					holidayLoopState.stepIndex = (holidayLoopState.stepIndex + 1) % 32;
 				}
-			}, 75);
+			}, isLiteLoop ? 120 : 75);
 		}
 
 		var fadeSec = Math.max(0.08, (opts.fadeInMs || 650) / 1000);
@@ -763,6 +794,17 @@ function startGeneralSound(filename, loop){
 		if(btnModal){
 			btnModal.classList.toggle('active', isActive);
 		}
+		var hcpXmasBtn = document.getElementById('hcpXmasAudioToggleBtn');
+		if(hcpXmasBtn){
+			hcpXmasBtn.classList.toggle('is-audio-on', isActive);
+			hcpXmasBtn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+			var xmasSpan = hcpXmasBtn.querySelector('.btn-text');
+			if(xmasSpan) xmasSpan.textContent = isActive ? 'Holiday: On' : 'Holiday: Off';
+		}
+		var hostXmasCb = document.getElementById('hostXmasAudioToggle');
+		if(hostXmasCb){
+			hostXmasCb.checked = isActive;
+		}
 		var statusBadge = document.getElementById('christmasSpecialStatusBadge');
 		if(statusBadge){
 			statusBadge.textContent = isActive
@@ -771,7 +813,8 @@ function startGeneralSound(filename, loop){
 		}
 		var lightingRig = document.querySelector('#studioStageBackdrop .studio-lighting-rig');
 		if(lightingRig){
-			lightingRig.classList.toggle('is-christmas-mode', isActive);
+			var isShuffleActive = !!(window.ShuffleEngine && window.ShuffleEngine.isActive);
+			lightingRig.classList.toggle('is-christmas-mode', isActive && !isShuffleActive);
 		}
 	};
 

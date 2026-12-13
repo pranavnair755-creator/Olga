@@ -31,7 +31,7 @@ function getContestantsForGame(){
 		window.GameVariables.FastestFingerContestants.push(contestant);
 		
 		var targetId = '#fastestContestant' + (i + 1);
-		$(targetId + ' .fastestContestantNameP').html((contestant.FirstName + ' ' + contestant.LastName).trim());
+		$(targetId + ' .fastestContestantNameP').text((contestant.FirstName + ' ' + contestant.LastName).trim());
 	}
 	if(typeof window.renderFffHudRoster === 'function'){
 		window.renderFffHudRoster();

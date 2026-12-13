@@ -1,56 +1,48 @@
 function renderMoneyTreeTable(){
 	var htmlTableString = "";
-	var totalLevels = (window.GameVariables && window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length) ? window.GameVariables.PrizeAmounts.length : 15;
-	
+	var gv = window.GameVariables || {};
+	var totalLevels = (gv.PrizeAmounts && gv.PrizeAmounts.length) ? gv.PrizeAmounts.length : 15;
+	var levelNumSys = gv.LevelNumberingSystem || 'latn';
+	var levelFmt = typeof window.formatStudioNumber === 'function'
+		? null
+		: new Intl.NumberFormat('en', { numberingSystem: levelNumSys });
+	var prizeFmt = typeof window.formatStudioNumber === 'function'
+		? null
+		: new Intl.NumberFormat(gv.LocaleCode || 'en-IN', gv.FormatOptions);
+	var prefix = gv.NumberPrefix || "Rs. ";
+	var topQNum = gv.TopPrizeQuestionNumber || totalLevels;
+
 	for (var i = totalLevels - 1; i >= 0; i--){
 		var isMilestone = ((i+1) % 5 === 0) || (i + 1 === totalLevels);
 		htmlTableString += "<tr id='moneyTreeTr" + (i+1) + "' class='" + (isMilestone ? "mt-row-milestone" : "") + "'>";
-		if(isMilestone){
-			htmlTableString += "<td class='moneyTreeLevelWhiteTd'>";
-		}
-		else{
-			htmlTableString += "<td class='moneyTreeLevelTd'>";
-		}
-		
-		htmlTableString += (new Intl.NumberFormat('en', { numberingSystem: window.GameVariables.LevelNumberingSystem || 'latn' }).format(i + 1));
-		htmlTableString += "</td>"
-		htmlTableString += "<td class='moneyTreeDiagonalTd'></td>"
-		
-		if(isMilestone){
-			htmlTableString += "<td class='moneyTreeAmountWhiteTd'>"
-		}
-		else{
-			htmlTableString += "<td class='moneyTreeAmountTd'>"
-		}
-		
-		var topQNum = window.GameVariables.TopPrizeQuestionNumber || totalLevels;
-		if(i >= topQNum - 1)
-		{
-			if(window.GameVariables.UseTopPrizeText == true && window.GameVariables.TopPrizeText && window.GameVariables.TopPrizeText[i]){
-				htmlTableString += window.GameVariables.TopPrizeText[i];
-			}
-			else{
-				var prefix = window.GameVariables.NumberPrefix || "Rs. ";
-				htmlTableString += prefix + new Intl.NumberFormat(window.GameVariables.LocaleCode || 'en-IN', window.GameVariables.FormatOptions).format(window.GameVariables.PrizeAmounts[i]);
-			}
-		}
-		else
-		{
-			var prefix = window.GameVariables.NumberPrefix || "Rs. ";
-			htmlTableString += prefix + new Intl.NumberFormat(window.GameVariables.LocaleCode || 'en-IN', window.GameVariables.FormatOptions).format(window.GameVariables.PrizeAmounts[i]);
-		}
+		htmlTableString += isMilestone ? "<td class='moneyTreeLevelWhiteTd'>" : "<td class='moneyTreeLevelTd'>";
+		htmlTableString += levelFmt ? levelFmt.format(i + 1) : window.formatStudioNumber(i + 1, 'en', { numberingSystem: levelNumSys });
+		htmlTableString += "</td><td class='moneyTreeDiagonalTd'></td>";
+		htmlTableString += isMilestone ? "<td class='moneyTreeAmountWhiteTd'>" : "<td class='moneyTreeAmountTd'>";
 
-		
-		htmlTableString += "</td>"
-		htmlTableString += "</tr>"
+		if(i >= topQNum - 1 && gv.UseTopPrizeText == true && gv.TopPrizeText && gv.TopPrizeText[i]){
+			htmlTableString += gv.TopPrizeText[i];
+		} else {
+			var amtStr = prizeFmt ? prizeFmt.format(gv.PrizeAmounts[i]) : window.formatStudioNumber(gv.PrizeAmounts[i]);
+			htmlTableString += prefix + amtStr;
+		}
+		htmlTableString += "</td></tr>";
 	}
 	
-	$('.moneyTreeTable').toggleClass('tree-10q', totalLevels === 10).html(htmlTableString);
+	$('.moneyTreeTable')
+		.removeClass('tree-shuffle tree-shuffle-r1 tree-shuffle-r2')
+		.toggleClass('tree-10q', totalLevels === 10)
+		.html(htmlTableString);
+	$('#shuffleTreeHeaderBanner, #shuffleR2TreeFooter').hide();
 }
 
 function playMoneyTreeBgVideo(){
 	var vid = document.getElementById('moneyTreeBgVideo');
 	if(!vid) return;
+	if((typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode()) || document.hidden){
+		pauseMoneyTreeBgVideo();
+		return;
+	}
 	vid.muted = true;
 	vid.loop = true;
 	if(vid.paused){
@@ -70,6 +62,9 @@ function pauseMoneyTreeBgVideo(){
 }
 
 function slideInMoneyTree(){
+	if(window.ShuffleEngine && window.ShuffleEngine.isActive && (window.ShuffleEngine.round === 2 || window.ShuffleEngine.qIndex >= 10)){
+		return;
+	}
 	playMoneyTreeBgVideo();
 	$('.moneyTreeDiv').stop(true, false).css('opacity', 1);
 	$('.moneyTreeDiv').transition({perspective:0, 'right': '-52px'}, 750, 'ease-out');
@@ -281,8 +276,9 @@ function showLevelStrap(){
 }
 
 function animateLevelStrapGlow(){
-	
+	// Pulse animation intentionally disabled
 }
+window.animateLevelStrapGlow = animateLevelStrapGlow;
 
 
 

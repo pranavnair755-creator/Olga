@@ -11,43 +11,52 @@
   const BEST_STREAK_STORAGE_KEY = "wwtbam_rapid_best_streak";
   const MAX_QUESTIONS_PER_ROUND = 100;
 
+  function escHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   const RAPID_FIRE_LOCAL_FALLBACK = [
-    { category: "Holiday Classics", question: "In 'The Polar Express', what single bell from Santa's sleigh can only be heard by believers?", a: "Copper chime", b: "Silver sleigh bell", c: "Golden star bell", d: "Crystal chime", correct: "b" },
-    { category: "Winter Science", question: "What is the freezing point of pure water on the Kelvin scale at standard pressure?", a: "273.15 K", b: "373.15 K", c: "100 K", d: "0 K", correct: "a" },
-    { category: "Geography", question: "Which ocean borders the eastern coast of India?", a: "Arabian Sea", b: "Bay of Bengal", c: "Tasman Sea", d: "Red Sea", correct: "b" },
-    { category: "Literature", question: "Which Dr. Seuss character hates the noise and singing in Whoville at Christmas?", a: "The Lorax", b: "The Grinch", c: "Horton", d: "Sam-I-Am", correct: "b" },
-    { category: "Chemistry", question: "What is the chemical symbol for Potassium on the periodic table?", a: "Po", b: "Pt", c: "K", d: "P", correct: "c" },
-    { category: "Space", question: "Which planet has the most prominent ring system visible through backyard telescopes?", a: "Mars", b: "Saturn", c: "Venus", d: "Mercury", correct: "b" },
-    { category: "World Capitals", question: "What is the capital city of Norway?", a: "Bergen", b: "Oslo", c: "Trondheim", d: "Stavanger", correct: "b" },
-    { category: "Sports", question: "In curling, what heavy polished granite objects do players slide down the ice toward the target house?", a: "Pucks", b: "Stones", c: "Pins", d: "Discs", correct: "b" },
-    { category: "Music", question: "Which carol begins with the lyrics 'Dashing through the snow, in a one-horse open sleigh'?", a: "Winter Wonderland", b: "Jingle Bells", c: "Sleigh Ride", d: "Let It Snow", correct: "b" },
-    { category: "Human Body", question: "Which part of the eye controls the size of the pupil to regulate incoming light?", a: "Cornea", b: "Iris", c: "Retina", d: "Optic nerve", correct: "b" },
-    { category: "History", question: "In which year did the Titanic sink in the North Atlantic?", a: "1908", b: "1912", c: "1916", d: "1920", correct: "b" },
-    { category: "Technology", question: "What does 'URL' stand for on the World Wide Web?", a: "Universal Routing Link", b: "Uniform Resource Locator", c: "Unified Reference Label", d: "User Retrieval Line", correct: "b" },
-    { category: "Cuisine", question: "Eggnog, a traditional winter holiday drink, is traditionally spiced with which grated aromatic seed?", a: "Cardamom", b: "Nutmeg", c: "Cumin", d: "Coriander", correct: "b" },
-    { category: "Biology", question: "Which mammal is known as the only species capable of true powered flight?", a: "Flying fox bat", b: "Flying squirrel", c: "Sugar glider", d: "Colugo", correct: "a" },
-    { category: "Astronomy", question: "What astronomical name is given to a glowing streak of dust burning up in Earth's atmosphere?", a: "Comet", b: "Meteor", c: "Asteroid", d: "Quasar", correct: "b" },
-    { category: "Indian History", question: "Who was known as the 'Iron Man of India' for uniting the princely states after independence?", a: "Jawaharlal Nehru", b: "Sardar Vallabhbhai Patel", c: "Subhas Chandra Bose", d: "Rajendra Prasad", correct: "b" },
-    { category: "Physics", question: "Which instrument measures electric potential difference (voltage) between two points?", a: "Ammeter", b: "Voltmeter", c: "Ohmmeter", d: "Galvanometer", correct: "b" },
-    { category: "Art", question: "Which Flemish artist painted the wintry 1565 masterpiece 'The Hunters in the Snow'?", a: "Pieter Bruegel the Elder", b: "Peter Paul Rubens", c: "Rembrandt", d: "Jan van Eyck", correct: "a" },
-    { category: "Botany", question: "Which evergreen coniferous tree family includes true pines, spruces, and firs?", a: "Pinaceae", b: "Fagaceae", c: "Rosaceae", d: "Solanaceae", correct: "a" },
-    { category: "Mathematics", question: "What is the square root of 196?", a: "12", b: "13", c: "14", d: "16", correct: "c" },
-    { category: "World Landmarks", question: "In which New York City plaza has a towering lighted Christmas tree been raised annually since the 1930s?", a: "Times Square", b: "Rockefeller Center", c: "Bryant Park", d: "Union Square", correct: "b" },
-    { category: "Cinema", question: "Which 1946 film features Clarence Odbody trying to earn his angel wings on Christmas Eve?", a: "Miracle on 34th Street", b: "White Christmas", c: "It's a Wonderful Life", d: "The Bishop's Wife", correct: "c" },
-    { category: "Indian Geography", question: "Which northern mountain range forms India's highest natural winter boundary?", a: "Vindhya Range", b: "Aravalli Range", c: "The Himalayas", d: "Satpura Range", correct: "c" },
-    { category: "Wildlife", question: "Which Arctic marine mammal is famous for its long spiral tusk?", a: "Beluga whale", b: "Narwhal", c: "Walrus", d: "Orca", correct: "b" },
-    { category: "Languages", question: "From which language does the holiday greeting 'Feliz Navidad' originate?", a: "Italian", b: "Portuguese", c: "Spanish", d: "French", correct: "c" },
-    { category: "Currencies", question: "What is the official currency of Canada?", a: "Canadian Pound", b: "Canadian Dollar", c: "Canadian Crown", d: "Euro", correct: "b" },
-    { category: "Inventions", question: "Who patented the phonograph in 1877, making early recorded music possible?", a: "Nikola Tesla", b: "Thomas Edison", c: "Heinrich Hertz", d: "Michael Faraday", correct: "b" },
-    { category: "Mythology", question: "In Greek mythology, who is the goddess of wisdom and strategic warfare?", a: "Hera", b: "Artemis", c: "Athena", d: "Demeter", correct: "c" },
-    { category: "Sports", question: "How many minutes long is a standard regulation period in NHL ice hockey?", a: "15 minutes", b: "20 minutes", c: "25 minutes", d: "30 minutes", correct: "b" },
-    { category: "Astronomy", question: "Which planet is closest in size to Earth, often called Earth's twin?", a: "Mars", b: "Venus", c: "Mercury", d: "Neptune", correct: "b" },
-    { category: "Literature", question: "Who wrote the festive children's book 'The Snowman', adapted into a wordless 1982 animated film?", a: "Raymond Briggs", b: "Roald Dahl", c: "Beatrix Potter", d: "A. A. Milne", correct: "a" },
-    { category: "Chemistry", question: "What common gas is frozen under pressure to create smoky 'dry ice'?", a: "Nitrogen", b: "Carbon dioxide", c: "Oxygen", d: "Helium", correct: "b" },
-    { category: "Geography", question: "Which country owns the vast Arctic island of Greenland as an autonomous territory?", a: "Iceland", b: "Norway", c: "Denmark", d: "Canada", correct: "c" },
-    { category: "Music", question: "Which female pop icon released the holiday anthem 'All I Want for Christmas Is You' in 1994?", a: "Whitney Houston", b: "Celine Dion", c: "Mariah Carey", d: "Madonna", correct: "c" },
-    { category: "Indian Culture", question: "Which festival of lights and lamps is celebrated by Christians in Goa and Kerala alongside midnight Mass in December?", a: "Christmas", b: "Baisakhi", c: "Pongal", d: "Onam", correct: "a" },
-    { category: "Earth Science", question: "What shimmering atmospheric light display is known as the Aurora Borealis in the Northern Hemisphere?", a: "Northern Lights", b: "Trade Winds", c: "El Niño", d: "Jet Stream", correct: "a" }
+    { category: "Geography", question: "What is the smallest independent country in the world by total land area?", a: "Monaco", b: "Vatican City", c: "San Marino", d: "Liechtenstein", correct: "b" },
+    { category: "Science", question: "Which gas makes up roughly 78 percent of Earth's dry atmosphere?", a: "Oxygen", b: "Nitrogen", c: "Argon", d: "Carbon dioxide", correct: "b" },
+    { category: "Cinema", question: "In the 1993 film 'Jurassic Park', which dinosaur species breaks through the tour paddock fence first?", a: "Velociraptor", b: "Tyrannosaurus rex", c: "Triceratops", d: "Brachiosaurus", correct: "b" },
+    { category: "Sports", question: "In ten-pin bowling, what is the term for knocking down all ten pins with the first ball of a frame?", a: "Spare", b: "Strike", c: "Turkey", d: "Split", correct: "b" },
+    { category: "Literature", question: "Who wrote the classic 1813 novel 'Pride and Prejudice'?", a: "Charlotte Bronte", b: "Jane Austen", c: "Emily Bronte", d: "Mary Shelley", correct: "b" },
+    { category: "Chemistry", question: "What is the exact pH value of pure neutral water at 25 degrees Celsius?", a: "0", b: "7", c: "10", d: "14", correct: "b" },
+    { category: "Music", question: "How many strings does a standard orchestral violin have?", a: "4", b: "5", c: "6", d: "8", correct: "a" },
+    { category: "World Capitals", question: "What is the capital city of South Korea?", a: "Busan", b: "Incheon", c: "Seoul", d: "Daegu", correct: "c" },
+    { category: "Human Body", question: "How many muscular chambers does a normal human heart have?", a: "Two", b: "Three", c: "Four", d: "Six", correct: "c" },
+    { category: "Technology", question: "In digital computing, how many binary bits equal one standard byte?", a: "4", b: "8", c: "16", d: "32", correct: "b" },
+    { category: "History", question: "Near which North Carolina coastal town did the Wright brothers achieve the first powered airplane flight in 1903?", a: "Kitty Hawk", b: "Cape May", c: "Charleston", d: "Savannah", correct: "a" },
+    { category: "Cuisine", question: "From which dried flower stigmas is the aromatic crimson spice saffron harvested?", a: "Marigold", b: "Crocus", c: "Hibiscus", d: "Lavender", correct: "b" },
+    { category: "Astronomy", question: "Which spiral galaxy is the closest major galaxy to the Milky Way?", a: "Triangulum", b: "Andromeda", c: "Sombrero", d: "Whirlpool", correct: "b" },
+    { category: "Mathematics", question: "What is the value of 15 squared (15 x 15)?", a: "195", b: "215", c: "225", d: "245", correct: "c" },
+    { category: "Wildlife", question: "Which Antarctic bird is the tallest and heaviest living penguin species?", a: "King penguin", b: "Emperor penguin", c: "Adelie penguin", d: "Gentoo penguin", correct: "b" },
+    { category: "Art", question: "Which Dutch Post-Impressionist painter created 'The Starry Night' in 1889?", a: "Johannes Vermeer", b: "Vincent van Gogh", c: "Piet Mondrian", d: "Rembrandt", correct: "b" },
+    { category: "Physics", question: "What is the SI derived unit used to measure electrical resistance?", a: "Watt", b: "Volt", c: "Ohm", d: "Joule", correct: "c" },
+    { category: "World Landmarks", question: "In which South American country does the 15th-century Inca citadel of Machu Picchu stand?", a: "Chile", b: "Peru", c: "Bolivia", d: "Ecuador", correct: "b" },
+    { category: "Mythology", question: "In Norse mythology, what is the name of the thunder god Thor's enchanted hammer?", a: "Gungnir", b: "Mjolnir", c: "Gram", d: "Draupnir", correct: "b" },
+    { category: "Languages", question: "Which Romance language is the official national language of Brazil?", a: "Spanish", b: "Portuguese", c: "French", d: "Italian", correct: "b" },
+    { category: "Currencies", question: "What is the official currency of Japan?", a: "Won", b: "Yuan", c: "Yen", d: "Baht", correct: "c" },
+    { category: "Earth Science", question: "What type of rock forms when molten magma or lava cools and solidifies?", a: "Sedimentary", b: "Metamorphic", c: "Igneous", d: "Chalk", correct: "c" },
+    { category: "Botany", question: "Which green pigment inside plant chloroplasts captures light energy for photosynthesis?", a: "Carotene", b: "Chlorophyll", c: "Anthocyanin", d: "Melanin", correct: "b" },
+    { category: "Sports", question: "Which national team won the inaugural FIFA World Cup tournament in 1930?", a: "Brazil", b: "Uruguay", c: "Argentina", d: "Italy", correct: "b" },
+    { category: "Inventions", question: "Which Scottish engineer's separate-condenser steam engine vastly improved industrial power in the 18th century?", a: "James Watt", b: "George Stephenson", c: "Michael Faraday", d: "Richard Trevithick", correct: "a" },
+    { category: "Indian Geography", question: "Which historic city in Uttar Pradesh sits at the river confluence known as Triveni Sangam?", a: "Agra", b: "Prayagraj", c: "Kanpur", d: "Lucknow", correct: "b" },
+    { category: "Music", question: "Which jazz trumpeter led the quintet on the landmark 1959 album 'Kind of Blue'?", a: "Louis Armstrong", b: "Miles Davis", c: "Dizzy Gillespie", d: "Chet Baker", correct: "b" },
+    { category: "Biology", question: "What is the hardest mineralized substance naturally produced in the human body?", a: "Femur bone", b: "Tooth enamel", c: "Cartilage", d: "Keratin", correct: "b" },
+    { category: "Cinema", question: "Which Japanese animation studio produced the Academy Award-winning film 'Spirited Away'?", a: "Toei Animation", b: "Studio Ghibli", c: "Madhouse", d: "Kyoto Animation", correct: "b" },
+    { category: "Space", question: "Approximately how long does sunlight take to travel from the Sun to Earth?", a: "8 seconds", b: "8 minutes", c: "8 hours", d: "8 days", correct: "b" },
+    { category: "Indian History", question: "Who founded the ancient Maurya Empire around 321 BCE with advisor Chanakya?", a: "Ashoka", b: "Chandragupta Maurya", c: "Bindusara", d: "Harsha", correct: "b" },
+    { category: "Geography", question: "Which expanse across northern Africa is the largest hot desert on Earth?", a: "Kalahari", b: "Namib", c: "Sahara", d: "Danakil", correct: "c" },
+    { category: "Chemistry", question: "Which chemical element sits at atomic number 1 on the periodic table?", a: "Helium", b: "Hydrogen", c: "Lithium", d: "Carbon", correct: "b" },
+    { category: "Literature", question: "Who authored the 1965 science-fiction novel 'Dune'?", a: "Isaac Asimov", b: "Arthur C. Clarke", c: "Frank Herbert", d: "Robert Heinlein", correct: "c" },
+    { category: "Architecture", question: "Which ivory-white marble mausoleum on the Yamuna River was commissioned by Mughal Emperor Shah Jahan?", a: "Humayun's Tomb", b: "Taj Mahal", c: "Bibi Ka Maqbara", d: "Gol Gumbaz", correct: "b" },
+    { category: "Computing", question: "Which British mathematician broke Enigma ciphers at Bletchley Park and formulated the universal computing machine?", a: "Charles Babbage", b: "Alan Turing", c: "Tim Berners-Lee", d: "Claude Shannon", correct: "b" }
   ];
 
   function loadBestStreak() {
@@ -92,6 +101,7 @@
     startTime: 0,
     _runId: 0,
     _nextTimeout: null,
+    _streakPopTimeout: null,
     _waitingForBatchIndex: null,
 
     ensureBedMusicPlaying: function() {
@@ -124,6 +134,7 @@
       }
 
       clearTimeout(this._nextTimeout);
+      clearTimeout(this._streakPopTimeout);
       this._runId = (this._runId || 0) + 1;
       var runId = this._runId;
 
@@ -260,6 +271,7 @@
           roundId: Date.now()
         }),
         dataType: "json",
+        timeout: 12000,
         success: function(data) {
           self.isFetchingMore = false;
           if (!self.isActive || self._runId !== runId) return;
@@ -399,7 +411,7 @@
 
       this.updateStreakUI(false);
       $('#rapidFireBannerQText').html(
-        'Q' + (index + 1) + '/' + this.maxQuestions + ' • ' + (q.category || 'TRIVIA').toUpperCase()
+        'Q' + (index + 1) + '/' + this.maxQuestions + ' • ' + escHtml((q.category || 'TRIVIA').toUpperCase())
       );
       $('#rapidFireStageFeedback').html('<span style="color:#cbd5e1;">Click A–D or press 1–4!</span>');
     },
@@ -416,7 +428,8 @@
       if (animatePop) {
         var $badge = $('#rapidFireStreakDisplay');
         $badge.css('transform', 'scale(1.28)');
-        setTimeout(function() {
+        clearTimeout(this._streakPopTimeout);
+        this._streakPopTimeout = setTimeout(function() {
           $badge.css('transform', 'scale(1)');
         }, 180);
       }
@@ -505,7 +518,7 @@
 
         var correctText = q[correctLower] || '';
         $('#rapidFireStageFeedback').html(
-          '<span style="color:#f87171;font-weight:800;">❌ WRONG! (' + correctUpper + ') ' + correctText + '</span>'
+          '<span style="color:#f87171;font-weight:800;">❌ WRONG! (' + correctUpper + ') ' + escHtml(correctText) + '</span>'
         );
 
         clearTimeout(this._nextTimeout);
@@ -547,12 +560,13 @@
         var cLetter = (lastQuestion.correct || 'a').toLowerCase();
         var cUpper = cLetter.toUpperCase();
         var wLetter = (wrongChoiceUpper || 'A').toLowerCase();
+        var safeQ = escHtml(lastQuestion.rawText || String(lastQuestion.q || '').replace(/<br\s*\/?>/gi, '\n')).replace(/\n/g, '<br />');
         var recapHtml =
           '<div style="font-size:11px;font-weight:800;color:#fca5a5;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;">MISSED QUESTION #' + (this.currentIndex + 1) + '</div>' +
-          '<div style="font-size:14px;font-weight:700;color:#f8fafc;margin-bottom:8px;">' + lastQuestion.q + '</div>' +
+          '<div style="font-size:14px;font-weight:700;color:#f8fafc;margin-bottom:8px;">' + safeQ + '</div>' +
           '<div style="display:flex;justify-content:center;gap:18px;font-size:12.5px;flex-wrap:wrap;">' +
-            '<span style="color:#fca5a5;">Your Answer: <strong>(' + wrongChoiceUpper + ') ' + (lastQuestion[wLetter] || '') + '</strong></span>' +
-            '<span style="color:#4ade80;">Correct Answer: <strong>(' + cUpper + ') ' + (lastQuestion[cLetter] || '') + '</strong></span>' +
+            '<span style="color:#fca5a5;">Your Answer: <strong>(' + escHtml(wrongChoiceUpper) + ') ' + escHtml(lastQuestion[wLetter] || '') + '</strong></span>' +
+            '<span style="color:#4ade80;">Correct Answer: <strong>(' + cUpper + ') ' + escHtml(lastQuestion[cLetter] || '') + '</strong></span>' +
           '</div>';
         $('#rfSummaryRecap').html(recapHtml).show();
       } else {
@@ -565,6 +579,7 @@
 
     exitToSoloMode: function(resetGame) {
       clearTimeout(this._nextTimeout);
+      clearTimeout(this._streakPopTimeout);
       this._runId = (this._runId || 0) + 1;
       this.isActive = false;
       this.roundOver = false;

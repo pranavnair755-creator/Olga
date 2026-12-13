@@ -11,228 +11,228 @@
 
 	var SUPER_QUESTIONS = [
 		{
-			category: 'Holiday Classics',
-			question: 'In the song "The Twelve Days of Christmas", how many golden rings are given on the fifth day?',
-			answer: '5',
-			aliases: ['5', 'five'],
-			hint: 'Matches the day number.'
-		},
-		{
-			category: 'Astronomy',
-			question: 'Which planet is known as the Morning Star and Evening Star because it shines brightest after the Sun and Moon?',
-			answer: 'Venus',
-			aliases: ['venus'],
-			hint: 'Second planet from the Sun.'
-		},
-		{
-			category: 'Winter Geography',
-			question: 'Which country is home to Lapland’s town of Rovaniemi on the Arctic Circle?',
-			answer: 'Finland',
-			aliases: ['finland'],
-			hint: 'Its capital is Helsinki.'
+			category: 'Geography',
+			question: 'Which river forms much of the border between Texas in the United States and northern Mexico?',
+			answer: 'Rio Grande',
+			aliases: ['rio grande', 'the rio grande', 'rio bravo'],
+			hint: 'Known in Mexico as the Rio Bravo.'
 		},
 		{
 			category: 'Chemistry',
-			question: 'What is the chemical symbol for Silver on the periodic table?',
-			answer: 'Ag',
-			aliases: ['ag'],
-			hint: 'From the Latin word argentum.'
+			question: 'What is the single-letter chemical symbol for Tungsten on the periodic table?',
+			answer: 'W',
+			aliases: ['w'],
+			hint: 'Derived from its older mineral name, wolfram.'
 		},
 		{
-			category: 'Literature',
-			question: 'What is the first name of Ebenezer Scrooge’s loyal, underpaid clerk in "A Christmas Carol"?',
-			answer: 'Bob',
-			aliases: ['bob', 'bob cratchit', 'robert'],
-			hint: 'Father of Tiny Tim.'
-		},
-		{
-			category: 'Biology',
-			question: 'What is the largest internal organ in the human body?',
-			answer: 'Liver',
-			aliases: ['liver', 'the liver'],
-			hint: 'Produces bile and filters blood.'
+			category: 'Astronomy',
+			question: 'Which planet is the largest in our solar system by both mass and volume?',
+			answer: 'Jupiter',
+			aliases: ['jupiter'],
+			hint: 'A gas giant fifth from the Sun.'
 		},
 		{
 			category: 'World Capitals',
-			question: 'What is the capital city of Austria, famous for its Christmas markets and classical concerts?',
-			answer: 'Vienna',
-			aliases: ['vienna', 'wien'],
-			hint: 'Located along the Danube River.'
-		},
-		{
-			category: 'Physics',
-			question: 'What SI unit is used to measure electrical current?',
-			answer: 'Ampere',
-			aliases: ['ampere', 'amperes', 'amp', 'amps', 'a'],
-			hint: 'Named after French physicist André-Marie Ampère.'
-		},
-		{
-			category: 'Cinema',
-			question: 'What is the first name of the young boy accidentally left behind when his family flies to Paris in "Home Alone"?',
-			answer: 'Kevin',
-			aliases: ['kevin', 'kevin mccallister'],
-			hint: 'Played by Macaulay Culkin.'
-		},
-		{
-			category: 'Geography',
-			question: 'Which ocean is the deepest on Earth and contains the Mariana Trench?',
-			answer: 'Pacific Ocean',
-			aliases: ['pacific', 'pacific ocean', 'the pacific'],
-			hint: 'Covers roughly one-third of Earth’s surface.'
-		},
-		{
-			category: 'Music',
-			question: 'Which instrument family does the oboe belong to in a symphony orchestra?',
-			answer: 'Woodwind',
-			aliases: ['woodwind', 'woodwinds'],
-			hint: 'Uses a double reed.'
-		},
-		{
-			category: 'Mathematics',
-			question: 'What is the smallest prime number?',
-			answer: '2',
-			aliases: ['2', 'two'],
-			hint: 'It is also the only even prime.'
-		},
-		{
-			category: 'History',
-			question: 'In which city was the Declaration of Independence adopted on July 4, 1776?',
-			answer: 'Philadelphia',
-			aliases: ['philadelphia', 'philly'],
-			hint: 'Largest city in Pennsylvania.'
-		},
-		{
-			category: 'Culinary Arts',
-			question: 'Which warm brown spice comes from the dried inner bark of Cinnamomum trees and flavors winter cider?',
-			answer: 'Cinnamon',
-			aliases: ['cinnamon'],
-			hint: 'Sold both ground and in curled sticks.'
-		},
-		{
-			category: 'Space Exploration',
-			question: 'What is the name of the NASA rover that landed on Mars inside Jezero Crater in February 2021?',
-			answer: 'Perseverance',
-			aliases: ['perseverance', 'percy'],
-			hint: 'Carried the Ingenuity helicopter.'
-		},
-		{
-			category: 'Mythology',
-			question: 'In Norse mythology, what is the name of Thor’s enchanted hammer?',
-			answer: 'Mjolnir',
-			aliases: ['mjolnir', 'mjölnir'],
-			hint: 'Forged by dwarven smiths.'
-		},
-		{
-			category: 'Sports',
-			question: 'In bowling, what is the maximum possible score in a standard ten-frame game?',
-			answer: '300',
-			aliases: ['300', 'three hundred'],
-			hint: 'Twelve consecutive strikes.'
-		},
-		{
-			category: 'Indian Heritage',
-			question: 'Which Jaipur palace is famously known as the "Palace of Winds" for its 953 jharokha lattice windows?',
-			answer: 'Hawa Mahal',
-			aliases: ['hawa mahal', 'the hawa mahal'],
-			hint: 'Built of red and pink sandstone in 1799.'
-		},
-		{
-			category: 'Nature',
-			question: 'Which nocturnal bird can rotate its head up to 270 degrees without breaking blood vessels?',
-			answer: 'Owl',
-			aliases: ['owl', 'owls'],
-			hint: 'Known for silent flight feathers.'
-		},
-		{
-			category: 'Technology',
-			question: 'What three-letter abbreviation refers to the central silicon chip that executes instructions in a computer?',
-			answer: 'CPU',
-			aliases: ['cpu', 'central processing unit'],
-			hint: 'Stands for Central Processing Unit.'
-		},
-		{
-			category: 'World Landmarks',
-			question: 'In which country does the ancient pink-stone city of Petra sit carved into desert cliffs?',
-			answer: 'Jordan',
-			aliases: ['jordan'],
-			hint: 'Built by the Nabataeans.'
-		},
-		{
-			category: 'Holiday Folklore',
-			question: 'What jolly animated snowman in a classic Christmas song comes to life after an old silk hat is placed on his head?',
-			answer: 'Frosty',
-			aliases: ['frosty', 'frosty the snowman'],
-			hint: 'Had a corncob pipe and a button nose.'
-		},
-		{
-			category: 'Chemistry',
-			question: 'Which gas is used in bright reddish-orange glowing shop signs and has atomic number 10?',
-			answer: 'Neon',
-			aliases: ['neon', 'ne'],
-			hint: 'A noble gas.'
-		},
-		{
-			category: 'Geography',
-			question: 'Which South American country is home to both the Amazon River’s mouth and the city of Rio de Janeiro?',
-			answer: 'Brazil',
-			aliases: ['brazil'],
-			hint: 'Largest nation in South America.'
-		},
-		{
-			category: 'Literature',
-			question: 'Which author wrote the wintery fantasy classic "The Lion, the Witch and the Wardrobe"?',
-			answer: 'C. S. Lewis',
-			aliases: ['cs lewis', 'c s lewis', 'c. s. lewis', 'clive staples lewis', 'lewis'],
-			hint: 'First published in The Chronicles of Narnia.'
+			question: 'What is the capital city of Portugal?',
+			answer: 'Lisbon',
+			aliases: ['lisbon', 'lisboa'],
+			hint: 'Port city at the mouth of the Tagus River.'
 		},
 		{
 			category: 'Human Body',
-			question: 'How many chambers are in a healthy human heart?',
-			answer: '4',
-			aliases: ['4', 'four'],
-			hint: 'Two atria and two ventricles.'
+			question: 'How many permanent teeth does a typical adult human have, including four wisdom teeth?',
+			answer: '32',
+			aliases: ['32', 'thirty two', 'thirty-two'],
+			hint: 'Sixteen in the upper jaw and sixteen in the lower.'
 		},
 		{
-			category: 'Currencies',
-			question: 'What is the official currency of Japan?',
-			answer: 'Yen',
-			aliases: ['yen', 'japanese yen', 'jpy'],
-			hint: 'Symbolized as ¥.'
+			category: 'Mathematics',
+			question: 'What is the only even prime number?',
+			answer: '2',
+			aliases: ['2', 'two'],
+			hint: 'It is also the smallest prime number.'
 		},
 		{
-			category: 'Winter Science',
-			question: 'On the Celsius temperature scale, at what degree does pure water freeze at standard atmospheric pressure?',
-			answer: '0',
-			aliases: ['0', 'zero'],
-			hint: 'Matches the lower anchor of Celsius.'
+			category: 'History',
+			question: 'In which calendar year did Apollo 11 astronauts first walk on the Moon?',
+			answer: '1969',
+			aliases: ['1969'],
+			hint: 'Happened on July 20 of that year.'
 		},
 		{
-			category: 'Arts & Culture',
-			question: 'Which Dutch artist painted "Girl with a Pearl Earring" around 1665?',
-			answer: 'Johannes Vermeer',
-			aliases: ['vermeer', 'johannes vermeer', 'jan vermeer'],
-			hint: 'Dutch Golden Age painter from Delft.'
+			category: 'Literature',
+			question: 'What is the name of the obsessive whaling captain pursuing Moby-Dick in Herman Melville’s novel?',
+			answer: 'Ahab',
+			aliases: ['ahab', 'captain ahab'],
+			hint: 'Commander of the ship Pequod.'
 		},
 		{
-			category: 'Games',
-			question: 'In a standard deck of playing cards (excluding jokers), how many total cards are there?',
-			answer: '52',
-			aliases: ['52', 'fifty two', 'fifty-two'],
-			hint: 'Four suits of thirteen cards each.'
+			category: 'Music',
+			question: 'How many horizontal lines form a standard musical staff?',
+			answer: '5',
+			aliases: ['5', 'five'],
+			hint: 'With four spaces between them.'
+		},
+		{
+			category: 'Cell Biology',
+			question: 'Which membrane-bound organelle holds most of a eukaryotic cell’s genetic DNA?',
+			answer: 'Nucleus',
+			aliases: ['nucleus', 'the nucleus', 'cell nucleus'],
+			hint: 'Known as the cell’s control center.'
+		},
+		{
+			category: 'Physics',
+			question: 'What SI unit measures wave frequency in cycles per second?',
+			answer: 'Hertz',
+			aliases: ['hertz', 'hz'],
+			hint: 'Named after German physicist Heinrich Hertz.'
+		},
+		{
+			category: 'Cinema',
+			question: 'In the 1939 film "The Wizard of Oz", what jewel-colored footwear does Dorothy wear along the Yellow Brick Road?',
+			answer: 'Ruby slippers',
+			aliases: ['ruby slippers', 'ruby', 'red slippers', 'ruby shoes'],
+			hint: 'Clicked together three times to return home.'
+		},
+		{
+			category: 'Indian Heritage',
+			question: 'In which city of Punjab does the Golden Temple (Sri Harmandir Sahib) stand?',
+			answer: 'Amritsar',
+			aliases: ['amritsar'],
+			hint: 'Sacred center of Sikhism.'
+		},
+		{
+			category: 'Marine Life',
+			question: 'Which whale species is the largest toothed predator on Earth and dives deep for giant squid?',
+			answer: 'Sperm whale',
+			aliases: ['sperm whale', 'sperm whales'],
+			hint: 'Inspired Herman Melville’s famous white whale.'
+		},
+		{
+			category: 'Technology',
+			question: 'What three-letter acronym names a computer’s volatile Random Access Memory?',
+			answer: 'RAM',
+			aliases: ['ram', 'random access memory'],
+			hint: 'Distinct from long-term storage.'
+		},
+		{
+			category: 'World Landmarks',
+			question: 'In which Southeast Asian country is the vast 12th-century temple complex of Angkor Wat located?',
+			answer: 'Cambodia',
+			aliases: ['cambodia'],
+			hint: 'Depicted on its national flag.'
+		},
+		{
+			category: 'Sports',
+			question: 'How many holes make up a standard full round of championship golf?',
+			answer: '18',
+			aliases: ['18', 'eighteen'],
+			hint: 'Nine on the front, nine on the back.'
+		},
+		{
+			category: 'Culinary Arts',
+			question: 'Which pungent green Japanese condiment paste is traditionally served alongside sushi and sashimi?',
+			answer: 'Wasabi',
+			aliases: ['wasabi'],
+			hint: 'Known for clearing the sinuses.'
+		},
+		{
+			category: 'Space Exploration',
+			question: 'What is the name of the NASA infrared space telescope launched in December 2021 as Hubble’s successor?',
+			answer: 'James Webb',
+			aliases: ['james webb', 'jwst', 'james webb space telescope', 'webb'],
+			hint: 'Has a 6.5-meter segmented gold-coated mirror.'
+		},
+		{
+			category: 'Mythology',
+			question: 'In Greek mythology, which Titan was condemned to hold up the celestial heavens on his shoulders?',
+			answer: 'Atlas',
+			aliases: ['atlas'],
+			hint: 'Also gives his name to bound collections of maps.'
+		},
+		{
+			category: 'Chemistry',
+			question: 'Which heavy metallic element has the chemical symbol "Pb" from the Latin plumbum?',
+			answer: 'Lead',
+			aliases: ['lead', 'pb'],
+			hint: 'Has atomic number 82.'
 		},
 		{
 			category: 'Geography',
-			question: 'Which European strait separates Great Britain from northern France at its narrowest crossing?',
-			answer: 'Strait of Dover',
-			aliases: ['dover', 'strait of dover', 'english channel'],
-			hint: 'Beneath which the Channel Tunnel runs.'
+			question: 'Which Central American engineering canal completed in 1914 links the Atlantic and Pacific Oceans?',
+			answer: 'Panama Canal',
+			aliases: ['panama canal', 'the panama canal', 'panama'],
+			hint: 'Cuts through the narrow Isthmus of Panama.'
+		},
+		{
+			category: 'Arts & Culture',
+			question: 'Which Italian Renaissance master sculpted the marble statue "David" in Florence and painted the Sistine Chapel ceiling?',
+			answer: 'Michelangelo',
+			aliases: ['michelangelo', 'michelangelo buonarroti'],
+			hint: 'Born in Caprese in 1475.'
+		},
+		{
+			category: 'Games',
+			question: 'At the start of a standard chess game, how many pawns does each player have on the board?',
+			answer: '8',
+			aliases: ['8', 'eight'],
+			hint: 'One across every file of the second rank.'
+		},
+		{
+			category: 'Currencies',
+			question: 'What is the common currency shared by twenty European Union nations, symbolized by €?',
+			answer: 'Euro',
+			aliases: ['euro', 'eur'],
+			hint: 'Adopted as cash in 2002.'
+		},
+		{
+			category: 'Physics',
+			question: 'At standard sea-level pressure, at what degree Fahrenheit does pure water boil?',
+			answer: '212',
+			aliases: ['212', '212 degrees', '212 f'],
+			hint: 'Water freezes at 32 on the same scale.'
+		},
+		{
+			category: 'Geography',
+			question: 'Which Himalayan peak on the Nepal-China border is the highest mountain above sea level on Earth?',
+			answer: 'Mount Everest',
+			aliases: ['mount everest', 'everest', 'mt everest', 'sagarmatha', 'chomolungma'],
+			hint: 'Elevates 8,848.86 meters above sea level.'
+		},
+		{
+			category: 'Indian Culture',
+			question: 'Which multi-day Tamil harvest festival celebrates boiling freshly harvested rice in clay pots every January?',
+			answer: 'Pongal',
+			aliases: ['pongal', 'thai pongal'],
+			hint: 'Literally means "overflowing" in Tamil.'
+		},
+		{
+			category: 'Biology',
+			question: 'What class of protein acts as a biological catalyst to speed up chemical reactions inside living cells?',
+			answer: 'Enzyme',
+			aliases: ['enzyme', 'enzymes'],
+			hint: 'Names often end with the suffix "-ase".'
+		},
+		{
+			category: 'World Capitals',
+			question: 'What is the capital city of Kenya?',
+			answer: 'Nairobi',
+			aliases: ['nairobi'],
+			hint: 'Famed for the wildlife national park beside the city.'
+		},
+		{
+			category: 'Botany',
+			question: 'What concentric annual markings inside a temperate tree trunk allow scientists to determine its age?',
+			answer: 'Tree rings',
+			aliases: ['tree rings', 'growth rings', 'rings', 'annual rings'],
+			hint: 'Studied in the science of dendrochronology.'
 		},
 		{
 			category: 'Astronomy',
-			question: 'Which galaxy is the nearest major spiral galaxy to our own Milky Way?',
-			answer: 'Andromeda',
-			aliases: ['andromeda', 'andromeda galaxy', 'm31'],
-			hint: 'Cataloged as Messier 31.'
+			question: 'What is the name of the icy ring of dwarf planets and small bodies orbiting beyond Neptune, including Pluto?',
+			answer: 'Kuiper Belt',
+			aliases: ['kuiper belt', 'the kuiper belt', 'edgeworth kuiper belt'],
+			hint: 'Named after Dutch-American astronomer Gerard Kuiper.'
 		}
 	];
 
@@ -260,13 +260,14 @@
 	var superpowerPromptDismissedOnQuestion = false;
 	var superpowerPromptActiveTimeout = null;
 
+	var _sqUsFormatter = new Intl.NumberFormat('en-US');
 	function formatDollars(amount) {
 		var val = Number(amount) || 0;
 		var prefix = (window.GameVariables && window.GameVariables.NumberPrefix) ? window.GameVariables.NumberPrefix : '$';
 		if (val >= 1000000 && (val % 1000000 === 0)) {
-			return (val === 1000000) ? '$1 MILLION' : (prefix + new Intl.NumberFormat('en-US').format(val));
+			return (val === 1000000) ? '$1 MILLION' : (prefix + _sqUsFormatter.format(val));
 		}
-		return prefix + new Intl.NumberFormat('en-US').format(val);
+		return prefix + _sqUsFormatter.format(val);
 	}
 
 	function normalizeAnswerString(raw) {
@@ -336,6 +337,7 @@
 		if (window.TournamentEngine && window.TournamentEngine.isActive) return false;
 		if (window.RapidFireEngine && window.RapidFireEngine.isActive) return false;
 		if (window.GauntletEngine && window.GauntletEngine.isActive) return false;
+		if (window.ShuffleEngine && window.ShuffleEngine.isActive) return false;
 		if (window.GameVariables.IsTenQuestionFormat) return false;
 		if (window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length === 10) return false;
 		return true;
@@ -364,19 +366,20 @@
 		var ctx = canvas.getContext('2d');
 		if (!ctx) return;
 
+		var isLite = typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode();
 		var TOTAL_DURATION = 2150;
-		var PARTICLE_COUNT = 180;
+		var PARTICLE_COUNT = isLite ? 48 : 180;
 		var COLORS = [
-			{ r: 255, g: 255, b: 255 }, // Pure brilliant white-gold
-			{ r: 254, g: 249, b: 195 }, // Champagne gold shimmer
-			{ r: 254, g: 240, b: 138 }, // Bright sunlit gold
-			{ r: 253, g: 224, b: 71 },  // Warm broadcast gold
-			{ r: 250, g: 204, b: 21 }   // Radiant gold
+			{ r: 255, g: 255, b: 255 },
+			{ r: 254, g: 249, b: 195 },
+			{ r: 254, g: 240, b: 138 },
+			{ r: 253, g: 224, b: 71 },
+			{ r: 250, g: 204, b: 21 }
 		];
 
 		var particles = [];
 		for (var i = 0; i < PARTICLE_COUNT; i++) {
-			var dir = (i % 2 === 0) ? -1 : 1; // Spread symmetrically from center (960) outward to left & right at the same time
+			var dir = (i % 2 === 0) ? -1 : 1;
 			var spawnDelay = Math.random() * 200;
 			var life = 1350 + Math.random() * (TOTAL_DURATION - 1350 - spawnDelay);
 			var color = COLORS[Math.floor(Math.random() * COLORS.length)];
@@ -401,6 +404,7 @@
 
 		var startTime = null;
 		var lastTime = null;
+		var lastDrawTs = 0;
 
 		function frame(ts) {
 			if (!startTime) {
@@ -408,6 +412,21 @@
 				lastTime = ts;
 			}
 			var elapsed = ts - startTime;
+			if (document.hidden) {
+				lastTime = ts;
+				if (elapsed < TOTAL_DURATION + 120) {
+					sqTpmSparkleRafId = requestAnimationFrame(frame);
+				} else {
+					ctx.clearRect(0, 0, 1920, 145);
+					sqTpmSparkleRafId = null;
+				}
+				return;
+			}
+			if (isLite && lastDrawTs && (ts - lastDrawTs) < 32) {
+				sqTpmSparkleRafId = requestAnimationFrame(frame);
+				return;
+			}
+			lastDrawTs = ts;
 			var dt = Math.min(0.05, (ts - lastTime) / 1000);
 			lastTime = ts;
 
@@ -444,18 +463,16 @@
 
 				if (p.isStar) {
 					var armNow = p.arm * (0.82 + 0.18 * shimmer);
-					ctx.save();
-					ctx.translate(p.x, p.y);
+					var k = armNow * 0.14;
 					ctx.fillStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + alpha.toFixed(3) + ')';
 					ctx.beginPath();
-					ctx.moveTo(0, -armNow);
-					ctx.quadraticCurveTo(armNow * 0.14, -armNow * 0.14, armNow, 0);
-					ctx.quadraticCurveTo(armNow * 0.14, armNow * 0.14, 0, armNow);
-					ctx.quadraticCurveTo(-armNow * 0.14, armNow * 0.14, -armNow, 0);
-					ctx.quadraticCurveTo(-armNow * 0.14, -armNow * 0.14, 0, -armNow);
+					ctx.moveTo(p.x, p.y - armNow);
+					ctx.quadraticCurveTo(p.x + k, p.y - k, p.x + armNow, p.y);
+					ctx.quadraticCurveTo(p.x + k, p.y + k, p.x, p.y + armNow);
+					ctx.quadraticCurveTo(p.x - k, p.y + k, p.x - armNow, p.y);
+					ctx.quadraticCurveTo(p.x - k, p.y - k, p.x, p.y - armNow);
 					ctx.closePath();
 					ctx.fill();
-					ctx.restore();
 
 					ctx.fillStyle = 'rgba(255,255,255,' + Math.min(1, alpha).toFixed(3) + ')';
 					ctx.beginPath();
@@ -463,10 +480,14 @@
 					ctx.fill();
 				} else {
 					var tailX = p.x - p.dir * p.streakLen * Math.min(1.15, Math.abs(p.vx) / 340);
-					var grad = ctx.createLinearGradient(tailX, p.y, p.x, p.y);
-					grad.addColorStop(0, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',0)');
-					grad.addColorStop(1, 'rgba(255,252,230,' + (alpha * 0.92).toFixed(3) + ')');
-					ctx.strokeStyle = grad;
+					if (isLite) {
+						ctx.strokeStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.82).toFixed(3) + ')';
+					} else {
+						var grad = ctx.createLinearGradient(tailX, p.y, p.x, p.y);
+						grad.addColorStop(0, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',0)');
+						grad.addColorStop(1, 'rgba(255,252,230,' + (alpha * 0.92).toFixed(3) + ')');
+						ctx.strokeStyle = grad;
+					}
 					ctx.lineWidth = p.size * 1.2;
 					ctx.lineCap = 'round';
 					ctx.beginPath();

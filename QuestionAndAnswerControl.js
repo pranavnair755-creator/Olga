@@ -117,6 +117,7 @@ function setQuestion(isSettingSwitchQuestion){
 }
 
 window.triggerOneTimeStrapGlint = function(target){
+	if(typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode()) return;
 	var $els;
 	if(!target){
 		$els = $('.questionStrapDiv, .answerStrapDiv');
@@ -192,16 +193,90 @@ function revealAllAnswersAtOnce(){
 	}
 }
 
+var __answerLockAnimState = {
+	textTimer: null,
+	endTimer: null,
+	activeOpt: ''
+};
+
+window.clearAnswerLockAnimation = function(finalizeToLocked){
+	if(__answerLockAnimState.textTimer){
+		clearTimeout(__answerLockAnimState.textTimer);
+		__answerLockAnimState.textTimer = null;
+	}
+	if(__answerLockAnimState.endTimer){
+		clearTimeout(__answerLockAnimState.endTimer);
+		__answerLockAnimState.endTimer = null;
+	}
+	var prevOpt = __answerLockAnimState.activeOpt;
+	__answerLockAnimState.activeOpt = '';
+	$('#answerA, #answerB, #answerC, #answerD').removeClass('answer-lock-animating');
+	if(finalizeToLocked && prevOpt){
+		$('#answer' + prevOpt + ' .finalImg').css('opacity', 1);
+		$('#answer' + prevOpt + ' .letterP, #answer' + prevOpt + ' .answerP').css({
+			'color': '#000000',
+			'text-shadow': '0px 0px 0px transparent'
+		});
+	}
+};
+
+window.triggerAnswerLockAnimation = function(answer){
+	var opt = String(answer || '').toUpperCase();
+	if(['A', 'B', 'C', 'D'].indexOf(opt) === -1) return;
+
+	window.clearAnswerLockAnimation(false);
+
+	var $opt = $('#answer' + opt);
+	if(!$opt.length) return;
+
+	var prefersReduced = false;
+	try {
+		prefersReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+	} catch (e) {}
+
+	$opt.find('.finalImg').css('opacity', 1);
+
+	if(prefersReduced){
+		$opt.find('.letterP, .answerP').css({
+			'color': '#000000',
+			'text-shadow': '0px 0px 0px transparent'
+		});
+		return;
+	}
+
+	__answerLockAnimState.activeOpt = opt;
+	// Only force layout reflow if re-triggering on an already-animated element
+	if($opt.hasClass('answer-lock-animating') && $opt[0]){
+		$opt.removeClass('answer-lock-animating');
+		void $opt[0].offsetWidth;
+	}
+	$opt.addClass('answer-lock-animating');
+
+	__answerLockAnimState.textTimer = setTimeout(function(){
+		__answerLockAnimState.textTimer = null;
+		if(__answerLockAnimState.activeOpt !== opt) return;
+		$('#answer' + opt + ' .letterP, #answer' + opt + ' .answerP').css({
+			'color': '#000000',
+			'text-shadow': '0px 0px 0px transparent'
+		});
+	}, 440);
+
+	__answerLockAnimState.endTimer = setTimeout(function(){
+		__answerLockAnimState.endTimer = null;
+		if(__answerLockAnimState.activeOpt === opt){
+			__answerLockAnimState.activeOpt = '';
+		}
+		$('#answer' + opt).removeClass('answer-lock-animating');
+	}, 1040);
+};
+
 function lockInFinalAnswer(answer){
-	$('#answer' + answer + ' .finalImg').css('opacity', 1);
-	$('#answer' + answer + ' .letterP').css('color', '#000000');
-	$('#answer' + answer + ' .answerP').css('color', '#000000');
-	$('#answer' + answer + ' .letterP').css('text-shadow','0px 0px 0px transparent');
-	$('#answer' + answer + ' .answerP').css('text-shadow','0px 0px 0px transparent');
+	window.triggerAnswerLockAnimation(answer);
 	window.GameVariables.QuestionSequenceCounter = 7;
 }
 
 function showFinalToCorrectAnswerStep1(answer){
+	window.clearAnswerLockAnimation(true);
 	$('#answer' + answer + ' .correctImg').css('opacity', 1);
 	window.GameVariables.ShowAnswerTimeout = setTimeout(function(){
 		showFinalToCorrectAnswerStep2(answer);
@@ -234,6 +309,7 @@ function showFinalToCorrectAnswerStep5(answer){
 }
 
 function revealNormalToCorrectAnswerStep1(answer){
+	window.clearAnswerLockAnimation(true);
 	$('#answer' + answer + ' .correctImg').css('opacity', 1);
 	$('#answer' + answer + ' .letterP').css('color', '#000000');
 	$('#answer' + answer + ' .answerP').css('color', '#000000');
@@ -286,6 +362,7 @@ function revealNormalToCorrectAnswerStep5(answer){
 }
 
 function resetAnswerStraps(){
+	window.clearAnswerLockAnimation(false);
 	$('#answerA, #answerB, #answerC, #answerD').css({'pointer-events': 'auto', 'opacity': 1});
 	$('#answerA .letterP, #answerA .answerP').css('opacity', 0);
 	$('#answerB .letterP, #answerB .answerP').css('opacity', 0);
@@ -308,6 +385,7 @@ function resetAnswerStraps(){
 }
 
 function undoFinaledAnswer(){
+	window.clearAnswerLockAnimation(false);
 	window.GameVariables.CurrentTargetAnswer = "";
 	
 	if(window.GameVariables.AnswerAIsOut == false){

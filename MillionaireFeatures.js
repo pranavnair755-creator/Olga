@@ -56,6 +56,7 @@
     }
   };
 
+  var _isGeneratingPic = false;
   window.generateAIPictureQuestion = function() {
     if ((window.TournamentEngine && window.TournamentEngine.isActive) ||
         (window.RapidFireEngine && window.RapidFireEngine.isActive) ||
@@ -67,6 +68,13 @@
       }
       return;
     }
+    if (_isGeneratingPic) {
+      if (typeof showToastNotification === 'function') {
+        showToastNotification("⏳ Already generating a Picture Question...");
+      }
+      return;
+    }
+    _isGeneratingPic = true;
     if (typeof showToastNotification === 'function') {
       showToastNotification("🎨 Generating AI Picture Question via Gemini Nano Banana...");
     }
@@ -75,8 +83,12 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ topic: "world landmarks and wonders of science" })
     })
-    .then(function(res) { return res.json(); })
+    .then(function(res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
     .then(function(data) {
+      _isGeneratingPic = false;
       if (data && data.success && data.question) {
         var q = data.question;
         var currentLevel = window.GameVariables.QuestionLevel || 1;
@@ -93,12 +105,20 @@
         window.GameVariables.QuestionsAndAnswers[currentLevel - 1] = newQ;
         setQuestion(false);
         if (typeof showToastNotification === 'function') {
-          showToastNotification("✨ Picture Question Loaded: " + (q.question.substring(0, 42)) + "...");
+          showToastNotification("✨ Picture Question Loaded: " + (String(q.question || '').substring(0, 42)) + "...");
+        }
+      } else {
+        if (typeof showToastNotification === 'function') {
+          showToastNotification("⚠️ Could not generate picture question right now.");
         }
       }
     })
     .catch(function(err) {
+      _isGeneratingPic = false;
       console.error("AI picture question failed:", err);
+      if (typeof showToastNotification === 'function') {
+        showToastNotification("⚠️ Picture Question generation failed. Please try again.");
+      }
     });
   };
 
@@ -204,8 +224,10 @@
         }
         window.MillionaireFeatures.currentRemixAudio = new Audio(data.audioDataUrl);
         window.MillionaireFeatures.currentRemixAudio.loop = true;
-        window.MillionaireFeatures.currentRemixAudio.volume = window.MillionaireFeatures.masterVolume;
-        window.MillionaireFeatures.currentRemixAudio.play();
+        window.MillionaireFeatures.currentRemixAudio.muted = !!window.isGameMuted;
+        window.MillionaireFeatures.currentRemixAudio.volume = window.isGameMuted ? 0 : window.MillionaireFeatures.masterVolume;
+        var playPromise = window.MillionaireFeatures.currentRemixAudio.play();
+        if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(function() {});
         window.MillionaireFeatures.isPlayingRemix = true;
 
         window.MillionaireFeatures.activeRemixStyle = 'lyria';
@@ -274,8 +296,10 @@
       var bedSrc = (typeof resolveAudioSrc === 'function') ? resolveAudioSrc(bed.file) : ("Sounds/" + bed.file);
       window.MillionaireFeatures.currentRemixAudio = new Audio(bedSrc);
       window.MillionaireFeatures.currentRemixAudio.loop = true;
+      window.MillionaireFeatures.currentRemixAudio.muted = !!window.isGameMuted;
       window.MillionaireFeatures.currentRemixAudio.volume = window.isGameMuted ? 0 : (window.MillionaireFeatures.masterVolume || 0.85);
-      window.MillionaireFeatures.currentRemixAudio.play();
+      var bedPromise = window.MillionaireFeatures.currentRemixAudio.play();
+      if (bedPromise && typeof bedPromise.catch === 'function') bedPromise.catch(function() {});
     }
 
     window.MillionaireFeatures.isPlayingRemix = true;
@@ -317,11 +341,13 @@
       var cueSrc = (typeof resolveAudioSrc === 'function') ? resolveAudioSrc(filename) : ("Sounds/" + filename);
       var audio = new Audio(cueSrc);
       audio.loop = !!loop;
+      audio.muted = !!window.isGameMuted;
       audio.volume = window.isGameMuted ? 0 : (window.MillionaireFeatures.masterVolume || 0.85);
       if ((fname.indexOf('lights_down') !== -1 || lbl.indexOf('lights down') !== -1) && typeof window.trackLightsDownAudioBrightness === 'function') {
         window.trackLightsDownAudioBrightness(audio);
       }
-      audio.play();
+      var cuePromise = audio.play();
+      if (cuePromise && typeof cuePromise.catch === 'function') cuePromise.catch(function() {});
     }
     $('#nowPlayingTitle').text(label || filename);
     $('#nowPlayingMeta').text('Live Soundboard Cue • ' + filename);
@@ -342,7 +368,10 @@
         $('#waveformVisualizer').removeClass('active');
         return;
       } else {
-        window.MillionaireFeatures.currentRemixAudio.play();
+        window.MillionaireFeatures.currentRemixAudio.muted = !!window.isGameMuted;
+        window.MillionaireFeatures.currentRemixAudio.volume = window.isGameMuted ? 0 : (window.MillionaireFeatures.masterVolume || 0.85);
+        var p1 = window.MillionaireFeatures.currentRemixAudio.play();
+        if (p1 && typeof p1.catch === 'function') p1.catch(function() {});
         $btn.html('<span>⏸️ Pause</span>');
         $('#waveformVisualizer').addClass('active');
         return;
@@ -366,7 +395,8 @@
         $btn.html('<span>▶️ Play</span>');
         $('#waveformVisualizer').removeClass('active');
       } else {
-        window.GameVariables.LongPassiveSound.play();
+        var p2 = window.GameVariables.LongPassiveSound.play();
+        if (p2 && typeof p2.catch === 'function') p2.catch(function() {});
         $btn.html('<span>⏸️ Pause</span>');
         $('#waveformVisualizer').addClass('active');
       }
@@ -376,7 +406,8 @@
     // 4. Check engine GeneralSound
     if (window.GameVariables && window.GameVariables.GeneralSound) {
       if (window.GameVariables.GeneralSound.paused) {
-        window.GameVariables.GeneralSound.play();
+        var p3 = window.GameVariables.GeneralSound.play();
+        if (p3 && typeof p3.catch === 'function') p3.catch(function() {});
         $btn.html('<span>⏸️ Pause</span>');
         $('#waveformVisualizer').addClass('active');
       } else {
@@ -411,8 +442,8 @@
       if (window.GameVariables.LifelinePassiveSound) window.GameVariables.LifelinePassiveSound.volume = effectiveVolume;
     }
     var pctText = Math.round(volume * 100) + '%';
-    $('#volumeDisplayVal, #hostVolumeVal, #introVolumeVal').text(pctText);
-    $('#remixMasterVolume, #hostVolumeSlider, #introVolumeSlider').each(function() {
+    $('#volumeDisplayVal, #hostVolumeVal, #hcpLiveVolumeVal, #introVolumeVal').text(pctText);
+    $('#remixMasterVolume, #hostVolumeSlider, #hcpLiveVolumeSlider, #introVolumeSlider').each(function() {
       if (parseFloat(this.value) !== volume) this.value = String(volume);
     });
     if (typeof window.saveStudioSettings === 'function') {
@@ -797,9 +828,9 @@
       $tbody.append(
         '<tr>' +
           '<td style="padding:8px 12px;color:#f8fafc;font-weight:600;font-variant-numeric:tabular-nums;">' + (idx + 1) + '</td>' +
-          '<td style="padding:8px 12px;color:#fbbf24;font-weight:700;font-variant-numeric:tabular-nums;">' + prizeStr + '</td>' +
-          '<td style="padding:8px 12px;color:#cbd5e1;">Q' + qNum + ' (' + statusStr + ')</td>' +
-          '<td style="padding:8px 12px;color:#94a3b8;font-size:11px;">' + dateStr + '</td>' +
+          '<td style="padding:8px 12px;color:#fbbf24;font-weight:700;font-variant-numeric:tabular-nums;">' + escHtmlSafe(prizeStr) + '</td>' +
+          '<td style="padding:8px 12px;color:#cbd5e1;">Q' + qNum + ' (' + escHtmlSafe(statusStr) + ')</td>' +
+          '<td style="padding:8px 12px;color:#94a3b8;font-size:11px;">' + escHtmlSafe(dateStr) + '</td>' +
         '</tr>'
       );
     });
