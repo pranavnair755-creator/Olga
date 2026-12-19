@@ -108,13 +108,6 @@
       var lps = window.GameVariables && window.GameVariables.LongPassiveSound;
       var curSrc = (lps && lps.src) || '';
       var isAlreadyPlaying = curSrc.indexOf(RAPID_FIRE_BED_CUE) !== -1 && lps && !lps.paused;
-      var isHolidayRunning = (typeof window.isFestiveHolidayMusicPlaying === 'function' && window.isFestiveHolidayMusicPlaying());
-      if (typeof window.isChristmasSpecialModeActive === 'function' && window.isChristmasSpecialModeActive() && typeof window.startChristmasAlternatingMusic === 'function') {
-        if (!isAlreadyPlaying && !isHolidayRunning) {
-          window.startChristmasAlternatingMusic(RAPID_FIRE_BED_CUE);
-        }
-        return;
-      }
       if (typeof startLongPassiveSound !== 'function') return;
       if (!isAlreadyPlaying) {
         startLongPassiveSound(RAPID_FIRE_BED_CUE, true);
@@ -189,7 +182,8 @@
       if (typeof hideAmountWon === 'function') hideAmountWon();
       $('.winStrapDiv').stop(true, true).removeClass('win-sparkle-active win-superpower-gold').css('opacity', 0);
       $('.ataGraphDiv').stop(true, true).css({ right: '-460px', opacity: 0 });
-      $('.pafClockDiv').stop(true, true).css('right', '-400px');
+      $('.pafClockDiv').removeClass('is-open is-running is-warning is-critical is-paused').css('right', '');
+      $('#pafCallerCard').removeClass('is-open is-talking is-thinking is-warning is-critical is-paused');
       $('.fastestFingerContestantsDiv').stop(true, true).css('opacity', 0);
       if (typeof window.hideFffContestantHud === 'function') {
         window.hideFffContestantHud();
@@ -405,6 +399,10 @@
       // Keep Rapid Fire bed cue playing
       this.ensureBedMusicPlaying();
       window.__wrongAnswerLightingActive = false;
+      window.__correctAnswerLightingActive = false;
+      window.__millionaireWinLightingActive = false;
+      window.__walkAwayLightingActive = false;
+      window.__lightsDownLightingTheme = null;
       if (typeof window.updateStudioLighting === 'function') {
         window.updateStudioLighting();
       }
@@ -473,10 +471,22 @@
           window.AudienceAudio.playApplause({ durationMs: 1800, intensity: 0.72 });
         }
         this.ensureBedMusicPlaying();
+        if (typeof window.updateStudioLighting === 'function') {
+          window.updateStudioLighting({ energyLift: true });
+        }
+        if (typeof window.triggerStudioLedCue === 'function') {
+          window.triggerStudioLedCue('correct-sweep', { durationMs: 650 });
+        }
+
+        var tierBadge = '';
+        if (this.streak >= 35) tierBadge = '<span class="rf-tier-badge rf-tier-badge--unstoppable">Unstoppable</span>';
+        else if (this.streak >= 20) tierBadge = '<span class="rf-tier-badge rf-tier-badge--blazing">Blazing</span>';
+        else if (this.streak >= 10) tierBadge = '<span class="rf-tier-badge rf-tier-badge--hot">Hot</span>';
+        else if (this.streak >= 5) tierBadge = '<span class="rf-tier-badge rf-tier-badge--warm">Warm</span>';
 
         var recordTag = isNewRecord ? ' <span style="color:#fde047;">★ BEST!</span>' : '';
         $('#rapidFireStageFeedback').html(
-          '<span style="color:#4ade80;font-weight:800;">✅ CORRECT! Streak: ' + this.streak + '</span>' + recordTag
+          '<span style="color:#4ade80;font-weight:800;">CORRECT! Streak: ' + this.streak + '</span>' + tierBadge + recordTag
         );
 
         clearTimeout(this._nextTimeout);
@@ -484,17 +494,20 @@
           this._nextTimeout = setTimeout(function() {
             if (!self.isActive || self._runId !== runId) return;
             self.finishRound(true, null, null);
-          }, 850);
+          }, 760);
         } else {
           this._nextTimeout = setTimeout(function() {
             if (!self.isActive || self._runId !== runId) return;
             self.loadQuestion(self.currentIndex + 1);
-          }, 650);
+          }, 540);
         }
       } else {
         // Wrong answer: highlight chosen answer orange, reveal correct answer green, and flash studio lights bright red
         if (typeof window.triggerWrongAnswerLighting === 'function') {
           window.triggerWrongAnswerLighting();
+        }
+        if (typeof window.triggerStudioLedCue === 'function') {
+          window.triggerStudioLedCue('wrong-sweep');
         }
         $('#answer' + optUpper + ' .finalImg').css('opacity', 1);
         $('#answer' + optUpper + ' .letterP, #answer' + optUpper + ' .answerP').css({ 'color': '#000000', 'text-shadow': 'none' });
@@ -539,6 +552,9 @@
       }
       if (isPerfect100 && typeof startGeneralSound === 'function') {
         startGeneralSound("q15_correct.mp3", false);
+      }
+      if (isPerfect100 && typeof window.triggerMillionaireWinLighting === 'function') {
+        window.triggerMillionaireWinLighting();
       }
 
       var elapsedSec = Math.max(1, Math.round((Date.now() - this.startTime) / 1000));

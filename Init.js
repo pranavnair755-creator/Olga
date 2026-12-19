@@ -206,7 +206,7 @@ function parseXmlQuestionsIntoList(xml, targetList){
 function getAllQuestionsFromXmlFallback(doneCb){
 	var mainReq = $.ajax({
 		type: "GET",
-		url: "Questions/questions.xml",
+		url: "questions.xml",
 		dataType: "xml",
 		timeout: 8000,
 		success: function(xml) {
@@ -217,7 +217,7 @@ function getAllQuestionsFromXmlFallback(doneCb){
 
 	var switchReq = $.ajax({
 		type: "GET",
-		url: "Questions/switchQuestions.xml",
+		url: "switchQuestions.xml",
 		dataType: "xml",
 		timeout: 8000,
 		success: function(xml) {
@@ -312,6 +312,9 @@ function resetAndStartNewGame(onComplete){
 	window.__athLifelineActive = false;
 	window.__ffLifelineActive = false;
 	window.__wrongAnswerLightingActive = false;
+	window.__correctAnswerLightingActive = false;
+	window.__walkAwayLightingActive = false;
+	window.__millionaireWinLightingActive = false;
 	window.__lightsDownLightingTheme = null;
 	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 	if(typeof window.setStudioLightsMilestonePulse === 'function') window.setStudioLightsMilestonePulse(false);
@@ -359,7 +362,8 @@ function resetAndStartNewGame(onComplete){
 	$('#btnATA .btn-text').text('ATA');
 	if(typeof window.syncLifelineBorderGlint === 'function') window.syncLifelineBorderGlint();
 	$('.ataGraphDiv').stop(true, true).css({ right: '-460px', opacity: 0 });
-	$('.pafClockDiv').stop(true, true).css('right', '-400px');
+	$('.pafClockDiv').removeClass('is-open is-running is-warning is-critical is-paused').css('right', '');
+	$('#pafCallerCard').removeClass('is-open is-talking is-thinking is-warning is-critical is-paused');
 
 	// Reset money tree & winnings
 	window.GameVariables.LastWonQuestionLevel = 0;

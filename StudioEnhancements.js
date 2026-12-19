@@ -52,6 +52,54 @@
     } catch (e) {}
   }
 
+  function getNoiseBuffer(ctx) {
+    if (!ctx) return null;
+    if (ctx._studioSfxNoiseBuf) return ctx._studioSfxNoiseBuf;
+    try {
+      var len = Math.floor(ctx.sampleRate * 0.45);
+      var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      ctx._studioSfxNoiseBuf = buf;
+      return buf;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function playNoiseBurst(filterType, startFreq, endFreq, qVal, durationSec, gainVal, delaySec) {
+    var ctx = ensureAudioCtx();
+    var vol = getSfxGainValue(gainVal);
+    var buf = getNoiseBuffer(ctx);
+    if (!ctx || !buf || vol <= 0.001) return;
+    try {
+      var now = ctx.currentTime + (delaySec || 0);
+      var src = ctx.createBufferSource();
+      src.buffer = buf;
+
+      var filter = ctx.createBiquadFilter();
+      filter.type = filterType || 'bandpass';
+      filter.frequency.setValueAtTime(startFreq, now);
+      if (endFreq && endFreq !== startFreq) {
+        filter.frequency.exponentialRampToValueAtTime(Math.max(80, endFreq), now + durationSec);
+      }
+      filter.Q.setValueAtTime(qVal || 1.8, now);
+
+      var gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + Math.min(0.014, durationSec * 0.2));
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(now);
+      src.stop(now + durationSec + 0.03);
+    } catch (e) {}
+  }
+
   window.StudioSFX = {
     uiTick: function() {
       playTone(620, 0.055, 'triangle', 0.07, 0, 740);
@@ -351,7 +399,7 @@
       gv.IsPlayingFasestFinger ||
       gv.IsSuperQuestionOpen
     );
-    var welcomeVisible = !!(nodes.welcome && nodes.welcome.style.display !== 'none' && $(nodes.welcome).is(':visible'));
+    var welcomeVisible = !!(nodes.welcome && nodes.welcome.style.display !== 'none');
     var shouldShow = !isSpecialMode && !welcomeVisible && !gv.IsInCommercial && gv.QuestionSequenceCounter !== 99;
 
     if (!shouldShow) {
@@ -463,6 +511,78 @@
     return { name: 'Sam Chen', title: 'Encyclopedia Enthusiast' };
   }
 
+  function pafGetInitials(name) {
+    var cleaned = String(name || 'Friend').replace(/^(Dr|Mr|Mrs|Ms|Prof)\.?\s+/i, '').trim();
+    var parts = cleaned.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    return cleaned.slice(0, 2).toUpperCase() || 'PF';
+  }
+
+  function pafSetConfidenceVisual(pct, label) {
+    var fill = document.getElementById('pafCallerConfidenceFill');
+    var txt = document.getElementById('pafCallerConfidence');
+    var clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+    if (fill) {
+      fill.style.transform = 'scaleX(' + (clamped / 100).toFixed(3) + ')';
+    }
+    if (txt) {
+      txt.textContent = label || (clamped > 0 ? clamped + '% Confident' : 'Standby');
+    }
+  }
+  window.pafSetConfidenceVisual = pafSetConfidenceVisual;
+
+  window.pafSyncCallerAvatar = function(name) {
+    var av = document.getElementById('pafCallerAvatar');
+    if (av) av.textContent = pafGetInitials(name);
+  };
+
+  window.pafSyncTension = function(secondsLeft, paused, isRunning) {
+    var left = Math.max(0, Math.min(30, Number(secondsLeft)));
+    if (isNaN(left)) left = 30;
+    var isWarn = !!isRunning && !paused && left <= 10 && left > 5;
+    var isCrit = !!isRunning && !paused && left <= 5;
+    var clockEl = document.querySelector('.pafClockDiv');
+    if (clockEl) {
+      clockEl.classList.toggle('is-running', !!isRunning && !paused);
+      clockEl.classList.toggle('is-paused', !!paused);
+      clockEl.classList.toggle('is-warning', isWarn);
+      clockEl.classList.toggle('is-critical', isCrit);
+    }
+    var card = document.getElementById('pafCallerCard');
+    if (card) {
+      card.classList.toggle('is-paused', !!paused);
+      card.classList.toggle('is-warning', isWarn);
+      card.classList.toggle('is-critical', isCrit);
+    }
+    var fill = document.getElementById('pafTimerFill');
+    if (fill) {
+      fill.style.transform = 'scaleX(' + (left / 30).toFixed(4) + ')';
+    }
+    var status = document.getElementById('pafCallerStatus');
+    if (status) {
+      if (!isRunning) status.textContent = 'CONNECTED · READY';
+      else if (paused) status.textContent = 'CALL PAUSED · ' + left + 's LEFT';
+      else if (isCrit) status.textContent = 'HURRY! · ' + left + 's LEFT';
+      else if (isWarn) status.textContent = 'FINAL 10s · ' + left + 's LEFT';
+      else status.textContent = 'LIVE CALL · ' + left + 's LEFT';
+    }
+    var actionBtn = document.getElementById('pafCallerActionBtn');
+    if (actionBtn) {
+      actionBtn.textContent = isRunning ? 'End Call' : 'Start 30s';
+      actionBtn.classList.toggle('is-live', !!isRunning);
+    }
+  };
+
+  window.pafCardActionClick = function() {
+    if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
+      window.ShuffleEngine.usePAF();
+      return;
+    }
+    if (window.GameVariables && window.GameVariables.QuestionInProgress) {
+      $(document).trigger($.Event('keydown', { keyCode: 80 }));
+    }
+  };
+
   window.pafCallerConnect = function() {
     var card = document.getElementById('pafCallerCard');
     if (!card) return;
@@ -478,11 +598,14 @@
 
     $('#pafCallerName').text(persona.name);
     $('#pafCallerRole').text(persona.title);
-    $('#pafCallerStatus').text('CONNECTED · READY');
+    window.pafSyncCallerAvatar(persona.name);
     $('#pafCallerMessage').text('"Hey! Read me the question and hit Start 30s when you\'re ready."');
-    $('#pafCallerConfidence').text('Awaiting Clock');
-    card.classList.remove('is-talking');
+    pafSetConfidenceVisual(0, 'Awaiting Clock');
+    card.classList.remove('is-talking', 'is-thinking', 'is-warning', 'is-critical', 'is-paused');
     card.style.display = 'flex';
+    void card.offsetWidth;
+    card.classList.add('is-open');
+    window.pafSyncTension(30, false, false);
     window.StudioSFX.lifeline();
 
     if (window.StudioAnalytics) {
@@ -515,10 +638,11 @@
           if (res.persona && res.persona.name) {
             $('#pafCallerName').text(res.persona.name);
             $('#pafCallerRole').text(res.persona.title || persona.title);
+            window.pafSyncCallerAvatar(res.persona.name);
           }
-          if (_pafState.talkRevealed) {
+          if (_pafState.talkRevealed && !_pafState.talkTimeout) {
             $('#pafCallerMessage').text('"' + res.advice + '"');
-            $('#pafCallerConfidence').text((res.confidence || 80) + '% Confident');
+            pafSetConfidenceVisual(res.confidence || 80);
           }
         }
       }).catch(function() {});
@@ -530,8 +654,9 @@
     if (!card) return;
     _pafState.talkRevealed = true;
     card.style.display = 'flex';
-    card.classList.add('is-talking');
-    $('#pafCallerStatus').text('LIVE CALL · 30s CLOCK');
+    card.classList.add('is-open', 'is-talking', 'is-thinking');
+    $('#pafCallerMessage').html('<span class="paf-thinking-dots"><span>Listening &amp; thinking</span><i>.</i><i>.</i><i>.</i></span>');
+    pafSetConfidenceVisual(0, 'Analyzing...');
 
     var gv = window.GameVariables || {};
     var level = Math.max(1, Number(gv.QuestionLevel) || 1);
@@ -545,17 +670,19 @@
     clearTimeout(_pafState.talkTimeout);
     _pafState.talkTimeout = setTimeout(function() {
       _pafState.talkTimeout = null;
-      if (!_pafState.talkRevealed || !document.getElementById('pafCallerCard') || document.getElementById('pafCallerCard').style.display === 'none') return;
+      var curCard = document.getElementById('pafCallerCard');
+      if (!_pafState.talkRevealed || !curCard || !curCard.classList.contains('is-open')) return;
+      curCard.classList.remove('is-thinking');
       if (_pafState.hintData && _pafState.hintData.advice) {
         $('#pafCallerMessage').text('"' + _pafState.hintData.advice + '"');
-        $('#pafCallerConfidence').text((_pafState.hintData.confidence || 82) + '% Confident');
+        pafSetConfidenceVisual(_pafState.hintData.confidence || 82);
       } else {
         var conf = level <= 5 ? 92 : (level <= 10 ? 79 : 68);
         var optTxt = qObj ? (qObj['Answer' + corr.toUpperCase()] || '') : '';
         $('#pafCallerMessage').text('"Wait, let me think... Yeah, I\'m leaning strongly toward Option ' + corr.toUpperCase() + (optTxt ? ' (' + optTxt + ')' : '') + '. Go for it!"');
-        $('#pafCallerConfidence').text(conf + '% Confident');
+        pafSetConfidenceVisual(conf);
       }
-    }, 1100);
+    }, 950);
   };
 
   window.pafCallerClose = function(immediate) {
@@ -564,11 +691,9 @@
     var card = document.getElementById('pafCallerCard');
     if (!card) return;
     _pafState.talkRevealed = false;
-    card.classList.remove('is-talking');
+    card.classList.remove('is-open', 'is-talking', 'is-thinking', 'is-warning', 'is-critical', 'is-paused');
     if (immediate) {
       card.style.display = 'none';
-    } else {
-      $(card).fadeOut(220);
     }
   };
 

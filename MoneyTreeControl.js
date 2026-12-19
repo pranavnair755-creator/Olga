@@ -61,25 +61,58 @@ function pauseMoneyTreeBgVideo(){
 	}
 }
 
+var __mtPauseVideoTimer = null;
+
 function slideInMoneyTree(){
 	if(window.ShuffleEngine && window.ShuffleEngine.isActive && (window.ShuffleEngine.round === 2 || window.ShuffleEngine.qIndex >= 10)){
 		return;
 	}
+	if(__mtPauseVideoTimer){
+		clearTimeout(__mtPauseVideoTimer);
+		__mtPauseVideoTimer = null;
+	}
+	if(typeof window.updateMoneyTreeViewportLayout === 'function'){
+		window.updateMoneyTreeViewportLayout();
+	}
 	playMoneyTreeBgVideo();
-	$('.moneyTreeDiv').stop(true, false).css('opacity', 1);
-	$('.moneyTreeDiv').transition({perspective:0, 'right': '-52px'}, 750, 'ease-out');
+	$('.stageContainerDiv').addClass('is-money-tree-open');
+	var isFast = !!(window.GameVariables && window.GameVariables.ClassicFastMode);
+	var mtEl = document.querySelector('.moneyTreeDiv');
+	if(mtEl){
+		mtEl.style.right = '';
+		mtEl.style.opacity = '';
+		mtEl.classList.toggle('is-fast-mode', isFast);
+		// Force style flush so rapid re-open transitions smoothly
+		if(!mtEl.classList.contains('is-open')){
+			void mtEl.offsetWidth;
+		}
+		mtEl.classList.add('is-open');
+	}
 	window.GameVariables.IsMoneyTreeShowing = true;
 	if(typeof window.updateSuperpowerHud === 'function') window.updateSuperpowerHud();
 }
 
 function slideOutMoneyTree(){
 	window.GameVariables.IsMoneyTreeShowing = false;
+	$('.stageContainerDiv').removeClass('is-money-tree-open');
 	if(typeof window.updateSuperpowerHud === 'function') window.updateSuperpowerHud();
-	$('.moneyTreeDiv').stop(true, false).transition({perspective:0, 'right': '-760px', opacity: 0}, 600, 'ease-in', function(){
+	var isFast = !!(window.GameVariables && window.GameVariables.ClassicFastMode);
+	var mtEl = document.querySelector('.moneyTreeDiv');
+	if(mtEl){
+		mtEl.style.right = '';
+		mtEl.style.opacity = '';
+		mtEl.classList.toggle('is-fast-mode', isFast);
+		mtEl.classList.remove('is-open');
+	}
+	if(__mtPauseVideoTimer){
+		clearTimeout(__mtPauseVideoTimer);
+	}
+	__mtPauseVideoTimer = setTimeout(function(){
+		__mtPauseVideoTimer = null;
 		if(!window.GameVariables || !window.GameVariables.IsMoneyTreeShowing){
 			pauseMoneyTreeBgVideo();
 		}
-	});
+	}, isFast ? 260 : 400);
 }
 
 function toggleMoneyTreeDisplay(){
@@ -102,6 +135,9 @@ function toggleMoneyTreeDisplay(){
 	if(gv.IsMoneyTreeShowing){
 		slideOutMoneyTree();
 	} else {
+		if(typeof window.clearSoloAutoAdvance === 'function'){
+			window.clearSoloAutoAdvance();
+		}
 		setLevelOnMoneyTree(displayLevel);
 		slideInMoneyTree();
 	}
@@ -209,13 +245,11 @@ function unscaleTreeLevels(level){
 }
 
 function showMoneyTree(){
-	playMoneyTreeBgVideo();
-	$('.moneyTreeDiv').css('opacity', 1);
+	slideInMoneyTree();
 }
 
 function hideMoneyTree(){
-	pauseMoneyTreeBgVideo();
-	$('.moneyTreeDiv').css('opacity', 0);
+	slideOutMoneyTree();
 }
 
 function hideLevelStrap(){

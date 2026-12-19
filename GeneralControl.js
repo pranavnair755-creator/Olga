@@ -49,6 +49,7 @@ function playLightsDownSound(){
 	clearTimeout(window._lightsDownStopTimeout);
 	if(!isTenQ && (level == 1 || window.GameVariables.IsFirstQuestionOfGame == true)){
 		window.GameVariables.IsFirstQuestionOfGame = false;
+		if(typeof window.triggerStudioLedCue === 'function') window.triggerStudioLedCue('lights-down');
 		startGeneralSound(cue, false);
 		window._lightsDownStopTimeout = setTimeout(stopLongPassiveSound, 1000);
 	}
@@ -58,10 +59,12 @@ function playLightsDownSound(){
 	}
 	else if(isTenQ || level == 6 || level == 11){
 		window.GameVariables.IsFirstQuestionOfGame = false;
+		if(typeof window.triggerStudioLedCue === 'function') window.triggerStudioLedCue('lights-down');
 		startLongActiveSound(cue);
 		window._lightsDownStopTimeout = setTimeout(stopLongPassiveSound, (level == 1 || level == 6 || level == 11) ? 1000 : 200);
 	}
 	else{
+		if(typeof window.triggerStudioLedCue === 'function') window.triggerStudioLedCue('lights-down');
 		startLongActiveSound(cue);
 		window._lightsDownStopTimeout = setTimeout(stopLongPassiveSound, 200);
 	}
@@ -76,23 +79,6 @@ function playBackgroundSound(){
 	var targetTrack = (window.GameVariables && window.GameVariables.RoundBackgroundSounds && window.GameVariables.RoundBackgroundSounds[level - 1])
 		? window.GameVariables.RoundBackgroundSounds[level - 1]
 		: ((level < 6 && !isTenQ) ? "q1_to_q5_bed.mp3" : "timer_bed.mp3");
-
-	if(typeof window.isChristmasSpecialModeActive === 'function' && window.isChristmasSpecialModeActive() && typeof window.startChristmasAlternatingMusic === 'function'){
-		var isHolidayActive = (typeof window.isFestiveHolidayMusicPlaying === 'function' && window.isFestiveHolidayMusicPlaying());
-		var isStdActive = !!(window.GameVariables && window.GameVariables.LongPassiveSound && !window.GameVariables.LongPassiveSound.paused);
-		var isNewLevel = (window.GameVariables && window.GameVariables._christmasLastBedLevel !== level);
-		if(isNewLevel || (!isHolidayActive && !isStdActive)){
-			if(window.GameVariables){
-				window.GameVariables._christmasLastBedLevel = level;
-				window.GameVariables.FirstTierBackgroundSoundPlaying = (level < 6 && !isTenQ);
-			}
-			window.startChristmasAlternatingMusic(targetTrack);
-		}
-		if(level >= 6 || isTenQ){
-			window._bgStopActiveTimeout = setTimeout(stopLongActiveSound, 200);
-		}
-		return;
-	}
 
 	if(level < 6 && !isTenQ){
 		if(window.GameVariables.FirstTierBackgroundSoundPlaying == false || !window.GameVariables.LongPassiveSound || window.GameVariables.LongPassiveSound.paused){
@@ -119,6 +105,9 @@ function playFinalAnswerSound(){
 	if(level > 5 || customCue){
 		startLongActiveSound(customCue || "final_answer_1.mp3");
 		window._finalAnswerStopPassiveTimeout = setTimeout(stopLongPassiveSound, 200);
+	}
+	if(typeof window.triggerStudioLedCue === 'function'){
+		window.triggerStudioLedCue('lock-in');
 	}
 }
 
@@ -154,8 +143,22 @@ function playCorrectAnswerSound(){
 		window.GameVariables.GeneralSound.loop = false;
 	}
 
-	if((level === 5 || level === 10 || level === 15 || usedSuperpowerCorrect) && typeof window.setStudioLightsMilestonePulse === 'function'){
+	var maxLevel = (window.GameVariables && window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length) ? window.GameVariables.PrizeAmounts.length : 15;
+	var isMilestone = (level === 5 || level === 10 || level === 15 || usedSuperpowerCorrect);
+	if(level >= maxLevel && typeof window.triggerMillionaireWinLighting === 'function'){
+		window.triggerMillionaireWinLighting();
+	} else if(typeof window.triggerCorrectAnswerLighting === 'function'){
+		window.triggerCorrectAnswerLighting({
+			isMilestone: isMilestone,
+			durationMs: isMilestone ? 3100 : 2300
+		});
+	}
+
+	if(isMilestone && typeof window.setStudioLightsMilestonePulse === 'function'){
 		window.setStudioLightsMilestonePulse(true);
+	}
+	if(typeof window.triggerStudioLedCue === 'function'){
+		window.triggerStudioLedCue('correct-sweep', { durationMs: isMilestone ? 2000 : 1450 });
 	}
 }
 
@@ -171,6 +174,9 @@ function playWrongAnswerSound(){
 	}
 	if(typeof window.setStudioLightsMilestonePulse === 'function'){
 		window.setStudioLightsMilestonePulse(false);
+	}
+	if(typeof window.triggerStudioLedCue === 'function'){
+		window.triggerStudioLedCue('wrong-sweep');
 	}
 	if(typeof window.setStudioLightsAudienceVotingPulse === 'function'){
 		window.setStudioLightsAudienceVotingPulse(false);

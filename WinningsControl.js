@@ -148,19 +148,18 @@ function startWinStrapSparkleBurst(isSuperpowerGold){
 				ctx.fill();
 			} else {
 				var tailX = p.x - p.dir * p.streakLen * Math.min(1.15, Math.abs(p.vx) / 340);
-				if(isLite){
-					ctx.strokeStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.82).toFixed(3) + ')';
-				} else {
-					var grad = ctx.createLinearGradient(tailX, p.y, p.x, p.y);
-					grad.addColorStop(0, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',0)');
-					grad.addColorStop(0.65, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.72).toFixed(3) + ')');
-					grad.addColorStop(1, 'rgba(255,252,230,' + (alpha * 0.96).toFixed(3) + ')');
-					ctx.strokeStyle = grad;
-				}
+				var midX = (tailX + p.x) * 0.5;
 				ctx.lineWidth = p.size * 1.25;
 				ctx.lineCap = 'round';
+				ctx.strokeStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.52).toFixed(3) + ')';
 				ctx.beginPath();
 				ctx.moveTo(tailX, p.y);
+				ctx.lineTo(midX, p.y);
+				ctx.stroke();
+
+				ctx.strokeStyle = 'rgba(255,252,230,' + (alpha * 0.94).toFixed(3) + ')';
+				ctx.beginPath();
+				ctx.moveTo(midX, p.y);
 				ctx.lineTo(p.x, p.y);
 				ctx.stroke();
 
@@ -366,19 +365,19 @@ function startShuffleLozengeParticleBurst(revealedAmount){
 			} else {
 				var tailX = p.x - p.vx * 0.042;
 				var tailY = p.y - p.vy * 0.042;
-				if(isLite){
-					ctx.strokeStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.85).toFixed(3) + ')';
-				} else {
-					var grad = ctx.createLinearGradient(tailX, tailY, p.x, p.y);
-					grad.addColorStop(0, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',0)');
-					grad.addColorStop(0.55, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.78).toFixed(3) + ')');
-					grad.addColorStop(1, 'rgba(255, 255, 255, ' + Math.min(1, alpha).toFixed(3) + ')');
-					ctx.strokeStyle = grad;
-				}
+				var midX = (tailX + p.x) * 0.5;
+				var midY = (tailY + p.y) * 0.5;
 				ctx.lineWidth = p.radius * 1.35;
 				ctx.lineCap = 'round';
+				ctx.strokeStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.58).toFixed(3) + ')';
 				ctx.beginPath();
 				ctx.moveTo(tailX, tailY);
+				ctx.lineTo(midX, midY);
+				ctx.stroke();
+
+				ctx.strokeStyle = 'rgba(255, 255, 255, ' + Math.min(1, alpha * 0.96).toFixed(3) + ')';
+				ctx.beginPath();
+				ctx.moveTo(midX, midY);
 				ctx.lineTo(p.x, p.y);
 				ctx.stroke();
 
@@ -426,6 +425,8 @@ function showAmountWon(){
 		}
 	}
 	var $winStrap = $('.winStrapDiv');
+	clearTimeout(window.__winSparkleDelayTimeout);
+	clearTimeout(window.__winSparkleTimeout);
 	$winStrap.removeClass('win-sparkle-active win-superpower-gold');
 	if ($winStrap.length && $winStrap[0]) {
 		void $winStrap[0].offsetWidth;
@@ -440,11 +441,13 @@ function showAmountWon(){
 	}, 90);
 	window.__winSparkleTimeout = setTimeout(function(){
 		$winStrap.removeClass('win-sparkle-active');
-	}, 2400);
+	}, 3100);
 	return text;
 }
 
 function hideAmountWon(){
+	clearTimeout(window.__winSparkleDelayTimeout);
+	clearTimeout(window.__winSparkleTimeout);
 	stopWinStrapSparkleBurst();
 	stopShuffleLozengeParticleBurst();
 	$('#winStrapBonusBadge').hide().text('');

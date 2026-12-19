@@ -378,17 +378,7 @@
       }
     }
 
-    // 2. Check festive holiday loop if active in Christmas Special mode
-    if (typeof window.isFestiveHolidayMusicPlaying === 'function' && window.isFestiveHolidayMusicPlaying()) {
-      if (typeof window.stopChristmasAlternatingMusic === 'function') {
-        window.stopChristmasAlternatingMusic(200);
-      }
-      $btn.html('<span>▶️ Play</span>');
-      $('#waveformVisualizer').removeClass('active');
-      return;
-    }
-
-    // 3. Check engine LongPassiveSound (Question beds)
+    // 2. Check engine LongPassiveSound (Question beds)
     if (window.GameVariables && window.GameVariables.LongPassiveSound) {
       if (!window.GameVariables.LongPassiveSound.paused) {
         window.GameVariables.LongPassiveSound.pause();
@@ -425,9 +415,6 @@
     var effectiveVolume = window.isGameMuted ? 0 : volume;
     if (window.MillionaireFeatures.currentRemixAudio) {
       window.MillionaireFeatures.currentRemixAudio.volume = effectiveVolume;
-    }
-    if (typeof window.syncChristmasHolidayMusicVolume === 'function') {
-      window.syncChristmasHolidayMusicVolume();
     }
     if (window.AudienceAudio && typeof window.AudienceAudio.syncMuteAndVolume === 'function') {
       window.AudienceAudio.syncMuteAndVolume();

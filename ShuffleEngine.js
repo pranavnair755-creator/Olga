@@ -162,9 +162,6 @@
     try { if (typeof stopLifelineActiveSound === 'function') stopLifelineActiveSound(); } catch (e) {}
     try { if (typeof stopLifelinePassiveSound === 'function') stopLifelinePassiveSound(); } catch (e) {}
     try { if (typeof stopGeneralSound === 'function') stopGeneralSound(); } catch (e) {}
-    if (typeof window.stopChristmasAlternatingMusic === 'function') {
-      try { window.stopChristmasAlternatingMusic(120); } catch (e) {}
-    }
     if (window.AudienceAudio && typeof window.AudienceAudio.stopAll === 'function') {
       try { window.AudienceAudio.stopAll(); } catch (e) {}
     }
@@ -187,11 +184,8 @@
 
   function playBedLoop(src) {
     if (!src) return;
-    if (typeof window.stopChristmasAlternatingMusic === 'function') {
-      try { window.stopChristmasAlternatingMusic(120); } catch (e) {}
-    }
     if (typeof startLongPassiveSound === 'function') {
-      startLongPassiveSound(src, true, { _fromChristmasAlternator: true });
+      startLongPassiveSound(src, true);
     }
   }
 
@@ -404,8 +398,8 @@
       if (typeof window.stopShuffleLozengeParticleBurst === 'function') window.stopShuffleLozengeParticleBurst();
       $('.winStrapDiv').stop(true, true).removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst').css({ opacity: 0, bottom: '30px', rotateX: '0deg' });
       $('.ataGraphDiv').stop(true, true).css({ right: '-460px', opacity: 0 });
-      $('.pafClockDiv').stop(true, true).css('right', '-400px');
-      $('#pafCallerCard').stop(true, true).hide();
+      $('.pafClockDiv').removeClass('is-open is-running is-warning is-critical is-paused').css('right', '');
+      $('#pafCallerCard').removeClass('is-open is-talking is-thinking is-warning is-critical is-paused');
       $('.fastestFingerContestantsDiv, #fastestContestant, .contestantNameAndLocationDiv, .lifeLinesLeftStrapDiv').stop(true, true).css('opacity', 0);
       $('.fastestFingerRevealOrderDiv').stop(true, true).css('right', '-760px');
       $('.moneyTreeDiv').removeClass('is-shuffle-tree');
@@ -610,6 +604,14 @@
       this.phase = 'round1_intro';
       this.round = 1;
       this.hideMoneyTree();
+      window.__wrongAnswerLightingActive = false;
+      window.__correctAnswerLightingActive = false;
+      window.__millionaireWinLightingActive = false;
+      window.__walkAwayLightingActive = false;
+      window.__lightsDownLightingTheme = null;
+      if (typeof window.updateStudioLighting === 'function') {
+        window.updateStudioLighting({ shuffleRound: 1, shuffleQ: 1, energyLift: true });
+      }
       this.updateHUD();
       stopAudioLayer();
       this.showCenterCard('round1_intro', {});
@@ -631,8 +633,13 @@
       if (typeof hideAmountWon === 'function') hideAmountWon();
       if (typeof window.stopShuffleLozengeParticleBurst === 'function') window.stopShuffleLozengeParticleBurst();
       $('.winStrapDiv').stop(true, true).removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst').css({ opacity: 0, bottom: '30px', rotateX: '0deg' });
+      window.__wrongAnswerLightingActive = false;
+      window.__correctAnswerLightingActive = false;
+      window.__millionaireWinLightingActive = false;
+      window.__walkAwayLightingActive = false;
+      window.__lightsDownLightingTheme = null;
       if (typeof window.updateStudioLighting === 'function') {
-        window.updateStudioLighting({ shuffleRound: 2, shuffleQ: 11 });
+        window.updateStudioLighting({ shuffleRound: 2, shuffleQ: 11, energyLift: true });
       }
       this.updateHUD();
       stopAudioLayer();
@@ -671,6 +678,7 @@
         window.GameVariables.AnswerDIsOut = false;
       }
 
+      window.__lightsDownLightingTheme = null;
       if (typeof window.clearWrongAnswerLighting === 'function') {
         window.clearWrongAnswerLighting();
       }
@@ -782,6 +790,9 @@
           $('.answerStrapDiv .diagonalImg').transition({ perspective: 0, opacity: 1 }, 180, 'linear');
         });
       }, 50);
+      if (typeof window.triggerStudioLedCue === 'function') {
+        window.triggerStudioLedCue('reveal', { step: 'all', durationMs: 600 });
+      }
 
       this.resumeQuestionBed();
       this.updateHUD();
@@ -823,6 +834,11 @@
         lockInFinalAnswer(upper);
       } else {
         $('#answer' + upper + ' .finalImg').css('opacity', 1);
+      }
+      if (typeof window.refreshStudioLightingFromState === 'function') {
+        window.refreshStudioLightingFromState({ source: 'shuffle-lock', locked: true, shuffleRound: this.round, shuffleQ: this.qIndex + 1 });
+      } else if (typeof window.setStudioPhase === 'function') {
+        window.setStudioPhase('high_stakes', { source: 'shuffle-lock', locked: true });
       }
 
       if (typeof stopLifelineActiveSound === 'function') stopLifelineActiveSound();
@@ -875,10 +891,10 @@
         if (typeof resetAnswerStraps === 'function') resetAnswerStraps();
         if (typeof onReady === 'function') onReady();
       };
-      $('.answerGroupBDiv').stop(true, true).transition({ perspective: 4096, bottom: '-320px' }, 400, 'linear');
-      $('.answerGroupADiv').stop(true, true).transition({ perspective: 4096, bottom: '-320px' }, 400, 'linear', finish);
-      $('.questionStrapDiv').stop(true, true).transition({ perspective: 4096, bottom: '146px', rotateX: '-90deg' }, 200, 'ease-in');
-      this.scheduleTimeout(finish, 430);
+      $('.answerGroupBDiv').stop(true, true).transition({ perspective: 4096, bottom: '-320px' }, 320, 'cubic-bezier(0.32, 0, 0.67, 0)');
+      $('.answerGroupADiv').stop(true, true).transition({ perspective: 4096, bottom: '-320px' }, 320, 'cubic-bezier(0.32, 0, 0.67, 0)', finish);
+      $('.questionStrapDiv').stop(true, true).transition({ perspective: 4096, bottom: '146px', rotateX: '-90deg' }, 180, 'cubic-bezier(0.4, 0, 1, 1)');
+      this.scheduleTimeout(finish, 360);
     },
 
     revealOutcome: function() {
@@ -916,6 +932,12 @@
           if (typeof window.setStudioLightsMilestonePulse === 'function') {
             window.setStudioLightsMilestonePulse(true);
           }
+          if (typeof window.triggerCorrectAnswerLighting === 'function') {
+            window.triggerCorrectAnswerLighting({ isMilestone: false, durationMs: 2400 });
+          }
+          if (typeof window.triggerStudioLedCue === 'function') {
+            window.triggerStudioLedCue('correct-sweep', { durationMs: 1450 });
+          }
 
           this.phase = 'await_value_reveal';
           this.updateHUD();
@@ -945,6 +967,11 @@
           }
           if (typeof window.setStudioLightsMilestonePulse === 'function') {
             window.setStudioLightsMilestonePulse(true);
+          }
+          if (r2Idx === 3 && typeof window.triggerMillionaireWinLighting === 'function') {
+            window.triggerMillionaireWinLighting();
+          } else if (typeof window.triggerCorrectAnswerLighting === 'function') {
+            window.triggerCorrectAnswerLighting({ isMilestone: true, durationMs: 2700 });
           }
 
           this.phase = 'value_reveal';
@@ -990,6 +1017,9 @@
         if (typeof window.triggerWrongAnswerLighting === 'function') {
           window.triggerWrongAnswerLighting();
         }
+        if (typeof window.triggerStudioLedCue === 'function') {
+          window.triggerStudioLedCue('wrong-sweep');
+        }
         playCueSound(SHUFFLE_AUDIO.wrongAnswer, false);
         if (window.AudienceAudio && typeof window.AudienceAudio.playGasp === 'function') {
           window.AudienceAudio.playGasp({ intensity: 0.78 });
@@ -1034,14 +1064,18 @@
         $('#winStrapBonusBadge').hide().text('');
       }
       var $win = $('.winStrapDiv');
+      clearTimeout(window.__shuffleWinSparkleTimeout);
       $win.removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst');
       if ($win.length && $win[0]) { void $win[0].offsetWidth; }
       $win.stop(true, true).transition({ perspective: 4096, bottom: '145px', rotateX: '90deg' }, 0).css('opacity', 1);
-      $win.transition({ perspective: 4096, bottom: '71px', rotateX: '0deg' }, 300, 'ease-out');
+      $win.transition({ perspective: 4096, bottom: '71px', rotateX: '0deg' }, 300, 'cubic-bezier(0.22, 1, 0.36, 1)');
+      $win.addClass('win-sparkle-active');
       if (typeof window.startWinStrapSparkleBurst === 'function') {
-        $win.addClass('win-sparkle-active');
         window.startWinStrapSparkleBurst(false);
       }
+      window.__shuffleWinSparkleTimeout = this.scheduleTimeout(function() {
+        $win.removeClass('win-sparkle-active');
+      }, 3100);
     },
 
     revealRound1Value: function() {
@@ -1127,10 +1161,11 @@
           if (typeof window.startShuffleLozengeParticleBurst === 'function') {
             window.startShuffleLozengeParticleBurst(assignedVal);
           }
+          clearTimeout(window.__shuffleWinSparkleTimeout);
           clearTimeout(window.__shuffleLozengeBurstClassTimeout);
           window.__shuffleLozengeBurstClassTimeout = self.scheduleTimeout(function() {
-            $win.removeClass('win-shuffle-burst');
-          }, 2350);
+            $win.removeClass('win-shuffle-burst win-sparkle-active');
+          }, 3100);
 
           self.animateBankTo(oldBank, newBank);
           self.phase = 'explanation';
@@ -1327,6 +1362,9 @@
 
       stopAudioLayer();
       playCueSound(this.round === 1 ? 'walk_away_small.mp3' : 'walk_away_large.mp3', false);
+      if (typeof window.triggerWalkAwayLighting === 'function') {
+        window.triggerWalkAwayLighting();
+      }
 
       var q = this.questions[this.qIndex];
       var correctUpper = q ? String(q.correct || 'a').toUpperCase() : 'A';
@@ -1380,8 +1418,8 @@
         this._pafTimerId = null;
       }
       this._pafStep = 0;
-      $('.pafClockDiv').stop(true, true).css('right', '-400px');
-      $('#pafCallerCard').stop(true, true).hide();
+      $('.pafClockDiv').removeClass('is-open is-running is-warning is-critical is-paused').css('right', '');
+      $('#pafCallerCard').removeClass('is-open is-talking is-thinking is-warning is-critical is-paused');
 
       clearTimeout(this._ataVoteTimeout);
       this._ataVoteTimeout = null;
@@ -1682,7 +1720,13 @@
           $('#pafBarTimer' + b + 'Img').css('opacity', 0);
         }
         $('#pafBarTimer30Img').css('opacity', 1);
-        $('.pafClockDiv').stop(true, true).transition({ perspective: 0, right: '52px' }, 550, 'ease-out');
+        var pafClk = document.querySelector('.pafClockDiv');
+        if (pafClk) {
+          pafClk.style.right = '';
+          pafClk.classList.remove('is-running', 'is-warning', 'is-critical', 'is-paused');
+          if (!pafClk.classList.contains('is-open')) void pafClk.offsetWidth;
+          pafClk.classList.add('is-open');
+        }
 
         var q = this.questions[this.qIndex];
         var self = this;
@@ -1690,10 +1734,18 @@
         var qToken = this._qToken;
         $('#pafCallerName').text('Friend On The Line');
         $('#pafCallerRole').text('Shuffle Hotline');
-        $('#pafCallerStatus').text('CONNECTED · READY');
+        if (typeof window.pafSyncCallerAvatar === 'function') window.pafSyncCallerAvatar('Friend Line');
         $('#pafCallerMessage').text('"I\'m ready! Click Start 30s or press P to begin the call."');
-        $('#pafCallerConfidence').text('Standby');
-        $('#pafCallerCard').removeClass('is-talking').css('display', 'flex');
+        if (typeof window.pafSetConfidenceVisual === 'function') window.pafSetConfidenceVisual(0, 'Standby');
+        else $('#pafCallerConfidence').text('Standby');
+        var pafCard = document.getElementById('pafCallerCard');
+        if (pafCard) {
+          pafCard.classList.remove('is-talking', 'is-thinking', 'is-warning', 'is-critical', 'is-paused');
+          pafCard.style.display = 'flex';
+          void pafCard.offsetWidth;
+          pafCard.classList.add('is-open');
+        }
+        if (typeof window.pafSyncTension === 'function') window.pafSyncTension(30, false, false);
 
         if (q && typeof fetch === 'function') {
           var elim = [];
@@ -1717,10 +1769,12 @@
               if (res.persona && res.persona.name) {
                 $('#pafCallerName').text(res.persona.name);
                 $('#pafCallerRole').text(res.persona.title || 'Studio Friend');
+                if (typeof window.pafSyncCallerAvatar === 'function') window.pafSyncCallerAvatar(res.persona.name);
               }
               if (self._pafStep === 2) {
                 $('#pafCallerMessage').text('"' + res.advice + '"');
-                $('#pafCallerConfidence').text((res.confidence || 78) + '% Confident');
+                if (typeof window.pafSetConfidenceVisual === 'function') window.pafSetConfidenceVisual(res.confidence || 78);
+                else $('#pafCallerConfidence').text((res.confidence || 78) + '% Confident');
               }
             }
           }).catch(function() {});
@@ -1731,18 +1785,21 @@
         if (typeof startLifelineActiveSound === 'function') startLifelineActiveSound('paf_countdown.mp3');
         this.scheduleTimeout(function() { if (typeof stopLifelinePassiveSound === 'function') stopLifelinePassiveSound(); }, 180);
 
-        $('#pafCallerCard').addClass('is-talking');
-        $('#pafCallerStatus').text('LIVE CALL · 30s CLOCK');
+        $('#pafCallerCard').removeClass('is-thinking').addClass('is-open is-talking');
+        if (typeof window.pafSyncTension === 'function') window.pafSyncTension(30, false, true);
         var qCur = this.questions[this.qIndex];
         var hint = this._pafHintData;
         if (hint && hint.advice) {
           $('#pafCallerMessage').text('"' + hint.advice + '"');
-          $('#pafCallerConfidence').text((hint.confidence || 78) + '% Confident');
+          if (typeof window.pafSetConfidenceVisual === 'function') window.pafSetConfidenceVisual(hint.confidence || 78);
+          else $('#pafCallerConfidence').text((hint.confidence || 78) + '% Confident');
         } else if (qCur) {
           var activeOpts = ['a', 'b', 'c', 'd'].filter(function(l) { return !this.eliminated[l]; }, this);
           var pickL = activeOpts.indexOf(qCur.correct) !== -1 ? qCur.correct : activeOpts[0];
           $('#pafCallerMessage').text('"Thinking quickly... I\'m leaning toward Option ' + pickL.toUpperCase() + ' (' + qCur[pickL] + '). Good luck!"');
-          $('#pafCallerConfidence').text((this.round === 1 ? 82 : 68) + '% Confident');
+          var fallbackConf = (this.round === 1 ? 82 : 68);
+          if (typeof window.pafSetConfidenceVisual === 'function') window.pafSetConfidenceVisual(fallbackConf);
+          else $('#pafCallerConfidence').text(fallbackConf + '% Confident');
         }
 
         var self2 = this;
@@ -1762,6 +1819,7 @@
             $('#pafBarTimer' + (31 - elapsed) + 'Img').css('opacity', 0);
             $('#pafBarTimer' + (30 - elapsed) + 'Img').css('opacity', 1);
           }
+          if (typeof window.pafSyncTension === 'function') window.pafSyncTension(left, false, true);
           if (left <= 0) {
             clearInterval(self2._pafTimerId);
             self2._pafTimerId = null;
@@ -1787,11 +1845,14 @@
         startLifelineActiveSound('paf_end_call_early.mp3');
       }
       if (typeof stopLifelinePassiveSound === 'function') stopLifelinePassiveSound();
-      $('.pafClockDiv').stop(true, true).transition({ perspective: 0, right: '-400px' }, 550, 'ease-in', function() {
-        $('.pafClockTimeDiv>span').text('30');
-        $('#pafBarTimer0Img').css('opacity', 0);
-      });
-      $('#pafCallerCard').removeClass('is-talking').fadeOut(200);
+      $('.pafClockDiv').removeClass('is-open is-running is-warning is-critical is-paused').css('right', '');
+      $('#pafCallerCard').removeClass('is-open is-talking is-thinking is-warning is-critical is-paused');
+      this.scheduleTimeout(function() {
+        if (this._pafStep === 0) {
+          $('.pafClockTimeDiv>span').text('30');
+          $('#pafBarTimer0Img').css('opacity', 0);
+        }
+      }, 420);
       this.syncLifelineButtons();
       if (typeof window.syncLifelineBorderGlint === 'function') {
         window.syncLifelineBorderGlint();
@@ -1985,6 +2046,9 @@
       $('#hostConfidenceBar').css('width', conf + '%').text(conf + '% Confident');
 
       window.__athLifelineActive = true;
+      if (typeof window.syncLifelineBorderGlint === 'function') {
+        window.syncLifelineBorderGlint();
+      }
       $modal.css('display', 'flex').hide().fadeIn(200);
       if (typeof startLifelineActiveSound === 'function') startLifelineActiveSound('lifeline_1_on.mp3');
       if (window.StudioSFX && typeof window.StudioSFX.lifeline === 'function') window.StudioSFX.lifeline();

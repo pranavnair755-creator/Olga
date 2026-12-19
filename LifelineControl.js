@@ -105,8 +105,11 @@ function pafAnimateAtom(){
 	});
 }
 
+var __pafRevealStartTimer = null;
+
 function pafRevealClock(autoStart){
 	clearTimeout(window.GameVariables.PAFClockTimeout);
+	clearTimeout(__pafRevealStartTimer);
 	window.GameVariables.PAFTimeConsumed = 0;
 	window.GameVariables.PAFClockPaused = false;
 	$('.pafClockTimeDiv>span').text(formatPafNumber(30));
@@ -116,19 +119,34 @@ function pafRevealClock(autoStart){
 	$('#pafBarTimer30Img').css('opacity', 1);
 	pafAnimateAtom();
 	if(typeof window.pafCallerConnect === 'function') window.pafCallerConnect();
-	$('.pafClockDiv').stop(true, true).transition({perspective:0, right:'52px'}, 750, 'ease-out', function(){
-		if(autoStart === true){
-			pafStartCountdown();
+	if(typeof window.pafSyncTension === 'function') window.pafSyncTension(30, false, false);
+	var clockEl = document.querySelector('.pafClockDiv');
+	if(clockEl){
+		clockEl.style.right = '';
+		clockEl.classList.remove('is-running', 'is-warning', 'is-critical', 'is-paused');
+		if(!clockEl.classList.contains('is-open')){
+			void clockEl.offsetWidth;
 		}
-	});
+		clockEl.classList.add('is-open');
+	}
+	if(autoStart === true){
+		__pafRevealStartTimer = setTimeout(function(){
+			__pafRevealStartTimer = null;
+			if(window.GameVariables && window.GameVariables.pafLifeLineSequenceCounter > 0){
+				pafStartCountdown();
+			}
+		}, 580);
+	}
 }
 
 function pafStartCountdown(){
 	clearTimeout(window.GameVariables.PAFClockTimeout);
+	clearTimeout(__pafRevealStartTimer);
 	window.GameVariables.PAFClockPaused = false;
 	window.GameVariables.PAFTimeConsumed = 0;
 	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(true);
 	if(typeof window.pafCallerStartTalk === 'function') window.pafCallerStartTalk();
+	if(typeof window.pafSyncTension === 'function') window.pafSyncTension(30, false, true);
 	pafCountDownClock(0);
 	startLifelinePassiveSound("paf_countdown.mp3");
 	setTimeout(stopLifelineActiveSound, 200);
@@ -137,6 +155,8 @@ function pafStartCountdown(){
 function pafPauseCountdown(){
 	clearTimeout(window.GameVariables.PAFClockTimeout);
 	window.GameVariables.PAFClockPaused = true;
+	var left = Math.max(0, 30 - (Number(window.GameVariables.PAFTimeConsumed) || 0));
+	if(typeof window.pafSyncTension === 'function') window.pafSyncTension(left, true, true);
 	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 	if(window.GameVariables && window.GameVariables.LifelinePassiveSound){
 		try { window.GameVariables.LifelinePassiveSound.pause(); } catch(e){}
@@ -147,6 +167,8 @@ function pafResumeCountdown(){
 	if(!window.GameVariables || window.GameVariables.pafLifeLineSequenceCounter < 2) return;
 	clearTimeout(window.GameVariables.PAFClockTimeout);
 	window.GameVariables.PAFClockPaused = false;
+	var curLeft = Math.max(0, 30 - (Number(window.GameVariables.PAFTimeConsumed) || 0));
+	if(typeof window.pafSyncTension === 'function') window.pafSyncTension(curLeft, false, true);
 	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(true);
 	if(window.GameVariables.LifelinePassiveSound){
 		try {
@@ -186,9 +208,12 @@ function pafCountDownClock(timeConsumed){
 		}
 	}
 	
+	var remaining = Math.max(0, 30 - timeConsumed);
+	if(typeof window.pafSyncTension === 'function') window.pafSyncTension(remaining, false, true);
+
 	if(timeConsumed == 30){
 		$('#pafBarTimer0Img').css('opacity', 1);
-		window.GameVariables.PAFClockTimeout = setTimeout(pafHideClock, 250);
+		window.GameVariables.PAFClockTimeout = setTimeout(pafHideClock, 280);
 	}
 	else{
 		window.GameVariables.PAFClockTimeout = setTimeout(function(){
@@ -206,8 +231,12 @@ function pafEndClockEarly(silent){
 	pafHideClock(silent);
 }
 
+var __pafHideResetTimer = null;
+
 function pafHideClock(silent){
 	clearTimeout(window.GameVariables.PAFClockTimeout);
+	clearTimeout(__pafRevealStartTimer);
+	clearTimeout(__pafHideResetTimer);
 	window.GameVariables.PAFClockPaused = false;
 	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 	window.GameVariables.pafLifeLineSequenceCounter = 0;
@@ -218,11 +247,19 @@ function pafHideClock(silent){
 	}
 	if(typeof window.pafCallerClose === 'function') window.pafCallerClose();
 	$('.pafAtomDiv').stop(true, false);
-	$('.pafClockDiv').stop(true, true).transition({perspective:0, right:'-400px'}, 750, 'ease-in', function(){
-		$('.pafClockTimeDiv>span').text(formatPafNumber(30));
-		$('#pafBarTimer0Img').css('opacity', 0);
-		pafLifeLineDisable();
-	});
+	var clockEl = document.querySelector('.pafClockDiv');
+	if(clockEl){
+		clockEl.style.right = '';
+		clockEl.classList.remove('is-open', 'is-running', 'is-warning', 'is-critical', 'is-paused');
+	}
+	__pafHideResetTimer = setTimeout(function(){
+		__pafHideResetTimer = null;
+		if(!window.GameVariables || !window.GameVariables.pafLifeLineSequenceCounter){
+			$('.pafClockTimeDiv>span').text(formatPafNumber(30));
+			$('#pafBarTimer0Img').css('opacity', 0);
+			pafLifeLineDisable();
+		}
+	}, 420);
 	
 	if(!silent){
 		setTimeout(function(){

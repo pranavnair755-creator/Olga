@@ -59,6 +59,8 @@
 	/* false = Hides the number of seconds & its timer bar, showing only the bottom bar */
 	
 	gameVariables.RevealAllAnswersBeforeStartingTimer = true;
+	gameVariables.ClassicFastMode = false;
+	gameVariables.ClassicAutoPlay = false;
 	/* true = Pressing the Right Arrow key to start the timer, revealing all four answers. */
 	/* false = Pressing the Right Arrow key reveals one answer at a time. The Up Arrow key is used to start the timer after the fourth answer is revealed. */
 	
@@ -98,8 +100,6 @@
 	gameVariables.IsSuperpowerActiveOnQuestion = false;
 	gameVariables.IsSuperpowerConsumed = false;
 	gameVariables.IsSuperpowerExpired = false;
-	gameVariables.IsChristmasSpecialMode = true;
-	gameVariables.ChristmasMusicPhase = 'suspense';
 
 	/* Number Variables */
 	gameVariables.AnswerAPercent = 0;
@@ -195,6 +195,8 @@
 		firstTierTimer: 3,
 		secondTierTimer: 4,
 		revealAllBeforeTimer: true,
+		classicFastMode: false,
+		classicAutoPlay: false,
 		showTimerDigits: true,
 		reduceAmountAfterTimeUp: false,
 		stageFitScale: 1.0,
@@ -202,7 +204,6 @@
 		perfMode: 'auto',
 		masterVolume: 0.85,
 		isMuted: false,
-		isChristmasSpecial: true,
 		firstName: 'Contestant',
 		lastName: 'Name',
 		location: 'Location'
@@ -325,6 +326,8 @@
 				firstTierTimer: Number(gameVariables._userFirstTierTimer || gameVariables.FirstTierTimer || 3),
 				secondTierTimer: Number(gameVariables._userSecondTierTimer || gameVariables.SecondTierTimer || 4),
 				revealAllBeforeTimer: !!gameVariables.RevealAllAnswersBeforeStartingTimer,
+				classicFastMode: !!gameVariables.ClassicFastMode,
+				classicAutoPlay: !!gameVariables.ClassicAutoPlay,
 				showTimerDigits: !!gameVariables.displaySecondsAndTimerBar,
 				reduceAmountAfterTimeUp: !!gameVariables.ReduceAmountAfterTimeUp,
 				stageFitScale: Number(gameVariables.StageFitScale || 1.0),
@@ -334,7 +337,6 @@
 					? window.MillionaireFeatures.masterVolume
 					: 0.85,
 				isMuted: !!window.isGameMuted,
-				isChristmasSpecial: !!gameVariables.IsChristmasSpecialMode,
 				firstName: String(gameVariables.ContestantFirstName || 'Contestant'),
 				lastName: String(gameVariables.ContestantLastName || 'Name'),
 				location: String(gameVariables.ContestantLocation || 'Location')
@@ -352,7 +354,7 @@
 			if (el && el.value !== diff) el.value = diff;
 		}
 		var topicVal = String(gameVariables.QuestionTopicFilter || 'all');
-		var presetTopics = ['all', 'Science & Space', 'History & Myth', 'World Geography', 'Film, TV & Music', 'Literature & Arts', 'Sports & Games', 'Holiday & Winter'];
+		var presetTopics = ['all', 'Science & Space', 'History & Myth', 'World Geography', 'Film, TV & Music', 'Literature & Arts', 'Sports & Games'];
 		var selectVal = presetTopics.indexOf(topicVal) !== -1 ? topicVal : 'custom';
 		var topicSelectIds = ['introTopicSelect', 'hostTopicSelect'];
 		for (var ti = 0; ti < topicSelectIds.length; ti++) {
@@ -378,6 +380,23 @@
 
 		var elRev = document.getElementById('hostRevealModeSelect');
 		if (elRev) elRev.value = gameVariables.RevealAllAnswersBeforeStartingTimer ? 'all' : 'sequential';
+
+		var elFastCb = document.getElementById('hostClassicFastModeToggle');
+		if (elFastCb) elFastCb.checked = !!gameVariables.ClassicFastMode;
+		var elAutoCb = document.getElementById('hostClassicAutoPlayToggle');
+		if (elAutoCb) elAutoCb.checked = !!gameVariables.ClassicAutoPlay;
+		var hudFastBtn = document.getElementById('btnHudFastMode');
+		if (hudFastBtn) {
+			hudFastBtn.classList.toggle('is-active', !!gameVariables.ClassicFastMode);
+			hudFastBtn.setAttribute('aria-pressed', gameVariables.ClassicFastMode ? 'true' : 'false');
+			hudFastBtn.textContent = gameVariables.ClassicFastMode ? 'Fast: On' : 'Fast';
+		}
+		var hudAutoBtn = document.getElementById('btnHudAutoPlay');
+		if (hudAutoBtn) {
+			hudAutoBtn.classList.toggle('is-active', !!gameVariables.ClassicAutoPlay);
+			hudAutoBtn.setAttribute('aria-pressed', gameVariables.ClassicAutoPlay ? 'true' : 'false');
+			hudAutoBtn.textContent = gameVariables.ClassicAutoPlay ? 'Auto: On' : 'Auto';
+		}
 
 		var elTimerVis = document.getElementById('hostTimerDisplayToggle');
 		if (elTimerVis) elTimerVis.checked = !!gameVariables.displaySecondsAndTimerBar;
@@ -457,21 +476,6 @@
 			introMuteBtn.textContent = muted ? 'Muted' : 'Sound On';
 			introMuteBtn.classList.toggle('is-muted', muted);
 		}
-		var xmasOn = !!gameVariables.IsChristmasSpecialMode;
-		var introXmasBtn = document.getElementById('introXmasBtn');
-		if (introXmasBtn) {
-			introXmasBtn.textContent = xmasOn ? 'Christmas: On' : 'Christmas: Off';
-			introXmasBtn.classList.toggle('is-active', xmasOn);
-		}
-		var hcpXmasBtn = document.getElementById('hcpXmasAudioToggleBtn');
-		if (hcpXmasBtn) {
-			hcpXmasBtn.classList.toggle('is-audio-on', xmasOn);
-			hcpXmasBtn.setAttribute('aria-pressed', xmasOn ? 'true' : 'false');
-			var xmasSpan = hcpXmasBtn.querySelector('.btn-text');
-			if (xmasSpan) xmasSpan.textContent = xmasOn ? 'Holiday: On' : 'Holiday: Off';
-		}
-		var hostXmasCb = document.getElementById('hostXmasAudioToggle');
-		if (hostXmasCb) hostXmasCb.checked = xmasOn;
 	};
 
 	window.applyStudioContestantDetails = function() {
@@ -502,6 +506,8 @@
 			gameVariables.SecondTierTimer = t2;
 		}
 		gameVariables.RevealAllAnswersBeforeStartingTimer = (saved.revealAllBeforeTimer !== false);
+		gameVariables.ClassicFastMode = !!saved.classicFastMode;
+		gameVariables.ClassicAutoPlay = !!saved.classicAutoPlay;
 		gameVariables.displaySecondsAndTimerBar = (saved.showTimerDigits !== false);
 		gameVariables.ReduceAmountAfterTimeUp = !!saved.reduceAmountAfterTimeUp;
 		gameVariables.StageFitScale = [1, 0.94, 0.88].indexOf(Number(saved.stageFitScale)) !== -1 ? Number(saved.stageFitScale) : 1.0;
@@ -511,7 +517,6 @@
 			if (window.localStorage) window.localStorage.setItem(PERF_STORAGE_KEY, _perfSetting);
 		} catch (e) {}
 		applyPerfModeToDOM();
-		gameVariables.IsChristmasSpecialMode = (saved.isChristmasSpecial !== false);
 		gameVariables.ContestantFirstName = saved.firstName || 'Contestant';
 		gameVariables.ContestantLastName = saved.lastName !== undefined ? saved.lastName : 'Name';
 		gameVariables.ContestantLocation = saved.location || 'Location';
@@ -532,9 +537,6 @@
 				btnMute.classList.toggle('is-muted', !!window.isGameMuted);
 				btnMute.innerHTML = window.isGameMuted ? '<span>Muted</span>' : '<span>Sound</span>';
 			}
-		}
-		if (typeof window.syncChristmasSpecialUI === 'function') {
-			window.syncChristmasSpecialUI();
 		}
 		window.applyStudioContestantDetails();
 		if (typeof window.fitStageToViewport === 'function') {
@@ -579,6 +581,22 @@
 			if (!gameVariables.IsTenQuestionFormat) gameVariables.SecondTierTimer = t2;
 		} else if (key === 'revealAllBeforeTimer') {
 			gameVariables.RevealAllAnswersBeforeStartingTimer = (value === true || value === 'true' || value === 'all');
+		} else if (key === 'classicFastMode') {
+			gameVariables.ClassicFastMode = (value === true || value === 'true');
+			if (gameVariables.ClassicFastMode) {
+				gameVariables.RevealAllAnswersBeforeStartingTimer = true;
+			}
+			if (!silent && typeof showToastNotification === 'function') {
+				showToastNotification(gameVariables.ClassicFastMode ? 'Fast Mode ON — brisk animations and instant option reveal.' : 'Fast Mode OFF — classic broadcast pacing restored.');
+			}
+		} else if (key === 'classicAutoPlay') {
+			gameVariables.ClassicAutoPlay = (value === true || value === 'true');
+			if (!gameVariables.ClassicAutoPlay && typeof window.clearSoloAutoAdvance === 'function') {
+				window.clearSoloAutoAdvance();
+			}
+			if (!silent && typeof showToastNotification === 'function') {
+				showToastNotification(gameVariables.ClassicAutoPlay ? 'Auto-Play ON — questions and win straps advance smoothly.' : 'Auto-Play OFF — manual host stepping restored.');
+			}
 		} else if (key === 'showTimerDigits') {
 			gameVariables.displaySecondsAndTimerBar = !!value;
 			var tb = document.querySelector('.timerBaseDiv');
@@ -638,9 +656,6 @@
 		window.applyStudioSettings({ silent: true });
 		if (typeof window.setRemixMasterVolume === 'function') {
 			window.setRemixMasterVolume(DEFAULT_STUDIO_SETTINGS.masterVolume);
-		}
-		if (typeof window.setChristmasSpecialMode === 'function' && !gameVariables.IsChristmasSpecialMode) {
-			window.setChristmasSpecialMode(true);
 		}
 		if (typeof showToastNotification === 'function') {
 			showToastNotification('↺ Studio settings restored to broadcast defaults.');

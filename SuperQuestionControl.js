@@ -1126,6 +1126,9 @@
 		}, 2200);
 
 		window.updateSuperpowerHud();
+		if (typeof window.updateStudioLighting === 'function') {
+			window.updateStudioLighting({ superpower: true, energyLift: true });
+		}
 		if (typeof showToastNotification === 'function') {
 			showToastNotification('⚡ 2X SUPERPOWER ACTIVATED for Question ' + level + '! Gold glint active, timer removed & lifelines locked — Bonus: +' + formatDollars(qPrize) + '.');
 		}

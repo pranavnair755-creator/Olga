@@ -223,7 +223,8 @@
       if (typeof hideAmountWon === 'function') hideAmountWon();
       $('.winStrapDiv').stop(true, true).removeClass('win-sparkle-active win-superpower-gold').css('opacity', 0);
       $('.ataGraphDiv').stop(true, true).css({ right: '-460px', opacity: 0 });
-      $('.pafClockDiv').stop(true, true).css('right', '-400px');
+      $('.pafClockDiv').removeClass('is-open is-running is-warning is-critical is-paused').css('right', '');
+      $('#pafCallerCard').removeClass('is-open is-talking is-thinking is-warning is-critical is-paused');
       $('.fastestFingerContestantsDiv').stop(true, true).css('opacity', 0);
       if (typeof window.hideFffContestantHud === 'function') {
         window.hideFffContestantHud();
@@ -422,23 +423,19 @@
       // Ensure solo timer remains hidden during Tournament questions
       $('.timerStrapDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
 
-      // Play alternating festive holiday / 30sec UK cue when Christmas Special mode is active
-      if (typeof window.isChristmasSpecialModeActive === 'function' && window.isChristmasSpecialModeActive() && typeof window.startChristmasAlternatingMusic === 'function') {
-        var isHolidayRunning = (typeof window.isFestiveHolidayMusicPlaying === 'function' && window.isFestiveHolidayMusicPlaying());
-        var curSrcXmas = (window.GameVariables && window.GameVariables.LongPassiveSound && window.GameVariables.LongPassiveSound.src) || '';
-        var isCueRunning = curSrcXmas.indexOf('30sec_UK_41885c7f.wav') !== -1 && window.GameVariables.LongPassiveSound && !window.GameVariables.LongPassiveSound.paused;
-        if (!isHolidayRunning && !isCueRunning) {
-          window.startChristmasAlternatingMusic(TOURNAMENT_ELIMINATION_CUE);
-        }
-      } else if (typeof startLongPassiveSound === 'function') {
+      if (typeof startLongPassiveSound === 'function') {
         var curSrc = (window.GameVariables && window.GameVariables.LongPassiveSound && window.GameVariables.LongPassiveSound.src) || '';
-        var isPlayingCue = curSrc.indexOf('30sec_UK_41885c7f.wav') !== -1 && !window.GameVariables.LongPassiveSound.paused;
+        var isPlayingCue = curSrc.indexOf('30sec_UK_41885c7f.wav') !== -1 && window.GameVariables.LongPassiveSound && !window.GameVariables.LongPassiveSound.paused;
         if (!isPlayingCue) {
           startLongPassiveSound(TOURNAMENT_ELIMINATION_CUE, true);
         }
       }
 
       window.__wrongAnswerLightingActive = false;
+      window.__correctAnswerLightingActive = false;
+      window.__millionaireWinLightingActive = false;
+      window.__walkAwayLightingActive = false;
+      window.__lightsDownLightingTheme = null;
       if (typeof window.updateStudioLighting === 'function') {
         window.updateStudioLighting();
       }
@@ -593,6 +590,12 @@
         if ((this.currentQuestionIndex === 4 || this.currentQuestionIndex === 9) && typeof window.setStudioLightsMilestonePulse === 'function') {
           window.setStudioLightsMilestonePulse(true);
         }
+        if (typeof window.triggerCorrectAnswerLighting === 'function') {
+          window.triggerCorrectAnswerLighting({
+            isMilestone: (this.currentQuestionIndex === 4 || this.currentQuestionIndex === 9),
+            durationMs: 2100
+          });
+        }
         $('#tourneyStageFeedback').html('<span style="color:#10b981;font-weight:700;">✨ CORRECT! (' + elapsed.toFixed(2) + 's) Points awarded!</span>');
       } else {
         // Flash correct answer green, keep user wrong answer highlighted
@@ -718,7 +721,9 @@
     finishTournament: function() {
       clearInterval(this.timerInterval);
       if (typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
-      if (typeof window.clearWrongAnswerLighting === 'function') {
+      if (typeof window.triggerCorrectAnswerLighting === 'function') {
+        window.triggerCorrectAnswerLighting({ isMilestone: true, durationMs: 3400 });
+      } else if (typeof window.clearWrongAnswerLighting === 'function') {
         window.clearWrongAnswerLighting();
       }
       var sorted = this.players.filter(function(p) { return !p.isEliminated; }).sort(function(a, b) {

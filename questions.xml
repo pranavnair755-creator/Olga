@@ -1,135 +1,135 @@
 <questions>
 	<fastest difficulty="0">
-		<text>Starting with the smallest, arrange these four countries in ascending order by total land area.</text>
-		<a>Belgium</a>
-		<b>Mongolia</b>
-		<c>Peru</c>
-		<d>Portugal</d>
+		<text>Starting with the earliest, arrange these four historic inventions in chronological order of their debut.</text>
+		<a>World Wide Web</a>
+		<b>Printing press</b>
+		<c>Telephone</c>
+		<d>Steam locomotive</d>
 		<correctOrder>
-			<one>a</one>
+			<one>b</one>
 			<two>d</two>
 			<three>c</three>
-			<four>b</four>
+			<four>a</four>
 		</correctOrder>
 	</fastest>
 	<question>
+		<category>World Geography</category>
+		<text>Which ocean is the largest and deepest on Earth, covering roughly one-third of the planet's surface?</text>
+		<a correct="no">Atlantic Ocean</a>
+		<b correct="no">Indian Ocean</b>
+		<c correct="yes">Pacific Ocean</c>
+		<d correct="no">Southern Ocean</d>
+	</question>
+	<question>
 		<category>Everyday Science</category>
-		<text>Which honey-making insect lives in hives organized around a single egg-laying queen?</text>
-		<a correct="no">Dragonfly</a>
-		<b correct="yes">Honeybee</b>
-		<c correct="no">Cicada</c>
-		<d correct="no">Ladybug</d>
+		<text>Which organ inside the human body pumps blood continuously through the circulatory system?</text>
+		<a correct="yes">Heart</a>
+		<b correct="no">Liver</b>
+		<c correct="no">Kidney</c>
+		<d correct="no">Pancreas</d>
+	</question>
+	<question>
+		<category>Language &amp; Literature</category>
+		<text>In the classic fairy tale "Beauty and the Beast", what flower does Beauty ask her father to bring back?</text>
+		<a correct="no">Tulip</a>
+		<b correct="no">Lily</b>
+		<c correct="no">Daisy</c>
+		<d correct="yes">Rose</d>
+	</question>
+	<question>
+		<category>Sports</category>
+		<text>In standard association football (soccer), how many players from one team are allowed on the pitch at kickoff?</text>
+		<a correct="no">Nine</a>
+		<b correct="yes">Eleven</b>
+		<c correct="no">Twelve</c>
+		<d correct="no">Ten</d>
+	</question>
+	<question>
+		<category>Culinary Culture</category>
+		<text>Which Italian flatbread topped with tomato sauce, mozzarella, and basil takes its name from a 19th-century queen?</text>
+		<a correct="yes">Margherita</a>
+		<b correct="no">Marinara</b>
+		<c correct="no">Focaccia</c>
+		<d correct="no">Calzone</d>
+	</question>
+	<question>
+		<category>Chemistry</category>
+		<text>On the periodic table, which chemical element is represented by the symbol "Au", taken from Latin?</text>
+		<a correct="no">Silver</a>
+		<b correct="no">Aluminum</b>
+		<c correct="no">Argon</c>
+		<d correct="yes">Gold</d>
 	</question>
 	<question>
 		<category>World Landmarks</category>
-		<text>In which Italian city are historic waterways navigated by flat-bottomed boats called gondolas?</text>
-		<a correct="no">Milan</a>
-		<b correct="no">Naples</b>
-		<c correct="yes">Venice</c>
-		<d correct="no">Bologna</d>
+		<text>Built in the 15th century high in the Andes Mountains, the citadel of Machu Picchu lies in which country?</text>
+		<a correct="no">Bolivia</a>
+		<b correct="no">Ecuador</b>
+		<c correct="yes">Peru</c>
+		<d correct="no">Colombia</d>
 	</question>
 	<question>
-		<category>Geometry</category>
-		<text>What name is given to a polygon with exactly eight straight sides and eight angles?</text>
-		<a correct="yes">Octagon</a>
-		<b correct="no">Heptagon</b>
-		<c correct="no">Nonagon</c>
-		<d correct="no">Decagon</d>
+		<category>Space Science</category>
+		<text>Which planet in our solar system is surrounded by the most prominent and extensive ring system?</text>
+		<a correct="no">Jupiter</a>
+		<b correct="yes">Saturn</b>
+		<c correct="no">Uranus</c>
+		<d correct="no">Neptune</d>
 	</question>
 	<question>
-		<category>Food &amp; Culinary</category>
-		<text>Guacamole, a traditional Mexican dip, is mashed primarily from which creamy green fruit?</text>
-		<a correct="no">Kiwi</a>
-		<b correct="no">Tomatillo</b>
-		<c correct="no">Honeydew</c>
-		<d correct="yes">Avocado</d>
-	</question>
-	<question>
-		<category>Classical Literature</category>
-		<text>Which English playwright wrote the tragedy "Hamlet", set largely at Elsinore Castle in Denmark?</text>
-		<a correct="no">Christopher Marlowe</a>
-		<b correct="yes">William Shakespeare</b>
-		<c correct="no">Ben Jonson</c>
-		<d correct="no">John Milton</d>
-	</question>
-	<question>
-		<category>Human Anatomy</category>
-		<text>Which rigid tissue forms the protective rib cage shielding the heart and lungs?</text>
-		<a correct="no">Cartilage only</a>
-		<b correct="no">Tendon</b>
-		<c correct="yes">Bone</c>
-		<d correct="no">Ligament</d>
-	</question>
-	<question>
-		<category>Astronomy</category>
-		<text>Which dwarf planet orbits inside the main asteroid belt between Mars and Jupiter?</text>
-		<a correct="no">Eris</a>
-		<b correct="no">Haumea</b>
-		<c correct="no">Makemake</c>
-		<d correct="yes">Ceres</d>
+		<category>Cinema</category>
+		<text>Who directed the 1997 blockbuster "Titanic" and later the record-breaking sci-fi film "Avatar"?</text>
+		<a correct="yes">James Cameron</a>
+		<b correct="no">Ridley Scott</b>
+		<c correct="no">Peter Jackson</c>
+		<d correct="no">Christopher Nolan</d>
 	</question>
 	<question>
 		<category>World History</category>
-		<text>Which ancient Mesoamerican civilization built the terraced temple-city of Chichen Itza on the Yucatan Peninsula?</text>
-		<a correct="no">Inca</a>
-		<b correct="yes">Maya</b>
-		<c correct="no">Olmec</c>
-		<d correct="no">Aztec</d>
+		<text>Which ancient trade route network linked East Asia with the Mediterranean world from the 2nd century BCE onward?</text>
+		<a correct="no">Amber Road</a>
+		<b correct="no">Royal Road</b>
+		<c correct="no">Spice Strait</c>
+		<d correct="yes">Silk Road</d>
 	</question>
 	<question>
-		<category>Classical Music</category>
-		<text>Which Italian opera composer wrote "La Traviata", "Rigoletto", and "Aida"?</text>
-		<a correct="no">Giacomo Puccini</a>
-		<b correct="no">Gioachino Rossini</b>
-		<c correct="yes">Giuseppe Verdi</c>
-		<d correct="no">Gaetano Donizetti</d>
+		<category>Music Theory</category>
+		<text>What Italian tempo marking on a musical score instructs performers to play briskly and at a lively pace?</text>
+		<a correct="no">Largo</a>
+		<b correct="no">Adagio</b>
+		<c correct="yes">Allegro</c>
+		<d correct="no">Andante</d>
 	</question>
 	<question>
-		<category>Physics</category>
-		<text>Which optical phenomenon explains why a straight spoon appears bent when placed half-submerged in a glass of water?</text>
-		<a correct="no">Diffraction</a>
-		<b correct="no">Polarization</b>
-		<c correct="no">Dispersion</c>
-		<d correct="yes">Refraction</d>
+		<category>Botany &amp; Ecology</category>
+		<text>Through which tiny pores on the underside of leaves do plants primarily exchange carbon dioxide and oxygen?</text>
+		<a correct="no">Xylem</a>
+		<b correct="yes">Stomata</b>
+		<c correct="no">Anthers</c>
+		<d correct="no">Rhizomes</d>
 	</question>
 	<question>
-		<category>Geography</category>
-		<text>Which African river is the only major world river to cross the Equator twice along its main course?</text>
-		<a correct="yes">Congo River</a>
-		<b correct="no">Zambezi River</b>
-		<c correct="no">Niger River</c>
-		<d correct="no">Limpopo River</d>
+		<category>Global Capitals</category>
+		<text>What is the capital city of Canada, chosen by Queen Victoria in 1857 along the border of Ontario and Quebec?</text>
+		<a correct="no">Toronto</a>
+		<b correct="no">Montreal</b>
+		<c correct="no">Vancouver</c>
+		<d correct="yes">Ottawa</d>
 	</question>
 	<question>
-		<category>Biochemistry</category>
-		<text>Which macromolecule class includes starch, cellulose, and glycogen built from simple sugar units?</text>
-		<a correct="no">Lipids</a>
-		<b correct="yes">Carbohydrates</b>
-		<c correct="no">Nucleic acids</c>
-		<d correct="no">Polypeptides</d>
-	</question>
-	<question>
-		<category>World Capitals</category>
-		<text>What is the administrative and constitutional capital city of Kazakhstan, renamed back from Nur-Sultan in 2022?</text>
-		<a correct="no">Almaty</a>
-		<b correct="no">Shymkent</b>
-		<c correct="yes">Astana</c>
-		<d correct="no">Karaganda</d>
-	</question>
-	<question>
-		<category>Art History</category>
-		<text>Which Dutch Golden Age painter created "Girl with a Pearl Earring" around 1665?</text>
-		<a correct="no">Frans Hals</a>
-		<b correct="no">Jan Steen</b>
-		<c correct="no">Rembrandt van Rijn</c>
-		<d correct="yes">Johannes Vermeer</d>
+		<category>Literature</category>
+		<text>Which Japanese novelist authored "Kafka on the Shore", "Norwegian Wood", and "1Q84"?</text>
+		<a correct="yes">Haruki Murakami</a>
+		<b correct="no">Kazuo Ishiguro</b>
+		<c correct="no">Yukio Mishima</c>
+		<d correct="no">Ryunosuke Akutagawa</d>
 	</question>
 	<question>
 		<category>1 MILLION Grand Finale</category>
-		<text>Which mathematician formulated the incompleteness theorems in 1931 showing inherent limits in axiomatic arithmetic systems?</text>
-		<a correct="no">David Hilbert</a>
-		<b correct="yes">Kurt Godel</b>
-		<c correct="no">Bertrand Russell</c>
-		<d correct="no">Henri Poincare</d>
+		<text>Which Austrian physicist is famous for the 1926 wave equation that forms a cornerstone of quantum mechanics?</text>
+		<a correct="no">Max Born</a>
+		<b correct="no">Werner Heisenberg</b>
+		<c correct="yes">Erwin Schrodinger</c>
+		<d correct="no">Wolfgang Pauli</d>
 	</question>
 </questions>

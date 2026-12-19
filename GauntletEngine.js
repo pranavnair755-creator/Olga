@@ -521,7 +521,8 @@
       if (typeof hideAmountWon === 'function') hideAmountWon();
       $('.winStrapDiv').stop(true, true).removeClass('win-sparkle-active win-superpower-gold').css('opacity', 0);
       $('.ataGraphDiv').stop(true, true).css({ right: '-460px', opacity: 0 });
-      $('.pafClockDiv').stop(true, true).css('right', '-400px');
+      $('.pafClockDiv').removeClass('is-open is-running is-warning is-critical is-paused').css('right', '');
+      $('#pafCallerCard').removeClass('is-open is-talking is-thinking is-warning is-critical is-paused');
       $('.fastestFingerContestantsDiv').stop(true, true).css('opacity', 0);
       $('.fastestFingerRevealOrderDiv').stop(true, true).css('right', '-760px');
       $('#fastestContestant').stop(true, true).css('opacity', 0);
@@ -695,8 +696,12 @@
       var r = ROUNDS[rIdx];
       this.updateHUD();
       window.__wrongAnswerLightingActive = false;
+      window.__correctAnswerLightingActive = false;
+      window.__millionaireWinLightingActive = false;
+      window.__walkAwayLightingActive = false;
+      window.__lightsDownLightingTheme = null;
       if (typeof window.updateStudioLighting === 'function') {
-        window.updateStudioLighting({ gauntletRound: r.id });
+        window.updateStudioLighting({ gauntletRound: r.id, energyLift: true });
       }
       $('#gauntletBannerCategoryText').text(r.name + ' · +' + r.points + ' PTS / Q');
 
@@ -748,8 +753,12 @@
       this.questionInRoundIndex = qIdxInRound;
       this.phase = 'question_prompt';
       this.pendingOutcome = null;
+      window.__lightsDownLightingTheme = null;
       if (typeof window.clearWrongAnswerLighting === 'function') {
         window.clearWrongAnswerLighting();
+      }
+      if (typeof window.updateStudioLighting === 'function') {
+        window.updateStudioLighting({ gauntletRound: r.id });
       }
       this._lastTimerSecDisplay = r.timeSec;
       this._questionToken = (this._questionToken || 0) + 1;
@@ -869,18 +878,9 @@
       }
 
       // Authentic WWTBAM suspense bed & 200ms Lights Down cut
-      var isChristmas = (typeof window.isChristmasSpecialModeActive === 'function' && window.isChristmasSpecialModeActive() && typeof window.startChristmasAlternatingMusic === 'function');
       if (cues.bed) {
         if (cues.isContinuousTier) {
-          // Round 1: Keep q1_to_q5_bed / holiday alternator running continuously across Q1-Q5 unless paused/changed
-          if (isChristmas) {
-            var isHolidayRunning = (typeof window.isFestiveHolidayMusicPlaying === 'function' && window.isFestiveHolidayMusicPlaying());
-            var curSrcXmas = (window.GameVariables && window.GameVariables.LongPassiveSound && window.GameVariables.LongPassiveSound.src) || '';
-            var isBedRunningXmas = curSrcXmas.indexOf(cues.bed) !== -1 && window.GameVariables.LongPassiveSound && !window.GameVariables.LongPassiveSound.paused;
-            if (!isHolidayRunning && !isBedRunningXmas) {
-              window.startChristmasAlternatingMusic(cues.bed);
-            }
-          } else if (typeof startLongPassiveSound === 'function') {
+          if (typeof startLongPassiveSound === 'function') {
             var curSrc = (window.GameVariables && window.GameVariables.LongPassiveSound && window.GameVariables.LongPassiveSound.src) || '';
             var bedPaused = !(window.GameVariables && window.GameVariables.LongPassiveSound && !window.GameVariables.LongPassiveSound.paused);
             if (bedPaused || curSrc.indexOf(cues.bed) === -1) {
@@ -888,10 +888,7 @@
             }
           }
         } else {
-          // Rounds 2, 3, 4, 5: Always cue this question's dedicated music bed and cut Lights Down after 200ms
-          if (isChristmas) {
-            window.startChristmasAlternatingMusic(cues.bed);
-          } else if (typeof startLongPassiveSound === 'function') {
+          if (typeof startLongPassiveSound === 'function') {
             startLongPassiveSound(cues.bed, true);
           }
           this._bgCutTimeout = setTimeout(function() {
@@ -936,6 +933,14 @@
         $('#answer' + optUpper + ' .finalImg').css('opacity', 1);
         $('#answer' + optUpper + ' .letterP, #answer' + optUpper + ' .answerP').css({ 'color': '#000000', 'text-shadow': 'none' });
       }
+      if (typeof window.refreshStudioLightingFromState === 'function') {
+        window.refreshStudioLightingFromState({ source: 'gauntlet-lock', locked: true, gauntletRound: r.id });
+      } else if (typeof window.setStudioPhase === 'function') {
+        window.setStudioPhase('high_stakes', { source: 'gauntlet-lock', locked: true });
+      }
+      if (typeof window.triggerStudioLedCue === 'function') {
+        window.triggerStudioLedCue('lock-in');
+      }
 
       // Round 1 has NO final answer theme (continuous bed); Rounds 2-5 play Final Answer & cut bed after 200ms
       var cues = this.getRoundQuestionCues(this.roundIndex, this.questionInRoundIndex);
@@ -975,6 +980,9 @@
       if (typeof stopLongPassiveSound === 'function') stopLongPassiveSound();
       if (typeof window.triggerWrongAnswerLighting === 'function') {
         window.triggerWrongAnswerLighting();
+      }
+      if (typeof window.triggerStudioLedCue === 'function') {
+        window.triggerStudioLedCue('wrong-sweep');
       }
       if (typeof startGeneralSound === 'function') {
         startGeneralSound("time_up.mp3", false);
@@ -1066,6 +1074,12 @@
         rStat.points += r.points;
         if (r.id === 5) {
           this.finalShowdownWon = true;
+        }
+        if (typeof window.triggerCorrectAnswerLighting === 'function') {
+          window.triggerCorrectAnswerLighting({
+            isMilestone: (r.id >= 4 || this.questionInRoundIndex >= r.questionCount - 1),
+            durationMs: 2200
+          });
         }
       } else {
         if (typeof window.triggerWrongAnswerLighting === 'function') {
@@ -1259,7 +1273,11 @@
         $('#gauntletSummaryTitle').text('ELIMINATED IN ROUND 4');
         $('#gauntletSummarySubtitle').text('Three incorrect answers in THE ELIMINATOR ended your Gauntlet run. Review your performance below and try again!');
       } else if (this.finalShowdownWon) {
-        if (typeof window.clearWrongAnswerLighting === 'function') window.clearWrongAnswerLighting();
+        if (typeof window.triggerMillionaireWinLighting === 'function') {
+          window.triggerMillionaireWinLighting();
+        } else if (typeof window.clearWrongAnswerLighting === 'function') {
+          window.clearWrongAnswerLighting();
+        }
         if (typeof startGeneralSound === 'function') startGeneralSound('q15_correct.mp3', false);
         if (window.AudienceAudio && typeof window.AudienceAudio.playApplause === 'function') {
           window.AudienceAudio.playApplause({ durationMs: 3600, intensity: 0.96 });
@@ -1267,7 +1285,11 @@
         $('#gauntletSummaryTitle').text('THE GAUNTLET CONQUERED!');
         $('#gauntletSummarySubtitle').text('You survived all five progressive rounds and nailed the 1,000-point Final Showdown!');
       } else {
-        if (typeof window.clearWrongAnswerLighting === 'function') window.clearWrongAnswerLighting();
+        if (typeof window.triggerCorrectAnswerLighting === 'function') {
+          window.triggerCorrectAnswerLighting({ isMilestone: true, durationMs: 3200 });
+        } else if (typeof window.clearWrongAnswerLighting === 'function') {
+          window.clearWrongAnswerLighting();
+        }
         if (typeof startGeneralSound === 'function') startGeneralSound('q10_correct.mp3', false);
         if (window.AudienceAudio && typeof window.AudienceAudio.playApplause === 'function') {
           window.AudienceAudio.playApplause({ durationMs: 2800, intensity: 0.85 });
