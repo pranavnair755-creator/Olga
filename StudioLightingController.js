@@ -62,27 +62,27 @@
 			label: 'Intro / Title',
 			description: 'Champagne-gold sculpted hourglass pillars, warm amber rear ribs & stairs, cobalt dome rings, and glowing V lectern.',
 			rimPrimary: '#2563eb',
-			rimSecondary: '#7c3aed',
+			rimSecondary: '#a855f7',
 			archEdge: '#38bdf8',
 			wallBand: '#0ea5e9',
-			tierGlow: '#eab308',
-			ribGlow: '#e8b36e',
+			tierGlow: '#fde047',
+			ribGlow: '#f5b963',
 			rampGlow: '#38bdf8',
-			trussGlow: '#f59e0b',
-			pillarFace: '#d4a36a',
+			trussGlow: '#fbbf24',
+			pillarFace: '#d9a45c',
 			floorAccent: '#38bdf8',
-			floorGold: '#eab308',
-			floorGoldHighlight: '#fef08a',
-			podTrim: '#7dd3fc',
+			floorGold: '#facc15',
+			floorGoldHighlight: '#fef9c3',
+			podTrim: '#bae6fd',
 			screenRay: '#3b82f6',
-			screenCore: '#1e3a8a',
+			screenCore: '#1d4ed8',
 			beamColorLeft: '#38bdf8',
-			beamColorRight: '#2563eb',
-			beamIntensity: 0.72,
-			rayOpacity: 0.56,
-			floorGlow: 0.88,
-			vignetteOpacity: 0.36,
-			pulseDuration: '12s'
+			beamColorRight: '#c084fc',
+			beamIntensity: 0.90,
+			rayOpacity: 0.78,
+			floorGlow: 0.98,
+			vignetteOpacity: 0.28,
+			pulseDuration: '11s'
 		},
 		round_1: {
 			id: 'round_1',
@@ -1138,6 +1138,8 @@
 		rootStyle.setProperty('--studio-horizon-primary', derived.horizonPrimary);
 		rootStyle.setProperty('--studio-horizon-secondary', derived.horizonSecondary);
 		rootStyle.setProperty('--studio-ambient-tint', derived.ambient);
+		rootStyle.setProperty('--studio-rim-primary-rgb', derived.rimPrimaryRgb);
+		rootStyle.setProperty('--studio-rim-secondary-rgb', derived.rimSecondaryRgb);
 
 		// Also keep --studio-beam-* directly synced on rig if customPair passed explicit RGBA strings
 		if (ctx.customPair && ctx.customPair.leftTop) {
@@ -1162,14 +1164,34 @@
 			rig.style.removeProperty('--studio-ambient-tint');
 		}
 
+		var activeModeKey = detectActiveGameMode();
+		backdrop.setAttribute('data-game-mode', activeModeKey);
+		rig.setAttribute('data-game-mode', activeModeKey);
 		backdrop.setAttribute('data-studio-phase', phaseKey);
 		if (activeLifelineKey) {
 			backdrop.setAttribute('data-active-lifeline', activeLifelineKey);
 		} else {
 			backdrop.removeAttribute('data-active-lifeline');
 		}
+		var prevThemeAttr = rig.getAttribute('data-lighting-theme');
+		var nextThemeAttr = activeLifelineKey ? ('lifeline-' + activeLifelineKey) : (ctx.themeAttribute || phaseKey);
 		rig.setAttribute('data-studio-phase', phaseKey);
-		rig.setAttribute('data-lighting-theme', activeLifelineKey ? ('lifeline-' + activeLifelineKey) : (ctx.themeAttribute || phaseKey));
+		rig.setAttribute('data-lighting-theme', nextThemeAttr);
+
+		if (prevThemeAttr && prevThemeAttr !== nextThemeAttr) {
+			backdrop.classList.remove('is-light-shifting');
+			rig.classList.remove('is-light-shifting');
+			void rig.offsetWidth;
+			backdrop.classList.add('is-light-shifting');
+			rig.classList.add('is-light-shifting');
+			clearTimeout(state.lightShiftTimer);
+			state.lightShiftTimer = setTimeout(function() {
+				var bEl = document.getElementById('studioStageBackdrop');
+				var rEl = document.querySelector('.studio-lighting-rig');
+				if (bEl) bEl.classList.remove('is-light-shifting');
+				if (rEl) rEl.classList.remove('is-light-shifting');
+			}, 1350);
+		}
 
 		backdrop.classList.toggle('is-phase-intro', phaseKey === 'intro');
 		backdrop.classList.toggle('is-phase-round-1', phaseKey === 'round_1');
@@ -1186,6 +1208,7 @@
 		backdrop.classList.toggle('is-phase-grand-win', phaseKey === 'grand_win');
 		backdrop.classList.toggle('is-phase-millionaire', phaseKey === 'grand_win');
 		backdrop.classList.toggle('is-answer-locked', !!ctx.locked);
+		rig.classList.toggle('is-answer-locked', !!ctx.locked);
 		backdrop.classList.toggle('is-lifeline-lifted', !!ctx.lifelineActive);
 		backdrop.classList.toggle('is-superpower-aura', !!ctx.superpower);
 		backdrop.classList.toggle('is-topdown-pulse', !!ctx.topDownPulse);
@@ -1244,7 +1267,12 @@
 		state.activePhase = effectivePhase;
 		state.lastContext = Object.assign({}, meta);
 
-		var theme = STUDIO_PHASE_THEMES[effectivePhase] || STUDIO_PHASE_THEMES.intro;
+		var baseTheme = STUDIO_PHASE_THEMES[effectivePhase] || STUDIO_PHASE_THEMES.intro;
+		var modeKeyNow = detectActiveGameMode();
+		var modeOverride = (!meta.isPreview && MODE_LED_SCHEMES[modeKeyNow] && /^(round_1|round_2|round_3|round_4|round_finale)$/.test(effectivePhase))
+			? MODE_LED_SCHEMES[modeKeyNow]
+			: null;
+		var theme = modeOverride ? Object.assign({}, baseTheme, modeOverride) : baseTheme;
 		applyThemeToDOM(effectivePhase, theme, Object.assign({}, meta, {
 			locked: (state.previewPhase && typeof meta.locked !== 'boolean') ? state.locked : !!meta.locked,
 			lifelineActive: !!state.lifelineActive,
@@ -1272,6 +1300,132 @@
 			global.syncStudioPhasePreviewUI();
 		}
 		return effectivePhase;
+	}
+
+	/**
+	 * Distinct studio LED color scheme per game mode.
+	 */
+	var MODE_LED_SCHEMES = {
+		solo: {
+			rimPrimary: '#2563eb',
+			rimSecondary: '#06b6d4',
+			archEdge: '#38bdf8',
+			wallBand: '#0ea5e9',
+			tierGlow: '#fde047',
+			ribGlow: '#7dd3fc',
+			rampGlow: '#0284c7',
+			trussGlow: '#fef08a',
+			pillarFace: '#2563eb',
+			floorAccent: '#22d3ee',
+			floorGold: '#facc15',
+			floorGoldHighlight: '#fffbeb',
+			podTrim: '#bae6fd',
+			screenRay: '#38bdf8',
+			screenCore: '#1d4ed8',
+			beamColorLeft: '#38bdf8',
+			beamColorRight: '#22d3ee',
+			beamIntensity: 0.90,
+			rayOpacity: 0.78,
+			floorGlow: 0.98
+		},
+		tournament: {
+			rimPrimary: '#f59e0b',
+			rimSecondary: '#e11d48',
+			archEdge: '#fde047',
+			wallBand: '#fbbf24',
+			tierGlow: '#fef08a',
+			ribGlow: '#fcd34d',
+			rampGlow: '#d97706',
+			trussGlow: '#fffbeb',
+			pillarFace: '#f59e0b',
+			floorAccent: '#fbbf24',
+			floorGold: '#facc15',
+			floorGoldHighlight: '#ffffff',
+			podTrim: '#fef08a',
+			screenRay: '#f59e0b',
+			screenCore: '#b45309',
+			beamColorLeft: '#facc15',
+			beamColorRight: '#f43f5e',
+			beamIntensity: 0.94,
+			rayOpacity: 0.84,
+			floorGlow: 1.0
+		},
+		rapidfire: {
+			rimPrimary: '#f43f5e',
+			rimSecondary: '#f97316',
+			archEdge: '#fda4af',
+			wallBand: '#fb7185',
+			tierGlow: '#fdba74',
+			ribGlow: '#fb7185',
+			rampGlow: '#e11d48',
+			trussGlow: '#fef08a',
+			pillarFace: '#f43f5e',
+			floorAccent: '#fb7185',
+			floorGold: '#fb923c',
+			floorGoldHighlight: '#fff7ed',
+			podTrim: '#fecdd3',
+			screenRay: '#f43f5e',
+			screenCore: '#9f1239',
+			beamColorLeft: '#fb7185',
+			beamColorRight: '#fb923c',
+			beamIntensity: 0.96,
+			rayOpacity: 0.86,
+			floorGlow: 1.0
+		},
+		gauntlet: {
+			rimPrimary: '#9333ea',
+			rimSecondary: '#e879f9',
+			archEdge: '#c084fc',
+			wallBand: '#a855f7',
+			tierGlow: '#f0abfc',
+			ribGlow: '#d8b4fe',
+			rampGlow: '#7c3aed',
+			trussGlow: '#fae8ff',
+			pillarFace: '#8b5cf6',
+			floorAccent: '#d946ef',
+			floorGold: '#818cf8',
+			floorGoldHighlight: '#fdf4ff',
+			podTrim: '#f0abfc',
+			screenRay: '#a855f7',
+			screenCore: '#581c87',
+			beamColorLeft: '#a855f7',
+			beamColorRight: '#ec4899',
+			beamIntensity: 0.94,
+			rayOpacity: 0.82,
+			floorGlow: 0.98
+		},
+		shuffle: {
+			rimPrimary: '#10b981',
+			rimSecondary: '#06b6d4',
+			archEdge: '#34d399',
+			wallBand: '#10b981',
+			tierGlow: '#fde047',
+			ribGlow: '#6ee7b7',
+			rampGlow: '#059669',
+			trussGlow: '#ccfbf1',
+			pillarFace: '#14b8a6',
+			floorAccent: '#2dd4bf',
+			floorGold: '#facc15',
+			floorGoldHighlight: '#ecfdf5',
+			podTrim: '#a7f3d0',
+			screenRay: '#10b981',
+			screenCore: '#047857',
+			beamColorLeft: '#34d399',
+			beamColorRight: '#22d3ee',
+			beamIntensity: 0.92,
+			rayOpacity: 0.80,
+			floorGlow: 0.98
+		}
+	};
+
+	function detectActiveGameMode() {
+		var gv = global.GameVariables || {};
+		if (global.ShuffleEngine && global.ShuffleEngine.isActive) return 'shuffle';
+		if (global.GauntletEngine && global.GauntletEngine.isActive) return 'gauntlet';
+		if (global.RapidFireEngine && global.RapidFireEngine.isActive) return 'rapidfire';
+		if (global.TournamentEngine && global.TournamentEngine.isActive) return 'tournament';
+		if (gv.IsTenQuestionFormat || gv._isTournamentFinaleMode) return 'tournament';
+		return 'solo';
 	}
 
 	/**

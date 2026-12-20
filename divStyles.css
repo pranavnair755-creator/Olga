@@ -216,11 +216,12 @@ div {
 	padding:16px 18px 14px 18px;
 	box-sizing:border-box;
 	border-radius:14px;
-	background:radial-gradient(ellipse at 50% 14%, rgba(20, 56, 140, 0.96) 0%, rgba(7, 19, 58, 0.98) 62%, rgba(2, 8, 28, 0.99) 100%);
-	border:1px solid rgba(148, 197, 255, 0.56);
-	box-shadow:0 0 0 1px rgba(251, 191, 36, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 32px rgba(14, 165, 233, 0.28), 0 24px 48px rgba(0, 0, 0, 0.86);
+	background:linear-gradient(180deg, rgba(6, 16, 40, 0.92) 0%, rgba(2, 7, 22, 0.95) 100%);
+	border:1px solid rgba(56, 189, 248, 0.56);
+	box-shadow:0 0 0 1px rgba(251, 191, 36, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 24px 52px rgba(0, 0, 0, 0.88);
 	font-family:'Verdana', 'Segoe UI', sans-serif;
 	pointer-events:auto;
+	backdrop-filter:blur(10px);
 }
 
 .ataGraphDiv div {
@@ -291,8 +292,8 @@ div {
 }
 
 @keyframes ataStatusPulse {
-	0%, 100% { opacity:1; box-shadow:0 0 6px rgba(56, 189, 248, 0.55); }
-	50% { opacity:0.62; box-shadow:0 0 12px rgba(56, 189, 248, 0.95); }
+	0%, 100% { opacity:1; }
+	50% { opacity:0.72; }
 }
 
 .ata-close-btn {
@@ -349,7 +350,7 @@ div {
 .ataGraphDiv.ata-voting .ata-svg-bar,
 .ataGraphDiv.ata-voting .ata-svg-bar-cap {
 	fill:url(#ataBarGradVoting);
-	transition:y 0.14s linear, height 0.14s linear;
+	transition:y 0.13s ease-out, height 0.13s ease-out;
 }
 
 .ata-svg-col.ata-is-leader .ata-svg-bar {
@@ -362,13 +363,19 @@ div {
 }
 
 .ata-svg-pct-label {
-	fill:#f8fafc;
+	fill:#e0f2fe;
 	font-family:'Verdana', sans-serif;
-	font-size:15px;
+	font-size:14.5px;
 	font-weight:800;
 	font-variant-numeric:tabular-nums;
 	opacity:0;
-	transition:opacity 0.28s ease;
+	transition:opacity 0.2s ease, y 0.13s ease-out;
+}
+
+.ataGraphDiv.ata-voting .ata-svg-pct-label {
+	opacity:0.9;
+	font-size:13.5px;
+	fill:#bae6fd;
 }
 
 .ataGraphDiv.ata-revealed .ata-svg-pct-label {
@@ -378,6 +385,17 @@ div {
 .ata-svg-col.ata-is-leader .ata-svg-pct-label {
 	fill:#fde047;
 	font-size:17px;
+}
+
+.ata-svg-leader-crown {
+	opacity:0;
+	transform:translateY(6px);
+	transition:opacity 0.3s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ataGraphDiv.ata-revealed .ata-svg-col.ata-is-leader .ata-svg-leader-crown {
+	opacity:1;
+	transform:translateY(0);
 }
 
 .ata-svg-diamond {
@@ -1017,22 +1035,58 @@ div {
 }
 
 .pafClockDiv.is-open.is-running {
-	filter:drop-shadow(0 0 24px rgba(56, 189, 248, 0.42));
+	filter:drop-shadow(0 0 18px rgba(56, 189, 248, 0.42));
 }
 
 .pafClockDiv.is-open.is-warning {
-	filter:drop-shadow(0 0 32px rgba(245, 158, 11, 0.72));
-	animation:pafClockWarnPulse 1s ease-in-out infinite;
+	filter:drop-shadow(0 0 22px rgba(245, 158, 11, 0.65));
 }
 
 .pafClockDiv.is-open.is-critical {
-	filter:drop-shadow(0 0 42px rgba(239, 68, 68, 0.9));
-	animation:pafClockCritPulse 0.5s ease-in-out infinite;
+	filter:drop-shadow(0 0 28px rgba(239, 68, 68, 0.78));
 }
 
 .pafClockDiv.is-open.is-paused {
-	filter:saturate(0.45) brightness(0.84) drop-shadow(0 0 14px rgba(148, 163, 184, 0.3));
-	animation:none;
+	filter:saturate(0.45) brightness(0.84) drop-shadow(0 0 12px rgba(148, 163, 184, 0.28));
+}
+
+.paf-svg-ring {
+	position:absolute;
+	top:0;
+	left:0;
+	width:400px;
+	height:400px;
+	pointer-events:none;
+	z-index:5;
+	transform:rotate(-90deg);
+}
+
+.paf-ring-track {
+	fill:none;
+	stroke:rgba(148, 163, 184, 0.18);
+	stroke-width:9;
+}
+
+.paf-ring-progress {
+	fill:none;
+	stroke:#38bdf8;
+	stroke-width:9;
+	stroke-linecap:round;
+	stroke-dasharray:1156.1;
+	stroke-dashoffset:0;
+	transition:stroke-dashoffset 0.96s linear, stroke 0.28s ease;
+}
+
+.pafClockDiv.is-warning .paf-ring-progress {
+	stroke:#fbbf24;
+}
+
+.pafClockDiv.is-critical .paf-ring-progress {
+	stroke:#f87171;
+}
+
+.pafClockDiv.is-paused .paf-ring-progress {
+	stroke:#94a3b8;
 }
 
 .pafClockDiv.is-warning .pafClockTimeDiv > span:nth-child(1) {
@@ -1045,16 +1099,20 @@ div {
 	-webkit-background-clip:text;
 }
 
-@keyframes pafClockWarnPulse {
-	0%, 100% { transform:translate3d(0, 0, 0) scale(0.73); }
-	50% { transform:translate3d(0, 0, 0) scale(0.755); }
+/* Snappy 50:50 elimination broadcast flash & vanish */
+.leftAnswerDiv.is-ff-eliminating .letterP,
+.leftAnswerDiv.is-ff-eliminating .answerP,
+.leftAnswerDiv.is-ff-eliminating .diagonalImg,
+.rightAnswerDiv.is-ff-eliminating .letterP,
+.rightAnswerDiv.is-ff-eliminating .answerP,
+.rightAnswerDiv.is-ff-eliminating .diagonalImg {
+	animation:ffOptionEliminate 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-@keyframes pafClockCritPulse {
-	0%, 100% { transform:translate3d(0, 0, 0) scale(0.735); }
-	25% { transform:translate3d(-3px, 0, 0) scale(0.772); }
-	50% { transform:translate3d(0, 0, 0) scale(0.742); }
-	75% { transform:translate3d(3px, 0, 0) scale(0.772); }
+@keyframes ffOptionEliminate {
+	0% { opacity:1; transform:scale(1); filter:brightness(1.85); }
+	45% { opacity:0.65; transform:scale(0.96); filter:brightness(2.2); }
+	100% { opacity:0; transform:scale(0.88); filter:brightness(1); }
 }
 
 .pafClockTimeDiv>span {
@@ -1315,28 +1373,50 @@ div {
 }
 
 .timerBaseDiv {
+	width:1920px;
+	height:128px;
 	left:0px;
 	right:0px;
-	bottom:64px;
+	bottom:0px;
+	pointer-events:none;
+}
+
+.timerBaseDiv > .timerBarBaseFillImg {
+	z-index:1;
+}
+
+.timerBaseDiv > img[id^="timerBar"] {
+	top:5px !important;
+	bottom:auto !important;
+	left:0px !important;
+	right:0px !important;
+	margin:0 auto !important;
+	transform:none !important;
+	z-index:2;
+}
+
+.timerBaseDiv > .timerBarBaseGradientImg {
+	z-index:3;
 }
 
 .timerBarDiv {
 	width:1394px;
 	height:12px;
 	background:url('../Images/timer/timer_bar.png') no-repeat;
-	bottom:-8px;
+	bottom:-10px;
 	left:0px;
 	right:0px;
 	opacity:1;
 	-moz-opacity:1;
 	-webkit-opacity:1;
+	z-index:6;
 }
 
 .timerBarFillDiv {
 	width:1394px;
 	height:12px;
 	background:url('../Images/timer/timer_bar_fill.png') no-repeat;
-	bottom:-8px;
+	bottom:-10px;
 	left:0px;
 	right:0px;
 	transform-origin:left;
@@ -1345,28 +1425,31 @@ div {
 	opacity:1;
 	-moz-opacity:1;
 	-webkit-opacity:1;
+	z-index:7;
 }
 
 .timerBarGradientDiv {
 	width:1406px;
 	height:18px;
 	background:url('../Images/timer/timer_bar_gradient.png') no-repeat;
-	bottom:-11px;
+	bottom:-13px;
 	left:0px;
 	right:0px;
 	opacity:1;
 	-moz-opacity:1;
 	-webkit-opacity:1;
+	z-index:8;
 }
 
 .timerSecondsDiv {
 	width:256px;
 	height:128px;
-	top:-64px;
+	top:0px;
 	left:0px;
 	right:0px;
 	margin:0 auto;
 	pointer-events:none;
+	z-index:5;
 }
 
 .timerSecondsDiv>span {
@@ -1374,7 +1457,7 @@ div {
 	height:80px;
 	left:0px;
 	right:0px;
-	top:44px;
+	top:46px;
 	position:absolute;
 	color:transparent;
 	font-family:Copperplatebold;
@@ -2161,6 +2244,50 @@ div {
 	font-family:'Verdana', 'Segoe UI', sans-serif;
 }
 
+#superQuestionStageOverlay .sq-mode-badge {
+	position:absolute;
+	bottom:380px;
+	left:50%;
+	transform:translateX(-50%);
+	margin:0;
+	padding:6px 20px;
+	display:flex;
+	align-items:center;
+	gap:10px;
+	border-radius:8px;
+	background:linear-gradient(180deg, rgba(16, 12, 34, 0.92) 0%, rgba(5, 8, 22, 0.96) 100%);
+	border:1px solid rgba(251, 191, 36, 0.85);
+	box-shadow:0 8px 26px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(254, 240, 138, 0.35);
+	color:#fef08a;
+	font-family:'Copperplate31bc', 'Segoe UI', sans-serif;
+	font-size:15px;
+	font-weight:900;
+	letter-spacing:2.2px;
+	text-transform:uppercase;
+	white-space:nowrap;
+	z-index:26;
+	pointer-events:none;
+}
+
+#superQuestionStageOverlay .sq-mode-badge-diamond {
+	width:9px;
+	height:9px;
+	display:inline-block;
+	background:#fbbf24;
+	transform:rotate(45deg);
+	box-shadow:0 0 8px rgba(251, 191, 36, 0.9);
+}
+
+#superQuestionStageOverlay .sq-mode-badge-mult {
+	padding:2px 8px;
+	border-radius:4px;
+	background:linear-gradient(135deg, #d97706 0%, #facc15 100%);
+	color:#0b0800;
+	font-size:13px;
+	font-weight:900;
+	letter-spacing:0.6px;
+}
+
 #superQuestionStageOverlay .sq-question-strap {
 	position:absolute;
 	width:1920px;
@@ -2174,6 +2301,30 @@ div {
 	z-index:22;
 	overflow:visible;
 	pointer-events:auto;
+}
+
+.sp-multiplier-chip {
+	position:absolute;
+	top:50%;
+	left:118px;
+	transform:translateY(-50%);
+	margin:0;
+	width:42px;
+	height:32px;
+	display:flex;
+	align-items:center;
+	justify-content:center;
+	border-radius:6px;
+	background:linear-gradient(135deg, #f59e0b 0%, #fef08a 55%, #d97706 100%);
+	border:1px solid #fffbeb;
+	color:#0d0900;
+	font-family:'Copperplate31bc', 'Segoe UI', sans-serif;
+	font-size:15px;
+	font-weight:900;
+	letter-spacing:0.4px;
+	box-shadow:0 2px 10px rgba(0, 0, 0, 0.65);
+	z-index:7;
+	pointer-events:none;
 }
 
 #superQuestionStageOverlay .questionLozengeGlint {
@@ -2611,48 +2762,45 @@ div {
 	position:absolute;
 	inset:0;
 	margin:0;
-	background:radial-gradient(ellipse 80% 62% at 50% 24%, #091c48 0%, #030a1e 50%, #010207 100%);
+	z-index:0;
+	background:
+		radial-gradient(ellipse 84% 64% at 50% 24%, #061538 0%, #02091e 50%, #01030b 100%);
 	pointer-events:none;
-}
-
-.studio-stage-architecture-svg {
-	position:absolute;
-	inset:0;
-	width:100%;
-	height:100%;
-	display:block;
-	margin:0;
-	pointer-events:none;
-	transform:translateZ(0);
-}
-
-.studio-stage-architecture-svg g {
-	transition:opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.studio-stage-architecture-svg .studio-volumetric-cones {
-	mix-blend-mode:screen;
-	transition:opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .studio-backdrop-scrim {
-	display:none !important;
+	position:absolute;
+	inset:0;
+	margin:0;
+	z-index:1;
+	pointer-events:none;
+	background:
+		radial-gradient(ellipse 76% 58% at 50% 42%, rgba(2, 8, 24, 0.04) 0%, rgba(1, 4, 14, 0.34) 72%, rgba(0, 2, 8, 0.56) 100%);
 }
 
 .studio-vignette-layer {
 	position:absolute;
 	inset:0;
 	margin:0;
+	z-index:4;
 	pointer-events:none;
-	opacity:calc(0.45 + var(--studio-vignette-opacity, 0.36) * 0.65);
+	opacity:calc(0.20 + var(--studio-vignette-opacity, 0.32) * 0.44);
 	background:
-		radial-gradient(ellipse 72% 42% at 50% 88%, rgba(1, 3, 10, 0.44) 0%, transparent 72%),
-		radial-gradient(ellipse 82% 76% at 50% 48%, transparent 50%, rgba(1, 3, 10, 0.42) 82%, rgba(0, 2, 7, 0.84) 100%);
+		radial-gradient(ellipse 86% 44% at 50% 96%, rgba(1, 3, 10, 0.36) 0%, transparent 72%),
+		radial-gradient(ellipse 98% 90% at 50% 48%, transparent 66%, rgba(1, 3, 10, 0.28) 88%, rgba(0, 2, 7, 0.62) 100%);
 	transition:opacity 1.0s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .studio-celebration-sweep {
-	display:none !important;
+	position:absolute;
+	inset:0;
+	margin:0;
+	z-index:3;
+	pointer-events:none;
+	opacity:0;
+	mix-blend-mode:screen;
+	background:radial-gradient(ellipse 68% 58% at 50% 44%, var(--studio-beam-center-top) 0%, var(--studio-ambient-tint) 42%, transparent 76%);
+	transition:opacity 0.65s ease;
 }
 
 /* LED-only phase glow choreography (no spotlight cones or ambient fog) */
@@ -3061,16 +3209,25 @@ html[data-perf-mode="lite"] #studioStageBackdrop[class*="is-cue-"] path {
 	filter:none !important;
 }
 
-/* Remove all spotlight cones, corner beams, and hazy light washes so only LEDs glow */
-.studio-lighting-rig,
-.studio-lighting-rig::before,
-.studio-spot-beam,
-.studio-floor-light,
-.studio-bw-beam,
-.studio-floor-pool,
-.studio-floor-wave,
-.studio-horizon-glow {
-	display:none !important;
+/* Original Dynamic Broadcast Studio Lighting Rig */
+.studio-lighting-rig {
+	position:absolute;
+	inset:0;
+	margin:0;
+	z-index:2;
+	overflow:hidden;
+	pointer-events:none;
+	opacity:var(--studio-beam-opacity, 0.85);
+	transition:opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1), filter 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.studio-lighting-rig::before {
+	content:"";
+	position:absolute;
+	inset:0;
+	pointer-events:none;
+	background:radial-gradient(ellipse 92% 76% at 50% 18%, var(--studio-beam-center-top) 0%, var(--studio-ambient-tint) 38%, transparent 76%);
+	transition:opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .studio-spot-beam {
@@ -3085,7 +3242,7 @@ html[data-perf-mode="lite"] #studioStageBackdrop[class*="is-cue-"] path {
 	mix-blend-mode:screen;
 	-webkit-mask-image:linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.96) 14%, rgba(0, 0, 0, 0.78) 54%, rgba(0, 0, 0, 0.24) 80%, transparent 94%);
 	mask-image:linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.96) 14%, rgba(0, 0, 0, 0.78) 54%, rgba(0, 0, 0, 0.24) 80%, transparent 94%);
-	transition:opacity 0.6s ease;
+	transition:opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .studio-spot-beam--left {
@@ -3473,17 +3630,159 @@ html[data-perf-mode="lite"] #studioStageBackdrop[class*="is-cue-"] path {
 	transition:opacity 0.38s ease;
 }
 
-/* Steady calm lighting rig during active timer (no flashing) */
+/* Subtle light shift transition when studio lighting theme changes */
+.studio-lighting-rig.is-light-shifting::before {
+	animation:studioLightShiftAmbient 1.25s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+.studio-lighting-rig.is-light-shifting .studio-spot-beam--center,
+.studio-lighting-rig.is-light-shifting .studio-horizon-glow {
+	animation:studioLightShiftGlow 1.25s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+@keyframes studioLightShiftAmbient {
+	0%   { opacity:0.72; }
+	42%  { opacity:1.08; }
+	100% { opacity:1; }
+}
+
+@keyframes studioLightShiftGlow {
+	0%   { opacity:0.68; filter:brightness(0.95); }
+	42%  { opacity:1; filter:brightness(1.14); }
+	100% { opacity:0.94; filter:brightness(1); }
+}
+
+/* Slow, gentle breathing pulse while timer runs (calm, never flashing) */
+.studio-lighting-rig.is-timer-pulsing::before {
+	animation:studioSlowTimerAmbient 7.2s ease-in-out infinite;
+}
+
 .studio-lighting-rig.is-timer-pulsing .studio-spot-beam--left,
 .studio-lighting-rig.is-timer-pulsing .studio-spot-beam--right,
 .studio-lighting-rig.is-timer-pulsing .studio-floor-light--left,
 .studio-lighting-rig.is-timer-pulsing .studio-bw-beam--left,
 .studio-lighting-rig.is-timer-pulsing .studio-floor-light--right,
-.studio-lighting-rig.is-timer-pulsing .studio-bw-beam--right,
+.studio-lighting-rig.is-timer-pulsing .studio-bw-beam--right {
+	animation:studioSlowTimerPulse 6.5s ease-in-out infinite;
+}
+
 .studio-lighting-rig.is-timer-pulsing .studio-spot-beam--center,
 .studio-lighting-rig.is-timer-pulsing .studio-horizon-glow,
 .studio-lighting-rig.is-timer-pulsing .studio-floor-pool {
-	animation:none !important;
+	animation:studioSlowTimerHorizon 6.5s ease-in-out 0.6s infinite;
+}
+
+@keyframes studioSlowTimerAmbient {
+	0%, 100% { opacity:0.84; }
+	50%      { opacity:1; }
+}
+
+@keyframes studioSlowTimerPulse {
+	0%, 100% { opacity:0.68; }
+	50%      { opacity:0.86; }
+}
+
+@keyframes studioSlowTimerHorizon {
+	0%, 100% { opacity:0.82; }
+	50%      { opacity:0.98; }
+}
+
+/* Dynamic converging spotlight choreography during Final Answer lock-in */
+.studio-lighting-rig.is-answer-locked::before {
+	background:radial-gradient(ellipse 76% 68% at 50% 24%, var(--studio-beam-center-top) 0%, var(--studio-ambient-tint) 38%, transparent 74%);
+	animation:studioFinalAmbientTension 2.6s ease-in-out infinite;
+}
+
+.studio-lighting-rig.is-answer-locked .studio-spot-beam--left {
+	opacity:0.94;
+	animation:studioFinalSweepLeft 4.4s ease-in-out infinite;
+}
+
+.studio-lighting-rig.is-answer-locked .studio-spot-beam--right {
+	opacity:0.94;
+	animation:studioFinalSweepRight 4.8s ease-in-out infinite;
+}
+
+.studio-lighting-rig.is-answer-locked .studio-floor-light--left {
+	opacity:0.96;
+	animation:studioFinalFloorLeft 3.9s ease-in-out infinite;
+}
+
+.studio-lighting-rig.is-answer-locked .studio-floor-light--right {
+	opacity:0.96;
+	animation:studioFinalFloorRight 4.3s ease-in-out infinite;
+}
+
+.studio-lighting-rig.is-answer-locked .studio-bw-beam--left {
+	opacity:0.90;
+	animation:studioFinalRazorLeft 3.5s ease-in-out infinite;
+}
+
+.studio-lighting-rig.is-answer-locked .studio-bw-beam--right {
+	opacity:0.90;
+	animation:studioFinalRazorRight 3.8s ease-in-out infinite;
+}
+
+.studio-lighting-rig.is-answer-locked .studio-spot-beam--center {
+	opacity:0.78;
+	animation:studioFinalCenterTension 2.6s ease-in-out infinite;
+}
+
+.studio-lighting-rig.is-answer-locked .studio-horizon-glow,
+.studio-lighting-rig.is-answer-locked .studio-floor-pool {
+	opacity:1;
+	animation:studioFinalHorizonTension 2.6s ease-in-out 0.25s infinite;
+}
+
+@keyframes studioFinalSweepLeft {
+	0%   { transform:rotate(-9.2deg); opacity:0.80; }
+	50%  { transform:rotate(8.0deg);  opacity:0.98; }
+	100% { transform:rotate(-9.2deg); opacity:0.80; }
+}
+
+@keyframes studioFinalSweepRight {
+	0%   { transform:rotate(9.2deg);  opacity:0.80; }
+	50%  { transform:rotate(-8.0deg); opacity:0.98; }
+	100% { transform:rotate(9.2deg);  opacity:0.80; }
+}
+
+@keyframes studioFinalFloorLeft {
+	0%   { transform:rotate(-5.2deg); opacity:0.82; }
+	50%  { transform:rotate(11.4deg); opacity:1; }
+	100% { transform:rotate(-5.2deg); opacity:0.82; }
+}
+
+@keyframes studioFinalFloorRight {
+	0%   { transform:rotate(5.2deg);   opacity:0.82; }
+	50%  { transform:rotate(-11.4deg); opacity:1; }
+	100% { transform:rotate(5.2deg);   opacity:0.82; }
+}
+
+@keyframes studioFinalRazorLeft {
+	0%   { transform:rotate(-6.8deg); opacity:0.64; }
+	50%  { transform:rotate(13.2deg); opacity:0.96; }
+	100% { transform:rotate(-6.8deg); opacity:0.64; }
+}
+
+@keyframes studioFinalRazorRight {
+	0%   { transform:rotate(6.8deg);   opacity:0.64; }
+	50%  { transform:rotate(-13.2deg); opacity:0.96; }
+	100% { transform:rotate(6.8deg);   opacity:0.64; }
+}
+
+@keyframes studioFinalCenterTension {
+	0%, 100% { transform:scale(0.92); opacity:0.60; }
+	50%      { transform:scale(1.10); opacity:0.90; }
+}
+
+@keyframes studioFinalAmbientTension {
+	0%, 100% { opacity:0.78; }
+	50%      { opacity:1; }
+}
+
+@keyframes studioFinalHorizonTension {
+	0%, 100% { opacity:0.76; }
+	50%      { opacity:1; }
 }
 
 /* Brighten studio lights while Lights Down music plays (preserving active color theme) */
@@ -3744,9 +4043,9 @@ html[data-perf-mode="lite"] #studioStageBackdrop[class*="is-cue-"] path {
 
 .stage-wing-rail--side3 {
 	background:linear-gradient(180deg,
-		rgba(206, 206, 206, 0.92) 0%,
-		rgba(176, 176, 176, 1) 50%,
-		rgba(142, 142, 142, 0.92) 100%
+		rgba(65, 63, 61, 1) 0%,
+		rgba(66, 63, 61, 1) 50%,
+		rgba(65, 63, 61, 1) 100%
 	);
 }
 
@@ -4626,3 +4925,760 @@ html[data-perf-mode="lite"] .pafClockDiv.is-open.is-critical {
 	animation: none !important;
 	filter: none !important;
 }
+
+/* Static backdrop framing & reduced-motion / lite-mode guards for studio lights */
+#studioStageBackdrop {
+	transform: none;
+	transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.studio-lighting-rig,
+	.studio-spot-beam,
+	.studio-floor-light,
+	.studio-bw-beam,
+	.studio-horizon-glow,
+	.studio-floor-pool,
+	.studio-floor-wave {
+		animation: none !important;
+	}
+}
+html[data-perf-mode="lite"] .studio-lighting-rig {
+	opacity: 0.45;
+}
+html[data-perf-mode="lite"] .studio-spot-beam,
+html[data-perf-mode="lite"] .studio-floor-light,
+html[data-perf-mode="lite"] .studio-bw-beam,
+html[data-perf-mode="lite"] .studio-floor-wave {
+	animation: none !important;
+}
+
+/* ============================================================================
+   CHRISTMAS GALA SEASONAL THEME (Royal Midnight Pine · Velvet Ruby · Gold)
+   Harmonizes cleanly with the restored studio backdrop & lighting rig.
+   Respects prefers-reduced-motion and html[data-perf-mode="lite"].
+   ============================================================================ */
+
+/* 1. Backdrop Festive Undertones */
+html[data-seasonal-theme="christmas"] .xmas-ambient-glow {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	z-index: 2;
+	background:
+		radial-gradient(ellipse 68% 42% at 50% 0%, rgba(251, 191, 36, 0.14) 0%, rgba(16, 185, 129, 0.08) 38%, transparent 72%),
+		radial-gradient(circle at 12% 18%, rgba(225, 29, 72, 0.12) 0%, transparent 42%),
+		radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.14) 0%, transparent 42%),
+		radial-gradient(ellipse 80% 24% at 50% 100%, rgba(153, 27, 27, 0.12) 0%, rgba(6, 78, 59, 0.14) 48%, transparent 80%);
+}
+
+/* 2. Top Fairy String Lights Garland */
+html[data-seasonal-theme="christmas"] .xmas-garland-svg {
+	position: absolute;
+	top: 48px;
+	left: 0;
+	width: 100%;
+	height: 82px;
+	pointer-events: none;
+	z-index: 5;
+	overflow: visible;
+}
+
+html[data-seasonal-theme="christmas"] .xmas-fairy-bulb {
+	opacity: 0.92;
+	animation: xmasBulbTwinkle 3.4s ease-in-out infinite;
+	will-change: opacity;
+}
+
+@keyframes xmasBulbTwinkle {
+	0%, 100% { opacity: 0.56; }
+	45% { opacity: 1; }
+	70% { opacity: 0.78; }
+}
+
+/* 3. Soft Falling Snow Layer */
+html[data-seasonal-theme="christmas"] .xmas-snow-layer {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	overflow: hidden;
+	z-index: 4;
+}
+
+html[data-seasonal-theme="christmas"] .xmas-snowflake {
+	position: absolute;
+	top: -14px;
+	border-radius: 50%;
+	background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(224, 242, 254, 0.72) 55%, rgba(224, 242, 254, 0) 100%);
+	animation: xmasSnowFall 14s linear infinite;
+	will-change: transform;
+	pointer-events: none;
+}
+
+html[data-seasonal-theme="christmas"] .xmas-snowflake--gold {
+	background: radial-gradient(circle, rgba(255, 251, 235, 0.96) 0%, rgba(253, 224, 71, 0.72) 55%, rgba(251, 191, 36, 0) 100%);
+}
+
+@keyframes xmasSnowFall {
+	0%   { transform: translate3d(0, -4vh, 0); }
+	25%  { transform: translate3d(18px, 26vh, 0); }
+	50%  { transform: translate3d(-14px, 56vh, 0); }
+	75%  { transform: translate3d(16px, 84vh, 0); }
+	100% { transform: translate3d(-8px, 112vh, 0); }
+}
+
+/* 4. Top App Bar Festive Polish */
+html[data-seasonal-theme="christmas"] #topAppBar {
+	background: linear-gradient(180deg, rgba(6, 24, 26, 0.97) 0%, rgba(16, 12, 22, 0.95) 100%) !important;
+	border-bottom: 1px solid rgba(253, 224, 71, 0.36) !important;
+	box-shadow: 0 6px 26px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(225, 29, 72, 0.24) !important;
+}
+
+/* 5. Welcome / Menu Screen Holiday Wreath & Gala Accents */
+html[data-seasonal-theme="christmas"] #stageWelcomeOverlay .welcome-crest-wrap {
+	width: 112px !important;
+	height: 112px !important;
+	margin-bottom: 4px !important;
+}
+
+html[data-seasonal-theme="christmas"] #stageWelcomeOverlay .welcome-crest-halo {
+	background: radial-gradient(circle, rgba(251, 191, 36, 0.34) 0%, rgba(16, 185, 129, 0.22) 45%, rgba(225, 29, 72, 0.14) 68%, transparent 78%) !important;
+}
+
+html[data-seasonal-theme="christmas"] #stageWelcomeOverlay .welcome-crest-ring {
+	border: 1px solid rgba(253, 224, 71, 0.48) !important;
+}
+
+html[data-seasonal-theme="christmas"] #stageWelcomeOverlay .xmas-welcome-wreath {
+	position: absolute !important;
+	inset: -6px !important;
+	width: calc(100% + 12px) !important;
+	height: calc(100% + 12px) !important;
+	pointer-events: none !important;
+	z-index: 2 !important;
+	filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)) !important;
+}
+
+html[data-seasonal-theme="christmas"] .xmas-welcome-kicker {
+	font-size: 11.5px !important;
+	font-weight: 800 !important;
+	letter-spacing: 3.4px !important;
+	text-transform: uppercase !important;
+	color: #fde68a !important;
+	text-shadow: 0 2px 10px rgba(225, 29, 72, 0.55), 0 0 18px rgba(251, 191, 36, 0.35) !important;
+	margin-bottom: -2px !important;
+}
+
+html[data-seasonal-theme="christmas"] .welcome-main-title {
+	background: linear-gradient(180deg, #fffdf5 0%, #fef08a 48%, #f59e0b 100%) !important;
+	-webkit-background-clip: text !important;
+	background-clip: text !important;
+	filter: drop-shadow(0 3px 20px rgba(245, 158, 11, 0.42)) drop-shadow(0 0 28px rgba(225, 29, 72, 0.22)) !important;
+}
+
+html[data-seasonal-theme="christmas"] .welcome-mode-pane {
+	background: linear-gradient(160deg, rgba(6, 26, 24, 0.62) 0%, rgba(16, 12, 24, 0.60) 100%) !important;
+	border-color: rgba(251, 191, 36, 0.52) !important;
+	box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.26), 0 16px 38px rgba(0, 0, 0, 0.48), 0 0 24px rgba(16, 185, 129, 0.1) !important;
+}
+
+html[data-seasonal-theme="christmas"] .welcome-mode-pane:hover {
+	border-color: rgba(253, 224, 71, 0.85) !important;
+	box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.34), 0 20px 44px rgba(0, 0, 0, 0.56), 0 0 28px rgba(251, 191, 36, 0.18) !important;
+}
+
+html[data-seasonal-theme="christmas"] .welcome-mode-pane--gauntlet {
+	background: linear-gradient(160deg, rgba(32, 8, 22, 0.62) 0%, rgba(8, 16, 36, 0.62) 100%) !important;
+	border-color: rgba(251, 113, 133, 0.52) !important;
+}
+
+html[data-seasonal-theme="christmas"] .welcome-mode-pane--gauntlet:hover {
+	border-color: rgba(253, 164, 175, 0.86) !important;
+}
+
+html[data-seasonal-theme="christmas"] .welcome-mode-pane--gauntlet .welcome-mode-kicker {
+	color: #fda4af !important;
+}
+
+html[data-seasonal-theme="christmas"] .welcome-mode-pane--shuffle {
+	background: linear-gradient(160deg, rgba(6, 30, 32, 0.62) 0%, rgba(12, 16, 38, 0.62) 100%) !important;
+	border-color: rgba(52, 211, 153, 0.52) !important;
+}
+
+html[data-seasonal-theme="christmas"] .welcome-mode-pane--shuffle:hover {
+	border-color: rgba(110, 231, 183, 0.86) !important;
+}
+
+html[data-seasonal-theme="christmas"] .welcome-btn-classic {
+	background: linear-gradient(135deg, #065f46 0%, #047857 52%, #0f766e 100%) !important;
+	border-color: rgba(253, 224, 71, 0.58) !important;
+}
+
+html[data-seasonal-theme="christmas"] .welcome-btn-gauntlet {
+	background: linear-gradient(135deg, #9f1239 0%, #be123c 55%, #b45309 100%) !important;
+	border-color: rgba(253, 224, 71, 0.52) !important;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 24px rgba(159, 18, 57, 0.44) !important;
+}
+
+html[data-seasonal-theme="christmas"] .welcome-btn-shuffle {
+	background: linear-gradient(135deg, #0f766e 0%, #0369a1 60%, #1d4ed8 100%) !important;
+	border-color: rgba(186, 230, 253, 0.58) !important;
+}
+
+html[data-seasonal-theme="christmas"] .welcome-setup-bar {
+	background: linear-gradient(180deg, rgba(6, 22, 26, 0.72) 0%, rgba(12, 10, 24, 0.74) 100%) !important;
+	border-color: rgba(251, 191, 36, 0.34) !important;
+}
+
+/* 6. Question, Answer, Win & Side Strap Holiday Ornaments (Strictly outside text safe zone!) */
+html[data-seasonal-theme="christmas"] .questionStrapDiv {
+	filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.66)) drop-shadow(0 0 20px rgba(251, 191, 36, 0.22));
+}
+
+html[data-seasonal-theme="christmas"] .xmas-lozenge-holly {
+	position: absolute;
+	top: 18px;
+	width: 54px;
+	height: 34px;
+	pointer-events: none;
+	z-index: 9;
+	filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
+}
+
+html[data-seasonal-theme="christmas"] .xmas-lozenge-holly--left {
+	left: 196px;
+}
+
+html[data-seasonal-theme="christmas"] .xmas-lozenge-holly--right {
+	right: 196px;
+}
+
+html[data-seasonal-theme="christmas"] .winStrapDiv .xmas-lozenge-holly {
+	top: 22px;
+	width: 50px;
+	height: 32px;
+}
+
+html[data-seasonal-theme="christmas"] .winStrapDiv .xmas-lozenge-holly--left {
+	left: 420px;
+}
+
+html[data-seasonal-theme="christmas"] .winStrapDiv .xmas-lozenge-holly--right {
+	right: 420px;
+}
+
+html[data-seasonal-theme="christmas"] .xmas-answer-flake {
+	position: absolute;
+	top: 36px;
+	width: 22px;
+	height: 22px;
+	pointer-events: none;
+	z-index: 9;
+	opacity: 0.92;
+	filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.62));
+}
+
+html[data-seasonal-theme="christmas"] .xmas-answer-flake--left {
+	left: 132px;
+}
+
+html[data-seasonal-theme="christmas"] .xmas-answer-flake--right {
+	right: 132px;
+}
+
+html[data-seasonal-theme="christmas"] .xmas-side-holly {
+	position: absolute;
+	top: 16px;
+	left: 158px;
+	width: 22px;
+	height: 22px;
+	pointer-events: none;
+	z-index: 9;
+	filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
+}
+
+html[data-seasonal-theme="christmas"] .leftAnswerDiv:hover,
+html[data-seasonal-theme="christmas"] .rightAnswerDiv:hover {
+	filter: brightness(1.16) drop-shadow(0 0 14px rgba(251, 191, 36, 0.44));
+}
+
+html[data-seasonal-theme="christmas"] .winStrapDiv {
+	filter: drop-shadow(0 14px 32px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 26px rgba(251, 191, 36, 0.36)) drop-shadow(0 0 14px rgba(225, 29, 72, 0.22));
+}
+
+/* 7. Timer Clock Holly Base Crest (Static & Calm — Zero Flashing!) */
+html[data-seasonal-theme="christmas"] .xmas-clock-holly {
+	position: absolute;
+	bottom: 2px;
+	width: 36px;
+	height: 28px;
+	pointer-events: none;
+	z-index: 9;
+	filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
+}
+
+html[data-seasonal-theme="christmas"] .xmas-clock-holly--left {
+	left: calc(50% - 122px);
+}
+
+html[data-seasonal-theme="christmas"] .xmas-clock-holly--right {
+	right: calc(50% - 122px);
+}
+
+html[data-seasonal-theme="christmas"] .timerBarGradientDiv {
+	filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.32));
+}
+
+/* 8. Money Tree Festive Midnight Pine, Top Star & Twinkling Rail */
+html[data-seasonal-theme="christmas"] .moneyTreeDiv {
+	background:
+		radial-gradient(ellipse at 50% 18%, rgba(251, 191, 36, 0.16) 0%, transparent 46%),
+		radial-gradient(ellipse at 50% 48%, rgba(6, 78, 59, 0.90) 0%, rgba(4, 24, 34, 0.96) 62%, rgba(24, 8, 22, 0.98) 100%);
+	border-left: 1px solid rgba(253, 224, 71, 0.42);
+	box-shadow: -20px 0 58px rgba(0, 0, 0, 0.8), inset 1px 0 0 rgba(254, 240, 138, 0.26);
+}
+
+html[data-seasonal-theme="christmas"] .moneyTreeBgVideo {
+	opacity: 0.42;
+	filter: saturate(1.15) hue-rotate(-14deg);
+}
+
+html[data-seasonal-theme="christmas"] .moneyTreeCloseBtn {
+	background: rgba(18, 12, 24, 0.92);
+	border-color: #fde047;
+	color: #fde047;
+}
+
+html[data-seasonal-theme="christmas"] .moneyTreeCloseBtn:hover {
+	background: #e11d48;
+	border-color: #fef08a;
+	color: #fffbeb;
+}
+
+html[data-seasonal-theme="christmas"] .xmas-mt-star {
+	position: absolute;
+	top: 14px;
+	left: 50%;
+	width: 58px;
+	height: 58px;
+	transform: translateX(-50%);
+	margin: 0;
+	pointer-events: none;
+	z-index: 6;
+	filter: drop-shadow(0 0 14px rgba(253, 224, 71, 0.72));
+}
+
+html[data-seasonal-theme="christmas"] .xmas-mt-garland {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 24px;
+	height: 1080px;
+	margin: 0;
+	pointer-events: none;
+	z-index: 6;
+}
+
+html[data-seasonal-theme="christmas"] .xmas-mt-bulb {
+	position: absolute;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	animation: xmasBulbTwinkle 3.2s ease-in-out infinite;
+	will-change: opacity;
+}
+
+html[data-seasonal-theme="christmas"] .moneyTreeTable tr.mt-row-milestone td {
+	text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 12px rgba(253, 224, 71, 0.48);
+}
+
+/* 9. Reduced Motion & Lite Performance Guards for Christmas FX */
+@media (prefers-reduced-motion: reduce) {
+	html[data-seasonal-theme="christmas"] .xmas-fairy-bulb,
+	html[data-seasonal-theme="christmas"] .xmas-mt-bulb,
+	html[data-seasonal-theme="christmas"] .xmas-snowflake {
+		animation: none !important;
+	}
+	html[data-seasonal-theme="christmas"] .xmas-snow-layer {
+		display: none !important;
+	}
+}
+
+html[data-perf-mode="lite"] .xmas-snow-layer {
+	display: none !important;
+}
+
+html[data-perf-mode="lite"] .xmas-fairy-bulb,
+html[data-perf-mode="lite"] .xmas-mt-bulb {
+	animation: none !important;
+}
+
+html[data-perf-mode="lite"] .xmas-lozenge-holly,
+html[data-perf-mode="lite"] .xmas-answer-flake,
+html[data-perf-mode="lite"] .xmas-mt-star {
+	filter: none !important;
+}
+
+/* ============================================================================
+   RANDOM QUESTION GENERATOR MODAL
+   Matches Christmas Gala Midnight Pine · Velvet Ruby · Champagne Gold palette
+   ============================================================================ */
+#randomQuestionModal {
+	position: fixed;
+	inset: 0;
+	z-index: 100500;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	padding: 20px;
+	background: rgba(2, 6, 18, 0.72);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+#randomQuestionModal.is-open {
+	display: flex;
+}
+
+#randomQuestionModal,
+#randomQuestionModal * {
+	box-sizing: border-box;
+	position: relative;
+	top: auto;
+	bottom: auto;
+	left: auto;
+	right: auto;
+	margin: 0;
+}
+
+.rqg-dialog {
+	width: 100%;
+	max-width: 680px;
+	max-height: calc(100dvh - 40px);
+	overflow-y: auto;
+	background: linear-gradient(165deg, rgba(7, 26, 28, 0.97) 0%, rgba(10, 14, 34, 0.98) 60%, rgba(28, 10, 22, 0.98) 100%);
+	border: 1px solid rgba(253, 224, 71, 0.45);
+	border-radius: 16px;
+	padding: 22px 24px 20px;
+	box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(254, 240, 138, 0.2);
+	color: #f8fafc;
+}
+
+.rqg-header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	padding-bottom: 14px;
+	border-bottom: 1px solid rgba(253, 224, 71, 0.2);
+	margin-bottom: 16px;
+}
+
+.rqg-kicker {
+	font-size: 10.5px;
+	font-weight: 800;
+	letter-spacing: 2px;
+	text-transform: uppercase;
+	color: #fde68a;
+	margin-bottom: 4px;
+}
+
+.rqg-title {
+	font-family: 'Copperplate31bc', 'Copperplate Gothic', serif;
+	font-size: 22px;
+	font-weight: 900;
+	color: #fffbeb;
+	letter-spacing: 0.8px;
+	line-height: 1.15;
+}
+
+.rqg-close-btn {
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	border: 1px solid rgba(253, 224, 71, 0.45);
+	background: rgba(15, 23, 42, 0.86);
+	color: #fde047;
+	font-size: 16px;
+	font-weight: 700;
+	cursor: pointer;
+	flex-shrink: 0;
+	transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.rqg-close-btn:hover {
+	background: #e11d48;
+	color: #fffbeb;
+}
+
+.rqg-controls {
+	display: grid;
+	grid-template-columns: 160px 1fr auto;
+	gap: 10px;
+	align-items: flex-end;
+	margin-bottom: 16px;
+}
+
+@media (max-width: 600px) {
+	.rqg-controls {
+		grid-template-columns: 1fr;
+	}
+}
+
+.rqg-field {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+
+.rqg-field label {
+	font-size: 11px;
+	font-weight: 700;
+	color: #cbd5e1;
+	letter-spacing: 0.4px;
+}
+
+.rqg-field select {
+	min-height: 40px;
+	padding: 8px 10px;
+	border-radius: 8px;
+	border: 1px solid rgba(253, 224, 71, 0.28);
+	background: rgba(4, 12, 26, 0.9);
+	color: #f8fafc;
+	font-size: 13px;
+}
+
+.rqg-generate-btn {
+	min-height: 40px;
+	padding: 9px 18px;
+	border-radius: 8px;
+	border: 1px solid rgba(253, 224, 71, 0.62);
+	background: linear-gradient(135deg, #065f46 0%, #047857 55%, #0f766e 100%);
+	color: #fffbeb;
+	font-size: 13px;
+	font-weight: 800;
+	cursor: pointer;
+	white-space: nowrap;
+	box-shadow: 0 6px 18px rgba(4, 120, 87, 0.36);
+	transition: transform 0.14s ease, filter 0.16s ease, opacity 0.16s ease;
+}
+
+.rqg-generate-btn:hover:not(:disabled) {
+	filter: brightness(1.1);
+}
+
+.rqg-generate-btn:disabled {
+	opacity: 0.6;
+	cursor: wait;
+}
+
+.rqg-card {
+	background: rgba(3, 10, 26, 0.72);
+	border: 1px solid rgba(251, 191, 36, 0.26);
+	border-radius: 12px;
+	padding: 16px 18px;
+	min-height: 180px;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.rqg-meta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.9px;
+	text-transform: uppercase;
+	color: #fde68a;
+}
+
+.rqg-source {
+	color: #94a3b8;
+	font-size: 10.5px;
+}
+
+.rqg-question-text {
+	font-size: 17.5px;
+	font-weight: 700;
+	line-height: 1.42;
+	color: #f8fafc;
+}
+
+.rqg-options-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 9px;
+}
+
+@media (max-width: 560px) {
+	.rqg-options-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+.rqg-option-btn {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	text-align: left;
+	padding: 10px 12px;
+	border-radius: 9px;
+	border: 1px solid rgba(148, 163, 184, 0.3);
+	background: rgba(12, 24, 52, 0.78);
+	color: #e2e8f0;
+	font-size: 13.5px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.rqg-option-btn:hover:not(:disabled) {
+	border-color: rgba(253, 224, 71, 0.62);
+	background: rgba(24, 38, 72, 0.9);
+}
+
+.rqg-option-letter {
+	color: #fbbf24;
+	font-weight: 800;
+	flex-shrink: 0;
+}
+
+.rqg-option-btn.is-correct {
+	border-color: #34d399;
+	background: rgba(6, 95, 70, 0.72);
+	color: #ecfdf5;
+}
+
+.rqg-option-btn.is-wrong {
+	border-color: #fb7185;
+	background: rgba(136, 19, 55, 0.68);
+	color: #ffe4e6;
+}
+
+.rqg-explanation {
+	font-size: 13px;
+	line-height: 1.45;
+	color: #d1fae5;
+	padding: 10px 12px;
+	border-left: 3px solid #34d399;
+	background: rgba(6, 78, 59, 0.34);
+	border-radius: 0 8px 8px 0;
+}
+
+.rqg-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 14px;
+}
+
+.rqg-footer-group {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.rqg-secondary-btn {
+	min-height: 36px;
+	padding: 7px 13px;
+	border-radius: 8px;
+	border: 1px solid rgba(148, 163, 184, 0.34);
+	background: rgba(15, 23, 42, 0.85);
+	color: #e2e8f0;
+	font-size: 12.5px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.rqg-secondary-btn:hover:not(:disabled) {
+	border-color: rgba(253, 224, 71, 0.56);
+	background: rgba(30, 41, 59, 0.92);
+}
+
+.rqg-secondary-btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.rqg-load-stage-btn {
+	min-height: 36px;
+	padding: 7px 15px;
+	border-radius: 8px;
+	border: 1px solid rgba(253, 224, 71, 0.72);
+	background: linear-gradient(135deg, rgba(153, 27, 27, 0.94) 0%, rgba(185, 28, 28, 0.92) 56%, rgba(161, 98, 7, 0.92) 100%);
+	color: #fffbeb;
+	font-size: 12.5px;
+	font-weight: 800;
+	letter-spacing: 0.02em;
+	cursor: pointer;
+	box-shadow: 0 4px 14px rgba(153, 27, 27, 0.36);
+	transition: border-color 0.14s ease, filter 0.14s ease, opacity 0.14s ease;
+}
+
+.rqg-load-stage-btn:hover:not(:disabled) {
+	border-color: #fde047;
+	filter: brightness(1.1);
+}
+
+.rqg-load-stage-btn:disabled {
+	opacity: 0.48;
+	cursor: not-allowed;
+	box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.studio-lighting-rig,
+	.studio-lighting-rig::before,
+	.studio-spot-beam,
+	.studio-lighting-rig.is-light-shifting::before,
+	.studio-lighting-rig.is-light-shifting .studio-spot-beam--center,
+	.studio-lighting-rig.is-light-shifting .studio-horizon-glow,
+	.studio-lighting-rig.is-timer-pulsing::before,
+	.studio-lighting-rig.is-timer-pulsing .studio-spot-beam--left,
+	.studio-lighting-rig.is-timer-pulsing .studio-spot-beam--right,
+	.studio-lighting-rig.is-timer-pulsing .studio-floor-light--left,
+	.studio-lighting-rig.is-timer-pulsing .studio-bw-beam--left,
+	.studio-lighting-rig.is-timer-pulsing .studio-floor-light--right,
+	.studio-lighting-rig.is-timer-pulsing .studio-bw-beam--right,
+	.studio-lighting-rig.is-timer-pulsing .studio-spot-beam--center,
+	.studio-lighting-rig.is-timer-pulsing .studio-horizon-glow,
+	.studio-lighting-rig.is-timer-pulsing .studio-floor-pool,
+	.studio-lighting-rig.is-answer-locked::before,
+	.studio-lighting-rig.is-answer-locked .studio-spot-beam--left,
+	.studio-lighting-rig.is-answer-locked .studio-spot-beam--right,
+	.studio-lighting-rig.is-answer-locked .studio-floor-light--left,
+	.studio-lighting-rig.is-answer-locked .studio-floor-light--right,
+	.studio-lighting-rig.is-answer-locked .studio-bw-beam--left,
+	.studio-lighting-rig.is-answer-locked .studio-bw-beam--right,
+	.studio-lighting-rig.is-answer-locked .studio-spot-beam--center,
+	.studio-lighting-rig.is-answer-locked .studio-horizon-glow,
+	.studio-lighting-rig.is-answer-locked .studio-floor-pool {
+		animation: none !important;
+		transition: none !important;
+	}
+}
+
+html[data-perf-mode="lite"] .studio-lighting-rig.is-light-shifting::before,
+html[data-perf-mode="lite"] .studio-lighting-rig.is-timer-pulsing::before,
+html[data-perf-mode="lite"] .studio-lighting-rig.is-timer-pulsing .studio-spot-beam,
+html[data-perf-mode="lite"] .studio-lighting-rig.is-timer-pulsing .studio-floor-light,
+html[data-perf-mode="lite"] .studio-lighting-rig.is-timer-pulsing .studio-bw-beam,
+html[data-perf-mode="lite"] .studio-lighting-rig.is-timer-pulsing .studio-horizon-glow,
+html[data-perf-mode="lite"] .studio-lighting-rig.is-timer-pulsing .studio-floor-pool,
+html[data-perf-mode="lite"] .studio-lighting-rig.is-answer-locked::before,
+html[data-perf-mode="lite"] .studio-lighting-rig.is-answer-locked .studio-spot-beam,
+html[data-perf-mode="lite"] .studio-lighting-rig.is-answer-locked .studio-floor-light,
+html[data-perf-mode="lite"] .studio-lighting-rig.is-answer-locked .studio-bw-beam,
+html[data-perf-mode="lite"] .studio-lighting-rig.is-answer-locked .studio-horizon-glow,
+html[data-perf-mode="lite"] .studio-lighting-rig.is-answer-locked .studio-floor-pool {
+	animation: none !important;
+}
+
+

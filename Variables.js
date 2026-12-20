@@ -354,7 +354,7 @@
 			if (el && el.value !== diff) el.value = diff;
 		}
 		var topicVal = String(gameVariables.QuestionTopicFilter || 'all');
-		var presetTopics = ['all', 'Science & Space', 'History & Myth', 'World Geography', 'Film, TV & Music', 'Literature & Arts', 'Sports & Games'];
+		var presetTopics = ['all', 'Science & Space', 'History & Myth', 'World Geography', 'Film, TV & Music', 'Literature & Arts', 'Sports & Games', 'Technology & AI', 'Nature & Animals', 'Food, Travel & Culture'];
 		var selectVal = presetTopics.indexOf(topicVal) !== -1 ? topicVal : 'custom';
 		var topicSelectIds = ['introTopicSelect', 'hostTopicSelect'];
 		for (var ti = 0; ti < topicSelectIds.length; ti++) {
@@ -370,6 +370,12 @@
 					cel.value = topicVal;
 				}
 			}
+		}
+		var packBtns = document.querySelectorAll('.welcome-pack-btn');
+		for (var pi = 0; pi < packBtns.length; pi++) {
+			var pTopic = packBtns[pi].getAttribute('data-topic') || 'all';
+			packBtns[pi].classList.toggle('is-active', pTopic === topicVal);
+			packBtns[pi].setAttribute('aria-pressed', pTopic === topicVal ? 'true' : 'false');
 		}
 		var t1 = String(gameVariables._userFirstTierTimer || gameVariables.FirstTierTimer || 3);
 		var t2 = String(gameVariables._userSecondTierTimer || gameVariables.SecondTierTimer || 4);
@@ -493,7 +499,7 @@
 	window.applyStudioSettings = function(opts) {
 		var saved = readStoredSettings();
 		var diffVal = String(saved.difficultyFilter || 'progressive').toLowerCase();
-		if (diffVal !== 'easy' && diffVal !== 'medium' && diffVal !== 'hard') diffVal = 'progressive';
+		if (diffVal !== 'easy' && diffVal !== 'medium' && diffVal !== 'hard' && diffVal !== 'expert') diffVal = 'progressive';
 
 		gameVariables.QuestionDifficultyFilter = diffVal;
 		gameVariables.QuestionTopicFilter = String(saved.topicFilter || 'all').trim().slice(0, 60) || 'all';
@@ -555,11 +561,11 @@
 		var silent = !!(opts && opts.silent);
 		if (key === 'difficultyFilter') {
 			var normalized = String(value || 'progressive').toLowerCase();
-			if (normalized !== 'easy' && normalized !== 'medium' && normalized !== 'hard') normalized = 'progressive';
+			if (normalized !== 'easy' && normalized !== 'medium' && normalized !== 'hard' && normalized !== 'expert') normalized = 'progressive';
 			gameVariables.QuestionDifficultyFilter = normalized;
 			if (!silent && typeof showToastNotification === 'function') {
-				var labelMap = { progressive: 'Progressive (Default)', easy: 'Easy', medium: 'Medium', hard: 'Hard' };
-				showToastNotification('🎯 Difficulty Pool set to ' + (labelMap[normalized] || normalized) + ' — applies on next New Game / Mode Launch.');
+				var labelMap = { progressive: 'Progressive', easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert' };
+				showToastNotification('Difficulty set to ' + (labelMap[normalized] || normalized) + ' — applies next game.');
 			}
 		} else if (key === 'topicFilter') {
 			var cleanTopic = String(value || 'all').trim().slice(0, 60);

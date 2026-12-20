@@ -438,6 +438,10 @@ function undoFinaledAnswer(){
 		$('#answerD .answerP').css('text-shadow','2px 2px 0px black');
 		$('#answerD .letterP').css('text-shadow','2px 2px 0px black');
 	}
+
+	if(typeof window.refreshStudioLightingFromState === 'function'){
+		window.refreshStudioLightingFromState({ source: 'final-answer-undo', locked: false });
+	}
 }
 
 

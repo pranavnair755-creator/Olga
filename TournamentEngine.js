@@ -30,6 +30,8 @@
       .replace(/'/g, '&#39;');
   }
 
+  var TOURNAMENT_TOTAL_QUESTIONS = 10;
+
   var TOURNAMENT_QUESTIONS = [
     {
       q: "Which famous river flows northward directly through the city of Cairo, Egypt?",
@@ -80,31 +82,6 @@
       q: "Which electrical law states that current through a conductor is directly proportional to voltage at constant temperature?",
       a: "Faraday's law", b: "Ohm's law", c: "Coulomb's law", d: "Hooke's law",
       correct: "b", category: "Physics"
-    },
-    {
-      q: "Which architect designed the shimmering titanium-clad Guggenheim Museum in Bilbao, Spain?",
-      a: "Norman Foster", b: "Frank Gehry", c: "Zaha Hadid", d: "Renzo Piano",
-      correct: "b", category: "Architecture"
-    },
-    {
-      q: "Which eukaryotic organelle carries its own circular DNA and generates most of the cell's ATP energy?",
-      a: "Golgi apparatus", b: "Mitochondrion", c: "Lysosome", d: "Peroxisome",
-      correct: "b", category: "Cell Biology"
-    },
-    {
-      q: "Which 1936 book by John Maynard Keynes reshaped modern macroeconomics and fiscal policy?",
-      a: "The Wealth of Nations", b: "The General Theory of Employment, Interest and Money", c: "Capitalism and Freedom", d: "The Road to Serfdom",
-      correct: "b", category: "Economics"
-    },
-    {
-      q: "Which Saturnian moon is the only known natural satellite with a dense atmosphere and stable surface liquid lakes?",
-      a: "Enceladus", b: "Titan", c: "Ganymede", d: "Triton",
-      correct: "b", category: "Planetary Science"
-    },
-    {
-      q: "Which German mathematician proved in 1874 that the real numbers form an uncountably infinite set?",
-      a: "Carl Friedrich Gauss", b: "Georg Cantor", c: "David Hilbert", d: "Bernhard Riemann",
-      correct: "b", category: "Higher Mathematics"
     }
   ];
 
@@ -149,6 +126,8 @@
     pendingReveal: null,
     activeQuestions: [],
     players: [],
+    questionHistory: [],
+    rankHistory: [],
     _optTimeouts: [],
 
     clearOptTimeouts: function() {
@@ -282,6 +261,8 @@
       this.isActive = true;
       this.waitingForNext = false;
       this.userAnswered = false;
+      this.questionHistory = [];
+      this.rankHistory = [];
 
       // Close money tree if visible
       if (typeof slideOutMoneyTree === 'function') {
@@ -329,8 +310,8 @@
         timeout: 12000,
         success: function(data) {
           if (!self.isActive || self._tourneyRunId !== runId) return;
-          if (data && Array.isArray(data.questions) && data.questions.length >= 10) {
-            self.activeQuestions = data.questions.slice(0, 10).map(function(item) {
+          if (data && Array.isArray(data.questions) && data.questions.length >= TOURNAMENT_TOTAL_QUESTIONS) {
+            self.activeQuestions = data.questions.slice(0, TOURNAMENT_TOTAL_QUESTIONS).map(function(item) {
               return {
                 q: (item.question || "").replace(/\\n/g, "<br />"),
                 a: item.a || "",
@@ -342,13 +323,13 @@
               };
             });
           } else {
-            self.activeQuestions = TOURNAMENT_QUESTIONS.slice();
+            self.activeQuestions = TOURNAMENT_QUESTIONS.slice(0, TOURNAMENT_TOTAL_QUESTIONS);
           }
           self.loadStageQuestion(0);
         },
         error: function() {
           if (!self.isActive || self._tourneyRunId !== runId) return;
-          self.activeQuestions = TOURNAMENT_QUESTIONS.slice();
+          self.activeQuestions = TOURNAMENT_QUESTIONS.slice(0, TOURNAMENT_TOTAL_QUESTIONS);
           self.loadStageQuestion(0);
         }
       });
@@ -356,7 +337,8 @@
 
     loadStageQuestion: function(index) {
       var qList = (this.activeQuestions && this.activeQuestions.length > 0) ? this.activeQuestions : TOURNAMENT_QUESTIONS;
-      if (index >= qList.length) {
+      var maxQuestions = Math.min(qList.length, TOURNAMENT_TOTAL_QUESTIONS);
+      if (index >= maxQuestions) {
         this.finishTournament();
         return;
       }
@@ -414,7 +396,7 @@
       $('.questionStrapDiv').transition({ perspective: 4096, bottom: '62px' }, 700, 'cubic-bezier(0.5, 2, 0.5, 1)');
 
       // Update stage tournament banner & let user control when to reveal options
-      $('#tourneyStageBannerQText').html('Q' + (index + 1) + '/10 • ' + escHtml(q.category.toUpperCase()) + ' • SPEED BONUS');
+      $('#tourneyStageBannerQText').html('Q' + (index + 1) + '/' + TOURNAMENT_TOTAL_QUESTIONS + ' • ' + escHtml(q.category.toUpperCase()) + ' • SPEED BONUS');
       $('#tourneyStageFeedback').html('<span style="color:#7dd3fc;">Press <strong>→</strong> or click <strong>Reveal Options</strong>!</span>');
       $('#tourneyStageNextBtn').show().text('Reveal Options →');
       $('#tourneyStageTimerDisplay').text('0.00s');
@@ -525,9 +507,11 @@
       user.lastTime = elapsed;
       user.totalTime = parseFloat((user.totalTime + elapsed).toFixed(2));
       user.lastAnswerCorrect = isCorrect;
+      var earnedPts = 0;
       if (isCorrect) {
         var speedBonus = Math.max(10, Math.round(100 - (elapsed * 10)));
-        user.score += (100 + speedBonus);
+        earnedPts = 100 + speedBonus;
+        user.score += earnedPts;
       }
 
       // Simulate AI Contestant answers
@@ -547,7 +531,7 @@
       }
 
       // Wait for user to manually trigger the answer reveal via controls
-      this.pendingReveal = { optUpper: optUpper, isCorrect: isCorrect, q: q, elapsed: elapsed };
+      this.pendingReveal = { optUpper: optUpper, isCorrect: isCorrect, q: q, elapsed: elapsed, earnedPts: earnedPts };
       if (window.AudienceAudio && typeof window.AudienceAudio.playMurmur === 'function') {
         window.AudienceAudio.playMurmur({ durationMs: 1700, intensity: 0.62, tension: 0.45 });
       }
@@ -618,13 +602,38 @@
 
       // Check Knockout Cuts
       var cutNotice = '';
+      var cutLabel = null;
       if (this.currentQuestionIndex === 4) { // End of Q5 (First cut)
         this.performEliminationCut(3, "KNOCKOUT CUT #1 (After Question 5): Bottom 3 contestants are eliminated!");
         cutNotice = ' <span style="color:#f87171;font-weight:700;">• 🚨 CUT 1: Bottom 3 out!</span>';
-      } else if (this.currentQuestionIndex === 9) { // End of Q10 (Second cut)
+        cutLabel = 'CUT #1';
+      } else if (this.currentQuestionIndex === (TOURNAMENT_TOTAL_QUESTIONS - 1)) { // End of Q10 (Second cut)
         this.performEliminationCut(3, "KNOCKOUT CUT #2 (After Question 10): Another 3 contestants eliminated!");
         cutNotice = ' <span style="color:#facc15;font-weight:700;">• ⚡ FINAL CUT: Top 4 qualify!</span>';
+        cutLabel = 'FINAL CUT';
       }
+
+      // Record question recap & rank trajectory
+      var sortedNow = this.getSortedPlayers();
+      var userRankNow = 1;
+      for (var ri = 0; ri < sortedNow.length; ri++) {
+        if (sortedNow[ri].isUser) { userRankNow = ri + 1; break; }
+      }
+      var lastEarned = (this.pendingReveal && typeof this.pendingReveal.earnedPts === 'number')
+        ? this.pendingReveal.earnedPts
+        : (isCorrect ? Math.max(110, 100 + Math.round(100 - (elapsed * 10))) : 0);
+      this.rankHistory.push(userRankNow);
+      this.questionHistory.push({
+        qNum: this.currentQuestionIndex + 1,
+        category: (q && q.category) ? q.category : 'General',
+        userAnswer: optUpper,
+        correctAnswer: correctUpper,
+        isCorrect: !!isCorrect,
+        timeSec: Number(elapsed) || 0,
+        pointsEarned: isCorrect ? lastEarned : 0,
+        userRank: userRankNow,
+        cutEvent: cutLabel
+      });
 
       if (cutNotice) {
         $('#tourneyStageFeedback').append(cutNotice);
@@ -634,7 +643,7 @@
       this.waitingForNext = true;
 
       // Show on-stage next button
-      if (this.currentQuestionIndex < 9) {
+      if (this.currentQuestionIndex < (TOURNAMENT_TOTAL_QUESTIONS - 1)) {
         $('#tourneyStageNextBtn').show().text('Next Question (Q' + (this.currentQuestionIndex + 2) + ') →');
       } else {
         $('#tourneyStageNextBtn').show().text('Crown Champion 🏆 →');
@@ -655,6 +664,110 @@
       }
     },
 
+    getSortedPlayers: function() {
+      return this.players.slice().sort(function(a, b) {
+        if (a.isEliminated !== b.isEliminated) {
+          return a.isEliminated ? 1 : -1;
+        }
+        if (b.score !== a.score) return b.score - a.score;
+        return a.totalTime - b.totalTime;
+      });
+    },
+
+    renderEliminationChart: function() {
+      var $chart = $('#tourneyElimChart');
+      if (!$chart.length) return;
+      var activeCount = this.players.filter(function(p) { return !p.isEliminated; }).length;
+      var nextCut = (this.currentQuestionIndex < 5) ? 'Cut #1 after Q5 (-3)' : 'Final Cut after Q10 (Top 4)';
+      var nodesHtml = '';
+      for (var qi = 1; qi <= TOURNAMENT_TOTAL_QUESTIONS; qi++) {
+        var hist = this.questionHistory[qi - 1];
+        var cls = 'tourney-qnode';
+        if (hist) {
+          cls += hist.isCorrect ? ' is-correct' : ' is-wrong';
+        } else if (qi === this.currentQuestionIndex + 1 && this.stageStep !== 'idle') {
+          cls += ' is-current';
+        }
+        if (qi === 5 || qi === TOURNAMENT_TOTAL_QUESTIONS) {
+          cls += ' is-cut-marker';
+        }
+        var titleText = 'Q' + qi + (hist ? (' • ' + (hist.isCorrect ? 'Correct' : 'Wrong') + ' • ' + hist.timeSec.toFixed(2) + 's') : (qi === 5 ? ' • Knockout Cut #1' : (qi === 10 ? ' • Final Cut' : '')));
+        nodesHtml += '<div class="' + cls + '" title="' + escHtml(titleText) + '">' +
+          '<span>' + qi + '</span>' +
+          ((qi === 5 || qi === 10) ? '<i class="tourney-cut-pip"></i>' : '') +
+        '</div>';
+      }
+      $chart.html(
+        '<div class="tourney-elim-meta">' +
+          '<span><strong>' + activeCount + '</strong>/10 IN</span>' +
+          '<span style="color:#fda4af;">' + escHtml(nextCut) + '</span>' +
+        '</div>' +
+        '<div class="tourney-qtrack">' + nodesHtml + '</div>'
+      );
+    },
+
+    renderRoundRecap: function(winner) {
+      var $recap = $('#tourneyRoundRecap');
+      if (!$recap.length) return;
+      var user = this.players.find(function(p) { return p.isUser; }) || { score: 0, totalTime: 0 };
+      var sortedAll = this.getSortedPlayers();
+      var finalRank = 1;
+      for (var r = 0; r < sortedAll.length; r++) {
+        if (sortedAll[r].isUser) { finalRank = r + 1; break; }
+      }
+      var correctCount = this.questionHistory.filter(function(h) { return h.isCorrect; }).length;
+      var avgSpeed = this.questionHistory.length
+        ? (this.questionHistory.reduce(function(sum, h) { return sum + h.timeSec; }, 0) / this.questionHistory.length)
+        : 0;
+
+      // Build clean SVG Rank Trajectory Sparkline (Q1-Q10, rank 1 at top -> rank 10 at bottom)
+      var pts = this.rankHistory.length ? this.rankHistory : [finalRank];
+      var w = 320, h = 58, padX = 16, padY = 8;
+      var coords = pts.map(function(rank, idx) {
+        var x = pts.length === 1 ? w / 2 : padX + (idx / (TOURNAMENT_TOTAL_QUESTIONS - 1)) * (w - padX * 2);
+        var y = padY + ((Math.max(1, Math.min(10, rank)) - 1) / 9) * (h - padY * 2);
+        return { x: x.toFixed(1), y: y.toFixed(1), rank: rank, q: idx + 1 };
+      });
+      var pathD = coords.map(function(c, i) { return (i === 0 ? 'M' : 'L') + c.x + ' ' + c.y; }).join(' ');
+      var cut5X = (padX + (4 / 9) * (w - padX * 2)).toFixed(1);
+      var cut10X = (padX + (w - padX * 2)).toFixed(1);
+      var dots = coords.map(function(c) {
+        var color = (c.rank <= 4) ? '#fbbf24' : (c.rank <= 7 ? '#38bdf8' : '#f87171');
+        return '<circle cx="' + c.x + '" cy="' + c.y + '" r="3.2" fill="' + color + '" stroke="#0f172a" stroke-width="1"><title>Q' + c.q + ': #' + c.rank + '</title></circle>';
+      }).join('');
+
+      var cardsHtml = '';
+      for (var i = 0; i < this.questionHistory.length; i++) {
+        var item = this.questionHistory[i];
+        var shortCat = item.category.length > 10 ? item.category.slice(0, 10) + '…' : item.category;
+        cardsHtml += '<div class="tourney-recap-chip ' + (item.isCorrect ? 'is-ok' : 'is-bad') + '" title="Q' + item.qNum + ' ' + escHtml(item.category) + ' • Your: ' + escHtml(item.userAnswer) + ' / Key: ' + escHtml(item.correctAnswer) + '">' +
+          '<div class="rc-top"><strong>Q' + item.qNum + '</strong><span>' + (item.isCorrect ? '✓' : '✗') + '</span></div>' +
+          '<div class="rc-cat">' + escHtml(shortCat) + '</div>' +
+          '<div class="rc-bot">' + item.timeSec.toFixed(1) + 's · +' + item.pointsEarned + '</div>' +
+        '</div>';
+      }
+
+      $recap.html(
+        '<div class="tourney-recap-kpis">' +
+          '<div class="rc-kpi"><span>Final Rank</span><strong>#' + finalRank + '</strong></div>' +
+          '<div class="rc-kpi"><span>Accuracy</span><strong>' + correctCount + '/' + TOURNAMENT_TOTAL_QUESTIONS + '</strong></div>' +
+          '<div class="rc-kpi"><span>Avg Speed</span><strong>' + avgSpeed.toFixed(2) + 's</strong></div>' +
+          '<div class="rc-kpi"><span>Total Score</span><strong>' + user.score + ' pts</strong></div>' +
+        '</div>' +
+        '<div class="tourney-recap-spark">' +
+          '<div class="rc-spark-label"><span>Rank Trajectory (Q1–Q10)</span><span>Cut #1 at Q5 · Top 4 Qualify</span></div>' +
+          '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="58" aria-label="Rank trajectory chart">' +
+            '<line x1="' + padX + '" y1="' + (padY + (3 / 9) * (h - padY * 2)).toFixed(1) + '" x2="' + (w - padX) + '" y2="' + (padY + (3 / 9) * (h - padY * 2)).toFixed(1) + '" stroke="rgba(251,191,36,0.28)" stroke-dasharray="3 3" />' +
+            '<line x1="' + cut5X + '" y1="4" x2="' + cut5X + '" y2="' + (h - 4) + '" stroke="rgba(248,113,113,0.45)" stroke-dasharray="2 3" />' +
+            '<line x1="' + cut10X + '" y1="4" x2="' + cut10X + '" y2="' + (h - 4) + '" stroke="rgba(251,191,36,0.45)" stroke-dasharray="2 3" />' +
+            '<path d="' + pathD + '" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />' +
+            dots +
+          '</svg>' +
+        '</div>' +
+        (cardsHtml ? '<div class="tourney-recap-grid">' + cardsHtml + '</div>' : '')
+      );
+    },
+
     performEliminationCut: function(countToEliminate, message) {
       var active = this.players.filter(function(p) { return !p.isEliminated; });
       active.sort(function(a, b) {
@@ -673,13 +786,11 @@
     },
 
     updateLeaderboardUI: function() {
-      var sorted = this.players.slice().sort(function(a, b) {
-        if (a.isEliminated !== b.isEliminated) {
-          return a.isEliminated ? 1 : -1;
-        }
-        if (b.score !== a.score) return b.score - a.score;
-        return a.totalTime - b.totalTime;
-      });
+      this.renderEliminationChart();
+      var sorted = this.getSortedPlayers();
+      var maxScore = sorted.length ? Math.max(100, sorted[0].score || 0) : 100;
+      var activePlayersCount = sorted.filter(function(p) { return !p.isEliminated; }).length;
+      var dangerThresholdIdx = (this.currentQuestionIndex < 5 && activePlayersCount > 7) ? 7 : ((activePlayersCount > 4) ? 4 : -1);
 
       var $tbody = $('#tourneyStageLeaderboardBody');
       $tbody.empty();
@@ -687,11 +798,19 @@
       for (var i = 0; i < sorted.length; i++) {
         var p = sorted[i];
         var rankStr = (i + 1);
-        var statusHtml = p.isEliminated ? 
-          '<span style="color:#ef4444;font-weight:700;font-size:10px;">OUT</span>' : 
-          '<span style="color:#10b981;font-weight:700;font-size:10px;">IN</span>';
+        var inDanger = (!p.isEliminated && dangerThresholdIdx !== -1 && i >= dangerThresholdIdx);
+        var statusHtml = p.isEliminated
+          ? '<span style="color:#ef4444;font-weight:700;font-size:10px;">OUT</span>'
+          : (inDanger
+            ? '<span style="color:#fb923c;font-weight:700;font-size:10px;">RISK</span>'
+            : '<span style="color:#10b981;font-weight:700;font-size:10px;">IN</span>');
 
-        var rowClass = p.isUser ? 'user-row' : (p.isEliminated ? 'eliminated-row' : '');
+        var rowClass = p.isUser ? 'user-row' : (p.isEliminated ? 'eliminated-row' : (inDanger ? 'danger-zone-row' : ''));
+        if (dangerThresholdIdx !== -1 && i === dangerThresholdIdx) {
+          rowClass += ' cut-line-top';
+        }
+        var barPct = Math.max(4, Math.min(100, Math.round(((p.score || 0) / maxScore) * 100)));
+        var barColor = p.isEliminated ? '#ef4444' : (p.isUser ? '#38bdf8' : (i === 0 ? '#fbbf24' : (inDanger ? '#fb923c' : '#10b981')));
         var safeName = escHtml(p.name);
         var safeLoc = escHtml(p.location);
         var nameDisplay = p.isUser ? '<strong>' + safeName + '</strong>' : safeName;
@@ -699,7 +818,9 @@
         $tbody.append(
           '<tr class="' + rowClass + '">' +
             '<td style="text-align:center;font-weight:800;color:' + (i === 0 ? '#fbbf24' : '#94a3b8') + ';">#' + rankStr + '</td>' +
-            '<td style="font-weight:600;">' + nameDisplay + '<br/><span style="font-size:9.5px;color:#94a3b8;">' + safeLoc + '</span></td>' +
+            '<td style="font-weight:600;">' + nameDisplay +
+              '<div class="tourney-score-bar-track"><div class="tourney-score-bar-fill" style="width:' + barPct + '%;background:' + barColor + ';"></div></div>' +
+              '<span style="font-size:9px;color:#94a3b8;">' + safeLoc + '</span></td>' +
             '<td style="text-align:right;font-weight:700;color:#fbbf24;font-variant-numeric:tabular-nums;">' + p.score + '</td>' +
             '<td style="text-align:right;font-family:monospace;font-size:10.5px;color:#cbd5e1;font-variant-numeric:tabular-nums;">' + p.totalTime.toFixed(2) + 's</td>' +
             '<td style="text-align:center;">' + statusHtml + '</td>' +
@@ -758,6 +879,8 @@
         $('#btnStageEnterHotSeat').show().text('Enter Hot Seat as Challenger ($1 Million Finale) →');
       }
 
+      this.renderRoundRecap(winner);
+
       if (typeof window.saveGameplaySession === 'function') {
         window.saveGameplaySession(true, false);
       }
@@ -781,6 +904,7 @@
         ];
         window.GameVariables.NumberPrefix = "$";
         window.GameVariables.TopPrizeQuestionNumber = 10;
+        window.GameVariables.TopPrizeLevelStrapQuestionNumber = 10;
         window.GameVariables.STQUnlockedLevel = 6;
         window.GameVariables.FirstTierTimer = 4;  // 60 seconds for Q1-Q5
         window.GameVariables.SecondTierTimer = 5; // 90 seconds for Q6-Q10
@@ -788,6 +912,7 @@
           "$1,000", "$2,000", "$5,000", "$10,000", "$25,000",
           "$50,000", "$100,000", "$250,000", "$500,000", "$1 MILLION"
         ];
+        window.GameVariables.TopPrizeLevelStrapText = window.GameVariables.TopPrizeText.slice();
         window.GameVariables.LightsDownSounds = [
           "lights_down_1.mp3", "lights_down_2.mp3", "lights_down_3.mp3", "lights_down_4.mp3", "lights_down_5.mp3",
           "lights_down_1.mp3", "lights_down_2.mp3", "lights_down_3.mp3", "lights_down_4.mp3", "lights_down_5.mp3"

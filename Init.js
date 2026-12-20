@@ -150,7 +150,8 @@ function fetchAndLoadQuestions(callback, opts){
 		success: function(data){
 			if (myXhr !== __activeQuestionsXhr) return;
 			if(data && Array.isArray(data.questions) && data.questions.length >= 10){
-				window.GameVariables.QuestionsAndAnswers = data.questions.map(function(q){
+				var mainQuestionsRaw = isTenQ ? data.questions.slice(0, 10) : data.questions;
+				window.GameVariables.QuestionsAndAnswers = mainQuestionsRaw.map(function(q){
 					var qAndA = new QuestionAndAnswer();
 					var qText = (q.question || "").replace(/\\n/g, "<br />");
 					var catTag = (typeof window.resolveQuestionCategoryTag === 'function')
@@ -169,7 +170,8 @@ function fetchAndLoadQuestions(callback, opts){
 				});
 
 				if(Array.isArray(data.switchQuestions) && data.switchQuestions.length >= 1){
-					window.GameVariables.SwitchQuestionsAndAnswers = data.switchQuestions.map(function(q){
+					var swQuestionsRaw = isTenQ ? data.switchQuestions.slice(0, 10) : data.switchQuestions;
+					window.GameVariables.SwitchQuestionsAndAnswers = swQuestionsRaw.map(function(q){
 						var qAndA = new QuestionAndAnswer();
 						var qText = (q.question || "").replace(/\\n/g, "<br />");
 						var catTag = (typeof window.resolveQuestionCategoryTag === 'function')
