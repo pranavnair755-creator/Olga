@@ -743,16 +743,27 @@
 				z-index: 90 !important;
 				align-items: center !important;
 				gap: 10px !important;
-				padding: 6px 12px !important;
+				padding: 7px 14px 9px !important;
 				border-radius: 10px !important;
-				background: rgba(5, 13, 29, 0.94) !important;
-				border: 1px solid rgba(56, 189, 248, 0.28) !important;
-				box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+				background: rgba(4, 11, 26, 0.88) !important;
+				backdrop-filter: blur(12px) !important;
+				-webkit-backdrop-filter: blur(12px) !important;
+				border: 1px solid rgba(251, 191, 36, 0.28) !important;
+				box-shadow: 0 12px 28px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
 				font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
 				font-variant-numeric: tabular-nums !important;
 				color: #e2e8f0 !important;
 				max-width: calc(100vw - 32px) !important;
 				flex-wrap: wrap !important;
+				overflow: hidden !important;
+			}
+			#soloHotSeatHud > .hud-progress-track {
+				position: absolute !important;
+				left: 0 !important;
+				right: 0 !important;
+				bottom: 0 !important;
+				top: auto !important;
+				height: 2px !important;
 			}
 			#soloHotSeatHud * {
 				position: relative !important;
@@ -3198,9 +3209,11 @@
 				align-items: center !important;
 				justify-content: space-between !important;
 				gap: 14px !important;
-				background: linear-gradient(180deg, rgba(4, 11, 25, 0.97) 0%, rgba(3, 8, 19, 0.94) 100%) !important;
-				border-bottom: 1px solid rgba(251, 191, 36, 0.24) !important;
-				box-shadow: 0 6px 26px rgba(0, 0, 0, 0.52), inset 0 -1px 0 rgba(255, 255, 255, 0.04) !important;
+				background: linear-gradient(180deg, rgba(4, 11, 25, 0.92) 0%, rgba(3, 8, 19, 0.86) 100%) !important;
+				backdrop-filter: blur(14px) !important;
+				-webkit-backdrop-filter: blur(14px) !important;
+				border-bottom: 1px solid rgba(251, 191, 36, 0.26) !important;
+				box-shadow: 0 8px 28px rgba(0, 0, 0, 0.54), inset 0 -1px 0 rgba(255, 255, 255, 0.05) !important;
 				font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
 				overflow: visible !important;
 			}
@@ -3716,12 +3729,13 @@
 				flex-direction: column !important;
 				justify-content: space-between !important;
 				gap: 14px !important;
-				transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease !important;
+				transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
 			}
 			.welcome-mode-pane:hover {
-				background: rgba(8, 16, 40, 0.68) !important;
-				border-color: rgba(251, 191, 36, 0.72) !important;
-				box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.24), 0 18px 42px rgba(0, 0, 0, 0.56) !important;
+				background: rgba(8, 16, 40, 0.7) !important;
+				border-color: rgba(251, 191, 36, 0.76) !important;
+				box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.26), 0 20px 44px rgba(0, 0, 0, 0.58) !important;
+				transform: translate3d(0, -2px, 0) !important;
 			}
 			.welcome-mode-pane--gauntlet {
 				background: rgba(4, 15, 36, 0.56) !important;
@@ -4742,6 +4756,7 @@
 						<button type="button" class="welcome-pack-btn" data-topic="Sports &amp; Games" aria-pressed="false" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', 'Sports &amp; Games');">Sports</button>
 						<button type="button" class="welcome-pack-btn" data-topic="Technology &amp; AI" aria-pressed="false" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', 'Technology &amp; AI');">Tech &amp; AI</button>
 					</div>
+					<div id="welcomeBestSummary" class="welcome-best-line" aria-live="polite"></div>
 				</div>
 			</div>
 		</div>
@@ -6192,6 +6207,11 @@
 				<span class="hud-stat-label">Safety Net</span>
 				<span id="hudSoloSafetyNet" class="hud-stat-val hud-stat-val--safe">$0</span>
 			</div>
+			<span class="hud-divider" aria-hidden="true"></span>
+			<div class="hud-stat-group">
+				<span class="hud-stat-label">Streak</span>
+				<span id="hudSoloStreak" class="hud-stat-val hud-stat-val--streak">0</span>
+			</div>
 			<span class="hud-divider hud-topic-sep" aria-hidden="true"></span>
 			<div class="hud-stat-group hud-topic-wrap">
 				<span class="hud-stat-label">Topic</span>
@@ -6202,6 +6222,7 @@
 			<button type="button" id="btnHudAutoPlay" aria-pressed="false" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('classicAutoPlay', !(window.GameVariables && window.GameVariables.ClassicAutoPlay));" title="Auto-Play: smoothly advance through options and win straps">Auto</button>
 			<span class="hud-divider" aria-hidden="true"></span>
 			<button type="button" id="btnHudWalkAway" disabled onclick="if(typeof window.triggerHudWalkAway==='function')window.triggerHudWalkAway();" title="Take your banked winnings safely (press W or click twice to confirm)">Walk Away (Q2+)</button>
+			<div class="hud-progress-track" aria-hidden="true"><div id="hudSoloProgressFill" class="hud-progress-fill"></div></div>
 		</div>
 
 		<!-- Host Control Panel (hidden off-screen until toggled from Host Deck button) -->
@@ -10282,6 +10303,9 @@
 					if (typeof window.updateSuperpowerHud === 'function') {
 						window.updateSuperpowerHud();
 					}
+					if (typeof window.syncLifelineAvailabilityPulse === 'function') {
+						window.syncLifelineAvailabilityPulse();
+					}
 					if (typeof window.updateStudioLighting === 'function') {
 						window.updateStudioLighting({ questionLevel: level, energyLift: true, locked: false, source: 'random-question-loaded' });
 					}
@@ -10324,6 +10348,126 @@
 						}
 					}
 				});
+			})();
+		</script>
+		<!-- Post-Answer Trivia Fact Card -->
+		<div id="stageExplanationCard" role="status" aria-live="polite" aria-hidden="true">
+			<div class="stage-exp-head">
+				<span id="stageExplanationLabel" class="stage-exp-label">Answer Fact</span>
+				<button type="button" class="stage-exp-close" onclick="window.hideStageExplanation();" aria-label="Dismiss answer fact">✕</button>
+			</div>
+			<div id="stageExplanationBody" class="stage-exp-body"></div>
+		</div>
+
+		<script>
+			// Live Streak, Personal Best & Post-Answer Trivia Card Controller
+			(function initStudioRevampExtras() {
+				var STORAGE_KEY = 'millionaire_studio_stats_v1';
+				var stats = { streak: 0, bestStreak: 0, bestPrize: 0, totalCorrect: 0 };
+				var expTimer = null;
+
+				try {
+					var raw = localStorage.getItem(STORAGE_KEY);
+					if (raw) {
+						var parsed = JSON.parse(raw);
+						if (parsed && typeof parsed === 'object') {
+							stats.streak = Number(parsed.streak) || 0;
+							stats.bestStreak = Number(parsed.bestStreak) || 0;
+							stats.bestPrize = Number(parsed.bestPrize) || 0;
+							stats.totalCorrect = Number(parsed.totalCorrect) || 0;
+						}
+					}
+				} catch (e) {}
+
+				function saveStats() {
+					try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stats)); } catch (e) {}
+				}
+
+				function formatShortPrize(val) {
+					var n = Math.max(0, Number(val) || 0);
+					try { return '$' + new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(n); }
+					catch (e) { return '$' + Math.round(n); }
+				}
+
+				function renderWelcomeBest() {
+					var el = document.getElementById('welcomeBestSummary');
+					if (!el) return;
+					if (stats.bestPrize <= 0 && stats.bestStreak <= 0 && stats.totalCorrect <= 0) {
+						el.classList.remove('is-visible');
+						el.textContent = '';
+						return;
+					}
+					el.textContent = '';
+					var items = [
+						['Personal Best', formatShortPrize(stats.bestPrize)],
+						['Best Streak', String(stats.bestStreak)],
+						['Total Correct', String(stats.totalCorrect)]
+					];
+					items.forEach(function(pair, idx) {
+						if (idx > 0) {
+							var sep = document.createElement('span');
+							sep.setAttribute('aria-hidden', 'true');
+							sep.textContent = '·';
+							el.appendChild(sep);
+						}
+						var span = document.createElement('span');
+						span.appendChild(document.createTextNode(pair[0] + ': '));
+						var strong = document.createElement('strong');
+						strong.textContent = pair[1];
+						span.appendChild(strong);
+						el.appendChild(span);
+					});
+					el.classList.add('is-visible');
+				}
+
+				window.StudioStats = {
+					getStreak: function() { return stats.streak; },
+					getBestStreak: function() { return stats.bestStreak; },
+					getBestPrize: function() { return stats.bestPrize; }
+				};
+
+				window.recordStudioAnswerResult = function(isCorrect, prizeAmount) {
+					var amt = Number(prizeAmount) || 0;
+					if (isCorrect) {
+						stats.streak += 1;
+						stats.totalCorrect += 1;
+						if (stats.streak > stats.bestStreak) stats.bestStreak = stats.streak;
+						if (amt > stats.bestPrize) stats.bestPrize = amt;
+					} else {
+						stats.streak = 0;
+						if (amt > stats.bestPrize) stats.bestPrize = amt;
+					}
+					saveStats();
+					renderWelcomeBest();
+					if (typeof window.updateSoloHotSeatHud === 'function') {
+						window.updateSoloHotSeatHud();
+					}
+				};
+
+				window.showStageExplanation = function(text, isCorrect) {
+					var clean = String(text || '').trim();
+					var card = document.getElementById('stageExplanationCard');
+					var lbl = document.getElementById('stageExplanationLabel');
+					var body = document.getElementById('stageExplanationBody');
+					if (!card || !body || !clean) return;
+					if (lbl) lbl.textContent = isCorrect ? 'Correct · Quick Fact' : 'Answer Insight';
+					body.textContent = clean;
+					card.classList.toggle('is-wrong', !isCorrect);
+					card.setAttribute('aria-hidden', 'false');
+					card.classList.add('is-open');
+					clearTimeout(expTimer);
+					expTimer = setTimeout(window.hideStageExplanation, 8500);
+				};
+
+				window.hideStageExplanation = function() {
+					clearTimeout(expTimer);
+					var card = document.getElementById('stageExplanationCard');
+					if (!card) return;
+					card.classList.remove('is-open');
+					card.setAttribute('aria-hidden', 'true');
+				};
+
+				renderWelcomeBest();
 			})();
 		</script>
 	</body>

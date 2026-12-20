@@ -1120,7 +1120,7 @@
 			} else {
 				var fadeDuration = (typeof ctx.crossfadeMs === 'number')
 					? ctx.crossfadeMs
-					: (activeLifelineKey ? 620 : (isOutcomePhase ? 1050 : 920));
+					: (activeLifelineKey ? 1500 : (isOutcomePhase ? 2200 : 1950));
 				crossfadePaletteTo(backdrop, targetPalette, fadeDuration, {
 					easing: 'inOut',
 					scalars: targetScalars
@@ -1179,9 +1179,6 @@
 		rig.setAttribute('data-lighting-theme', nextThemeAttr);
 
 		if (prevThemeAttr && prevThemeAttr !== nextThemeAttr) {
-			backdrop.classList.remove('is-light-shifting');
-			rig.classList.remove('is-light-shifting');
-			void rig.offsetWidth;
 			backdrop.classList.add('is-light-shifting');
 			rig.classList.add('is-light-shifting');
 			clearTimeout(state.lightShiftTimer);
@@ -1190,7 +1187,7 @@
 				var rEl = document.querySelector('.studio-lighting-rig');
 				if (bEl) bEl.classList.remove('is-light-shifting');
 				if (rEl) rEl.classList.remove('is-light-shifting');
-			}, 1350);
+			}, 2200);
 		}
 
 		backdrop.classList.toggle('is-phase-intro', phaseKey === 'intro');

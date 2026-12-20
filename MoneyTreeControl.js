@@ -90,6 +90,7 @@ function slideInMoneyTree(){
 	}
 	window.GameVariables.IsMoneyTreeShowing = true;
 	if(typeof window.updateSuperpowerHud === 'function') window.updateSuperpowerHud();
+	if(typeof window.syncLifelineAvailabilityPulse === 'function') window.syncLifelineAvailabilityPulse();
 }
 
 function slideOutMoneyTree(){

@@ -2223,6 +2223,9 @@
       }
 
       this.syncTreeLifelines();
+      if (typeof window.syncLifelineAvailabilityPulse === 'function') {
+        window.syncLifelineAvailabilityPulse();
+      }
 
       var canWalk = (this.phase === 'question_ready' || this.phase === 'question_prompt' || this.phase === 'question') && !this.lockedOption;
       var walkPayout = this.round === 1 ? Math.floor(this.bank / 2) : this.bank;

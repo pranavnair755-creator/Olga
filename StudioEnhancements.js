@@ -378,6 +378,8 @@
       playingFor: document.getElementById('hudSoloPlayingFor'),
       safetyNet: document.getElementById('hudSoloSafetyNet'),
       topic: document.getElementById('hudSoloTopic'),
+      streak: document.getElementById('hudSoloStreak'),
+      progressFill: document.getElementById('hudSoloProgressFill'),
       walkBtn: document.getElementById('btnHudWalkAway'),
       welcome: document.getElementById('stageWelcomeOverlay')
     };
@@ -423,7 +425,9 @@
     var safeText = formatMoneyShort(safeNet);
     var topicLabel = (gv.QuestionTopicFilter && gv.QuestionTopicFilter !== 'all') ? gv.QuestionTopicFilter : 'Mixed Trivia';
     var canWalk = !!(gv.QuestionInProgress && level >= 2 && gv.QuestionSequenceCounter === -1 && !gv.IsWalkingAway);
-    var hudKey = [shouldShow, qText, forText, safeText, topicLabel, canWalk, _state.walkAwayConfirmArmed, bankedNow].join('|');
+    var curStreak = (window.StudioStats && typeof window.StudioStats.getStreak === 'function') ? window.StudioStats.getStreak() : 0;
+    var pct = Math.max(4, Math.min(100, (level / totalQ) * 100));
+    var hudKey = [shouldShow, qText, forText, safeText, topicLabel, canWalk, _state.walkAwayConfirmArmed, bankedNow, curStreak, pct.toFixed(1)].join('|');
 
     if (_state.lastHudKey === hudKey) return;
     _state.lastHudKey = hudKey;
@@ -432,6 +436,8 @@
     if (nodes.level) nodes.level.textContent = qText;
     if (nodes.playingFor) nodes.playingFor.textContent = forText;
     if (nodes.safetyNet) nodes.safetyNet.textContent = safeText;
+    if (nodes.streak) nodes.streak.textContent = String(curStreak);
+    if (nodes.progressFill) nodes.progressFill.style.width = pct.toFixed(2) + '%';
     if (nodes.topic) {
       nodes.topic.textContent = topicLabel;
       var showTopic = !!(gv.QuestionTopicFilter && gv.QuestionTopicFilter !== 'all');

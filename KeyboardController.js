@@ -663,6 +663,7 @@ $(document).ready(function(){
 						window.GameVariables.TimerReady = !window.GameVariables.IsSuperpowerActiveOnQuestion;
 						window.GameVariables.QuestionSequenceCounter = -1;
 						if(typeof window.updateSuperpowerHud === 'function') window.updateSuperpowerHud();
+						if(typeof window.syncLifelineAvailabilityPulse === 'function') window.syncLifelineAvailabilityPulse();
 						return;
 					}
 				}
@@ -676,6 +677,7 @@ $(document).ready(function(){
 						window.GameVariables.TimerReady = !window.GameVariables.IsSuperpowerActiveOnQuestion;
 						window.GameVariables.QuestionSequenceCounter = -1;
 						if(typeof window.updateSuperpowerHud === 'function') window.updateSuperpowerHud();
+						if(typeof window.syncLifelineAvailabilityPulse === 'function') window.syncLifelineAvailabilityPulse();
 						return;
 					}
 				}
@@ -700,6 +702,16 @@ $(document).ready(function(){
 						}
 						if(typeof window.saveGameplaySession === 'function'){
 							window.saveGameplaySession(false, false);
+						}
+						if(typeof window.recordStudioAnswerResult === 'function'){
+							var winAmtNow = (Array.isArray(window.GameVariables.PrizeAmounts) ? (window.GameVariables.PrizeAmounts[(window.GameVariables.QuestionLevel || 1) - 1] || 0) : 0) + (spEarnedThisQ || 0);
+							window.recordStudioAnswerResult(true, winAmtNow);
+						}
+						if(typeof window.showStageExplanation === 'function'){
+							var curQWin = (window.GameVariables.QuestionsAndAnswers || [])[(window.GameVariables.QuestionLevel || 1) - 1];
+							if(curQWin && curQWin.Explanation){
+								window.showStageExplanation(curQWin.Explanation, true);
+							}
 						}
 						$('.timerStrapDiv').transition({perspective:0, 'bottom':'269px'}, 110, 'linear', function(){
 							$('.timerStrapDiv').transition({perspective:0, opacity: 0, 'bottom':'269px'}, 0, function(){ $(this).hide(); });
@@ -740,6 +752,16 @@ $(document).ready(function(){
 						}
 						if(window.StudioAnalytics && typeof window.StudioAnalytics.finishSoloRun === 'function'){
 							window.StudioAnalytics.finishSoloRun('wrong', finalWonText, 2400);
+						}
+						if(typeof window.recordStudioAnswerResult === 'function'){
+							var parsedWonNum = parseFloat(String(finalWonText || '0').replace(/[^0-9.]/g, '')) || 0;
+							window.recordStudioAnswerResult(false, parsedWonNum);
+						}
+						if(typeof window.showStageExplanation === 'function'){
+							var curQLoss = (window.GameVariables.QuestionsAndAnswers || [])[(window.GameVariables.QuestionLevel || 1) - 1];
+							if(curQLoss && curQLoss.Explanation){
+								window.showStageExplanation(curQLoss.Explanation, false);
+							}
 						}
 
 						setTimeout(function(){

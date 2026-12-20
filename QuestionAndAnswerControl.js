@@ -156,6 +156,12 @@ function hideQuestionAndAnswerStraps(){
 	if(typeof window.hideQuestionImage === 'function'){
 		window.hideQuestionImage();
 	}
+	if(typeof window.hideStageExplanation === 'function'){
+		window.hideStageExplanation();
+	}
+	if(typeof window.syncLifelineAvailabilityPulse === 'function'){
+		window.syncLifelineAvailabilityPulse();
+	}
 }
 
 function revealAnswersOneByOne(){
@@ -288,6 +294,9 @@ function lockInFinalAnswer(answer){
 	}
 	if(typeof window.triggerStudioLedCue === 'function'){
 		window.triggerStudioLedCue('lock-in');
+	}
+	if(typeof window.syncLifelineAvailabilityPulse === 'function'){
+		window.syncLifelineAvailabilityPulse();
 	}
 }
 
@@ -441,6 +450,9 @@ function undoFinaledAnswer(){
 
 	if(typeof window.refreshStudioLightingFromState === 'function'){
 		window.refreshStudioLightingFromState({ source: 'final-answer-undo', locked: false });
+	}
+	if(typeof window.syncLifelineAvailabilityPulse === 'function'){
+		window.syncLifelineAvailabilityPulse();
 	}
 }
 

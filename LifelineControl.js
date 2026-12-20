@@ -29,6 +29,102 @@ window.syncLifelineBorderGlint = function(){
 	if(typeof window.updateStudioLighting === 'function'){
 		window.updateStudioLighting();
 	}
+	if(typeof window.syncLifelineAvailabilityPulse === 'function'){
+		window.syncLifelineAvailabilityPulse();
+	}
+};
+
+var __prevLifelineAvailability = {
+	paf: false,
+	ff: false,
+	ata: false,
+	stq: false,
+	ath: false
+};
+var __lifelineUnlockTimers = {};
+
+function triggerLifelineUnlockPulse($els, key){
+	if(!$els || !$els.length) return;
+	if(typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode()) return;
+	clearTimeout(__lifelineUnlockTimers[key]);
+	$els.removeClass('lifeline-just-unlocked');
+	$els.each(function(){ void this.offsetWidth; });
+	$els.addClass('lifeline-just-unlocked');
+	__lifelineUnlockTimers[key] = setTimeout(function(){
+		$els.removeClass('lifeline-just-unlocked');
+	}, 2400);
+}
+
+window.syncLifelineAvailabilityPulse = function(options){
+	var opts = options || {};
+	var gv = window.GameVariables || {};
+	var se = window.ShuffleEngine;
+	var te = window.TournamentEngine;
+	var rf = window.RapidFireEngine;
+	var ge = window.GauntletEngine;
+
+	var isShuffle = !!(se && se.isActive);
+	var isTournament = !!(te && te.isActive);
+	var isRapidFire = !!(rf && rf.isActive);
+	var isGauntlet = !!(ge && ge.isActive);
+
+	var next = { paf: false, ff: false, ata: false, stq: false, ath: false };
+
+	if(isShuffle){
+		var canShuffle = (typeof se.canUseLifelineNow === 'function') ? !!se.canUseLifelineNow() : false;
+		var used = se.usedLifelines || {};
+		next.paf = canShuffle && !used.paf && !(se._pafStep > 0);
+		next.ff  = canShuffle && !used.ff;
+		next.ata = canShuffle && !used.ata && !(se._ataStep > 0);
+		next.stq = canShuffle && !used.stq && !(se._stqStep > 0);
+		next.ath = canShuffle && !used.ath;
+	} else if(isTournament || isRapidFire || isGauntlet){
+		if(isTournament && te && te.questionInProgress && !te.answerLocked){
+			next.ath = true;
+		}
+	} else {
+		var soloReady = !!(
+			gv.QuestionInProgress &&
+			!gv.CurrentTargetAnswer &&
+			!gv.IsWalkingAway &&
+			!gv.IsInCommercial &&
+			!gv.CannotLockInFinalAnswer &&
+			!gv.IsSuperpowerActiveOnQuestion &&
+			!gv.IsLogoShowing &&
+			!gv.IsExplainingRules &&
+			gv.QuestionSequenceCounter === -1
+		);
+		var level = gv.QuestionLevel || 1;
+		var stqUnlockLvl = gv.STQUnlockedLevel || 11;
+		next.paf = soloReady && !gv.IsPAFLifeLineUsed && !(gv.pafLifeLineSequenceCounter > 0);
+		next.ff  = soloReady && !gv.IsFFLifeLineUsed && !window.__ffLifelineActive;
+		next.ata = soloReady && !gv.IsATALifeLineUsed && !(gv.ataLifeLineSequenceCounter > 0);
+		next.stq = soloReady && !gv.IsSTQLifeLineUsed && !(gv.stqLifeLineSequenceCounter > 0) && (level >= stqUnlockLvl || !!opts.forceStqUnlock);
+		next.ath = soloReady && !window.__athLifelineActive;
+	}
+
+	var targets = {
+		paf: $('.pafLifeLine, .pafStrapLifeLine, #btnPAF, #shuffleBtnPAF'),
+		ff:  $('.ffLifeLine, .ffStrapLifeLine, #btn5050, #shuffleBtnFF'),
+		ata: $('.ataLifeLine, .ataStrapLifeLine, #btnATA, #shuffleBtnATA'),
+		stq: $('.stqLifeLine, .stqStrapLifeLine, #btnSTQ, #shuffleBtnSTQ'),
+		ath: $('#btnATH, #shuffleBtnATH')
+	};
+
+	['paf', 'ff', 'ata', 'stq', 'ath'].forEach(function(key){
+		var isAvail = !!next[key];
+		var wasAvail = !!__prevLifelineAvailability[key];
+		var $els = targets[key];
+		if(!$els || !$els.length) return;
+		$els.toggleClass('lifeline-available', isAvail);
+		if(!isAvail){
+			clearTimeout(__lifelineUnlockTimers[key]);
+			$els.removeClass('lifeline-just-unlocked');
+		} else if(!wasAvail || opts.pulseAll || (key === 'stq' && opts.forceStqUnlock)){
+			triggerLifelineUnlockPulse($els, key);
+		}
+		__prevLifelineAvailability[key] = isAvail;
+	});
 };
 
 window.triggerTemporaryLifelineGlint = function(durationMs){
@@ -84,6 +180,7 @@ function pafLifeLineDisable(){
 	$('.pafLifeLine .lifelineTreeImg').css('opacity', 1);
 	$('.pafStrapLifeLine .lifelineUsedStrapImg').css('opacity', 1);
 	$('.pafStrapLifeLine .lifelineStrapImg').css('opacity', 1);
+	$('.pafLifeLine, .pafStrapLifeLine, #btnPAF, #shuffleBtnPAF').removeClass('lifeline-available lifeline-just-unlocked');
 }
 
 function formatPafNumber(val){
@@ -305,6 +402,7 @@ function ffLifeLineDisable(){
 	$('.ffLifeLine .lifelineTreeImg').css('opacity', 1);
 	$('.ffStrapLifeLine .lifelineUsedStrapImg').css('opacity', 1);
 	$('.ffStrapLifeLine .lifelineStrapImg').css('opacity', 1);
+	$('.ffLifeLine, .ffStrapLifeLine, #btn5050, #shuffleBtnFF').removeClass('lifeline-available lifeline-just-unlocked');
 }
 
 function ffRemoveTwoWrongAnswers(){
@@ -398,6 +496,7 @@ function ataLifeLineDisable(){
 	$('.ataLifeLine .lifelineTreeImg').css('opacity', 1);
 	$('.ataStrapLifeLine .lifelineUsedStrapImg').css('opacity', 1);
 	$('.ataStrapLifeLine .lifelineStrapImg').css('opacity', 1);
+	$('.ataLifeLine, .ataStrapLifeLine, #btnATA, #shuffleBtnATA').removeClass('lifeline-available lifeline-just-unlocked');
 }
 
 var ataVotingIntervalId = null;
@@ -706,6 +805,9 @@ function stqLifeLineSlideIn(){
 	$('.ffStrapLifeLine').transition({perspective:0, 'left':'625px'}, 500);
 	$('.ataStrapLifeLine').transition({perspective:0, 'left':'850px'}, 500);
 	$('.stqStrapLifeLine').transition({perspective:0, 'left':'1075px'}, 500);
+	if(typeof window.syncLifelineAvailabilityPulse === 'function'){
+		window.syncLifelineAvailabilityPulse({ forceStqUnlock: true });
+	}
 }
 
 function stqLifeLineSlideOut(){
@@ -719,6 +821,7 @@ function stqLifeLineSlideOut(){
 	$('.ffStrapLifeLine').transition({perspective:0, 'left':'745px'}, 500);
 	$('.ataStrapLifeLine').transition({perspective:0, 'left':'1090px'}, 500);
 	$('.stqStrapLifeLine').transition({perspective:0, 'left':'1870px'}, 500);
+	$('.stqLifeLine, .stqStrapLifeLine, #btnSTQ, #shuffleBtnSTQ').removeClass('lifeline-available lifeline-just-unlocked');
 }
 
 function stqPulseLifeLine(){
@@ -752,6 +855,7 @@ function stqLifeLineDisable(){
 	$('.stqLifeLine .lifelineTreeImg').css('opacity', 1);
 	$('.stqStrapLifeLine .lifelineUsedStrapImg').css('opacity', 1);
 	$('.stqStrapLifeLine .lifelineStrapImg').css('opacity', 1);
+	$('.stqLifeLine, .stqStrapLifeLine, #btnSTQ, #shuffleBtnSTQ').removeClass('lifeline-available lifeline-just-unlocked');
 }
 
 function switchOutToNewQuestion(){
@@ -831,6 +935,9 @@ function slideLifeLineStrapIn(){
 	$('.lifeLinesLeftStrapDiv').transition({perspective:2048, 'bottom':'-16px', 'rotateX':'-90deg', opacity:1}, 1, 'linear', function(){
 		$('.lifeLinesLeftStrapDiv').transition({perspective:2048, 'bottom':'64px', 'rotateX':'0deg'}, 500);
 	});
+	if(typeof window.syncLifelineAvailabilityPulse === 'function'){
+		window.syncLifelineAvailabilityPulse();
+	}
 }
 
 function slideLifeLineStrapOut(){
