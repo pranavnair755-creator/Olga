@@ -157,16 +157,16 @@
 		"q1_to_q5_bed.mp3",
 		"q1_to_q5_bed.mp3",
 		"q1_to_q5_bed.mp3",
-		"/public/assets/aistudio/q6_bed_f9e5384c.mp3",
-		"/public/assets/aistudio/q7_bed_009125c9.mp3",
-		"/public/assets/aistudio/q8_bed_1535e743.mp3",
-		"/public/assets/aistudio/q9_bed_37107a78.mp3",
-		"/public/assets/aistudio/q10_bed_c1cab28e.mp3",
-		"/public/assets/aistudio/q11_bed_543a1f07.mp3",
-		"/public/assets/aistudio/q12_bed_72a87fa8.mp3",
-		"/public/assets/aistudio/q13_bed_16cf28f1.mp3",
-		"/public/assets/aistudio/q14_bed_7dac6280.mp3",
-		"/public/assets/aistudio/q15_bed_73e371bb.mp3"
+		"/public/assets/aistudio/Q1_Music_75d010d1.mp3",
+		"/public/assets/aistudio/Q2_Music_447f289a.mp3",
+		"/public/assets/aistudio/Q3_Music_03cbdac5.mp3",
+		"/public/assets/aistudio/Q4_Music_06a04c09.mp3",
+		"/public/assets/aistudio/Q5_Music_784ec1d0.mp3",
+		"/public/assets/aistudio/Q6_Music_007bfb29.mp3",
+		"/public/assets/aistudio/Q7_Music_923af5c6.mp3",
+		"/public/assets/aistudio/Q8_Music_f1ad6f80.mp3",
+		"/public/assets/aistudio/Q9_Music_7038375c.mp3",
+		"/public/assets/aistudio/Q10_Music_07b54de2.mp3"
 	];
 	gameVariables.FinalAnswerSounds = ["","","","","","final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3","final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3"];
 	gameVariables.CorrectAnswerSounds = ["q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q5_correct.mp3","q6_correct.mp3","q7_correct.mp3","q8_correct.mp3","q9_correct.mp3","q10_correct.mp3","q11_correct.mp3","q12_correct.mp3","q13_correct.mp3","q14_correct.mp3","q15_correct.mp3"];

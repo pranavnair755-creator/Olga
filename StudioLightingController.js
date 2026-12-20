@@ -1188,6 +1188,8 @@
 		backdrop.classList.toggle('is-answer-locked', !!ctx.locked);
 		backdrop.classList.toggle('is-lifeline-lifted', !!ctx.lifelineActive);
 		backdrop.classList.toggle('is-superpower-aura', !!ctx.superpower);
+		backdrop.classList.toggle('is-topdown-pulse', !!ctx.topDownPulse);
+		rig.classList.toggle('is-topdown-pulse', !!ctx.topDownPulse);
 		backdrop.classList.toggle('is-question-energy-lift', !!state.questionEnergyActive);
 
 		return phaseKey;
@@ -1397,11 +1399,32 @@
 			(global.GauntletEngine && global.GauntletEngine.isActive && global.GauntletEngine.phase === 'locked')
 		);
 		var superpower = !!(gv.IsSuperpowerActiveOnQuestion || opts.superpower);
+		var isSpecialEngine = !!(
+			(global.ShuffleEngine && global.ShuffleEngine.isActive) ||
+			(global.GauntletEngine && global.GauntletEngine.isActive) ||
+			(global.RapidFireEngine && global.RapidFireEngine.isActive) ||
+			(global.TournamentEngine && global.TournamentEngine.isActive)
+		);
+		var qLevelNow = (typeof opts.questionLevel === 'number') ? opts.questionLevel : (Number(gv.QuestionLevel) || 1);
+		var isTenQNow = (typeof opts.isTenQuestionFormat === 'boolean')
+			? opts.isTenQuestionFormat
+			: !!((gv.PrizeAmounts && gv.PrizeAmounts.length === 10) || gv.IsTenQuestionFormat);
+		var isMilestoneQuestion = !isSpecialEngine && (isTenQNow ? (qLevelNow === 5 || qLevelNow === 10) : (qLevelNow === 5 || qLevelNow === 10 || qLevelNow === 15));
+		var isOutcomeActive = !!(
+			global.__wrongAnswerLightingActive ||
+			global.__correctAnswerLightingActive ||
+			global.__walkAwayLightingActive ||
+			global.__millionaireWinLightingActive
+		);
+		var welcomeElNow = document.getElementById('stageWelcomeOverlay');
+		var isWelcomeNow = !!(welcomeElNow && welcomeElNow.style.display !== 'none' && typeof global.getComputedStyle === 'function' && global.getComputedStyle(welcomeElNow).display !== 'none');
+		var topDownPulse = !isOutcomeActive && !isWelcomeNow && (isMilestoneQuestion || !!gv.IsSuperQuestionOpen || superpower);
 		return {
 			locked: locked,
 			lifelineActive: lifelineActive,
 			activeLifeline: activeLifeline,
 			superpower: superpower,
+			topDownPulse: topDownPulse,
 			energyLift: !!opts.energyLift
 		};
 	}

@@ -715,7 +715,7 @@
 		superQuestionStage = 'question';
 
 		if (typeof startLongPassiveSound === 'function') {
-			startLongPassiveSound('/public/assets/aistudio/q10_bed_c1cab28e.mp3', true);
+			startLongPassiveSound('/public/assets/aistudio/q10_bed_ccd7eaa8.mp3', true);
 		}
 		if (typeof stopLongActiveSound === 'function') {
 			setTimeout(stopLongActiveSound, 200);

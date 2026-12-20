@@ -40,11 +40,11 @@
       isContinuousTier: false,
       lightsDown: ['lights_down_1.mp3', 'lights_down_2.mp3', 'lights_down_3.mp3', 'lights_down_4.mp3', 'lights_down_5.mp3'],
       beds: [
-        '/public/assets/aistudio/q6_bed_f9e5384c.mp3',
-        '/public/assets/aistudio/q7_bed_009125c9.mp3',
-        '/public/assets/aistudio/q8_bed_1535e743.mp3',
-        '/public/assets/aistudio/q9_bed_37107a78.mp3',
-        '/public/assets/aistudio/q10_bed_c1cab28e.mp3'
+        '/public/assets/aistudio/Q6_Music_007bfb29.mp3',
+        '/public/assets/aistudio/Q7_Music_923af5c6.mp3',
+        '/public/assets/aistudio/Q8_Music_f1ad6f80.mp3',
+        '/public/assets/aistudio/Q9_Music_7038375c.mp3',
+        '/public/assets/aistudio/Q10_Music_07b54de2.mp3'
       ],
       finalSfx: ['final_answer_1.mp3', 'final_answer_2.mp3', 'final_answer_3.mp3', 'final_answer_4.mp3', 'final_answer_5.mp3'],
       correctSfx: ['q6_correct.mp3', 'q7_correct.mp3', 'q8_correct.mp3', 'q9_correct.mp3', 'q10_correct.mp3'],
@@ -108,7 +108,7 @@
       eliminationLimit: null,
       isContinuousTier: false,
       lightsDown: ['lights_down_5.mp3'],
-      beds: ['/public/assets/aistudio/q15_bed_73e371bb.mp3'],
+      beds: ['/public/assets/aistudio/ShuffleFinal_066d91ce.ogg'],
       finalSfx: ['final_answer_5.mp3'],
       correctSfx: ['q15_correct.mp3'],
       loseSfx: ['q15_lose.mp3'],

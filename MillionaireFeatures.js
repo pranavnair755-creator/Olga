@@ -265,16 +265,16 @@
    * ========================================================================= */
   var questionBeds = [
     { level: 1, file: 'q1_to_q5_bed.mp3', prize: '$500 – $2,500', tier: 'Q1–Q5 Continuous Flow (60s)', desc: 'Uninterrupted Tier 1 flow bed across Q1 to Q5 — no lights down breaks.' },
-    { level: 6, file: '/public/assets/aistudio/q6_bed_f9e5384c.mp3', prize: '$5,000', tier: 'Q6 • Tier 2 Entry (90s)', desc: 'Authentic Q6 suspense bed as Tier 2 begins.' },
-    { level: 7, file: '/public/assets/aistudio/q7_bed_009125c9.mp3', prize: '$10,000', tier: 'Q7 • Tier 2 (90s)', desc: 'Authentic Q7 suspense bed with deepening tension.' },
-    { level: 8, file: '/public/assets/aistudio/q8_bed_1535e743.mp3', prize: '$20,000', tier: 'Q8 • Tier 2 (90s)', desc: 'Authentic Q8 rising suspense bed.' },
-    { level: 9, file: '/public/assets/aistudio/q9_bed_37107a78.mp3', prize: '$30,000', tier: 'Q9 • Pre-Milestone (90s)', desc: 'One step from the $50,000 safe haven.' },
-    { level: 10, file: '/public/assets/aistudio/q10_bed_c1cab28e.mp3', prize: '$50,000', tier: 'Q10 • Safety Net 2 (90s)', desc: 'Authentic Q10 milestone suspense bed.' },
-    { level: 11, file: '/public/assets/aistudio/q11_bed_543a1f07.mp3', prize: '$75,000', tier: 'Q11 • Tier 3 High Stakes', desc: 'Authentic Q11 high-stakes suspense bed.' },
-    { level: 12, file: '/public/assets/aistudio/q12_bed_72a87fa8.mp3', prize: '$125,000', tier: 'Q12 • Tier 3', desc: 'Authentic Q12 intense suspense bed.' },
-    { level: 13, file: '/public/assets/aistudio/q13_bed_16cf28f1.mp3', prize: '$250,000', tier: 'Q13 • Quarter-Million', desc: 'Authentic Q13 quarter-million tension bed.' },
-    { level: 14, file: '/public/assets/aistudio/q14_bed_7dac6280.mp3', prize: '$500,000', tier: 'Q14 • Penultimate Climax', desc: 'Authentic Q14 $500,000 climax bed.' },
-    { level: 15, file: '/public/assets/aistudio/q15_bed_73e371bb.mp3', prize: '$1 MILLION', tier: 'Q15 • $1 Million Grand Finale', desc: 'Authentic Q15 ultimate $1 Million suspense bed.' }
+    { level: 6, file: '/public/assets/aistudio/Q1_Music_75d010d1.mp3', prize: '$5,000', tier: 'Q6 • Tier 2 Entry (90s)', desc: 'Authentic Q6 suspense bed as Tier 2 begins.' },
+    { level: 7, file: '/public/assets/aistudio/Q2_Music_447f289a.mp3', prize: '$10,000', tier: 'Q7 • Tier 2 (90s)', desc: 'Authentic Q7 suspense bed with deepening tension.' },
+    { level: 8, file: '/public/assets/aistudio/Q3_Music_03cbdac5.mp3', prize: '$20,000', tier: 'Q8 • Tier 2 (90s)', desc: 'Authentic Q8 rising suspense bed.' },
+    { level: 9, file: '/public/assets/aistudio/Q4_Music_06a04c09.mp3', prize: '$30,000', tier: 'Q9 • Pre-Milestone (90s)', desc: 'One step from the $50,000 safe haven.' },
+    { level: 10, file: '/public/assets/aistudio/Q5_Music_784ec1d0.mp3', prize: '$50,000', tier: 'Q10 • Safety Net 2 (90s)', desc: 'Authentic Q10 milestone suspense bed.' },
+    { level: 11, file: '/public/assets/aistudio/Q6_Music_007bfb29.mp3', prize: '$75,000', tier: 'Q11 • Tier 3 High Stakes', desc: 'Authentic Q11 high-stakes suspense bed.' },
+    { level: 12, file: '/public/assets/aistudio/Q7_Music_923af5c6.mp3', prize: '$125,000', tier: 'Q12 • Tier 3', desc: 'Authentic Q12 intense suspense bed.' },
+    { level: 13, file: '/public/assets/aistudio/Q8_Music_f1ad6f80.mp3', prize: '$250,000', tier: 'Q13 • Quarter-Million', desc: 'Authentic Q13 quarter-million tension bed.' },
+    { level: 14, file: '/public/assets/aistudio/Q9_Music_7038375c.mp3', prize: '$500,000', tier: 'Q14 • Penultimate Climax', desc: 'Authentic Q14 $500,000 climax bed.' },
+    { level: 15, file: '/public/assets/aistudio/Q10_Music_07b54de2.mp3', prize: '$1 MILLION', tier: 'Q15 • $1 Million Grand Finale', desc: 'Authentic Q15 ultimate $1 Million suspense bed.' }
   ];
 
   window.playQuestionBed = function(level) {

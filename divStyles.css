@@ -956,6 +956,17 @@ div {
 	z-index:2;
 }
 
+.moneyTreeStageInner > img[src*="tree_seperator"] {
+	left:0px;
+	top:0px;
+	bottom:0px;
+	right:auto;
+	height:1080px;
+	width:10px;
+	margin:0;
+	pointer-events:none;
+}
+
 .pafAtomDiv {
 	width:400px;
 	height:400px;
@@ -1103,7 +1114,7 @@ div {
 	overflow: visible;
 	clip-path: inset(-30px 0px -30px 0px);
 	z-index: 4;
-	filter: none;
+	filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.78));
 	transition: filter 0.3s ease;
 }
 
@@ -1122,7 +1133,7 @@ div {
 	mask-size: 1920px 192px;
 	-webkit-mask-repeat: no-repeat;
 	mask-repeat: no-repeat;
-	filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.78));
+	filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.85));
 }
 
 .questionLozengeGlintBeam {
@@ -1136,15 +1147,13 @@ div {
 	background: linear-gradient(
 		66deg,
 		transparent 0%,
-		transparent 10%,
-		rgba(16, 185, 129, 0.42) 22%,
-		rgba(52, 211, 153, 0.96) 33%,
-		rgba(167, 243, 208, 0.98) 42%,
+		transparent 14%,
+		rgba(255, 255, 255, 0.28) 26%,
+		rgba(255, 255, 255, 0.92) 38%,
 		rgba(255, 255, 255, 1) 50%,
-		rgba(254, 202, 202, 0.98) 58%,
-		rgba(248, 113, 113, 0.96) 67%,
-		rgba(220, 38, 38, 0.42) 78%,
-		transparent 90%,
+		rgba(255, 255, 255, 0.92) 62%,
+		rgba(255, 255, 255, 0.28) 74%,
+		transparent 86%,
 		transparent 100%
 	);
 	transform: translateX(-440px) skewX(20deg);
@@ -1170,7 +1179,7 @@ div {
 	overflow: visible;
 	clip-path: inset(-30px 0px -30px 0px);
 	z-index: 6;
-	filter: none;
+	filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.78));
 	transition: filter 0.3s ease;
 }
 
@@ -1189,7 +1198,7 @@ div {
 	mask-size: 1920px 96px;
 	-webkit-mask-repeat: no-repeat;
 	mask-repeat: no-repeat;
-	filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.78));
+	filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.85));
 }
 
 .answerRowGlintBeam {
@@ -1203,15 +1212,13 @@ div {
 	background: linear-gradient(
 		66deg,
 		transparent 0%,
-		transparent 10%,
-		rgba(16, 185, 129, 0.42) 22%,
-		rgba(52, 211, 153, 0.96) 33%,
-		rgba(167, 243, 208, 0.98) 42%,
+		transparent 14%,
+		rgba(255, 255, 255, 0.28) 26%,
+		rgba(255, 255, 255, 0.92) 38%,
 		rgba(255, 255, 255, 1) 50%,
-		rgba(254, 202, 202, 0.98) 58%,
-		rgba(248, 113, 113, 0.96) 67%,
-		rgba(220, 38, 38, 0.42) 78%,
-		transparent 90%,
+		rgba(255, 255, 255, 0.92) 62%,
+		rgba(255, 255, 255, 0.28) 74%,
+		transparent 86%,
 		transparent 100%
 	);
 	transform: translateX(-440px) skewX(20deg);
@@ -2086,15 +2093,15 @@ div {
 	animation:none !important;
 }
 
-/* Stage Gold Border Glint when 2x Superpower is Activated on Q6-Q10 */
+/* Crisp White Border Glint when 2x Superpower is Activated on Q6-Q10 */
 .stageContainerDiv.superpower-gold-glint .questionLozengeGlint,
 .stageContainerDiv.superpower-gold-glint .answerRowGlint {
-	filter:drop-shadow(0 0 12px rgba(250, 204, 21, 0.92));
+	filter:drop-shadow(0 0 10px rgba(255, 255, 255, 0.92));
 }
 
 .stageContainerDiv.superpower-gold-glint .questionLozengeGlintMask,
 .stageContainerDiv.superpower-gold-glint .answerRowGlintMask {
-	filter:drop-shadow(0 0 8px rgba(254, 240, 138, 0.92));
+	filter:drop-shadow(0 0 7px rgba(255, 255, 255, 0.92));
 }
 
 .stageContainerDiv.superpower-gold-glint .questionLozengeGlintBeam {
@@ -2111,12 +2118,12 @@ div {
 		66deg,
 		transparent 0%,
 		transparent 12%,
-		rgba(245, 158, 11, 0.45) 24%,
-		rgba(253, 224, 71, 0.96) 36%,
+		rgba(255, 255, 255, 0.35) 24%,
+		rgba(255, 255, 255, 0.95) 36%,
 		rgba(255, 255, 255, 1) 43%,
 		rgba(255, 255, 255, 1) 57%,
-		rgba(253, 224, 71, 0.96) 64%,
-		rgba(245, 158, 11, 0.45) 76%,
+		rgba(255, 255, 255, 0.95) 64%,
+		rgba(255, 255, 255, 0.35) 76%,
 		transparent 88%,
 		transparent 100%
 	);
@@ -2170,11 +2177,11 @@ div {
 }
 
 #superQuestionStageOverlay .questionLozengeGlint {
-	filter:drop-shadow(0 0 12px rgba(250, 204, 21, 0.92));
+	filter:drop-shadow(0 0 10px rgba(255, 255, 255, 0.9));
 }
 
 #superQuestionStageOverlay .questionLozengeGlintMask {
-	filter:drop-shadow(0 0 8px rgba(254, 240, 138, 0.92));
+	filter:drop-shadow(0 0 7px rgba(255, 255, 255, 0.9));
 }
 
 #superQuestionStageOverlay .questionLozengeGlintBeam {
@@ -2183,12 +2190,12 @@ div {
 		66deg,
 		transparent 0%,
 		transparent 12%,
-		rgba(245, 158, 11, 0.45) 24%,
-		rgba(253, 224, 71, 0.96) 36%,
+		rgba(255, 255, 255, 0.35) 24%,
+		rgba(255, 255, 255, 0.95) 36%,
 		rgba(255, 255, 255, 1) 43%,
 		rgba(255, 255, 255, 1) 57%,
-		rgba(253, 224, 71, 0.96) 64%,
-		rgba(245, 158, 11, 0.45) 76%,
+		rgba(255, 255, 255, 0.95) 64%,
+		rgba(255, 255, 255, 0.35) 76%,
 		transparent 88%,
 		transparent 100%
 	);
@@ -2616,15 +2623,16 @@ div {
 	display:block;
 	margin:0;
 	pointer-events:none;
+	transform:translateZ(0);
 }
 
 .studio-stage-architecture-svg g {
-	transition:opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+	transition:opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .studio-stage-architecture-svg .studio-volumetric-cones {
 	mix-blend-mode:screen;
-	transition:opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+	transition:opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .studio-backdrop-scrim {
@@ -2743,218 +2751,148 @@ div {
 #studioStageBackdrop.is-lifeline-lifted .studio-floor-facets,
 #studioStageBackdrop.is-question-energy-lift .studio-floor-gold-arcs,
 #studioStageBackdrop.is-lifeline-lifted .studio-floor-gold-arcs {
-	filter:brightness(1.18);
-}
-
-@keyframes studioLedTensionPulse {
-	0%, 100% { opacity:0.84; filter:brightness(1); }
-	50%      { opacity:1; filter:brightness(1.20); }
-}
-
-@keyframes studioLedCorrectPulse {
-	0%, 100% { opacity:0.88; filter:brightness(1.04); }
-	45%      { opacity:1; filter:brightness(1.26); }
-}
-
-@keyframes studioFinaleSpokeShimmer {
-	0%, 100% { opacity:0.78; }
-	50%      { opacity:1; }
-}
-
-/* Inward directional LED wave while timer is running: LEFT → RIGHT on left side, RIGHT → LEFT on right side */
-#studioStageBackdrop.is-timer-pulsing .studio-dir-l-1,
-#studioStageBackdrop.is-timer-pulsing .studio-dir-r-1 {
-	animation:studioTimerWaveRise 2.1s ease-in-out infinite 0s;
-}
-
-#studioStageBackdrop.is-timer-pulsing .studio-dir-l-2,
-#studioStageBackdrop.is-timer-pulsing .studio-dir-r-2 {
-	animation:studioTimerWaveRise 2.1s ease-in-out infinite 0.24s;
-}
-
-#studioStageBackdrop.is-timer-pulsing .studio-dir-l-3,
-#studioStageBackdrop.is-timer-pulsing .studio-dir-r-3 {
-	animation:studioTimerWaveRise 2.1s ease-in-out infinite 0.48s;
-}
-
-#studioStageBackdrop.is-timer-pulsing .studio-dir-l-4,
-#studioStageBackdrop.is-timer-pulsing .studio-dir-r-4 {
-	animation:studioTimerWaveRise 2.1s ease-in-out infinite 0.72s;
-}
-
-#studioStageBackdrop.is-timer-pulsing .studio-center-curves,
-#studioStageBackdrop.is-timer-pulsing .studio-center-pod,
-#studioStageBackdrop.is-timer-pulsing .studio-dir-center {
-	animation:studioTimerWaveRise 2.1s ease-in-out infinite 0.96s;
-}
-
-@keyframes studioTimerWaveRise {
-	0%, 100% { opacity:0.68; filter:brightness(0.95); }
-	28%      { opacity:1;    filter:brightness(1.30); }
-	58%      { opacity:0.78; filter:brightness(1.02); }
-}
-
-/* Crisp GPU-composited inward horizontal LED comet tracks during active timer */
-.studio-timer-chase-overlay {
-	position:absolute;
-	inset:0;
-	pointer-events:none;
-	opacity:0;
-	overflow:hidden;
-	transition:opacity 0.35s ease;
-	mix-blend-mode:screen;
-}
-
-#studioStageBackdrop.is-timer-pulsing .studio-timer-chase-overlay {
 	opacity:1;
 }
 
-.studio-chase-track {
-	position:absolute;
-	height:3px;
-	overflow:hidden;
-	pointer-events:none;
+@keyframes studioLedTensionPulse {
+	0%, 100% { opacity:0.88; }
+	50%      { opacity:1; }
 }
 
-.studio-chase-track--upper-left  { top:19.5%; left:0;   width:50%; }
-.studio-chase-track--upper-right { top:19.5%; right:0;  width:50%; }
-.studio-chase-track--mid-left    { top:54%;   left:0;   width:50%; height:4px; }
-.studio-chase-track--mid-right   { top:54%;   right:0;  width:50%; height:4px; }
-.studio-chase-track--rim-left    { top:74.5%; left:4%;  width:46%; height:3px; }
-.studio-chase-track--rim-right   { top:74.5%; right:4%; width:46%; height:3px; }
-
-.studio-chase-beam {
-	position:absolute;
-	top:0;
-	width:38%;
-	height:100%;
-	border-radius:999px;
-	will-change:transform, opacity;
-	opacity:0;
+@keyframes studioLedCorrectPulse {
+	0%, 100% { opacity:0.90; }
+	45%      { opacity:1; }
 }
 
-.studio-chase-track--upper-left .studio-chase-beam,
-.studio-chase-track--mid-left .studio-chase-beam,
-.studio-chase-track--rim-left .studio-chase-beam {
-	left:0;
-	background:linear-gradient(90deg, transparent 0%, var(--studio-arch-edge, #38bdf8) 55%, #ffffff 94%, transparent 100%);
-	box-shadow:0 0 12px var(--studio-arch-edge, #38bdf8);
+@keyframes studioFinaleSpokeShimmer {
+	0%, 100% { opacity:0.86; }
+	50%      { opacity:1; }
 }
 
-.studio-chase-track--upper-right .studio-chase-beam,
-.studio-chase-track--mid-right .studio-chase-beam,
-.studio-chase-track--rim-right .studio-chase-beam {
-	right:0;
-	background:linear-gradient(270deg, transparent 0%, var(--studio-arch-edge, #38bdf8) 55%, #ffffff 94%, transparent 100%);
-	box-shadow:0 0 12px var(--studio-arch-edge, #38bdf8);
+/* Smooth steady focused LED state while timer is running (zero flashing / strobing) */
+#studioStageBackdrop.is-timer-pulsing .studio-dir-l-1,
+#studioStageBackdrop.is-timer-pulsing .studio-dir-l-2,
+#studioStageBackdrop.is-timer-pulsing .studio-dir-l-3,
+#studioStageBackdrop.is-timer-pulsing .studio-dir-l-4,
+#studioStageBackdrop.is-timer-pulsing .studio-dir-r-1,
+#studioStageBackdrop.is-timer-pulsing .studio-dir-r-2,
+#studioStageBackdrop.is-timer-pulsing .studio-dir-r-3,
+#studioStageBackdrop.is-timer-pulsing .studio-dir-r-4,
+#studioStageBackdrop.is-timer-pulsing .studio-center-curves,
+#studioStageBackdrop.is-timer-pulsing .studio-center-pod,
+#studioStageBackdrop.is-timer-pulsing .studio-dir-center {
+	animation:none !important;
+	filter:none !important;
+	opacity:1;
 }
 
-#studioStageBackdrop.is-timer-pulsing .studio-chase-track--upper-left .studio-chase-beam,
-#studioStageBackdrop.is-timer-pulsing .studio-chase-track--mid-left .studio-chase-beam,
-#studioStageBackdrop.is-timer-pulsing .studio-chase-track--rim-left .studio-chase-beam {
-	animation:studioLedChaseLeftToCenter 2.1s cubic-bezier(0.32, 0.04, 0.62, 0.96) infinite;
+@keyframes studioTimerWaveRise {
+	0%, 100% { opacity:1; }
 }
 
-#studioStageBackdrop.is-timer-pulsing .studio-chase-track--upper-right .studio-chase-beam,
-#studioStageBackdrop.is-timer-pulsing .studio-chase-track--mid-right .studio-chase-beam,
-#studioStageBackdrop.is-timer-pulsing .studio-chase-track--rim-right .studio-chase-beam {
-	animation:studioLedChaseRightToCenter 2.1s cubic-bezier(0.32, 0.04, 0.62, 0.96) infinite;
-}
-
-#studioStageBackdrop.is-timer-pulsing .studio-chase-track--mid-left .studio-chase-beam,
-#studioStageBackdrop.is-timer-pulsing .studio-chase-track--mid-right .studio-chase-beam {
-	animation-delay:0.18s;
-}
-
-#studioStageBackdrop.is-timer-pulsing .studio-chase-track--rim-left .studio-chase-beam,
-#studioStageBackdrop.is-timer-pulsing .studio-chase-track--rim-right .studio-chase-beam {
-	animation-delay:0.36s;
-}
-
-@keyframes studioLedChaseLeftToCenter {
-	0%   { transform:translate3d(-110%, 0, 0); opacity:0; }
-	14%  { opacity:0.95; }
-	78%  { opacity:0.95; }
-	100% { transform:translate3d(265%, 0, 0); opacity:0; }
-}
-
-@keyframes studioLedChaseRightToCenter {
-	0%   { transform:translate3d(110%, 0, 0); opacity:0; }
-	14%  { opacity:0.95; }
-	78%  { opacity:0.95; }
-	100% { transform:translate3d(-265%, 0, 0); opacity:0; }
-}
-
-html[data-perf-mode="lite"] #studioStageBackdrop .studio-timer-chase-overlay {
+/* Keep timer chase overlay disabled so there are zero flashing beams during countdown */
+.studio-timer-chase-overlay,
+#studioStageBackdrop.is-timer-pulsing .studio-timer-chase-overlay {
 	display:none !important;
+	opacity:0 !important;
+	pointer-events:none !important;
+}
+
+.studio-chase-track,
+.studio-chase-beam {
+	display:none !important;
+	animation:none !important;
 }
 
 /* Faster, smoother LED color interpolation while music-drop / reveal color sweeps fire */
 #studioStageBackdrop[data-led-sweep] {
-	transition-duration:0.42s, 0.42s, 0.42s, 0.42s, 0.42s, 0.42s, 0.42s, 0.42s, 0.42s, 0.42s, 0.42s, 0.42s, 0.42s, 0.42s, 0.42s, 0.42s, 0.42s, 0.42s, 0.42s !important;
+	transition-duration:0.45s !important;
 }
 
-/* Celebratory LED pulse wave during Q5, Q10, and Q15 milestone wins */
+/* Smooth compositor-only celebration wave during Q5, Q10, and Q15 milestone wins */
 #studioStageBackdrop.is-milestone-pulsing .studio-floor-facets,
 #studioStageBackdrop.is-milestone-pulsing .studio-floor-spokes,
 #studioStageBackdrop.is-milestone-pulsing .studio-floor-gold-arcs {
-	animation:studioMilestoneLedPulse 0.95s ease-in-out infinite 0s;
+	animation:studioMilestoneLedPulse 1.4s ease-in-out infinite 0s;
 }
 
 #studioStageBackdrop.is-milestone-pulsing .studio-arena-ramps,
 #studioStageBackdrop.is-milestone-pulsing .studio-center-pod {
-	animation:studioMilestoneLedPulse 0.95s ease-in-out infinite 0.12s;
+	animation:studioMilestoneLedPulse 1.4s ease-in-out infinite 0.14s;
 }
 
 #studioStageBackdrop.is-milestone-pulsing .studio-balcony-wings {
-	animation:studioMilestoneLedPulse 0.95s ease-in-out infinite 0.24s;
+	animation:studioMilestoneLedPulse 1.4s ease-in-out infinite 0.28s;
 }
 
 #studioStageBackdrop.is-milestone-pulsing .studio-arches,
 #studioStageBackdrop.is-milestone-pulsing .studio-center-curves,
 #studioStageBackdrop.is-milestone-pulsing .studio-light-rib-walls {
-	animation:studioMilestoneLedPulse 0.95s ease-in-out infinite 0.36s;
-}
-
-#studioStageBackdrop.is-milestone-pulsing .studio-seating-tiers {
-	animation:studioMilestoneLedPulse 0.95s ease-in-out infinite 0.48s;
+	animation:studioMilestoneLedPulse 1.4s ease-in-out infinite 0.42s;
 }
 
 #studioStageBackdrop.is-milestone-pulsing .studio-wall-band-line {
-	animation:studioMilestoneLedPulse 0.95s ease-in-out infinite 0.60s;
+	animation:studioMilestoneLedPulse 1.4s ease-in-out infinite 0.56s;
 }
 
 #studioStageBackdrop.is-milestone-pulsing .studio-ceiling-rig {
-	animation:studioMilestoneLedPulse 0.95s ease-in-out infinite 0.72s;
+	animation:studioMilestoneLedPulse 1.4s ease-in-out infinite 0.7s;
 }
 
 @keyframes studioMilestoneLedPulse {
-	0%, 100% { opacity:0.62; filter:brightness(0.98); }
-	35%      { opacity:1;    filter:brightness(1.44); }
-	70%      { opacity:0.78; filter:brightness(1.10); }
+	0%, 100% { opacity:0.84; }
+	50%      { opacity:1; }
 }
 
-/* Shimmer pulse while Ask the Audience is actively voting */
-#studioStageBackdrop.is-ata-voting-pulsing .studio-seating-tiers,
+/* Subtle shimmer while Ask the Audience is actively voting */
 #studioStageBackdrop.is-ata-voting-pulsing .studio-balcony-wings,
 #studioStageBackdrop.is-ata-voting-pulsing .studio-arches,
 #studioStageBackdrop.is-ata-voting-pulsing .studio-floor-spokes,
 #studioStageBackdrop.is-ata-voting-pulsing .studio-floor-gold-arcs {
-	animation:studioLedTensionPulse 1.15s ease-in-out infinite;
+	animation:studioLedTensionPulse 1.8s ease-in-out infinite;
 }
 
-html[data-perf-mode="lite"] #studioStageBackdrop.is-timer-pulsing .studio-floor-facets,
-html[data-perf-mode="lite"] #studioStageBackdrop.is-timer-pulsing .studio-floor-spokes,
-html[data-perf-mode="lite"] #studioStageBackdrop.is-timer-pulsing .studio-floor-gold-arcs,
-html[data-perf-mode="lite"] #studioStageBackdrop.is-timer-pulsing .studio-arena-ramps,
-html[data-perf-mode="lite"] #studioStageBackdrop.is-timer-pulsing .studio-center-pod,
-html[data-perf-mode="lite"] #studioStageBackdrop.is-timer-pulsing .studio-balcony-wings,
-html[data-perf-mode="lite"] #studioStageBackdrop.is-timer-pulsing .studio-arches,
-html[data-perf-mode="lite"] #studioStageBackdrop.is-timer-pulsing .studio-center-curves,
-html[data-perf-mode="lite"] #studioStageBackdrop.is-timer-pulsing .studio-light-rib-walls,
-html[data-perf-mode="lite"] #studioStageBackdrop.is-timer-pulsing .studio-seating-tiers,
-html[data-perf-mode="lite"] #studioStageBackdrop.is-timer-pulsing .studio-wall-band-line,
-html[data-perf-mode="lite"] #studioStageBackdrop.is-timer-pulsing .studio-ceiling-rig,
+/* Subtle top-to-bottom LED pulse wave during Q5, Q10, Q15, Super Question, and 2x Super Power */
+@keyframes studioSubtleTopDownPulse {
+	0%, 100% { opacity:0.78; }
+	50%      { opacity:1; }
+}
+
+#studioStageBackdrop.is-topdown-pulse .studio-ceiling-rig {
+	animation:studioSubtleTopDownPulse 2.8s ease-in-out infinite 0s;
+}
+#studioStageBackdrop.is-topdown-pulse .studio-wall-band-line {
+	animation:studioSubtleTopDownPulse 2.8s ease-in-out infinite 0.28s;
+}
+#studioStageBackdrop.is-topdown-pulse .studio-light-rib-walls,
+#studioStageBackdrop.is-topdown-pulse .studio-center-curves {
+	animation:studioSubtleTopDownPulse 2.8s ease-in-out infinite 0.56s;
+}
+#studioStageBackdrop.is-topdown-pulse .studio-balcony-wings,
+#studioStageBackdrop.is-topdown-pulse .studio-arches {
+	animation:studioSubtleTopDownPulse 2.8s ease-in-out infinite 0.84s;
+}
+#studioStageBackdrop.is-topdown-pulse .studio-center-pod,
+#studioStageBackdrop.is-topdown-pulse .studio-arena-ramps {
+	animation:studioSubtleTopDownPulse 2.8s ease-in-out infinite 1.12s;
+}
+#studioStageBackdrop.is-topdown-pulse .studio-floor-spokes,
+#studioStageBackdrop.is-topdown-pulse .studio-floor-gold-arcs,
+#studioStageBackdrop.is-topdown-pulse .studio-floor-facets {
+	animation:studioSubtleTopDownPulse 2.8s ease-in-out infinite 1.40s;
+}
+
+html[data-perf-mode="lite"] #studioStageBackdrop.is-topdown-pulse .studio-ceiling-rig,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-topdown-pulse .studio-wall-band-line,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-topdown-pulse .studio-light-rib-walls,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-topdown-pulse .studio-center-curves,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-topdown-pulse .studio-balcony-wings,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-topdown-pulse .studio-arches,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-topdown-pulse .studio-center-pod,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-topdown-pulse .studio-arena-ramps,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-topdown-pulse .studio-floor-spokes,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-topdown-pulse .studio-floor-gold-arcs,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-topdown-pulse .studio-floor-facets,
 html[data-perf-mode="lite"] #studioStageBackdrop.is-milestone-pulsing .studio-floor-facets,
 html[data-perf-mode="lite"] #studioStageBackdrop.is-milestone-pulsing .studio-floor-spokes,
 html[data-perf-mode="lite"] #studioStageBackdrop.is-milestone-pulsing .studio-floor-gold-arcs,
@@ -2964,149 +2902,158 @@ html[data-perf-mode="lite"] #studioStageBackdrop.is-milestone-pulsing .studio-ba
 html[data-perf-mode="lite"] #studioStageBackdrop.is-milestone-pulsing .studio-arches,
 html[data-perf-mode="lite"] #studioStageBackdrop.is-milestone-pulsing .studio-center-curves,
 html[data-perf-mode="lite"] #studioStageBackdrop.is-milestone-pulsing .studio-light-rib-walls,
-html[data-perf-mode="lite"] #studioStageBackdrop.is-milestone-pulsing .studio-seating-tiers,
 html[data-perf-mode="lite"] #studioStageBackdrop.is-milestone-pulsing .studio-wall-band-line,
 html[data-perf-mode="lite"] #studioStageBackdrop.is-milestone-pulsing .studio-ceiling-rig {
+	animation:none !important;
 	filter:none !important;
 }
 
-/* Music & Reveal Synchronized LED Sweep Choreography */
-/* 1. Option A–D Reveal Crisp LED Pulse */
+@media (prefers-reduced-motion: reduce) {
+	#studioStageBackdrop.is-topdown-pulse .studio-ceiling-rig,
+	#studioStageBackdrop.is-topdown-pulse .studio-wall-band-line,
+	#studioStageBackdrop.is-topdown-pulse .studio-light-rib-walls,
+	#studioStageBackdrop.is-topdown-pulse .studio-center-curves,
+	#studioStageBackdrop.is-topdown-pulse .studio-balcony-wings,
+	#studioStageBackdrop.is-topdown-pulse .studio-arches,
+	#studioStageBackdrop.is-topdown-pulse .studio-center-pod,
+	#studioStageBackdrop.is-topdown-pulse .studio-arena-ramps,
+	#studioStageBackdrop.is-topdown-pulse .studio-floor-spokes,
+	#studioStageBackdrop.is-topdown-pulse .studio-floor-gold-arcs,
+	#studioStageBackdrop.is-topdown-pulse .studio-floor-facets,
+	.studio-lighting-rig.is-topdown-pulse .studio-spot-beam--left,
+	.studio-lighting-rig.is-topdown-pulse .studio-spot-beam--right,
+	.studio-lighting-rig.is-topdown-pulse .studio-spot-beam--center,
+	.studio-lighting-rig.is-topdown-pulse .studio-horizon-glow,
+	.studio-lighting-rig.is-topdown-pulse .studio-floor-pool {
+		animation:none !important;
+	}
+}
+
+/* Music & Reveal Synchronized LED Choreography (smooth compositor opacity-only) */
 #studioStageBackdrop.is-cue-reveal .studio-floor-spokes,
 #studioStageBackdrop.is-cue-reveal .studio-floor-gold-arcs,
 #studioStageBackdrop.is-cue-reveal .studio-center-curves,
 #studioStageBackdrop.is-cue-reveal .studio-arches {
-	animation:studioCueRevealFlash 0.48s cubic-bezier(0.16, 1, 0.3, 1) 1;
+	animation:studioCueRevealFlash 0.45s cubic-bezier(0.16, 1, 0.3, 1) 1;
 }
-#studioStageBackdrop.is-cue-reveal[data-cue-step="2"] .studio-balcony-wings {
-	animation:studioCueRevealFlash 0.48s cubic-bezier(0.16, 1, 0.3, 1) 1 0.05s;
-}
+#studioStageBackdrop.is-cue-reveal[data-cue-step="2"] .studio-balcony-wings,
 #studioStageBackdrop.is-cue-reveal[data-cue-step="3"] .studio-balcony-wings,
-#studioStageBackdrop.is-cue-reveal[data-cue-step="3"] .studio-light-rib-walls {
-	animation:studioCueRevealFlash 0.48s cubic-bezier(0.16, 1, 0.3, 1) 1 0.05s;
-}
-#studioStageBackdrop.is-cue-reveal[data-cue-step="4"] .studio-seating-tiers,
+#studioStageBackdrop.is-cue-reveal[data-cue-step="3"] .studio-light-rib-walls,
+#studioStageBackdrop.is-cue-reveal[data-cue-step="4"] .studio-balcony-wings,
 #studioStageBackdrop.is-cue-reveal[data-cue-step="4"] .studio-ceiling-rig,
-#studioStageBackdrop.is-cue-reveal[data-cue-step="all"] .studio-seating-tiers,
+#studioStageBackdrop.is-cue-reveal[data-cue-step="all"] .studio-balcony-wings,
 #studioStageBackdrop.is-cue-reveal[data-cue-step="all"] .studio-ceiling-rig {
-	animation:studioCueRevealFlash 0.56s cubic-bezier(0.16, 1, 0.3, 1) 1 0.04s;
+	animation:studioCueRevealFlash 0.52s cubic-bezier(0.16, 1, 0.3, 1) 1 0.04s;
 }
 @keyframes studioCueRevealFlash {
-	0%   { opacity:0.62; filter:brightness(0.95); }
-	26%  { opacity:1;    filter:brightness(1.42); }
-	100% { opacity:0.95; filter:brightness(1); }
+	0%   { opacity:0.86; }
+	35%  { opacity:1; }
+	100% { opacity:0.96; }
 }
 
-/* 2. Lights Down Top-to-Bottom Dramatic Cascade Sweep */
+/* 2. Lights Down Smooth Top-to-Bottom Cascade */
 #studioStageBackdrop.is-cue-lights-down .studio-ceiling-rig {
-	animation:studioCueCascadeSweep 1.35s ease-in-out 1 0s;
+	animation:studioCueCascadeSweep 1.2s ease-in-out 1 0s;
 }
 #studioStageBackdrop.is-cue-lights-down .studio-wall-band-line {
-	animation:studioCueCascadeSweep 1.35s ease-in-out 1 0.14s;
-}
-#studioStageBackdrop.is-cue-lights-down .studio-seating-tiers {
-	animation:studioCueCascadeSweep 1.35s ease-in-out 1 0.28s;
+	animation:studioCueCascadeSweep 1.2s ease-in-out 1 0.14s;
 }
 #studioStageBackdrop.is-cue-lights-down .studio-arches,
 #studioStageBackdrop.is-cue-lights-down .studio-center-curves,
 #studioStageBackdrop.is-cue-lights-down .studio-light-rib-walls {
-	animation:studioCueCascadeSweep 1.35s ease-in-out 1 0.42s;
+	animation:studioCueCascadeSweep 1.2s ease-in-out 1 0.28s;
 }
 #studioStageBackdrop.is-cue-lights-down .studio-balcony-wings {
-	animation:studioCueCascadeSweep 1.35s ease-in-out 1 0.56s;
+	animation:studioCueCascadeSweep 1.2s ease-in-out 1 0.42s;
 }
 #studioStageBackdrop.is-cue-lights-down .studio-arena-ramps,
 #studioStageBackdrop.is-cue-lights-down .studio-center-pod {
-	animation:studioCueCascadeSweep 1.35s ease-in-out 1 0.70s;
+	animation:studioCueCascadeSweep 1.2s ease-in-out 1 0.56s;
 }
 #studioStageBackdrop.is-cue-lights-down .studio-floor-facets,
 #studioStageBackdrop.is-cue-lights-down .studio-floor-spokes,
 #studioStageBackdrop.is-cue-lights-down .studio-floor-gold-arcs {
-	animation:studioCueCascadeSweep 1.35s ease-in-out 1 0.84s;
+	animation:studioCueCascadeSweep 1.2s ease-in-out 1 0.7s;
 }
 @keyframes studioCueCascadeSweep {
-	0%   { opacity:0.35; filter:brightness(0.75); }
-	32%  { opacity:1;    filter:brightness(1.48); }
-	70%  { opacity:0.82; filter:brightness(1.06); }
-	100% { opacity:0.95; filter:brightness(1); }
+	0%   { opacity:0.72; }
+	40%  { opacity:1; }
+	100% { opacity:0.96; }
 }
 
-/* 3. Final Answer Lock-In Inward Suspense Sweep */
+/* 3. Final Answer Lock-In Smooth Inward Suspense Breathing */
 #studioStageBackdrop.is-cue-lock-in .studio-ceiling-rig,
-#studioStageBackdrop.is-cue-lock-in .studio-wall-band-line,
-#studioStageBackdrop.is-cue-lock-in .studio-seating-tiers {
-	animation:studioCueLockInSweep 2.1s ease-in-out infinite 0s;
+#studioStageBackdrop.is-cue-lock-in .studio-wall-band-line {
+	animation:studioCueLockInSweep 2.6s ease-in-out infinite 0s;
 }
 #studioStageBackdrop.is-cue-lock-in .studio-balcony-wings,
 #studioStageBackdrop.is-cue-lock-in .studio-light-rib-walls {
-	animation:studioCueLockInSweep 2.1s ease-in-out infinite 0.25s;
+	animation:studioCueLockInSweep 2.6s ease-in-out infinite 0.3s;
 }
 #studioStageBackdrop.is-cue-lock-in .studio-arches,
 #studioStageBackdrop.is-cue-lock-in .studio-center-curves {
-	animation:studioCueLockInSweep 2.1s ease-in-out infinite 0.5s;
+	animation:studioCueLockInSweep 2.6s ease-in-out infinite 0.6s;
 }
 #studioStageBackdrop.is-cue-lock-in .studio-center-pod,
 #studioStageBackdrop.is-cue-lock-in .studio-floor-gold-arcs {
-	animation:studioCueLockInSweep 2.1s ease-in-out infinite 0.72s;
+	animation:studioCueLockInSweep 2.6s ease-in-out infinite 0.9s;
 }
 @keyframes studioCueLockInSweep {
-	0%, 100% { opacity:0.64; filter:brightness(0.92); }
-	45%      { opacity:1;    filter:brightness(1.30); }
+	0%, 100% { opacity:0.84; }
+	50%      { opacity:1; }
 }
 
-/* 4. Correct Answer Outward Bottom-to-Top Shockwave Sweep */
+/* 4. Correct Answer Smooth Outward Sweep */
 #studioStageBackdrop.is-cue-correct-sweep .studio-floor-facets,
 #studioStageBackdrop.is-cue-correct-sweep .studio-floor-spokes,
 #studioStageBackdrop.is-cue-correct-sweep .studio-floor-gold-arcs {
-	animation:studioCueCorrectBurst 1.2s ease-out 1 0s;
+	animation:studioCueCorrectBurst 1.1s ease-out 1 0s;
 }
 #studioStageBackdrop.is-cue-correct-sweep .studio-arena-ramps,
 #studioStageBackdrop.is-cue-correct-sweep .studio-center-pod {
-	animation:studioCueCorrectBurst 1.2s ease-out 1 0.12s;
+	animation:studioCueCorrectBurst 1.1s ease-out 1 0.12s;
 }
 #studioStageBackdrop.is-cue-correct-sweep .studio-balcony-wings {
-	animation:studioCueCorrectBurst 1.2s ease-out 1 0.24s;
+	animation:studioCueCorrectBurst 1.1s ease-out 1 0.24s;
 }
 #studioStageBackdrop.is-cue-correct-sweep .studio-arches,
 #studioStageBackdrop.is-cue-correct-sweep .studio-center-curves,
 #studioStageBackdrop.is-cue-correct-sweep .studio-light-rib-walls {
-	animation:studioCueCorrectBurst 1.2s ease-out 1 0.36s;
+	animation:studioCueCorrectBurst 1.1s ease-out 1 0.36s;
 }
-#studioStageBackdrop.is-cue-correct-sweep .studio-seating-tiers,
 #studioStageBackdrop.is-cue-correct-sweep .studio-wall-band-line,
 #studioStageBackdrop.is-cue-correct-sweep .studio-ceiling-rig {
-	animation:studioCueCorrectBurst 1.2s ease-out 1 0.48s;
+	animation:studioCueCorrectBurst 1.1s ease-out 1 0.48s;
 }
 @keyframes studioCueCorrectBurst {
-	0%   { opacity:0.78; filter:brightness(1.05); }
-	28%  { opacity:1;    filter:brightness(1.56); }
-	100% { opacity:0.95; filter:brightness(1.02); }
+	0%   { opacity:0.84; }
+	35%  { opacity:1; }
+	100% { opacity:0.96; }
 }
 
-/* 5. Wrong Answer Top-to-Bottom Power-Down Drop Sweep */
+/* 5. Wrong Answer Smooth Power-Down Drop */
 #studioStageBackdrop.is-cue-wrong-sweep .studio-ceiling-rig,
 #studioStageBackdrop.is-cue-wrong-sweep .studio-wall-band-line {
-	animation:studioCueWrongDrop 1.25s ease-out 1 0s;
+	animation:studioCueWrongDrop 1.2s ease-out 1 0s;
 }
-#studioStageBackdrop.is-cue-wrong-sweep .studio-seating-tiers,
 #studioStageBackdrop.is-cue-wrong-sweep .studio-light-rib-walls {
-	animation:studioCueWrongDrop 1.25s ease-out 1 0.12s;
+	animation:studioCueWrongDrop 1.2s ease-out 1 0.12s;
 }
 #studioStageBackdrop.is-cue-wrong-sweep .studio-arches,
 #studioStageBackdrop.is-cue-wrong-sweep .studio-center-curves,
 #studioStageBackdrop.is-cue-wrong-sweep .studio-balcony-wings {
-	animation:studioCueWrongDrop 1.25s ease-out 1 0.24s;
+	animation:studioCueWrongDrop 1.2s ease-out 1 0.24s;
 }
 #studioStageBackdrop.is-cue-wrong-sweep .studio-arena-ramps,
 #studioStageBackdrop.is-cue-wrong-sweep .studio-floor-spokes,
 #studioStageBackdrop.is-cue-wrong-sweep .studio-floor-gold-arcs,
 #studioStageBackdrop.is-cue-wrong-sweep .studio-center-pod {
-	animation:studioCueWrongDrop 1.25s ease-out 1 0.36s;
+	animation:studioCueWrongDrop 1.2s ease-out 1 0.36s;
 }
 @keyframes studioCueWrongDrop {
-	0%   { opacity:1;    filter:brightness(1.22); }
-	35%  { opacity:0.32; filter:brightness(0.60); }
-	100% { opacity:0.46; filter:brightness(0.84); }
+	0%   { opacity:1; }
+	40%  { opacity:0.38; }
+	100% { opacity:0.48; }
 }
 
 html[data-perf-mode="lite"] #studioStageBackdrop[class*="is-cue-"] g,
@@ -3526,42 +3473,17 @@ html[data-perf-mode="lite"] #studioStageBackdrop[class*="is-cue-"] path {
 	transition:opacity 0.38s ease;
 }
 
-/* Slow directional timer pulse: starts from left + right & converges into the middle */
-.studio-lighting-rig.is-timer-pulsing .studio-spot-beam--left {
-	animation:
-		studioBeamDriftLeft 11s ease-in-out infinite,
-		studioTimerSidePulse 3.8s ease-in-out 0s infinite;
-}
-
-.studio-lighting-rig.is-timer-pulsing .studio-spot-beam--right {
-	animation:
-		studioBeamDriftRight 13s ease-in-out infinite,
-		studioTimerSidePulse 3.8s ease-in-out 0s infinite;
-}
-
+/* Steady calm lighting rig during active timer (no flashing) */
+.studio-lighting-rig.is-timer-pulsing .studio-spot-beam--left,
+.studio-lighting-rig.is-timer-pulsing .studio-spot-beam--right,
 .studio-lighting-rig.is-timer-pulsing .studio-floor-light--left,
-.studio-lighting-rig.is-timer-pulsing .studio-bw-beam--left {
-	animation:
-		studioFloorDriftLeft 13s ease-in-out infinite,
-		studioTimerSidePulse 3.8s ease-in-out 0.2s infinite;
-}
-
+.studio-lighting-rig.is-timer-pulsing .studio-bw-beam--left,
 .studio-lighting-rig.is-timer-pulsing .studio-floor-light--right,
-.studio-lighting-rig.is-timer-pulsing .studio-bw-beam--right {
-	animation:
-		studioFloorDriftRight 15s ease-in-out infinite,
-		studioTimerSidePulse 3.8s ease-in-out 0.2s infinite;
-}
-
-.studio-lighting-rig.is-timer-pulsing .studio-spot-beam--center {
-	animation:
-		studioCenterBreath 9s ease-in-out infinite,
-		studioTimerCenterPulse 3.8s ease-in-out 0.9s infinite;
-}
-
+.studio-lighting-rig.is-timer-pulsing .studio-bw-beam--right,
+.studio-lighting-rig.is-timer-pulsing .studio-spot-beam--center,
 .studio-lighting-rig.is-timer-pulsing .studio-horizon-glow,
 .studio-lighting-rig.is-timer-pulsing .studio-floor-pool {
-	animation:studioTimerHorizonPulse 3.8s ease-in-out 1.1s infinite;
+	animation:none !important;
 }
 
 /* Brighten studio lights while Lights Down music plays (preserving active color theme) */
@@ -3643,6 +3565,21 @@ html[data-perf-mode="lite"] #studioStageBackdrop[class*="is-cue-"] path {
 .studio-lighting-rig.is-milestone-pulsing .studio-floor-pool,
 .studio-lighting-rig.is-ata-voting-pulsing .studio-floor-pool {
 	animation:studioMilestoneHorizonPulse 1.35s ease-in-out 0.2s infinite;
+}
+
+/* Subtle top-to-bottom lighting rig pulse during Q5, Q10, Q15, Super Question, and 2x Super Power */
+.studio-lighting-rig.is-topdown-pulse .studio-spot-beam--left,
+.studio-lighting-rig.is-topdown-pulse .studio-spot-beam--right {
+	animation:studioSubtleTopDownPulse 2.8s ease-in-out infinite 0s;
+}
+.studio-lighting-rig.is-topdown-pulse .studio-spot-beam--center {
+	animation:studioSubtleTopDownPulse 2.8s ease-in-out infinite 0.56s;
+}
+.studio-lighting-rig.is-topdown-pulse .studio-horizon-glow {
+	animation:studioSubtleTopDownPulse 2.8s ease-in-out infinite 1.05s;
+}
+.studio-lighting-rig.is-topdown-pulse .studio-floor-pool {
+	animation:studioSubtleTopDownPulse 2.8s ease-in-out infinite 1.40s;
 }
 
 @keyframes studioFloorDriftLeft {
@@ -4622,11 +4559,11 @@ html[data-perf-mode="lite"] #studioStageBackdrop .studio-volumetric-cones {
 }
 
 .moneyTreeTable tr {
-	transition: background-color 0.2s ease, filter 0.2s ease;
+	transition: opacity 0.2s ease;
 }
 
 .moneyTreeTable tr.mt-row-current {
-	filter: brightness(1.12) drop-shadow(0 0 12px rgba(251, 191, 36, 0.55));
+	filter: none;
 }
 
 .moneyTreeTable tr.mt-row-milestone td {

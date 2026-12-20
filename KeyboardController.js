@@ -540,7 +540,7 @@ $(document).ready(function(){
 		else if(e.keyCode == 39 || ((e.keyCode == 13 || e.keyCode == 32) && !$(e.target).is('button, a, select') && !$('#remixStudioModal, #gameHistoryModal, #askTheHostModal, #keyboardHelpModal, #pictureZoomModal, #studioLightPickerModal, #soloEndSummaryModal, #shuffleAiExpandModal, #stageRulesOverlay').is(':visible'))) // key 'right arrow', Enter, or Space for question navigation
 		{
 			if(e.keyCode == 32) e.preventDefault();
-			if(window.__welcomeDismissing || $('#stageWelcomeOverlay').is(':visible')){
+			if(window.__welcomeDismissing || ($('#stageWelcomeOverlay').is(':visible') && !$('#stageWelcomeOverlay').data('dismissed'))){
 				if(e.repeat || window.__welcomeDismissing) return;
 				if(typeof window.dismissWelcomeOverlay === 'function'){
 					window.dismissWelcomeOverlay(function(){
@@ -1086,7 +1086,7 @@ $(document).ready(function(){
 		}
 		else if(e.keyCode == 67) // key 'c' for commercial break / resume
 		{
-			if(window.__welcomeDismissing || $('#stageWelcomeOverlay').is(':visible')){
+			if(window.__welcomeDismissing || ($('#stageWelcomeOverlay').is(':visible') && !$('#stageWelcomeOverlay').data('dismissed'))){
 				if(e.repeat || window.__welcomeDismissing) return;
 				if(typeof window.dismissWelcomeOverlay === 'function'){
 					window.dismissWelcomeOverlay(function(){

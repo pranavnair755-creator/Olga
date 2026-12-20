@@ -7,116 +7,113 @@ table {
 .moneyTreeTable {
 	line-height: 1;
 	font-size: 0;
-	left: 74px;
-	bottom: 117px;
+	left: 42px;
+	width: 676px;
+	bottom: 108px;
+	table-layout: fixed;
 	border-collapse: collapse;
+	box-sizing: border-box;
 	scale: 100% 100%;
-	transform-origin: left;
+	transform-origin: center;
 	z-index: 2;
 }
 
 .moneyTreeTable tr {
-	height: 50px;
-	max-height: 50px;
+	height: 51px;
+	max-height: 51px;
+}
+
+.moneyTreeTable td {
+	box-sizing: border-box;
+	vertical-align: middle;
+	padding-top: 0;
+	padding-bottom: 0;
+	line-height: 1;
+	border: none;
 }
 
 .moneyTreeAmountTd {
 	font-family: 'Copperplate31bc', 'Segoe UI', 'Noto Sans', sans-serif;
-	font-size: 30pt;
+	font-size: 28pt;
 	color: #FEAD13;
-	letter-spacing: 0px;
+	letter-spacing: 0.2px;
 	text-shadow: 2px 2px 0px black;
-	box-sizing: border-box;
-	padding-left: 14px;
-	padding-right: 20px;
-	padding-top: 0px;
-	padding-bottom: 0px;
-	width: 580px;
-	height: 50px;
-	vertical-align: middle;
-	background-size: cover;
-	background-position-x: -743px;
-	background-position-y: center;
-	background-repeat: no-repeat;
+	padding-left: 16px;
+	padding-right: 22px;
+	width: 540px;
+	height: 51px;
+	text-align: left;
 	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 	font-variant-numeric: tabular-nums;
 }
 
 .moneyTreeAmountWhiteTd {
 	font-family: 'Copperplate31bc', 'Segoe UI', 'Noto Sans', sans-serif;
-	font-size: 30pt;
+	font-size: 28pt;
 	color: #FFFFFF;
-	letter-spacing: 0px;
+	letter-spacing: 0.2px;
 	text-shadow: 2px 2px 0px black;
-	box-sizing: border-box;
-	padding-left: 14px;
-	padding-right: 20px;
-	padding-top: 0px;
-	padding-bottom: 0px;
-	width: 580px;
-	height: 50px;
-	vertical-align: middle;
-	background-size: cover;
-	background-position-x: -743px;
-	background-position-y: center;
-	background-repeat: no-repeat;
+	padding-left: 16px;
+	padding-right: 22px;
+	width: 540px;
+	height: 51px;
+	text-align: left;
 	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 	font-variant-numeric: tabular-nums;
 }
 
 .moneyTreeDiagonalTd {
-	vertical-align: middle;
-	min-width: 47px;
-	width: 47px;
-	height: 50px;
+	width: 54px;
+	min-width: 54px;
+	max-width: 54px;
+	height: 51px;
+	padding: 0;
 	background-position: center center;
-	background-size: cover;
+	background-size: 38px 19px;
 	background-repeat: no-repeat;
 }
 
 .moneyTreeLevelTd {
 	font-family: 'Copperplate31bc', 'Segoe UI', 'Noto Sans', sans-serif;
-	font-size: 30pt;
+	font-size: 28pt;
 	color: #FEAD13;
-	letter-spacing: -2px;
+	letter-spacing: -1px;
 	text-shadow: 2px 2px 0px black;
 	padding-left: 16px;
-	padding-right: 4px;
-	padding-top: 0px;
-	padding-bottom: 0px;
+	padding-right: 8px;
 	text-align: right;
-	width: 58px;
-	min-width: 58px;
-	height: 50px;
-	vertical-align: middle;
-	background-size: cover;
-	background-position-y: center;
+	width: 82px;
+	min-width: 82px;
+	max-width: 82px;
+	height: 51px;
 	font-variant-numeric: tabular-nums;
 }
 
 .moneyTreeLevelWhiteTd {
 	font-family: 'Copperplate31bc', 'Segoe UI', 'Noto Sans', sans-serif;
-	font-size: 30pt;
+	font-size: 28pt;
 	color: #FFFFFF;
-	letter-spacing: -2px;
+	letter-spacing: -1px;
 	text-shadow: 2px 2px 0px black;
 	padding-left: 16px;
-	padding-right: 4px;
-	padding-top: 0px;
-	padding-bottom: 0px;
+	padding-right: 8px;
 	text-align: right;
-	width: 58px;
-	min-width: 58px;
-	height: 50px;
-	vertical-align: middle;
-	background-size: cover;
-	background-position-y: center;
+	width: 82px;
+	min-width: 82px;
+	max-width: 82px;
+	height: 51px;
 	font-variant-numeric: tabular-nums;
 }
 
 /* 10-Question Finale Money Tree Typography & Spacing */
 .moneyTreeTable.tree-10q {
-	bottom: 145px;
+	left: 42px;
+	width: 676px;
+	bottom: 132px;
 }
 
 .moneyTreeTable.tree-10q tr {
@@ -127,19 +124,24 @@ table {
 .moneyTreeTable.tree-10q .moneyTreeAmountTd,
 .moneyTreeTable.tree-10q .moneyTreeAmountWhiteTd {
 	font-size: 25pt;
+	width: 540px;
 	height: 68px;
-	padding-left: 12px;
-	letter-spacing: -0.5px;
+	padding-left: 16px;
+	padding-right: 22px;
+	letter-spacing: -0.3px;
 }
 
 .moneyTreeTable.tree-10q .moneyTreeLevelTd,
 .moneyTreeTable.tree-10q .moneyTreeLevelWhiteTd {
-	font-size: 27pt;
+	font-size: 26pt;
+	width: 82px;
 	height: 68px;
 }
 
 .moneyTreeTable.tree-10q .moneyTreeDiagonalTd {
+	width: 54px;
 	height: 68px;
+	background-size: 42px 21px;
 }
 
 .questionTable {
@@ -167,20 +169,53 @@ table {
 
 .moneyTreeTable tr.mt-row-milestone .moneyTreeAmountWhiteTd,
 .moneyTreeTable tr.mt-row-milestone .moneyTreeLevelWhiteTd {
-	text-shadow: 0 0 12px rgba(255, 255, 255, 0.35), 2px 2px 0px black;
+	text-shadow: 0 0 10px rgba(255, 255, 255, 0.28), 2px 2px 0px black;
 }
 
 .moneyTreeTable tr.mt-row-cleared td {
-	filter: brightness(1.06);
+	opacity: 1;
 }
 
+/* Seamless unified broadcast gold highlight bar across all 3 columns */
 .moneyTreeTable tr.mt-row-current td {
-	filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.42));
+	background-image: linear-gradient(180deg, #ffe08a 0%, #f59e0b 48%, #d97706 54%, #fbbf24 100%);
+	background-size: 100% 100%;
+	background-repeat: no-repeat;
+	box-shadow: inset 0 1.5px 0 rgba(255, 251, 235, 0.85), inset 0 -1.5px 0 rgba(120, 53, 15, 0.72);
+}
+
+.moneyTreeTable tr.mt-row-current td:first-child {
+	border-top-left-radius: 10px;
+	border-bottom-left-radius: 10px;
+	box-shadow: inset 2px 0 0 rgba(255, 251, 235, 0.85), inset 0 1.5px 0 rgba(255, 251, 235, 0.85), inset 0 -1.5px 0 rgba(120, 53, 15, 0.72);
+}
+
+.moneyTreeTable tr.mt-row-current td:last-child {
+	border-top-right-radius: 10px;
+	border-bottom-right-radius: 10px;
+	box-shadow: inset -2px 0 0 rgba(255, 251, 235, 0.78), inset 0 1.5px 0 rgba(255, 251, 235, 0.85), inset 0 -1.5px 0 rgba(120, 53, 15, 0.72);
+}
+
+.moneyTreeTable tr.mt-row-current .moneyTreeDiagonalTd {
+	background-position: center center;
+	background-size: 38px 19px, 100% 100%;
+	background-repeat: no-repeat;
+}
+
+.moneyTreeTable tr.mt-row-current td.moneyTreeDiagonalTd {
+	background-color: transparent;
+}
+
+.moneyTreeTable tr.mt-row-milestone.mt-row-current td {
+	background-image: linear-gradient(180deg, #38bdf8 0%, #0284c7 48%, #0369a1 54%, #0ea5e9 100%);
+	box-shadow: inset 0 1.5px 0 rgba(224, 242, 254, 0.88), inset 0 -1.5px 0 rgba(12, 74, 110, 0.75);
 }
 
 /* Shuffle Format Round 1 (Q1-Q10) 10-Level Category Money Tree */
 .moneyTreeTable.tree-shuffle-r1 {
-	bottom: 140px;
+	left: 42px;
+	width: 676px;
+	bottom: 128px;
 }
 
 .moneyTreeTable.tree-shuffle-r1 tr {
@@ -192,10 +227,11 @@ table {
 .moneyTreeTable.tree-shuffle-r1 .moneyTreeAmountWhiteTd {
 	font-size: 19pt;
 	height: 68px;
-	width: 515px;
-	max-width: 515px;
-	padding-left: 10px;
-	letter-spacing: -0.3px;
+	width: 540px;
+	max-width: 540px;
+	padding-left: 14px;
+	padding-right: 18px;
+	letter-spacing: -0.2px;
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
@@ -203,19 +239,22 @@ table {
 .moneyTreeTable.tree-shuffle-r1 .moneyTreeLevelTd,
 .moneyTreeTable.tree-shuffle-r1 .moneyTreeLevelWhiteTd {
 	font-size: 25pt;
+	width: 82px;
 	height: 68px;
 }
 
 .moneyTreeTable.tree-shuffle-r1 .moneyTreeDiagonalTd {
+	width: 54px;
 	height: 68px;
+	background-size: 40px 20px;
 }
 
 /* Shuffle Format Round 2 (Q11-Q14) Separate 4-Level Million-Dollar Money Tree */
 .moneyTreeTable.tree-shuffle-r2 {
 	top: 294px;
 	bottom: auto;
-	left: 74px;
-	width: 650px;
+	left: 42px;
+	width: 676px;
 	table-layout: fixed;
 	border-collapse: separate;
 	border-spacing: 0 26px;
@@ -229,27 +268,24 @@ table {
 .moneyTreeTable.tree-shuffle-r2 .moneyTreeLevelTd,
 .moneyTreeTable.tree-shuffle-r2 .moneyTreeLevelWhiteTd {
 	box-sizing: border-box;
-	width: 78px;
-	min-width: 78px;
-	max-width: 78px;
+	width: 82px;
+	min-width: 82px;
+	max-width: 82px;
 	height: 68px;
-	padding: 0 6px 0 18px;
+	padding: 0 8px 0 18px;
 	font-size: 24pt;
 	letter-spacing: -1px;
 	text-align: right;
-	background-size: 1500px 68px;
-	background-position: 0 center;
-	background-repeat: no-repeat;
 }
 
 .moneyTreeTable.tree-shuffle-r2 .moneyTreeDiagonalTd {
 	box-sizing: border-box;
-	width: 47px;
-	min-width: 47px;
-	max-width: 47px;
+	width: 54px;
+	min-width: 54px;
+	max-width: 54px;
 	height: 68px;
 	padding: 0;
-	background-size: auto 68px;
+	background-size: 42px 21px;
 	background-position: center center;
 	background-repeat: no-repeat;
 }
@@ -257,18 +293,15 @@ table {
 .moneyTreeTable.tree-shuffle-r2 .moneyTreeAmountTd,
 .moneyTreeTable.tree-shuffle-r2 .moneyTreeAmountWhiteTd {
 	box-sizing: border-box;
-	width: 525px;
-	min-width: 525px;
-	max-width: 525px;
+	width: 540px;
+	min-width: 540px;
+	max-width: 540px;
 	height: 68px;
-	padding: 0 28px 0 12px;
+	padding: 0 24px 0 14px;
 	letter-spacing: 0;
 	line-height: 1;
 	white-space: nowrap;
 	overflow: hidden;
-	background-size: 1500px 68px;
-	background-position: -743px center;
-	background-repeat: no-repeat;
 }
 
 .moneyTreeTable.tree-shuffle-r2 tr:not(.mt-row-current) td {
@@ -282,6 +315,12 @@ table {
 	box-shadow: inset 2px 0 0 rgba(255, 255, 255, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(255, 255, 255, 0.34);
 }
 
+.moneyTreeTable.tree-shuffle-r2 tr:not(.mt-row-current) td:last-child {
+	border-top-right-radius: 16px;
+	border-bottom-right-radius: 16px;
+	box-shadow: inset -2px 0 0 rgba(255, 255, 255, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(255, 255, 255, 0.34);
+}
+
 .moneyTreeTable.tree-shuffle-r2 tr.mt-shuffle-won:not(.mt-row-current) td {
 	background-color: rgba(14, 52, 108, 0.84);
 	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.56), inset 0 -1px 0 rgba(255, 255, 255, 0.56);
@@ -292,8 +331,7 @@ table {
 }
 
 .moneyTreeTable.tree-shuffle-r2 tr.mt-row-current td {
-	background-color: transparent;
-	box-shadow: none;
+	border-radius: 0;
 }
 
 .r2-tree-cell {
@@ -353,8 +391,8 @@ table {
 .shuffle-tree-header {
 	position: absolute;
 	top: 214px;
-	left: 74px;
-	width: 616px;
+	left: 42px;
+	width: 676px;
 	z-index: 4;
 	text-align: center;
 	pointer-events: none;
@@ -372,8 +410,8 @@ table {
 .shuffle-r2-tree-footer {
 	position: absolute;
 	top: 734px;
-	left: 74px;
-	width: 616px;
+	left: 42px;
+	width: 676px;
 	z-index: 4;
 	pointer-events: none;
 	display: grid;

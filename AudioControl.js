@@ -180,9 +180,9 @@ window.toggleMusicMute = function(forceMuted){
 window.QUICK_AUDIO_TRACKS = [
 	{ id: 'auto', label: 'Auto', file: null },
 	{ id: 'q1_q5', label: 'Q1–5 Bed', file: 'q1_to_q5_bed.mp3' },
-	{ id: 'q6', label: 'Q6 Bed', file: '/public/assets/aistudio/q6_bed_f9e5384c.mp3' },
-	{ id: 'q10', label: 'Q10 Bed', file: '/public/assets/aistudio/q10_bed_c1cab28e.mp3' },
-	{ id: 'q15', label: 'Finale', file: '/public/assets/aistudio/q15_bed_73e371bb.mp3' },
+	{ id: 'q6', label: 'Q6 Bed', file: '/public/assets/aistudio/Q1_Music_75d010d1.mp3' },
+	{ id: 'q10', label: 'Q10 Bed', file: '/public/assets/aistudio/Q5_Music_784ec1d0.mp3' },
+	{ id: 'q15', label: 'Finale', file: '/public/assets/aistudio/Q10_Music_07b54de2.mp3' },
 	{ id: 'off', label: 'Silence', file: 'off' }
 ];
 

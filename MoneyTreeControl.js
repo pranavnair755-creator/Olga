@@ -144,17 +144,8 @@ function toggleMoneyTreeDisplay(){
 }
 
 function setLevelOnMoneyTree(level){
-	$('.moneyTreeLevelWhiteTd').css('color','#FFFFFF');
-	$('.moneyTreeAmountWhiteTd').css('color','#FFFFFF');
-	$('.moneyTreeLevelTd').css('color','#FEAD13');
-	$('.moneyTreeLevelTd').css('text-shadow','2px 2px 0px black');
-	$('.moneyTreeAmountTd').css('color','#FEAD13');
-	$('.moneyTreeAmountTd').css('text-shadow','2px 2px 0px black');
-	$('.moneyTreeAmountWhiteTd').css('background-image','none');
-	$('.moneyTreeAmountTd').css('background-image','none');
-	$('.moneyTreeLevelWhiteTd').css('background-image','none');
-	$('.moneyTreeLevelTd').css('background-image','none');
-	$('.moneyTreeDiagonalTd').css('background-image','none');
+	$('.moneyTreeLevelWhiteTd, .moneyTreeAmountWhiteTd').css({'color':'#FFFFFF', 'text-shadow':'2px 2px 0px black', 'background-image':'none'});
+	$('.moneyTreeLevelTd, .moneyTreeAmountTd').css({'color':'#FEAD13', 'text-shadow':'2px 2px 0px black', 'background-image':'none'});
 	$('.moneyTreeDiagonalTd, .moneyTreeDiagonalWhiteTd').css('background-image','none');
 
 	$('.moneyTreeTable tr').removeClass('mt-row-cleared mt-row-current');
@@ -165,13 +156,8 @@ function setLevelOnMoneyTree(level){
 		
 		if((i + 1) == level){
 			$(targetId).addClass('mt-row-current');
-			$(targetId + ' td').css('background-image','url(' + 'Images/follower.png' +')');
-			$(targetId + ' .moneyTreeLevelTd').css('color','#000000');
-			$(targetId + ' .moneyTreeLevelTd').css('text-shadow','0px 0px transparent');
-			$(targetId + ' .moneyTreeLevelWhiteTd').css('color','#FFFFFF');
-			$(targetId + ' .moneyTreeAmountTd').css('color','#000000');
-			$(targetId + ' .moneyTreeAmountTd').css('text-shadow','0px 0px transparent');
-			$(targetId + ' .moneyTreeAmountWhiteTd').css('color','#FFFFFF');
+			$(targetId + ' .moneyTreeLevelTd, ' + targetId + ' .moneyTreeAmountTd').css({'color':'#090d16', 'text-shadow':'none'});
+			$(targetId + ' .moneyTreeLevelWhiteTd, ' + targetId + ' .moneyTreeAmountWhiteTd').css({'color':'#FFFFFF', 'text-shadow':'0 1px 4px rgba(0,0,0,0.85)'});
 			$(targetId + ' .moneyTreeDiagonalTd').css('background-image','url(' + 'Images/white_diagonal_money_tree_highlight.png' +')');
 		} else {
 			$(targetId).addClass('mt-row-cleared');
@@ -192,22 +178,18 @@ function scaleTreeLevels(level){
 		return;
 	}
 	var targetId = '#moneyTreeTr' + level;
-	
 	var previousTargetId = '#moneyTreeTr' + (level - 1);
 	
-	$(targetId + ' td').css('background-image','url(' + 'Images/follower.png' +')');
-	$(targetId + ' .moneyTreeLevelTd').css('color','#000000');
-	$(targetId + ' .moneyTreeLevelTd').css('text-shadow','0px 0px transparent');
-	$(targetId + ' .moneyTreeLevelWhiteTd').css('color','#FFFFFF');
-	$(targetId + ' .moneyTreeAmountTd').css('color','#000000');
-	$(targetId + ' .moneyTreeAmountTd').css('text-shadow','0px 0px transparent');
-	$(targetId + ' .moneyTreeAmountWhiteTd').css('color','#FFFFFF');
+	$(targetId).addClass('mt-row-current').removeClass('mt-row-cleared');
+	$(targetId + ' .moneyTreeLevelTd, ' + targetId + ' .moneyTreeAmountTd').css({'color':'#090d16', 'text-shadow':'none'});
+	$(targetId + ' .moneyTreeLevelWhiteTd, ' + targetId + ' .moneyTreeAmountWhiteTd').css({'color':'#FFFFFF', 'text-shadow':'0 1px 4px rgba(0,0,0,0.85)'});
 	$(targetId + ' .moneyTreeDiagonalTd').css('background-image','url(' + 'Images/white_diagonal_money_tree_highlight.png' +')');
 	
+	if((level - 1) > 0){
+		$(previousTargetId).removeClass('mt-row-current').addClass('mt-row-cleared');
+	}
 	if((level - 1) % 5 === 0){
-		$(previousTargetId + ' td').css('background-image','none');
-		$(previousTargetId + ' .moneyTreeLevelWhiteTd').css('color','#FFFFFF');
-		$(previousTargetId + ' .moneyTreeAmountWhiteTd').css('color','#FFFFFF');
+		$(previousTargetId + ' .moneyTreeLevelWhiteTd, ' + previousTargetId + ' .moneyTreeAmountWhiteTd').css({'color':'#FFFFFF', 'text-shadow':'2px 2px 0px black'});
 		$(previousTargetId + ' .moneyTreeDiagonalTd').css('background-image','url(' + 'Images/white_diagonal_money_tree.png' +')');
 	}
 	else{

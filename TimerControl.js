@@ -251,10 +251,10 @@ function startTimer(){
 		timerRafId = requestAnimationFrame(tickSoloTimer);
 	}
 
+	window.GameVariables.TimerPaused = false;
 	timerRafId = requestAnimationFrame(tickSoloTimer);
 
 	startLifelineActiveSound("timer_bed.mp3");
-	window.GameVariables.TimerPaused = false;
 }
 
 window.getTimerRemainingSeconds = function(){
