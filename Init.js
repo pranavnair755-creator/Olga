@@ -96,6 +96,16 @@ var __activeQuestionsXhr = null;
 var __activeQuestionsKey = "";
 var __questionsCallbacks = [];
 var __soloResetInFlight = false;
+var __activeResetRunId = null;
+
+window.clearSoloResetInFlight = function(){
+	__soloResetInFlight = false;
+	__activeResetRunId = null;
+};
+
+window.isSoloResetInFlight = function(){
+	return !!__soloResetInFlight;
+};
 
 function getAllQuestionsForGame(){
 	var initRunId = window.GameVariables.SoloRunId;
@@ -137,7 +147,7 @@ function fetchAndLoadQuestions(callback, opts){
 		type: "POST",
 		url: "/api/generate-questions?t=" + new Date().getTime(),
 		contentType: "application/json; charset=utf-8",
-		timeout: 12000,
+		timeout: 8000,
 		data: JSON.stringify({
 			mode: isTenQ ? "tournament_finale" : "solo",
 			format: isTenQ ? "10q" : "15q",
@@ -264,12 +274,14 @@ function getAllQuestionsFromXmlFallback(doneCb){
 
 function resetAndStartNewGame(onComplete){
 	showToastNotification("🔄 Generating brand new questions & resetting game...");
-	__soloResetInFlight = true;
 	window.__soloGameLaunched = false;
+	window.__soloLaunchInFlight = false;
 	
 	window.GameVariables.SoloRunId = (window.GameVariables.SoloRunId || 0) + 1;
 	window.GameVariables._needsClassicSoloReset = false;
 	var resetRunId = window.GameVariables.SoloRunId;
+	__soloResetInFlight = true;
+	__activeResetRunId = resetRunId;
 
 	clearTimeout(window.GameVariables.ShowAnswerTimeout);
 	clearTimeout(window.GameVariables.ShowWinnerTimeout);
@@ -342,7 +354,6 @@ function resetAndStartNewGame(onComplete){
 	window.GameVariables.ataLifeLineSequenceCounter = 0;
 	window.GameVariables.stqLifeLineSequenceCounter = 0;
 	window.GameVariables.PAFClockPaused = false;
-	window.__athLifelineActive = false;
 	window.__ffLifelineActive = false;
 	window.__wrongAnswerLightingActive = false;
 	window.__correctAnswerLightingActive = false;
@@ -388,6 +399,10 @@ function resetAndStartNewGame(onComplete){
 	window.GameVariables.IsSTQLifeLineActiveAtStart = false;
 
 	// Reset lifeline visuals & control deck states
+	$('.jumpTreeLifeLine').stop(true, true).hide().removeClass('is-used lifeline-available lifeline-just-unlocked');
+	$('.pafLifeLine').css('left', '138px').show();
+	$('.ffLifeLine').css('left', '318px').show();
+	$('.ataLifeLine').css('left', '498px').show();
 	$('.lifelineUsedImg').css('opacity', 0);
 	$('.lifelineUsedStrapImg').css('opacity', 0);
 	$('#btn5050, #btnPAF, #btnATA, #btnSTQ').removeClass('btn-used');
@@ -416,10 +431,13 @@ function resetAndStartNewGame(onComplete){
 
 	// Fetch fresh questions from backend API (aborting any stale in-flight request)
 	fetchAndLoadQuestions(function(){
+		if(__activeResetRunId === resetRunId){
+			__soloResetInFlight = false;
+			__activeResetRunId = null;
+		}
 		if(window.GameVariables.SoloRunId !== resetRunId){
 			return;
 		}
-		__soloResetInFlight = false;
 		if((window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive) || (window.ShuffleEngine && window.ShuffleEngine.isActive)){
 			return;
 		}

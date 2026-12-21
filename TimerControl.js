@@ -130,7 +130,7 @@ function triggerSoloTimeout(){
 	stopLifelineActiveSound();
 	startGeneralSound("time_up.mp3", false);
 	fadeOutLongPassiveSound(1);
-	if (dom.secondsDiv) dom.secondsDiv.classList.remove('timer-countdown-active', 'timer-critical');
+	if (dom.secondsDiv) dom.secondsDiv.classList.remove('timer-countdown-active', 'timer-warning', 'timer-critical');
 	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 	window.GameVariables.TimerPaused = true;
 	window.GameVariables.IsWalkingAway = true;
@@ -201,9 +201,15 @@ function startTimer(){
 	$('.timerStrapDiv').stop(true, true).show().css({ perspective: 0, opacity: 1 });
 	if (dom.secondsDiv) {
 		dom.secondsDiv.classList.add('timer-countdown-active');
+		dom.secondsDiv.classList.toggle('timer-warning', seconds > 5 && seconds <= 10);
 		dom.secondsDiv.classList.toggle('timer-critical', seconds > 0 && seconds <= 5);
 	}
 	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(true);
+	var initBackdrop = document.getElementById('studioStageBackdrop');
+	if (initBackdrop) {
+		initBackdrop.classList.toggle('is-timer-warning', seconds > 5 && seconds <= 10);
+		initBackdrop.classList.toggle('is-timer-critical', seconds > 0 && seconds <= 5);
+	}
 
 	function tickSoloTimer(ts){
 		if (window.GameVariables && window.GameVariables.TimerPaused) {
@@ -226,9 +232,23 @@ function startTimer(){
 		if(displaySec !== seconds && remainingMs > 0){
 			seconds = displaySec;
 			renderTimerDigits(seconds);
-			if (dom.secondsDiv) dom.secondsDiv.classList.toggle('timer-critical', seconds <= 5);
-			if(seconds <= 5 && !document.hidden && window.StudioSFX && typeof window.StudioSFX.timerCriticalTick === 'function'){
-				window.StudioSFX.timerCriticalTick();
+			var isWarn = (seconds > 5 && seconds <= 10);
+			var isCrit = (seconds <= 5);
+			if (dom.secondsDiv) {
+				dom.secondsDiv.classList.toggle('timer-warning', isWarn);
+				dom.secondsDiv.classList.toggle('timer-critical', isCrit);
+			}
+			var tickBackdrop = document.getElementById('studioStageBackdrop');
+			if (tickBackdrop) {
+				tickBackdrop.classList.toggle('is-timer-warning', isWarn);
+				tickBackdrop.classList.toggle('is-timer-critical', isCrit);
+			}
+			if(!document.hidden && window.StudioSFX){
+				if(isCrit && typeof window.StudioSFX.timerCriticalTick === 'function'){
+					window.StudioSFX.timerCriticalTick(seconds);
+				} else if(isWarn && typeof window.StudioSFX.timerWarningTick === 'function'){
+					window.StudioSFX.timerWarningTick(seconds);
+				}
 			}
 		}
 
@@ -285,7 +305,7 @@ window.restoreTimerSeconds = function(targetSeconds){
 	timerBarUpdate();
 	renderTimerDigits(seconds);
 	var dom = getTimerDom();
-	if (dom.secondsDiv) dom.secondsDiv.classList.remove('timer-countdown-active', 'timer-critical');
+	if (dom.secondsDiv) dom.secondsDiv.classList.remove('timer-countdown-active', 'timer-warning', 'timer-critical');
 	window.GameVariables.TimerPaused = true;
 };
 
@@ -293,14 +313,14 @@ function pauseTimer(){
 	stopSoloTimerLoops();
 	stopLifelineActiveSound();
 	var dom = getTimerDom();
-	if (dom.secondsDiv) dom.secondsDiv.classList.remove('timer-countdown-active', 'timer-critical');
+	if (dom.secondsDiv) dom.secondsDiv.classList.remove('timer-countdown-active', 'timer-warning', 'timer-critical');
 	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 	if(window.GameVariables) window.GameVariables.TimerPaused = true;
 }
 
 function hideTimer(){
 	var dom = getTimerDom();
-	if (dom.secondsDiv) dom.secondsDiv.classList.remove('timer-countdown-active', 'timer-critical');
+	if (dom.secondsDiv) dom.secondsDiv.classList.remove('timer-countdown-active', 'timer-warning', 'timer-critical');
 	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 	$('.timerStrapDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
 }
@@ -319,7 +339,7 @@ function slideTimerUp(){
 
 function resetTimer(){
 	var dom = getTimerDom();
-	if (dom.secondsDiv) dom.secondsDiv.classList.remove('timer-countdown-active', 'timer-critical');
+	if (dom.secondsDiv) dom.secondsDiv.classList.remove('timer-countdown-active', 'timer-warning', 'timer-critical');
 	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 	milliseconds = 99.5;
 	timerBarSeconds = 60;

@@ -124,132 +124,137 @@ function handleGeminiError(context, err) {
 
 app.use(express.json({ limit: '25mb' }));
 
-// Rich multi-tier curated trivia bank (Refreshed Broadcast Edition — balanced A/B/C/D)
+// Rich multi-tier curated trivia bank (All-New Zero-Repetition Edition — balanced A/B/C/D)
 const tier1Pool = [
-  { category: "Calendar & Time", question: "How many calendar months in a standard year contain exactly 30 days?", a: "Three", b: "Four", c: "Five", d: "Six", correct: "b" },
-  { category: "Animal Kingdom", question: "Which bird of prey is able to rotate its head up to about 270 degrees?", a: "Owl", b: "Falcon", c: "Pelican", d: "Albatross", correct: "a" },
-  { category: "Food & Drink", question: "From which roasted beans is traditional espresso coffee prepared?", a: "Cocoa beans", b: "Vanilla beans", c: "Coffee beans", d: "Tonka beans", correct: "c" },
-  { category: "Everyday Physics", question: "What force pulls dropped objects downward toward the center of the Earth?", a: "Friction", b: "Magnetism", c: "Buoyancy", d: "Gravity", correct: "d" },
-  { category: "World Landmarks", question: "In which Australian harbor city does the sail-roofed Opera House stand?", a: "Perth", b: "Sydney", c: "Adelaide", d: "Darwin", correct: "b" },
-  { category: "Sports", question: "Which racket sport uses a feathered or synthetic shuttlecock hit over a high net?", a: "Badminton", b: "Squash", c: "Racquetball", d: "Table tennis", correct: "a" },
-  { category: "Geography", question: "Which continent has no permanent national borders and no indigenous human population?", a: "Australia", b: "South America", c: "Antarctica", d: "Europe", correct: "c" },
-  { category: "Children's Classics", question: "In Carlo Collodi's story, what happens to Pinocchio's nose whenever he tells a lie?", a: "It turns blue", b: "It whistles", c: "It shrinks", d: "It grows longer", correct: "d" },
-  { category: "Botany", question: "Which iconic tree leaf appears at the center of the national flag of Canada?", a: "Birch leaf", b: "Maple leaf", c: "Oak leaf", d: "Willow leaf", correct: "b" },
-  { category: "Culinary Basics", question: "Tofu is made by coagulating milk pressed from which protein-rich legume?", a: "Soybean", b: "Black bean", c: "Chickpea", d: "Lentil", correct: "a" },
-  { category: "US Geography", question: "The Statue of Liberty stands on Liberty Island in the harbor of which U.S. city?", a: "Boston", b: "Baltimore", c: "New York City", d: "San Francisco", correct: "c" },
-  { category: "Solar System", question: "Which rocky planet sits closest in orbit to the Sun?", a: "Venus", b: "Earth", c: "Mars", d: "Mercury", correct: "d" },
-  { category: "World Literature", question: "Who wrote the children's classic 'Charlie and the Chocolate Factory'?", a: "Enid Blyton", b: "Roald Dahl", c: "E. B. White", d: "Lewis Carroll", correct: "b" },
-  { category: "Marine Life", question: "How many hearts does an octopus possess to pump blood through its gills and body?", a: "Three", b: "One", c: "Five", d: "Seven", correct: "a" },
-  { category: "Earth Science", question: "Which gas makes up roughly 21 percent of Earth's atmosphere and sustains combustion?", a: "Argon", b: "Methane", c: "Oxygen", d: "Neon", correct: "c" },
-  { category: "Music Basics", question: "How many musicians perform together in a standard string quartet?", a: "Three", b: "Five", c: "Six", d: "Four", correct: "d" },
-  { category: "Mathematics", question: "What is the product whenever any finite real number is multiplied by zero?", a: "One", b: "Zero", c: "Ten", d: "Itself", correct: "b" },
-  { category: "Human Senses", question: "Which colored ring inside the human eye adjusts the pupil to control light entry?", a: "Iris", b: "Retina", c: "Cornea", d: "Cochlea", correct: "a" },
-  { category: "Animation", question: "In Pixar's 'Finding Nemo', what species of reef fish are Marlin and Nemo?", a: "Angelfish", b: "Pufferfish", c: "Clownfish", d: "Tang", correct: "c" },
-  { category: "World Currencies", question: "Which North American nation uses the Peso with the official currency code MXN?", a: "Canada", b: "Belize", c: "Costa Rica", d: "Mexico", correct: "d" },
-  { category: "Greek Mythology", question: "In Greek myth, which trident-wielding brother of Zeus rules over the seas?", a: "Apollo", b: "Poseidon", c: "Hephaestus", d: "Ares", correct: "b" },
-  { category: "Chemistry", question: "Which chemical symbol represents Oxygen on the periodic table?", a: "O", b: "Ox", c: "Og", d: "Os", correct: "a" },
-  { category: "Instruments", question: "Which classical stringed instrument is the largest and lowest-pitched in the string section?", a: "Viola", b: "Cello", c: "Double bass", d: "Harp", correct: "c" },
-  { category: "Sports Rules", question: "In basketball, how many points is a shot worth from behind the three-point arc?", a: "One", b: "Two", c: "Four", d: "Three", correct: "d" },
-  { category: "World Colors", question: "Mixing equal parts of primary blue and yellow pigment yields which secondary color?", a: "Purple", b: "Green", c: "Orange", d: "Brown", correct: "b" }
+  { category: "Calendar & Time", question: "How many days make up one full week on the standard calendar?", a: "Five", b: "Six", c: "Seven", d: "Eight", correct: "c" },
+  { category: "Animal Kingdom", question: "Which marsupial carries its young joey inside a front-facing pouch and hops on strong hind legs?", a: "Kangaroo", b: "Capybara", c: "Badger", d: "Tapir", correct: "a" },
+  { category: "Food & Drink", question: "What dairy spread is churned directly from cream until the fat globules coalesce?", a: "Yogurt", b: "Butter", c: "Custard", d: "Whey", correct: "b" },
+  { category: "Everyday Physics", question: "Which simple machine consists of a stiff bar resting on a fixed turning point called a fulcrum?", a: "Pulley", b: "Wedge", c: "Screw", d: "Lever", correct: "d" },
+  { category: "World Landmarks", question: "In which European capital does the wrought-iron Eiffel Tower rise above the Champ de Mars?", a: "Lyon", b: "Brussels", c: "Paris", d: "Geneva", correct: "c" },
+  { category: "Sports", question: "In ice hockey, what flat vulcanized rubber disk do players strike across the rink?", a: "Puck", b: "Shuttle", c: "Quoit", d: "Baton", correct: "a" },
+  { category: "Geography", question: "Which vast ocean lies between the eastern coast of Africa and the western coast of Australia?", a: "Arctic Ocean", b: "Indian Ocean", c: "Southern Ocean", d: "Atlantic Ocean", correct: "b" },
+  { category: "Children's Classics", question: "In Beatrix Potter's tales, which mischievous rabbit sneaks into Mr. McGregor's vegetable garden?", a: "Benjamin Bunny", b: "Flopsy", c: "Cotton-tail", d: "Peter Rabbit", correct: "d" },
+  { category: "Botany", question: "What underground structures absorb water and mineral nutrients to nourish most vascular plants?", a: "Petals", b: "Stamens", c: "Roots", d: "Spores", correct: "c" },
+  { category: "Culinary Basics", question: "Which sweet amber syrup is boiled down from the winter sap of North American sugar maple trees?", a: "Maple syrup", b: "Molasses", c: "Treacle", d: "Agave nectar", correct: "a" },
+  { category: "US Geography", question: "In which western U.S. state is the immense canyon carved by the Colorado River called the Grand Canyon?", a: "Utah", b: "Arizona", c: "Nevada", d: "Colorado", correct: "b" },
+  { category: "Solar System", question: "Which bright ringed gas giant is the sixth planet outward from the Sun?", a: "Jupiter", b: "Uranus", c: "Neptune", d: "Saturn", correct: "d" },
+  { category: "World Literature", question: "Which playwright authored the tragic love story 'Romeo and Juliet'?", a: "Christopher Marlowe", b: "Ben Jonson", c: "William Shakespeare", d: "John Webster", correct: "c" },
+  { category: "Marine Life", question: "Which sleek aquatic bird of the Southern Hemisphere uses its wings like flippers to swim underwater?", a: "Penguin", b: "Pelican", c: "Puffin", d: "Seagull", correct: "a" },
+  { category: "Earth Science", question: "What frozen white precipitation falls from winter clouds as six-sided ice crystals?", a: "Hail", b: "Snow", c: "Sleet", d: "Dew", correct: "b" },
+  { category: "Music Basics", question: "How many black-and-white keys are found on a full-size modern acoustic grand piano?", a: "72", b: "76", c: "84", d: "88", correct: "d" },
+  { category: "Mathematics", question: "What is the value of a dozen items multiplied by two?", a: "18", b: "20", c: "24", d: "36", correct: "c" },
+  { category: "Human Senses", question: "Which spiral-shaped inner-ear organ translates sound vibrations into nerve signals for hearing?", a: "Cochlea", b: "Cornea", c: "Spleen", d: "Uvula", correct: "a" },
+  { category: "Animation", question: "In Disney's 'The Lion King', what young lion cub grows up to reclaim Pride Rock from Scar?", a: "Kovu", b: "Simba", c: "Mufasa", d: "Banzai", correct: "b" },
+  { category: "World Currencies", question: "Which nation uses the Pound Sterling as its official circulating currency?", a: "Ireland", b: "Denmark", c: "Sweden", d: "United Kingdom", correct: "d" },
+  { category: "Greek Mythology", question: "In Greek myth, which winged horse sprang forth and carried heroes across the sky?", a: "Cerberus", b: "Minotaur", c: "Pegasus", d: "Chimera", correct: "c" },
+  { category: "Chemistry", question: "What common household liquid has the simple chemical formula H2O?", a: "Pure water", b: "Vinegar", c: "Hydrogen peroxide", d: "Ethanol", correct: "a" },
+  { category: "Instruments", question: "Which small six-stringed plucked instrument is standard in folk, blues, and rock music?", a: "Tuba", b: "Guitar", c: "Oboe", d: "Timpani", correct: "b" },
+  { category: "Sports Rules", question: "In soccer (association football), how many players per team are allowed on the pitch at kickoff?", a: "Nine", b: "Ten", c: "Twelve", d: "Eleven", correct: "d" },
+  { category: "World Colors", question: "Combining primary red and blue light or paint generally creates which cool hue?", a: "Orange", b: "Chartreuse", c: "Purple", d: "Teal", correct: "c" },
+  { category: "Weather", question: "Which bright electrical discharge flashes across storm clouds before thunder rumbles?", a: "Lightning", b: "Mirage", c: "Aurora", d: "Sun dog", correct: "a" },
+  { category: "Tools & Craft", question: "Which hand tool features a notched steel claw opposite a flat striking face for driving nails?", a: "Chisel", b: "Claw hammer", c: "Plane", d: "Pliers", correct: "b" },
+  { category: "Astronomy", question: "What name is given to the natural rocky satellite that orbits Earth roughly once every four weeks?", a: "Phobos", b: "Ceres", c: "Europa", d: "The Moon", correct: "d" },
+  { category: "Wildlife", question: "Which striped nocturnal North American mammal is known for washing food near streams and having a ringed tail?", a: "Opossum", b: "Skunk", c: "Raccoon", d: "Marten", correct: "c" },
+  { category: "Measurement", question: "How many centimeters equal one exact meter in the metric system?", a: "100", b: "10", c: "500", d: "1,000", correct: "a" }
 ];
 
 const tier2Pool = [
-  { category: "Victorian Literature", question: "In Robert Louis Stevenson's 'Treasure Island', who is the one-legged ship's cook?", a: "Long John Silver", b: "Captain Flint", c: "Billy Bones", d: "Ben Gunn", correct: "a" },
-  { category: "Island Geography", question: "Which large island off southeast Africa is known for wild lemurs and baobab trees?", a: "Sri Lanka", b: "Madagascar", c: "Mauritius", d: "Zanzibar", correct: "b" },
-  { category: "Physics", question: "What term describes the upward force a fluid exerts to keep ships afloat?", a: "Viscosity", b: "Torque", c: "Buoyancy", d: "Inertia", correct: "c" },
-  { category: "Classical Music", question: "Mozart composed the comic opera 'The Marriage of Figaro' in which language?", a: "German", b: "French", c: "Latin", d: "Italian", correct: "d" },
-  { category: "World Cultures", question: "In Japanese craft, what is the art of mending broken pottery with gold-dusted lacquer?", a: "Kintsugi", b: "Ikebana", c: "Netsuke", d: "Bonsai", correct: "a" },
-  { category: "Astronomy", question: "About how many Earth days does the Moon take to complete one full cycle of phases?", a: "14.5 days", b: "29.5 days", c: "45 days", d: "60 days", correct: "b" },
-  { category: "Literature", question: "Which Scottish author wrote the 1887 detective novel 'A Study in Scarlet'?", a: "Wilkie Collins", b: "Agatha Christie", c: "Arthur Conan Doyle", d: "G. K. Chesterton", correct: "c" },
-  { category: "World Cuisine", question: "Pho, an aromatic rice-noodle broth with star anise and ginger, hails from which country?", a: "Cambodia", b: "Philippines", c: "Malaysia", d: "Vietnam", correct: "d" },
-  { category: "Indian Heritage", question: "In which Indian state are the ancient rock-cut caves of Ajanta and Ellora located?", a: "Maharashtra", b: "Gujarat", c: "Madhya Pradesh", d: "Bihar", correct: "a" },
-  { category: "Measurement", question: "Which SI unit measures electric power, equal to one joule per second?", a: "Volt", b: "Watt", c: "Coulomb", d: "Tesla", correct: "b" },
-  { category: "World Cinema", question: "Which 1954 Akira Kurosawa epic follows seven warriors protecting a farming village?", a: "Rashomon", b: "Yojimbo", c: "Seven Samurai", d: "Throne of Blood", correct: "c" },
-  { category: "Geography", question: "Which narrow South American nation stretches over 4,200 kilometers north to south?", a: "Peru", b: "Ecuador", c: "Colombia", d: "Chile", correct: "d" },
-  { category: "Chemistry", question: "Which yellow nonmetal with symbol 'S' gives volcanic springs their pungent odor?", a: "Sulfur", b: "Selenium", c: "Silicon", d: "Sodium", correct: "a" },
-  { category: "World History", question: "Opened in 1869, which Egyptian canal links the Mediterranean Sea to the Red Sea?", a: "Kiel Canal", b: "Suez Canal", c: "Corinth Canal", d: "Erie Canal", correct: "b" },
-  { category: "Popular Music", question: "Which British rock group released the landmark 1969 album 'Abbey Road'?", a: "The Rolling Stones", b: "Pink Floyd", c: "The Beatles", d: "The Kinks", correct: "c" },
-  { category: "Wildlife", question: "Which spotted big cat of African and Asian savannas is the fastest land mammal?", a: "Pronghorn", b: "Thomson's gazelle", c: "Greyhound", d: "Cheetah", correct: "d" },
-  { category: "Space Exploration", question: "Which NASA probe entered Jupiter's orbit in July 2016 to study its polar cyclones?", a: "Juno", b: "Voyager 2", c: "Pioneer 10", d: "Galileo", correct: "a" },
-  { category: "World Capitals", question: "Which planned city replaced Rio de Janeiro as the capital of Brazil in 1960?", a: "Sao Paulo", b: "Brasilia", c: "Belo Horizonte", d: "Salvador", correct: "b" },
-  { category: "Inventions", question: "Which French innovator created a raised tactile dot writing system in 1824?", a: "Louis Pasteur", b: "Joseph Niepce", c: "Louis Braille", d: "Blaise Pascal", correct: "c" },
-  { category: "Botany", question: "True vanilla spice comes from the cured seed pods of which flowering plant family?", a: "Lily", b: "Hibiscus", c: "Jasmine", d: "Orchid", correct: "d" },
-  { category: "Olympic History", question: "Which Spanish coastal city hosted the 1992 Summer Olympic Games?", a: "Barcelona", b: "Madrid", c: "Valencia", d: "Seville", correct: "a" },
-  { category: "Earth Science", question: "Which atmospheric layer holds the ozone shield that absorbs ultraviolet radiation?", a: "Troposphere", b: "Stratosphere", c: "Mesosphere", d: "Thermosphere", correct: "b" },
-  { category: "Indian Geography", question: "Which sacred river rises at Gangotri Glacier and flows into the Bay of Bengal?", a: "Godavari", b: "Narmada", c: "Ganga (Ganges)", d: "Kaveri", correct: "c" },
-  { category: "Human Anatomy", question: "Which longest and strongest bone in the human body connects the hip to the knee?", a: "Tibia", b: "Humerus", c: "Fibula", d: "Femur", correct: "d" },
-  { category: "Art History", question: "Which Mexican painter created the iconic double self-portrait 'The Two Fridas'?", a: "Frida Kahlo", b: "Remedios Varo", c: "Leonora Carrington", d: "Tina Modotti", correct: "a" },
-  { category: "Modern Literature", question: "Who wrote 'The Road', winner of the 2007 Pulitzer Prize for Fiction?", a: "Don DeLillo", b: "Cormac McCarthy", c: "Philip Roth", d: "Toni Morrison", correct: "b" },
-  { category: "Mathematics", question: "What is the sum of the four interior angles inside any flat quadrilateral?", a: "180 degrees", b: "450 degrees", c: "360 degrees", d: "540 degrees", correct: "c" },
-  { category: "World Food", question: "Kimchi, a tangy fermented cabbage side dish, is a cornerstone of which cuisine?", a: "Mongolian", b: "Tibetan", c: "Burmese", d: "Korean", correct: "d" },
-  { category: "Natural Wonders", question: "Victoria Falls lies along the Zambezi River on the border of Zambia and which nation?", a: "Zimbabwe", b: "Botswana", c: "Namibia", d: "Malawi", correct: "a" },
-  { category: "Computing", question: "In relational database software, what does the acronym 'SQL' stand for?", a: "Sequential Query Logic", b: "Structured Query Language", c: "System Queue Link", d: "Standard Quick Lookup", correct: "b" }
+  { category: "Victorian Literature", question: "In Charles Dickens's 'A Christmas Carol', which miser is visited on Christmas Eve by three spirits?", a: "Uriah Heep", b: "Ebenezer Scrooge", c: "Fagin", d: "Mr. Micawber", correct: "b" },
+  { category: "Island Geography", question: "Which Mediterranean island split between Greek and Turkish communities lies south of Anatolia?", a: "Crete", b: "Malta", c: "Cyprus", d: "Sardinia", correct: "c" },
+  { category: "Physics", question: "Which property of matter measures an object's resistance to any change in its velocity?", a: "Inertia", b: "Viscosity", c: "Polarity", d: "Entropy", correct: "a" },
+  { category: "Classical Music", question: "Which German composer wrote the choral finale 'Ode to Joy' in his Ninth Symphony?", a: "Franz Schubert", b: "Robert Schumann", c: "Johannes Brahms", d: "Ludwig van Beethoven", correct: "d" },
+  { category: "World Cultures", question: "In traditional Maori culture of New Zealand, what vigorous ceremonial war dance is performed by rugby teams?", a: "Poi", b: "Haka", c: "Ta moko", d: "Waka", correct: "b" },
+  { category: "Astronomy", question: "What term describes the bright daytime moment when the Moon briefly passes directly in front of the Sun?", a: "Lunar transit", b: "Solstice", c: "Solar eclipse", d: "Equinox", correct: "c" },
+  { category: "Literature", question: "Which French novelist created the escaped convict Jean Valjean in 'Les Miserables'?", a: "Victor Hugo", b: "Emile Zola", c: "Honore de Balzac", d: "Gustave Flaubert", correct: "a" },
+  { category: "World Cuisine", question: "Hummus, a smooth Middle Eastern dip drizzled with olive oil, is mashed mainly from which legume?", a: "Fava beans", b: "Soybeans", c: "Black-eyed peas", d: "Chickpeas", correct: "d" },
+  { category: "Indian Heritage", question: "Which white marble mausoleum in Agra was commissioned by Mughal emperor Shah Jahan?", a: "Qutub Minar", b: "Taj Mahal", c: "Humayun's Tomb", d: "Gol Gumbaz", correct: "b" },
+  { category: "Measurement", question: "Which SI unit measures electric current flowing through a circuit?", a: "Volt", b: "Ohm", c: "Ampere", d: "Joule", correct: "c" },
+  { category: "World Cinema", question: "Which 1997 Italian tragicomedy directed by Roberto Benigni follows a father shielding his son in a camp?", a: "Life Is Beautiful", b: "Cinema Paradiso", c: "La Strada", d: "Il Postino", correct: "a" },
+  { category: "Geography", question: "Which high mountain range forms the natural spine between Europe's France, Italy, Switzerland, and Austria?", a: "Pyrenees", b: "Carpathians", c: "Apennines", d: "The Alps", correct: "d" },
+  { category: "Chemistry", question: "Which gaseous halogen element with atomic number 17 is used widely to disinfect municipal swimming pools?", a: "Fluorine", b: "Chlorine", c: "Bromine", d: "Iodine", correct: "b" },
+  { category: "World History", question: "Which 1803 territorial acquisition doubled the land area of the young United States?", a: "Gadsden Purchase", b: "Alaska Purchase", c: "Louisiana Purchase", d: "Oregon Treaty", correct: "c" },
+  { category: "Popular Music", question: "Which British pop-rock band led by Freddie Mercury recorded 'Bohemian Rhapsody' in 1975?", a: "Queen", b: "The Who", c: "Deep Purple", d: "Led Zeppelin", correct: "a" },
+  { category: "Wildlife", question: "Which massive semi-aquatic African herbivore spends most daylight hours submerged in rivers to stay cool?", a: "White rhinoceros", b: "African buffalo", c: "Warthog", d: "Hippopotamus", correct: "d" },
+  { category: "Space Exploration", question: "Which winged reusable spacecraft fleet flew 135 orbital missions for NASA between 1981 and 2011?", a: "Gemini Capsule", b: "Space Shuttle", c: "Skylab", d: "Soyuz TMA", correct: "b" },
+  { category: "World Capitals", question: "What is the capital city of Egypt, positioned just south of the Nile River delta?", a: "Alexandria", b: "Luxor", c: "Cairo", d: "Aswan", correct: "c" },
+  { category: "Inventions", question: "Which Swedish chemist and engineer invented dynamite in 1867 and endowed the Nobel Prizes?", a: "Alfred Nobel", b: "Anders Celsius", c: "Carl Linnaeus", d: "Jons Jacob Berzelius", correct: "a" },
+  { category: "Botany", question: "What golden dusty grains produced on a flower's anthers carry male genetic material for fertilization?", a: "Nectar", b: "Resin", c: "Sap", d: "Pollen", correct: "d" },
+  { category: "Olympic History", question: "In which modern European city were the first revived Summer Olympic Games staged in 1896?", a: "Paris", b: "Athens", c: "London", d: "Rome", correct: "b" },
+  { category: "Earth Science", question: "Which molten rock material flows out across Earth's surface when a volcano erupts?", a: "Granite", b: "Shale", c: "Lava", d: "Obsidian", correct: "c" },
+  { category: "Indian Geography", question: "Which arid desert covers a vast stretch of northwestern India in Rajasthan and eastern Pakistan?", a: "Thar Desert", b: "Gobi Desert", c: "Kalahari Desert", d: "Karakum Desert", correct: "a" },
+  { category: "Human Anatomy", question: "Which large dome-shaped sheet of muscle below the lungs contracts to draw air inward during breathing?", a: "Trapezius", b: "Deltoid", c: "Sartorius", d: "Diaphragm", correct: "d" },
+  { category: "Art History", question: "Which Dutch Post-Impressionist painter created 'The Starry Night' in Saint-Remy-de-Provence in 1889?", a: "Paul Gauguin", b: "Vincent van Gogh", c: "Paul Cezanne", d: "Henri Matisse", correct: "b" },
+  { category: "Modern Literature", question: "Which American novelist authored 'The Great Gatsby' in 1925?", a: "Ernest Hemingway", b: "John Steinbeck", c: "F. Scott Fitzgerald", d: "William Faulkner", correct: "c" },
+  { category: "Mathematics", question: "What is the exact value of 7 squared minus 9?", a: "40", b: "38", c: "42", d: "46", correct: "a" },
+  { category: "World Food", question: "Which flaky crescent-shaped pastry is a breakfast staple of French bakeries?", a: "Brioche", b: "Churro", c: "Cannolo", d: "Croissant", correct: "d" },
+  { category: "Natural Wonders", question: "Which coral ecosystem off the coast of Queensland, Australia is the largest reef system on Earth?", a: "Mesoamerican Reef", b: "Great Barrier Reef", c: "Red Sea Reef", d: "Ningaloo Reef", correct: "b" },
+  { category: "Computing", question: "In web styling, what does the acronym 'HTML' stand for?", a: "High-Transfer Mail Link", b: "Home Tool Machine Logic", c: "HyperText Markup Language", d: "Host Type Meta Layer", correct: "c" }
 ];
 
 const tier3Pool = [
-  { category: "Ancient History", question: "The Cyrus Cylinder of 539 BCE records the capture of Babylon by which Persian ruler?", a: "Cyrus the Great", b: "Darius I", c: "Xerxes I", d: "Cambyses II", correct: "a" },
-  { category: "European Architecture", question: "Filippo Brunelleschi engineered the landmark Renaissance dome atop which Italian cathedral?", a: "Milan Cathedral", b: "Florence Cathedral (Il Duomo)", c: "St. Mark's Basilica", d: "Siena Cathedral", correct: "b" },
-  { category: "Literary History", question: "Which seven-volume French novel sequence by Marcel Proust begins with 'Swann's Way'?", a: "The Human Comedy", b: "Les Miserables", c: "In Search of Lost Time", d: "Germinal", correct: "c" },
-  { category: "Classical Music", question: "Which orchestral cycle by Czech composer Bedrich Smetana portrays the Vltava River?", a: "Slavonic Dances", b: "Taras Bulba", c: "Sinfonietta", d: "Ma vlast (My Fatherland)", correct: "d" },
-  { category: "Astrophysics", question: "What limit of roughly 1.4 solar masses defines the maximum mass of a stable white dwarf?", a: "Chandrasekhar limit", b: "Eddington limit", c: "Roche limit", d: "Schwarzschild limit", correct: "a" },
-  { category: "Exploration History", question: "Which explorer led the 1519 voyage whose ship Victoria completed the first circumnavigation?", a: "Vasco da Gama", b: "Ferdinand Magellan", c: "Bartolomeu Dias", d: "Pedro Alvares Cabral", correct: "b" },
-  { category: "Ethnomusicology", question: "The wooden double-reed duduk originates traditionally from which country?", a: "Portugal", b: "Finland", c: "Armenia", d: "Morocco", correct: "c" },
-  { category: "American History", question: "Which 1862 U.S. statute granted 160 acres of public land to settlers who farmed it for five years?", a: "Morrill Act", b: "Dawes Act", c: "Pendleton Act", d: "Homestead Act", correct: "d" },
-  { category: "Particle Physics", question: "Which Scottish physicist predicted in 1964 the boson responsible for giving particles mass?", a: "Peter Higgs", b: "John Bell", c: "Paul Dirac", d: "Abdus Salam", correct: "a" },
-  { category: "World Architecture", question: "Carved into rose-red cliffs in Jordan, Al-Khazneh (The Treasury) sits in which ancient city?", a: "Palmyra", b: "Petra", c: "Baalbek", d: "Jerash", correct: "b" },
-  { category: "Space History", question: "Which Soviet cosmonaut performed humanity's first spacewalk outside Voskhod 2 in 1965?", a: "Yuri Gagarin", b: "Gherman Titov", c: "Alexei Leonov", d: "Valentina Tereshkova", correct: "c" },
-  { category: "Indian History", question: "Built by Emperor Ashoka in the 3rd century BCE, the Great Stupa stands at which Madhya Pradesh site?", a: "Sarnath", b: "Bodh Gaya", c: "Nalanda", d: "Sanchi", correct: "d" },
-  { category: "Pure Mathematics", question: "Which Swiss mathematician solved the Seven Bridges of Konigsberg puzzle, founding graph theory?", a: "Leonhard Euler", b: "Carl Friedrich Gauss", c: "Pierre de Fermat", d: "Augustin-Louis Cauchy", correct: "a" },
-  { category: "Classical Antiquity", question: "Which 5th-century BCE Greek writer from Halicarnassus authored 'The Histories'?", a: "Thucydides", b: "Herodotus", c: "Xenophon", d: "Polybius", correct: "b" },
-  { category: "Optics & Microscopy", question: "Which Dutch lensmaker first documented single-celled organisms through handcrafted microscopes?", a: "Robert Hooke", b: "Zacharias Janssen", c: "Antonie van Leeuwenhoek", d: "Christiaan Huygens", correct: "c" },
-  { category: "Economic Theory", question: "Which English economist formulated the trade principle of comparative advantage in 1817?", a: "Thomas Malthus", b: "John Stuart Mill", c: "Alfred Marshall", d: "David Ricardo", correct: "d" },
-  { category: "Modern Art", question: "Which Russian-born abstract pioneer co-founded the Munich art group Der Blaue Reiter?", a: "Wassily Kandinsky", b: "Kazimir Malevich", c: "Marc Chagall", d: "Piet Mondrian", correct: "a" },
-  { category: "Deep-Sea Oceanography", question: "In 1960, Piccard and Walsh descended to Challenger Deep aboard which bathyscaphe?", a: "Alvin", b: "Trieste", c: "Nautile", d: "Shinkai", correct: "b" },
-  { category: "World Literature", question: "Which 11th-century Japanese noblewoman authored 'The Tale of Genji'?", a: "Sei Shonagon", b: "Ono no Komachi", c: "Murasaki Shikibu", d: "Izumi Shikibu", correct: "c" },
-  { category: "Agricultural History", question: "Which agronomist won the 1970 Nobel Peace Prize for pioneering high-yield dwarf wheat?", a: "George Washington Carver", b: "M. S. Swaminathan", c: "Luther Burbank", d: "Norman Borlaug", correct: "d" },
-  { category: "Medieval History", question: "Which 14th-century Moroccan scholar dictated the travel chronicle known as the 'Rihla'?", a: "Ibn Battuta", b: "Ibn Khaldun", c: "Al-Idrisi", d: "Averroes", correct: "a" },
-  { category: "Musicology", question: "Which 1928 electronic instrument is played without physical touch using two metal antennas?", a: "Ondes Martenot", b: "Theremin", c: "Moog synthesizer", d: "Trautonium", correct: "b" },
-  { category: "Royal History", question: "The 1707 Acts of Union joined England and Scotland into the single Kingdom of what?", a: "Commonwealth of England", b: "British Isles Federation", c: "Great Britain", d: "United Kingdom of Ireland", correct: "c" },
-  { category: "Geology", question: "What name describes the single supercontinent that dominated Earth 250 million years ago?", a: "Gondwana", b: "Laurasia", c: "Rodinia", d: "Pangaea", correct: "d" },
-  { category: "Constitutional History", question: "Which Athenian reformer laid the foundation for democracy with his 508 BCE constitution?", a: "Cleisthenes", b: "Draco", c: "Pericles", d: "Lycurgus", correct: "a" },
-  { category: "Biochemistry", question: "Which Hungarian-American scientist isolated Vitamin C (ascorbic acid)?", a: "Otto Warburg", b: "Albert Szent-Gyorgyi", c: "Hans Krebs", d: "Emil Fischer", correct: "b" },
-  { category: "Remote Geography", question: "Located in the southeastern Pacific, Rapa Nui is commonly known by what English name?", a: "Pitcairn Island", b: "Norfolk Island", c: "Easter Island", d: "Socotra", correct: "c" },
-  { category: "World Heritage", question: "Mali's iconic mud-brick Great Mosque, replastered annually by its residents, stands in which town?", a: "Timbuktu", b: "Gao", c: "Segou", d: "Djenne", correct: "d" },
-  { category: "Linguistics", question: "Samuel Johnson's monumental 1755 English folio revolutionized which reference genre?", a: "Dictionary", b: "World Atlas", c: "Encyclopedia", d: "Thesaurus", correct: "a" },
-  { category: "1 MILLION Grand Finale", question: "What term did Fred Hoyle coin on BBC Radio for Georges Lemaitre's expanding-universe model?", a: "Steady State", b: "Big Bang", c: "Cosmic Inflation", d: "Heat Death", correct: "b" }
+  { category: "Ancient History", question: "Which Macedonian king founded Alexandria in Egypt and built an empire stretching to the Indus River?", a: "Philip II", b: "Alexander the Great", c: "Pyrrhus", d: "Ptolemy I", correct: "b" },
+  { category: "European Architecture", question: "Which towering Gothic cathedral in Cologne, Germany took more than 600 years to complete?", a: "Speyer Cathedral", b: "Ulm Minster", c: "Cologne Cathedral", d: "Chartres Cathedral", correct: "c" },
+  { category: "Literary History", question: "Which Norwegian playwright shook Victorian theater with the 1879 domestic drama 'A Doll's House'?", a: "Henrik Ibsen", b: "August Strindberg", c: "Bjornstjerne Bjornson", d: "Knut Hamsun", correct: "a" },
+  { category: "Classical Music", question: "Which Russian composer wrote the ballet score for 'The Rite of Spring', sparking a famed 1913 Paris uproar?", a: "Sergei Prokofiev", b: "Dmitri Shostakovich", c: "Pyotr Tchaikovsky", d: "Igor Stravinsky", correct: "d" },
+  { category: "Astrophysics", question: "What boundary around a black hole marks the point beyond which not even light can escape?", a: "Roche lobe", b: "Event horizon", c: "Photosphere", d: "Lagrange point", correct: "b" },
+  { category: "Exploration History", question: "Which Norwegian polar explorer led the first expedition to reach the geographic South Pole in December 1911?", a: "Ernest Shackleton", b: "Robert Falcon Scott", c: "Roald Amundsen", d: "Fridtjof Nansen", correct: "c" },
+  { category: "Ethnomusicology", question: "Which buzzing brass-like wind drone instrument crafted from hollowed eucalyptus wood originated with Indigenous Australians?", a: "Didgeridoo", b: "Shakuhachi", c: "Berimbau", d: "Kora", correct: "a" },
+  { category: "American History", question: "Which 1903 coastal site in North Carolina witnessed the Wright brothers' first powered heavier-than-air flights?", a: "Cape Canaveral", b: "Montauk Point", c: "Assateague Island", d: "Kitty Hawk", correct: "d" },
+  { category: "Particle Physics", question: "Which Austrian-born physicist formulated the exclusion principle forbidding identical fermions from sharing a quantum state?", a: "Werner Heisenberg", b: "Wolfgang Pauli", c: "Erwin Schrodinger", d: "Max Born", correct: "b" },
+  { category: "World Architecture", question: "Which cantilevered 16th-century bridge in Mostar arches gracefully across the turquoise Neretva River?", a: "Ponte Vecchio", b: "Charles Bridge", c: "Stari Most", d: "Rialto Bridge", correct: "c" },
+  { category: "Space History", question: "Which Soviet spacecraft became the first artificial satellite ever placed into Earth orbit in October 1957?", a: "Sputnik 1", b: "Vostok 1", c: "Luna 2", d: "Vanguard 1", correct: "a" },
+  { category: "Indian History", question: "Which Chola emperor constructed the monumental granite Brihadisvara Temple at Thanjavur around 1010 CE?", a: "Krishnadevaraya", b: "Harshavardhana", c: "Pulakeshin II", d: "Rajaraja Chola I", correct: "d" },
+  { category: "Pure Mathematics", question: "Which Italian mathematician introduced the famous recursive sequence 0, 1, 1, 2, 3, 5, 8 in his 1202 book 'Liber Abaci'?", a: "Gerolamo Cardano", b: "Fibonacci (Leonardo of Pisa)", c: "Niccolo Tartaglia", d: "Bonaventura Cavalieri", correct: "b" },
+  { category: "Classical Antiquity", question: "Which Athenian philosopher drank hemlock in 399 BCE after being convicted of impiety and corrupting youth?", a: "Plato", b: "Epicurus", c: "Socrates", d: "Aristotle", correct: "c" },
+  { category: "Optics & Microscopy", question: "Which Danish astronomer first estimated the finite speed of light in 1676 by timing eclipses of Jupiter's moon Io?", a: "Ole Romer", b: "Tycho Brahe", c: "Johannes Kepler", d: "Hans Lippershey", correct: "a" },
+  { category: "Economic Theory", question: "Which British economist argued in 1936 that active government spending can stabilize deep economic recessions?", a: "Friedrich Hayek", b: "Milton Friedman", c: "Joseph Schumpeter", d: "John Maynard Keynes", correct: "d" },
+  { category: "Modern Art", question: "Which Belgian Surrealist painted the bowler-hatted silhouette in 'The Son of Man'?", a: "Paul Delvaux", b: "Rene Magritte", c: "Yves Tanguy", d: "James Ensor", correct: "b" },
+  { category: "Deep-Sea Oceanography", question: "Which deep volcanic trench in the western Pacific Ocean contains the Challenger Deep?", a: "Tonga Trench", b: "Puerto Rico Trench", c: "Mariana Trench", d: "Java Trench", correct: "c" },
+  { category: "World Literature", question: "Which Irish modernist novelist set his epic 1922 novel 'Ulysses' across a single day in Dublin?", a: "James Joyce", b: "Samuel Beckett", c: "W. B. Yeats", d: "Flann O'Brien", correct: "a" },
+  { category: "Agricultural History", question: "Which botanical staple domesticated in the high Andes of Peru transformed European diets after the 16th century?", a: "Sweet sorghum", b: "Cassava", c: "Barley", d: "Potato", correct: "d" },
+  { category: "Medieval History", question: "Which 1453 siege by Ottoman Sultan Mehmed II brought the thousand-year Byzantine Empire to an end?", a: "Siege of Vienna", b: "Fall of Constantinople", c: "Battle of Lepanto", d: "Treaty of Tordesillas", correct: "b" },
+  { category: "Musicology", question: "What term describes the simultaneous sounding of three or more harmonically stacked musical pitches?", a: "Arpeggio", b: "Cadence", c: "Chord", d: "Glissando", correct: "c" },
+  { category: "Royal History", question: "Which Tudor queen reigned over England from 1558 to 1603 during the flowering of Shakespearean drama?", a: "Elizabeth I", b: "Mary I", c: "Jane Grey", d: "Anne Boleyn", correct: "a" },
+  { category: "Geology", question: "What fine-grained dark volcanic rock forms most of Earth's oceanic crust beneath the seafloors?", a: "Limestone", b: "Marble", c: "Sandstone", d: "Basalt", correct: "d" },
+  { category: "Constitutional History", question: "Which 1787 convention in Philadelphia drafted the Constitution of the United States?", a: "Albany Congress", b: "Constitutional Convention", c: "Annapolis Convention", d: "Stamp Act Congress", correct: "b" },
+  { category: "Biochemistry", question: "Which British biochemist captured the crucial X-ray diffraction Photograph 51 revealing DNA's helical form?", a: "Dorothy Hodgkin", b: "Barbara McClintock", c: "Rosalind Franklin", d: "Lise Meitner", correct: "c" },
+  { category: "Remote Geography", question: "Which stark volcanic island nation in the North Atlantic sits directly atop the Mid-Atlantic Ridge?", a: "Iceland", b: "Azores", c: "Faroe Islands", d: "Jan Mayen", correct: "a" },
+  { category: "World Heritage", question: "Which desert rock fortress overlooking the Dead Sea served as King Herod's refuge in ancient Judea?", a: "Megiddo", b: "Qumran", c: "Caesarea", d: "Masada", correct: "d" },
+  { category: "Linguistics", question: "Which ancient trilingual stone tablet enabled Jean-Francois Champollion to decipher Egyptian hieroglyphs?", a: "Behistun Inscription", b: "Rosetta Stone", c: "Emerald Tablet", d: "Palermo Stone", correct: "b" },
+  { category: "1 MILLION Grand Finale", question: "Which German mathematician famously proved in 1931 that no consistent formal axiomatic system can prove all arithmetic truths?", a: "David Hilbert", b: "Georg Cantor", c: "Kurt Godel", d: "Emmy Noether", correct: "c" }
 ];
 
 const switchPool = [
-  { category: "Music", question: "Which Jamaican music genre was popularized worldwide by Bob Marley and The Wailers?", a: "Calypso", b: "Bossa nova", c: "Reggae", d: "Samba", correct: "c" },
-  { category: "Chemistry", question: "What is the chemical symbol for Potassium, derived from Neo-Latin 'kalium'?", a: "K", b: "Po", c: "Pt", d: "P", correct: "a" },
-  { category: "World Traditions", question: "In Japanese legend, folding how many origami paper cranes grants a special wish?", a: "One hundred", b: "One thousand", c: "Five hundred", d: "Seven hundred", correct: "b" },
-  { category: "Astronomy", question: "Which star sits closest to Earth after the Sun, about 4.24 light-years away?", a: "Barnard's Star", b: "Sirius A", c: "Wolf 359", d: "Proxima Centauri", correct: "d" },
-  { category: "Geography", question: "Which European confederation is organized into 26 regions called cantons?", a: "Switzerland", b: "Austria", c: "Luxembourg", d: "Liechtenstein", correct: "a" },
-  { category: "Cinema", question: "Who directed the 1994 prison drama 'The Shawshank Redemption'?", a: "Rob Reiner", b: "Frank Darabont", c: "Robert Zemeckis", d: "Ron Howard", correct: "b" },
-  { category: "Culinary Arts", question: "Which fermented soybean paste forms the savory base of classic Japanese soup?", a: "Tempeh", b: "Natto", c: "Miso", d: "Gochujang", correct: "c" },
-  { category: "Indian Heritage", question: "Rani ki Vav and other grand stone stepwells are signature heritage sites of which state?", a: "Punjab", b: "Assam", c: "Odisha", d: "Gujarat", correct: "d" },
-  { category: "Biology", question: "Which gel-like fluid fills a living cell and surrounds its internal organelles?", a: "Cytoplasm", b: "Cell wall", c: "Vacuole", d: "Chloroplast", correct: "a" },
-  { category: "Physics", question: "In a vacuum, radio waves, X-rays, and visible light all share the exact same what?", a: "Wavelength", b: "Speed", c: "Frequency", d: "Amplitude", correct: "b" },
-  { category: "Literature", question: "Which 1945 allegorical novella by George Orwell begins on Manor Farm?", a: "Brave New World", b: "Watership Down", c: "Animal Farm", d: "Lord of the Flies", correct: "c" },
-  { category: "Sports", question: "In tennis scoring, what spoken word denotes zero points within a game?", a: "Nil", b: "Duck", c: "Zero", d: "Love", correct: "d" },
-  { category: "World History", question: "In which German city did Johannes Gutenberg pioneer movable-type printing around 1440?", a: "Mainz", b: "Zurich", c: "Cologne", d: "Basel", correct: "a" },
-  { category: "Jazz & Blues", question: "Which trumpeter nicknamed 'Satchmo' recorded 'What a Wonderful World' in 1967?", a: "Dizzy Gillespie", b: "Louis Armstrong", c: "Chet Baker", d: "Wynton Marsalis", correct: "b" },
-  { category: "Space", question: "Which planet rolls along its orbit with an extreme axial tilt of roughly 98 degrees?", a: "Neptune", b: "Venus", c: "Uranus", d: "Saturn", correct: "c" },
-  { category: "Human Body", question: "Which fibrous band of connective tissue anchors skeletal muscle to bone?", a: "Ligament", b: "Synovium", c: "Fascia", d: "Tendon", correct: "d" },
-  { category: "Global Customs", question: "Which colorful Mexican remembrance festival held November 1–2 features marigold altars?", a: "Dia de los Muertos", b: "Cinco de Mayo", c: "Guelaguetza", d: "Feria de Abril", correct: "a" },
-  { category: "Technology", question: "When browsing the web, what does the acronym 'URL' stand for?", a: "Universal Routing Link", b: "Uniform Resource Locator", c: "Unified Relay Layer", d: "User Reference List", correct: "b" },
-  { category: "Geography", question: "Which mountain chain forms the traditional geographic divide between Europe and Asia?", a: "Caucasus Mountains", b: "Altai Mountains", c: "Ural Mountains", d: "Carpathians", correct: "c" },
-  { category: "Food Science", question: "Which chemical reaction between amino acids and sugars browns toasted bread?", a: "Caramelization", b: "Fermentation", c: "Emulsification", d: "Maillard reaction", correct: "d" },
-  { category: "Art History", question: "Who painted the 1931 Surrealist canvas 'The Persistence of Memory'?", a: "Salvador Dali", b: "Rene Magritte", c: "Joan Miro", d: "Max Ernst", correct: "a" },
-  { category: "Meteorology", question: "Which weather instrument measures local atmospheric air pressure?", a: "Anemometer", b: "Barometer", c: "Hygrometer", d: "Pyranometer", correct: "b" },
-  { category: "Indian Geography", question: "Which island territory of India sits in the Bay of Bengal southeast of the mainland?", a: "Lakshadweep", b: "Diu Island", c: "Andaman and Nicobar Islands", d: "Majuli", correct: "c" },
-  { category: "Classical Music", question: "Which Norwegian composer wrote 'Morning Mood' for Henrik Ibsen's 'Peer Gynt'?", a: "Jean Sibelius", b: "Carl Nielsen", c: "Johan Svendsen", d: "Edvard Grieg", correct: "d" },
-  { category: "World Cuisine", question: "Paella, a saffron rice dish cooked in a wide pan, originated around which country's Valencia region?", a: "Spain", b: "Portugal", c: "Greece", d: "Italy", correct: "a" },
-  { category: "Mathematics", question: "What is the geometric term for a quadrilateral with exactly one pair of parallel sides?", a: "Rhombus", b: "Trapezoid", c: "Kite", d: "Parallelogram", correct: "b" },
-  { category: "Mythology", question: "In Norse legend, what is the eight-legged steed ridden by Odin?", a: "Fenrir", b: "Huginn", c: "Sleipnir", d: "Jormungandr", correct: "c" },
-  { category: "Oceanography", question: "Which landlocked salt lake borders the lowest elevation on dry land on Earth?", a: "Caspian Sea", b: "Red Sea", c: "Aral Sea", d: "Dead Sea", correct: "d" },
-  { category: "Film History", question: "Which 2019 South Korean thriller won the Academy Award for Best Picture?", a: "Parasite", b: "Oldboy", c: "Minari", d: "Decision to Leave", correct: "a" },
-  { category: "Inventions", question: "Who received the first U.S. patent for the practical telephone in 1876?", a: "Guglielmo Marconi", b: "Alexander Graham Bell", c: "Elisha Gray", d: "Reginald Fessenden", correct: "b" }
+  { category: "Music", question: "Which plucked string instrument with four tunings is emblematic of Hawaiian coastal music?", a: "Banjo", b: "Ukulele", c: "Balalaika", d: "Zither", correct: "b" },
+  { category: "Chemistry", question: "Which chemical element has the symbol 'Fe', drawn from its Latin name ferrum?", a: "Iron", b: "Fluorine", c: "Fermium", d: "Francium", correct: "a" },
+  { category: "World Traditions", question: "In Spain's Valencia province, which August street festival involves tossing tons of ripe red tomatoes?", a: "San Fermin", b: "Las Fallas", c: "La Tomatina", d: "Feria de Abril", correct: "c" },
+  { category: "Astronomy", question: "What is the closest planet to Earth on average across long orbital spans?", a: "Mars", b: "Jupiter", c: "Saturn", d: "Mercury", correct: "d" },
+  { category: "Geography", question: "Which landlocked Himalayan kingdom between India and China measures progress using Gross National Happiness?", a: "Bhutan", b: "Nepal", c: "Laos", d: "Mongolia", correct: "a" },
+  { category: "Cinema", question: "Who directed the 1975 thriller 'Jaws', widely credited with launching the summer blockbuster era?", a: "George Lucas", b: "Steven Spielberg", c: "Martin Scorsese", d: "Ridley Scott", correct: "b" },
+  { category: "Culinary Arts", question: "Which bright orange aromatic spice comes from the dried stigmas of a purple crocus flower?", a: "Turmeric", b: "Paprika", c: "Saffron", d: "Sumac", correct: "c" },
+  { category: "Indian Heritage", question: "In which southern Indian state are the ornate Hoysala stone temples of Belur and Halebidu located?", a: "Kerala", b: "Tamil Nadu", c: "Andhra Pradesh", d: "Karnataka", correct: "d" },
+  { category: "Biology", question: "Which green sponge-like tissues inside plant leaves regulate gas exchange through tiny microscopic pores called stomata?", a: "Guard cells", b: "Osteocytes", c: "Platelets", d: "Villi", correct: "a" },
+  { category: "Physics", question: "What acoustic phenomenon happens when sound waves reflect off a distant cliff back to the listener?", a: "Refraction", b: "Echo", c: "Resonance", d: "Diffraction", correct: "b" },
+  { category: "Literature", question: "Who penned the 1818 gothic science-fiction classic 'Frankenstein; or, The Modern Prometheus'?", a: "Emily Bronte", b: "Jane Austen", c: "Mary Shelley", d: "Bram Stoker", correct: "c" },
+  { category: "Sports", question: "In bowling, knocking down all ten pins with the very first roll of a frame is called what?", a: "Spare", b: "Split", c: "Turkey", d: "Strike", correct: "d" },
+  { category: "World History", question: "Which Italian maritime city built its medieval wealth across a lagoon crossed by gondolas?", a: "Venice", b: "Pisa", c: "Genoa", d: "Amalfi", correct: "a" },
+  { category: "Jazz & Blues", question: "Which jazz pianist and composer led his big band to signature hits like 'Take the \"A\" Train'?", a: "Count Basie", b: "Duke Ellington", c: "Thelonious Monk", d: "Oscar Peterson", correct: "b" },
+  { category: "Space", question: "Which massive persistent anticyclonic storm has raged in Jupiter's southern hemisphere for centuries?", a: "Dark Vortex", b: "Cassini Division", c: "Great Red Spot", d: "Oort Cloud", correct: "c" },
+  { category: "Human Body", question: "Which clear domed outer window covers the front of the human eye to help focus incoming light?", a: "Retina", b: "Optic nerve", c: "Lens", d: "Cornea", correct: "d" },
+  { category: "Global Customs", question: "Which winter festival of lights observed by Jewish households spans eight nights using a menorah?", a: "Hanukkah", b: "Purim", c: "Passover", d: "Sukkot", correct: "a" },
+  { category: "Technology", question: "In internet networking, what does the acronym 'PDF' stand for?", a: "Public Data Frame", b: "Portable Document Format", c: "Printable Display File", d: "Paged Digital Form", correct: "b" },
+  { category: "Geography", question: "Which famous river winds past Paris through northern France into the English Channel?", a: "Rhone", b: "Loire", c: "Seine", d: "Garonne", correct: "c" },
+  { category: "Food Science", question: "Which tiny single-celled fungus produces carbon dioxide bubbles that cause bread dough to rise?", a: "Lactobacillus", b: "Kelp", c: "Spirulina", d: "Yeast", correct: "d" },
+  { category: "Art History", question: "Which Austrian Symbolist painter gilded his shimmering 1908 canvas 'The Kiss' with real gold leaf?", a: "Gustav Klimt", b: "Oskar Kokoschka", c: "Caspar David Friedrich", d: "Hans Holbein", correct: "a" },
+  { category: "Meteorology", question: "Which rotating weather instrument with spinning cups measures wind speed?", a: "Barometer", b: "Anemometer", c: "Ceilometer", d: "Hygrometer", correct: "b" },
+  { category: "Indian Geography", question: "Which bustling coastal megacity on India's Arabian Sea coast is home to the Gateway of India?", a: "Kochi", b: "Chennai", c: "Mumbai", d: "Surat", correct: "c" },
+  { category: "Classical Music", question: "Which Italian Baroque composer wrote the four violin concertos known as 'The Four Seasons'?", a: "Tomaso Albinoni", b: "Arcangelo Corelli", c: "Domenico Scarlatti", d: "Antonio Vivaldi", correct: "d" },
+  { category: "World Cuisine", question: "Which leavened Indian flatbread is traditionally slapped onto the scorching clay walls of a tandoor oven?", a: "Naan", b: "Idli", c: "Dosa", d: "Appam", correct: "a" },
+  { category: "Mathematics", question: "What is the name for a triangle in which all three sides have completely different lengths?", a: "Isosceles", b: "Scalene", c: "Equilateral", d: "Right-angled", correct: "b" },
+  { category: "Mythology", question: "In Greek myth, which swift messenger of the gods wore winged sandals and carried the caduceus staff?", a: "Apollo", b: "Ares", c: "Hermes", d: "Hephaestus", correct: "c" },
+  { category: "Oceanography", question: "What twice-daily rise and fall of coastal sea levels is driven chiefly by the Moon's gravity?", a: "Gyre", b: "Thermocline", c: "Upwelling", d: "Tide", correct: "d" },
+  { category: "Film History", question: "Which 1972 Francis Ford Coppola drama won Best Picture depicting the Corleone crime family?", a: "The Godfather", b: "Chinatown", c: "Goodfellas", d: "Taxi Driver", correct: "a" },
+  { category: "Inventions", question: "Who pioneered alternating-current induction motors and polyphase power transmission systems?", a: "Thomas Edison", b: "Nikola Tesla", c: "Michael Faraday", d: "James Watt", correct: "b" }
 ];
 
 // Helper: Shuffle array randomly
@@ -291,53 +296,53 @@ function randomizeQuestionOptions(rawQ) {
   return newQ;
 }
 
-// Curated multi-round progressive pools with explanations for THE GAUNTLET offline/fallback generation
+// Curated multi-round progressive pools with explanations for THE GAUNTLET (Fresh Zero-Repeat Edition)
 const gauntletFallbackPools = {
   1: [
-    { category: "Animal Kingdom", question: "Which black-and-white striped mammal is native to the grasslands of Africa?", a: "Tapir", b: "Zebra", c: "Okapi", d: "Lemur", correct: "b", explanation: "Zebras are wild African equids known for their distinctive individual stripe patterns." },
-    { category: "Geography", question: "In which Italian capital city does the ancient Colosseum stand?", a: "Venice", b: "Florence", c: "Rome", d: "Turin", correct: "c", explanation: "Completed in 80 CE, the Flavian Amphitheatre (Colosseum) stands in central Rome." },
-    { category: "Everyday Science", question: "Which massive star at the center of our solar system supplies light and heat energy to Earth?", a: "Polaris", b: "The Sun", c: "Sirius", d: "Betelgeuse", correct: "b", explanation: "The Sun is a G-type main-sequence star whose radiation drives Earth's climate and photosynthesis." },
-    { category: "Food & Nature", question: "Which golden liquid is produced by worker bees from flower nectar?", a: "Maple syrup", b: "Honey", c: "Molasses", d: "Agave", correct: "b", explanation: "Bees process and evaporate flower nectar inside hive honeycombs to produce honey." },
-    { category: "Geometry", question: "How many equal sides does an equilateral triangle have?", a: "Two", b: "Three", c: "Four", d: "Five", correct: "b", explanation: "Every triangle has three sides, and an equilateral triangle has all three sides equal in length." },
-    { category: "World Geography", question: "Which continent is bordered by both the Atlantic Ocean on the east and the Pacific Ocean on the west?", a: "Europe", b: "North America", c: "Africa", d: "Australia", correct: "b", explanation: "North America lies between the Atlantic Ocean to the east and the Pacific Ocean to the west." },
-    { category: "Music", question: "Which wind instrument is commonly played by buzzing the lips into a cup-shaped brass mouthpiece with three valves?", a: "Flute", b: "Clarinet", c: "Trumpet", d: "Xylophone", correct: "c", explanation: "The trumpet uses three piston valves and lip vibration to sound notes in the brass family." },
-    { category: "Calendar", question: "In the Gregorian calendar, which month is the only one with fewer than 30 days?", a: "January", b: "February", c: "April", d: "November", correct: "b", explanation: "February has 28 days in common years and 29 days in leap years." }
+    { category: "Animal Kingdom", question: "Which small spotted insect with red wing covers eats garden aphids?", a: "Earwig", b: "Ladybug", c: "Locust", d: "Cicada", correct: "b", explanation: "Ladybugs (ladybirds) are beneficial beetles prized by gardeners for preying on aphids." },
+    { category: "Geography", question: "Which British capital city is bisected by the River Thames?", a: "Manchester", b: "Cardiff", c: "London", d: "Glasgow", correct: "c", explanation: "The tidal River Thames flows straight through central London beneath Tower Bridge." },
+    { category: "Everyday Science", question: "What transparent atmospheric gas do animals inhale from air to stay alive?", a: "Helium", b: "Oxygen", c: "Chlorine", d: "Neon", correct: "b", explanation: "Oxygen powers cellular respiration in humans and most animals." },
+    { category: "Food & Nature", question: "Which tropical yellow fruit grows in curved bunches called hands?", a: "Papaya", b: "Banana", c: "Guava", d: "Date", correct: "b", explanation: "Bananas develop in tiered clusters known as hands on tall herbaceous plants." },
+    { category: "Geometry", question: "How many right angles are inside every standard rectangle?", a: "Two", b: "Four", c: "Three", d: "Six", correct: "b", explanation: "By definition, a rectangle has four interior angles measuring 90 degrees each." },
+    { category: "World Geography", question: "Which country occupies the vast island continent in the Southern Hemisphere?", a: "Fiji", b: "Australia", c: "Borneo", d: "Tasmania", correct: "b", explanation: "Australia is unique in being both a sovereign nation and an entire continent." },
+    { category: "Music", question: "Which tall orchestral percussion instrument consists of a large round drum with a stretched calfskin or plastic head struck by mallets?", a: "Oboe", b: "Flute", c: "Timpani", d: "Harp", correct: "c", explanation: "Timpani (kettle drums) are tunable orchestral drums played with padded mallets." },
+    { category: "Calendar", question: "How many months in a calendar year begin with the letter J?", a: "Two", b: "Three", c: "Four", d: "Five", correct: "b", explanation: "January, June, and July are the three months beginning with J." }
   ],
   2: [
-    { category: "World Capitals", question: "What is the capital city of Greece, named after the goddess of wisdom?", a: "Thessaloniki", b: "Sparta", c: "Athens", d: "Rhodes", correct: "c", explanation: "Athens is one of the world's oldest cities and takes its name from Athena, patron goddess of wisdom." },
-    { category: "Art", question: "Which Dutch painter created the geometric De Stijl grid paintings featuring red, yellow, and blue rectangles?", a: "Paul Klee", b: "Piet Mondrian", c: "Georges Braque", d: "Marc Chagall", correct: "b", explanation: "Piet Mondrian pioneered Neo-Plasticism, reducing painting to horizontal/vertical black lines and primary colors." },
-    { category: "Biology", question: "Which liquid tissue circulates nutrients, oxygen, and immune cells through arteries and veins?", a: "Lymph", b: "Blood", c: "Plasma alone", d: "Bile", correct: "b", explanation: "Blood transports oxygen, nutrients, hormones, and immune cells throughout the circulatory system." },
-    { category: "Physics", question: "At standard sea-level pressure, at what temperature Celsius does pure liquid water boil into steam?", a: "50°C", b: "80°C", c: "100°C", d: "120°C", correct: "c", explanation: "By definition on the Celsius scale, pure water boils at 100°C at standard atmospheric pressure." },
-    { category: "Sports", question: "In boxing, how many minutes does each standard professional round last?", a: "Two minutes", b: "Three minutes", c: "Four minutes", d: "Five minutes", correct: "b", explanation: "Standard professional boxing bouts are contested in three-minute rounds with one-minute breaks." },
-    { category: "Astronomy", question: "Which planet in our solar system is surrounded by a faint blue-green methane atmosphere and sits farthest from the Sun?", a: "Uranus", b: "Neptune", c: "Saturn", d: "Venus", correct: "b", explanation: "Neptune orbits eighth from the Sun and owes its vivid azure tint largely to atmospheric methane." },
-    { category: "Literature", question: "Who wrote the fantasy trilogy 'The Lord of the Rings'?", a: "C. S. Lewis", b: "J. R. R. Tolkien", c: "Terry Pratchett", d: "Ursula K. Le Guin", correct: "b", explanation: "Oxford philologist J. R. R. Tolkien published 'The Lord of the Rings' across 1954–1955." },
-    { category: "Economics", question: "What is the official national currency of Switzerland?", a: "Euro", b: "Swiss franc", c: "Swiss krone", d: "Mark", correct: "b", explanation: "Although surrounded by Eurozone neighbors, Switzerland retains the Swiss franc (CHF)." }
+    { category: "World Capitals", question: "What is the capital city of Thailand, home to the Grand Palace and Chao Phraya River?", a: "Chiang Mai", b: "Phuket", c: "Bangkok", d: "Pattaya", correct: "c", explanation: "Bangkok (Krung Thep) has served as Thailand's capital since 1782." },
+    { category: "Art", question: "Which French Impressionist founded his luminous water-garden estate at Giverny?", a: "Edgar Degas", b: "Pierre-Auguste Renoir", c: "Edouard Manet", d: "Claude Monet", correct: "d", explanation: "Claude Monet created over 250 Water Lilies canvases inspired by his Giverny pond." },
+    { category: "Biology", question: "Which organ in the human body filters metabolic waste from blood to create urine?", a: "Pancreas", b: "Kidney", c: "Gallbladder", d: "Thyroid", correct: "b", explanation: "Each human kidney contains roughly a million nephrons that filter toxins and excess fluid." },
+    { category: "Physics", question: "On the Celsius scale, at what temperature does pure liquid water freeze into ice at sea level?", a: "-10°C", b: "-5°C", c: "0°C", d: "32°C", correct: "c", explanation: "Pure water freezes at 0°C (32°F) at standard atmospheric pressure." },
+    { category: "Sports", question: "How many bases including home plate must a baseball runner touch to score a home run?", a: "Three", b: "Four", c: "Five", d: "Two", correct: "b", explanation: "A runner circles first, second, third, and home plate to tally one run." },
+    { category: "Astronomy", question: "Which icy dwarf planet demoted from ninth-planet status in 2006 has a heart-shaped nitrogen plain?", a: "Ceres", b: "Pluto", c: "Eris", d: "Haumea", correct: "b", explanation: "New Horizons photographed Pluto's bright heart-shaped basin, Tombaugh Regio, in 2015." },
+    { category: "Literature", question: "Who created the boy wizard attending Hogwarts School of Witchcraft and Wizardry?", a: "Philip Pullman", b: "J. K. Rowling", c: "Rick Riordan", d: "Neil Gaiman", correct: "b", explanation: "British author J. K. Rowling introduced Harry Potter in 1997." },
+    { category: "Economics", question: "What is the official circulating currency of South Korea?", a: "Baht", b: "Won", c: "Ringgit", d: "Dong", correct: "b", explanation: "South Korea uses the Korean won (KRW), symbolized by ₩." }
   ],
   3: [
-    { category: "Chemistry", question: "What is the chemical symbol for Sodium on the periodic table?", a: "So", b: "Sd", c: "Na", d: "Sm", correct: "c", explanation: "Sodium's symbol 'Na' comes from its Latin name, natrium." },
-    { category: "World Capitals", question: "What is the official capital city of South Africa's executive government branch?", a: "Johannesburg", b: "Pretoria", c: "Durban", d: "Port Elizabeth", correct: "b", explanation: "Pretoria serves as South Africa's executive capital alongside Cape Town (legislative) and Bloemfontein (judicial)." },
-    { category: "Human Body", question: "Which large paired organs inside the thoracic cavity exchange inhaled oxygen for exhaled carbon dioxide?", a: "Kidneys", b: "Lungs", c: "Adrenal glands", d: "Tonsils", correct: "b", explanation: "Tiny alveoli inside the lungs allow oxygen to diffuse into blood and carbon dioxide to exit." },
-    { category: "World History", question: "In which year did India officially adopt its constitution and become a democratic republic on January 26?", a: "1947", b: "1948", c: "1950", d: "1952", correct: "c", explanation: "On January 26, 1950—celebrated annually as Republic Day—the Constitution of India entered into force." },
-    { category: "Science", question: "Which noble gas is lighter than air and widely used to lift scientific weather balloons safely without catching fire?", a: "Argon", b: "Helium", c: "Neon", d: "Radon", correct: "b", explanation: "Helium provides strong lift like hydrogen while being chemically inert and nonflammable." },
-    { category: "Technology", question: "In computing, what acronym names the non-volatile firmware interface that initializes hardware on modern PCs instead of legacy BIOS?", a: "RAID", b: "UEFI", c: "DHCP", d: "SMTP", correct: "b", explanation: "UEFI (Unified Extensible Firmware Interface) replaced traditional 16-bit BIOS firmware on modern motherboards." },
-    { category: "Geography", question: "Which European river flows through four national capitals: Vienna, Bratislava, Budapest, and Belgrade?", a: "Rhine", b: "Elbe", c: "Danube", d: "Vistula", correct: "c", explanation: "Flowing 2,850 kilometers to the Black Sea, the Danube passes through ten countries and four capitals." },
-    { category: "Art", question: "Who painted 'The Night Watch', the dramatic 1642 civic militia portrait housed in Amsterdam's Rijksmuseum?", a: "Johannes Vermeer", b: "Rembrandt van Rijn", c: "Jan van Eyck", d: "Peter Paul Rubens", correct: "b", explanation: "Rembrandt van Rijn painted the monumental 'The Night Watch' with striking chiaroscuro lighting in 1642." }
+    { category: "Chemistry", question: "Which noble gas gives reddish-orange glowing electric sign tubes their classic vivid hue?", a: "Argon", b: "Krypton", c: "Neon", d: "Xenon", correct: "c", explanation: "Neon emits a brilliant orange-red light when electrically excited inside glass tubes." },
+    { category: "World Capitals", question: "Which Danube-side metropolis serves as the capital city of Austria?", a: "Salzburg", b: "Vienna", c: "Graz", d: "Innsbruck", correct: "b", explanation: "Vienna sits on the Danube River and has long been celebrated as a global capital of classical music." },
+    { category: "Human Body", question: "Which sturdy outer bone protects the delicate human brain like a natural helmet?", a: "Sternum", b: "Cranium (skull)", c: "Clavicle", d: "Pelvis", correct: "b", explanation: "The fused plates of the cranium shield the brain from impact." },
+    { category: "World History", question: "In which year did the First World War armistice silence the Western Front on November 11?", a: "1916", b: "1917", c: "1918", d: "1919", correct: "c", explanation: "The Armistice of Compiègne took effect on the 11th hour of November 11, 1918." },
+    { category: "Science", question: "What natural process turns liquid water in puddles into invisible water vapor below boiling?", a: "Condensation", b: "Evaporation", c: "Deposition", d: "Sublimation", correct: "b", explanation: "Evaporation occurs at a liquid's surface when energetic molecules escape into the air." },
+    { category: "Technology", question: "What three-letter abbreviation names a wireless local area network standard using radio waves?", a: "USB", b: "LAN", c: "SSD", d: "NFC", correct: "b", explanation: "LAN stands for Local Area Network, linking devices within a limited building or campus." },
+    { category: "Geography", question: "Which South American capital city lies at the foot of the Andes as the seat of Chile's government?", a: "Lima", b: "Quito", c: "Santiago", d: "Bogota", correct: "c", explanation: "Santiago lies inside Chile's Central Valley flanked by the snow-dusted Andes." },
+    { category: "Art", question: "Which Spanish architect designed the undulating stone apartments of Casa Mila in Barcelona?", a: "Salvador Dali", b: "Antoni Gaudi", c: "Santiago Calatrava", d: "Rafael Moneo", correct: "b", explanation: "Antoni Gaudi completed the organic Modernisme landmark Casa Mila (La Pedrera) in 1912." }
   ],
   4: [
-    { category: "Medicine", question: "Which French microbiologist developed the anthrax and rabies vaccines alongside the food-safety process named after him?", a: "Edward Jenner", b: "Louis Pasteur", c: "Robert Koch", d: "Ignaz Semmelweis", correct: "b", explanation: "Louis Pasteur pioneered germ theory, pasteurization, and several breakthrough vaccines." },
-    { category: "Geography", question: "Which waterway separates the Malay Peninsula from the Indonesian island of Sumatra?", a: "Sunda Strait", b: "Strait of Malacca", c: "Bering Strait", d: "Torres Strait", correct: "b", explanation: "The Strait of Malacca is one of the busiest maritime trade corridors connecting the Indian and Pacific Oceans." },
-    { category: "Literature", question: "Who wrote 'Fahrenheit 451', depicting a dystopian future where firemen burn banned books?", a: "Kurt Vonnegut", b: "Ray Bradbury", c: "Isaac Asimov", d: "Arthur C. Clarke", correct: "b", explanation: "Ray Bradbury published 'Fahrenheit 451' in 1953, referencing the paper autoignition temperature." },
-    { category: "Geography", question: "Which landlocked Asian country lies wedged entirely between Russia to the north and China to the south?", a: "Kazakhstan", b: "Mongolia", c: "Kyrgyzstan", d: "Nepal", correct: "b", explanation: "Mongolia shares borders solely with Russia and China and has no direct coastline." },
-    { category: "Music History", question: "Which Austrian prodigy composed the 'Symphony No. 40 in G minor' and 'The Magic Flute'?", a: "Joseph Haydn", b: "Wolfgang Amadeus Mozart", c: "Anton Bruckner", d: "Gustav Mahler", correct: "b", explanation: "Mozart completed Symphony No. 40 in 1788 and premiered 'The Magic Flute' in Vienna in 1791." },
-    { category: "Physics", question: "What is the SI unit of magnetic flux density (magnetic field strength)?", a: "Weber", b: "Farad", c: "Tesla", d: "Henry", correct: "c", explanation: "The tesla (T) measures magnetic field strength and honors electrical pioneer Nikola Tesla." },
-    { category: "History", question: "Issued in 1789 during the French Revolution, which landmark charter proclaimed universal civic equality?", a: "Edict of Fontainebleau", b: "Declaration of the Rights of Man and of the Citizen", c: "Treaty of Amiens", d: "Code Napoleon", correct: "b", explanation: "Adopted by France's National Constituent Assembly in August 1789, it shaped modern human-rights charters." },
-    { category: "Computer Science", question: "Who co-invented the World Wide Web in 1989 while working as a software engineer at CERN?", a: "Vint Cerf", b: "Tim Berners-Lee", c: "Marc Andreessen", d: "Ken Thompson", correct: "b", explanation: "Sir Tim Berners-Lee proposed HTTP, HTML, and URLs at CERN in 1989–1990." }
+    { category: "Medicine", question: "Which English country physician pioneered the world's first successful smallpox vaccine in 1796?", a: "Joseph Lister", b: "Edward Jenner", c: "Alexander Fleming", d: "Jonas Salk", correct: "b", explanation: "Edward Jenner inoculated patients with cowpox material to establish immunity to smallpox." },
+    { category: "Geography", question: "Which narrow saltwater strait connects the Mediterranean Sea to the Black Sea via the Sea of Marmara?", a: "Strait of Hormuz", b: "Bosphorus", c: "Strait of Dover", d: "Mozambique Channel", correct: "b", explanation: "The Bosphorus divides European and Asian Istanbul while linking the Black and Marmara Seas." },
+    { category: "Literature", question: "Who authored the 1847 novel 'Wuthering Heights', set on the windswept Yorkshire moors?", a: "Charlotte Bronte", b: "Emily Bronte", c: "Anne Bronte", d: "George Eliot", correct: "b", explanation: "Emily Bronte published her sole novel 'Wuthering Heights' under the pen name Ellis Bell." },
+    { category: "Geography", question: "Which massive cold desert stretches across southern Mongolia and northern China?", a: "Rub' al Khali", b: "Gobi Desert", c: "Sonoran Desert", d: "Kyzylkum", correct: "b", explanation: "The Gobi is a rain-shadow desert sitting largely on a high plateau north of the Himalayas." },
+    { category: "Music History", question: "Which Polish-French Romantic composer wrote almost exclusively for solo piano, including Nocturnes and Mazurkas?", a: "Franz Liszt", b: "Frederic Chopin", c: "Felix Mendelssohn", d: "Cesar Franck", correct: "b", explanation: "Frederic Chopin transformed piano technique and lyricism during the Romantic era." },
+    { category: "Physics", question: "What SI unit measures mechanical force, equal to one kilogram-meter per second squared?", a: "Pascal", b: "Joule", c: "Newton", d: "Watt", correct: "c", explanation: "The newton (N) honors Sir Isaac Newton's second law of motion, F = ma." },
+    { category: "History", question: "Which 1948 global declaration drafted under Eleanor Roosevelt's chairmanship affirmed fundamental freedoms?", a: "Atlantic Charter", b: "Universal Declaration of Human Rights", c: "Treaty of Rome", d: "Helsinki Accords", correct: "b", explanation: "The UN General Assembly adopted the Universal Declaration of Human Rights in Paris in December 1948." },
+    { category: "Computer Science", question: "Which English pioneer wrote the first published computer algorithm for Babbage's Analytical Engine?", a: "Grace Hopper", b: "Ada Lovelace", c: "Hedy Lamarr", d: "Margaret Hamilton", correct: "b", explanation: "Ada Lovelace's 1843 notes contained a step-by-step Bernoulli-number algorithm for Babbage's machine." }
   ],
   5: [
-    { category: "Grand Finale", question: "Which 1912 geophysical theory by Alfred Wegener proposed that Earth's continents slowly drifted across the globe?", a: "Plate subduction", b: "Continental drift", c: "Seafloor spreading", d: "Isostasy", correct: "b", explanation: "Wegener's continental drift hypothesis compiled matching coastlines, fossils, and rock belts across oceans." },
-    { category: "Grand Finale", question: "Which Scottish physicist unified electricity, magnetism, and light into four foundational equations published in 1865?", a: "Michael Faraday", b: "James Clerk Maxwell", c: "Lord Kelvin", d: "Heinrich Hertz", correct: "b", explanation: "Maxwell's equations proved that light itself travels as an electromagnetic wave." },
-    { category: "Grand Finale", question: "Which 18th-century German philosopher authored 'Critique of Pure Reason', reshaping modern epistemology?", a: "Georg Wilhelm Friedrich Hegel", b: "Immanuel Kant", c: "Arthur Schopenhauer", d: "Gottfried Wilhelm Leibniz", correct: "b", explanation: "Published in 1781, Immanuel Kant's 'Critique of Pure Reason' bridged rationalism and empiricism." },
-    { category: "Grand Finale", question: "Which ancient library complex in Nineveh, built in the 7th century BCE, preserved thousands of cuneiform clay tablets?", a: "Library of Pergamum", b: "Library of Ashurbanipal", c: "House of Wisdom", d: "Imperial Library of Constantinople", correct: "b", explanation: "Assyrian king Ashurbanipal assembled over 30,000 cuneiform tablets at Nineveh, including the Epic of Gilgamesh." }
+    { category: "Grand Finale", question: "Which 1687 Latin treatise by Isaac Newton laid out universal gravitation and the three laws of motion?", a: "Opticks", b: "Principia Mathematica", c: "Dialogue Concerning Two Systems", d: "Harmonices Mundi", correct: "b", explanation: "Philosophiae Naturalis Principia Mathematica established classical mechanics for centuries." },
+    { category: "Grand Finale", question: "Which 20th-century physicist introduced the uncertainty principle showing complementary pairs cannot both be known exactly?", a: "Niels Bohr", b: "Werner Heisenberg", c: "Enrico Fermi", d: "Richard Feynman", correct: "b", explanation: "Werner Heisenberg formulated the uncertainty principle in 1927 as a cornerstone of quantum mechanics." },
+    { category: "Grand Finale", question: "Which Renaissance polymath compiled the astronomical heliocentric model in 'De revolutionibus' in 1543?", a: "Tycho Brahe", b: "Nicolaus Copernicus", c: "Galileo Galilei", d: "Giordano Bruno", correct: "b", explanation: "Nicolaus Copernicus placed the Sun near the center of the planetary system in 1543." },
+    { category: "Grand Finale", question: "Which Mesopotamian epic poem inscribed on clay tablets chronicles the king of Uruk seeking immortality?", a: "Enuma Elish", b: "Epic of Gilgamesh", c: "Tale of Sinuhe", d: "Mahabharata", correct: "b", explanation: "Surviving chiefly from Nineveh tablets, the Epic of Gilgamesh is among humanity's earliest literary works." }
   ]
 };
 
@@ -354,66 +359,66 @@ function normalizeGauntletQuestion(rawQ, roundNum, difficultyLabel) {
 
 const SHUFFLE_FALLBACK_POOL = {
   round1: [
-    { category: "History", difficulty: "easy", question: "Which European ship sank on her maiden voyage across the North Atlantic in April 1912?", a: "RMS Lusitania", b: "RMS Titanic", c: "SS Andrea Doria", d: "HMS Hood", correct: "b", explanation: "RMS Titanic struck an iceberg on April 14–15, 1912 during her maiden voyage from Southampton toward New York." },
-    { category: "Geography", difficulty: "easy", question: "Which mighty South American river flows eastward across Brazil to discharge into the Atlantic Ocean?", a: "Orinoco", b: "Amazon", c: "Parana", d: "Sao Francisco", correct: "b", explanation: "Draining the vast Amazon Basin, the Amazon empties into the Atlantic along Brazil's northeastern coast." },
-    { category: "Science", difficulty: "easy", question: "What force opposes motion when two solid surfaces slide or rub directly against each other?", a: "Buoyancy", b: "Friction", c: "Tension", d: "Radiation", correct: "b", explanation: "Friction converts part of kinetic sliding energy into thermal heat between contacting surfaces." },
-    { category: "Technology", difficulty: "easy", question: "Which two-letter programming language suffix commonly identifies Cascading Style Sheets on the web?", a: ".html", b: ".css", c: ".json", d: ".xml", correct: "b", explanation: "Stylesheet files ending in .css define visual layout, colors, and typography for HTML documents." },
-    { category: "Sports", difficulty: "easy", question: "In golf, what term describes completing a hole in one stroke fewer than par?", a: "Eagle", b: "Birdie", c: "Bogey", d: "Albatross", correct: "b", explanation: "Scoring one under par on a hole is called a birdie, while two under par is an eagle." },
-    { category: "Literature", difficulty: "easy", question: "Who created the fictional detective Miss Marple alongside Hercule Poirot?", a: "Dorothy L. Sayers", b: "Agatha Christie", c: "Ngaio Marsh", d: "P. D. James", correct: "b", explanation: "British mystery author Agatha Christie introduced both Hercule Poirot and Miss Jane Marple." },
-    { category: "Entertainment", difficulty: "easy", question: "Which 2001 animated DreamWorks comedy features an ogre living in a swamp voiced by Mike Myers?", a: "Madagascar", b: "Shrek", c: "Kung Fu Panda", d: "Megamind", correct: "b", explanation: "DreamWorks released 'Shrek' in 2001, winning the inaugural Academy Award for Best Animated Feature." },
-    { category: "Mathematics", difficulty: "easy", question: "What is the square root of 144?", a: "11", b: "12", c: "13", d: "14", correct: "b", explanation: "Multiplying 12 by 12 gives 144, so the principal square root of 144 is 12." },
-    { category: "Politics", difficulty: "medium", question: "In which European city is the International Court of Justice headquartered inside the Peace Palace?", a: "Brussels", b: "The Hague", c: "Geneva", d: "Vienna", correct: "b", explanation: "The Peace Palace in The Hague, Netherlands houses the UN's International Court of Justice." },
-    { category: "General Knowledge", difficulty: "medium", question: "How many individual dots make up the raised 2x3 cell grid in standard Grade-1 Braille?", a: "Four", b: "Six", c: "Eight", d: "Ten", correct: "b", explanation: "Standard Braille arranges up to six raised dots in two vertical columns of three." },
-    { category: "History", difficulty: "medium", question: "Which 1919 peace treaty formally concluded the state of war between Germany and the Allied Powers after WWI?", a: "Treaty of Brest-Litovsk", b: "Treaty of Versailles", c: "Treaty of Sevres", d: "Treaty of Rapallo", correct: "b", explanation: "Signed in June 1919 at the Palace of Versailles, the treaty officially ended World War I with Germany." },
-    { category: "Geography", difficulty: "medium", question: "Which narrow body of water separates mainland Australia from the island state of Tasmania?", a: "Torres Strait", b: "Bass Strait", c: "Cook Strait", d: "Sunda Strait", correct: "b", explanation: "Bass Strait separates Victoria on Australia's southern mainland from Tasmania." },
-    { category: "Science", difficulty: "medium", question: "Which silvery reactive metal with atomic number 3 powers most modern rechargeable electric-vehicle batteries?", a: "Cobalt", b: "Lithium", c: "Cadmium", d: "Gallium", correct: "b", explanation: "Lithium-ion cells leverage lithium's tiny atomic mass and high electrochemical potential." },
-    { category: "Technology", difficulty: "medium", question: "In Unix-like operating systems, what command prints the current working directory path?", a: "ls", b: "pwd", c: "grep", d: "chmod", correct: "b", explanation: "The 'pwd' command stands for Print Working Directory." },
-    { category: "Sports", difficulty: "medium", question: "Which country won the first-ever Rugby World Cup tournament held in 1987?", a: "Australia", b: "New Zealand", c: "South Africa", d: "England", correct: "b", explanation: "New Zealand's All Blacks defeated France 29–9 in the inaugural 1987 Rugby World Cup final in Auckland." },
-    { category: "Literature", difficulty: "medium", question: "In Jules Verne's 'Twenty Thousand Leagues Under the Seas', what is the name of Captain Nemo's submarine?", a: "Pequod", b: "Nautilus", c: "Albatross", d: "Calypso", correct: "b", explanation: "Captain Nemo commands the electrically powered submarine Nautilus beneath the world's oceans." },
-    { category: "Entertainment", difficulty: "medium", question: "Which double-reed bass woodwind instrument often provides the comedic duck-like or deep orchestral voice in 'Peter and the Wolf'?", a: "Contrabass clarinet", b: "Bassoon", c: "English horn", d: "Baritone saxophone", correct: "b", explanation: "Prokofiev famously assigned the grumpy grandfather motif in 'Peter and the Wolf' to the bassoon." },
-    { category: "Mathematics", difficulty: "medium", question: "In Roman numerals, which single letter represents the value 500?", a: "L", b: "C", c: "D", d: "M", correct: "c", explanation: "In standard Roman notation, I=1, V=5, X=10, L=50, C=100, D=500, and M=1000." },
-    { category: "Politics", difficulty: "hard", question: "Which 1945 UN-system charter established the five permanent Security Council members at San Francisco?", a: "Atlantic Charter", b: "United Nations Charter", c: "Kellogg-Briand Pact", d: "Geneva Convention", correct: "b", explanation: "Delegates signed the United Nations Charter in San Francisco on June 26, 1945." },
-    { category: "Science", difficulty: "hard", question: "Which elementary particle mediates the electromagnetic force in the Standard Model of physics?", a: "Gluon", b: "Photon", c: "W boson", d: "Neutrino", correct: "b", explanation: "Photons are massless gauge bosons responsible for transmitting all electromagnetic interactions." },
-    { category: "Geography", difficulty: "hard", question: "Which large saltwater lake in Central Asia has shrunk drastically since the 1960s due to river diversion?", a: "Lake Balkhash", b: "Aral Sea", c: "Lake Issyk-Kul", d: "Lake Urmia", correct: "b", explanation: "Diverting the Amu Darya and Syr Darya rivers caused the Aral Sea to lose most of its surface area." },
-    { category: "General Knowledge", difficulty: "hard", question: "Which 15th-century wooden string instrument with a pear-shaped body and angled pegbox flourished during the Renaissance?", a: "Balalaika", b: "Lute", c: "Sitar", d: "Mandocello", correct: "b", explanation: "The plucked lute was Europe's premier solo and accompaniment instrument throughout the Renaissance." },
-    { category: "Technology", difficulty: "hard", question: "Which sorting algorithm divides an array around a chosen pivot element with average time complexity O(n log n)?", a: "Insertion sort", b: "Quicksort", c: "Bubble sort", d: "Counting sort", correct: "b", explanation: "Tony Hoare developed Quicksort in 1959, partitioning subarrays recursively around pivot values." },
-    { category: "Sports", difficulty: "hard", question: "Which demanding two-day Olympic track-and-field competition tests athletes across ten separate running, jumping, and throwing events?", a: "Heptathlon", b: "Decathlon", c: "Pentathlon", d: "Triathlon", correct: "b", explanation: "The men's Olympic decathlon spans 10 events across two days, from the 100m sprint to the 1500m run." }
+    { category: "History", difficulty: "easy", question: "Which ancient Egyptian stone monuments near Giza served as monumental royal tombs?", a: "Ziggurats", b: "Pyramids", c: "Obelisks", d: "Aqueducts", correct: "b", explanation: "The Great Pyramids at Giza were built during Egypt's Fourth Dynasty as pharaoh tombs." },
+    { category: "Geography", difficulty: "easy", question: "Which giant desert spans most of northern Africa from the Atlantic Ocean to the Red Sea?", a: "Kalahari", b: "Sahara", c: "Sonoran", d: "Simpson", correct: "b", explanation: "The Sahara is Earth's largest hot desert, covering roughly 9 million square kilometers." },
+    { category: "Science", difficulty: "easy", question: "What term describes the path a planet follows as it travels around the Sun?", a: "Axis", b: "Orbit", c: "Equator", d: "Meridian", correct: "b", explanation: "Planets travel in elliptical orbits around the Sun under gravitational attraction." },
+    { category: "Technology", difficulty: "easy", question: "Which ubiquitous pointing device moved across a desk guides the cursor on a desktop screen?", a: "Modem", b: "Mouse", c: "Router", d: "Plotter", correct: "b", explanation: "Douglas Engelbart demonstrated the first computer mouse in 1968." },
+    { category: "Sports", difficulty: "easy", question: "In boxing, which cushioned hand gear do fighters wear during official bouts?", a: "Paddles", b: "Gloves", c: "Mitts", d: "Cuffs", correct: "b", explanation: "Padded boxing gloves were mandated under the Marquess of Queensberry rules." },
+    { category: "Literature", difficulty: "easy", question: "Which British author created the bear from Peru fond of marmalade sandwiches?", a: "A. A. Milne", b: "Michael Bond", c: "Kenneth Grahame", d: "Roald Dahl", correct: "b", explanation: "Michael Bond introduced Paddington Bear in 1958." },
+    { category: "Entertainment", difficulty: "easy", question: "Which 1995 Pixar feature became the first completely computer-animated theatrical movie?", a: "A Bug's Life", b: "Toy Story", c: "Antz", d: "Monsters, Inc.", correct: "b", explanation: "Pixar's 'Toy Story' debuted in November 1995 starring Woody and Buzz Lightyear." },
+    { category: "Mathematics", difficulty: "easy", question: "How many degrees make up a full rotation around a circle?", a: "180", b: "360", c: "270", d: "400", correct: "b", explanation: "A complete circle is conventionally subdivided into 360 degrees." },
+    { category: "Politics", difficulty: "medium", question: "In which Swiss lakeside city is the International Committee of the Red Cross headquartered?", a: "Bern", b: "Geneva", c: "Zurich", d: "Basel", correct: "b", explanation: "Henri Dunant founded the Red Cross movement in Geneva in 1863." },
+    { category: "General Knowledge", difficulty: "medium", question: "What is the standard color of the international black-box flight data recorder inside commercial aircraft?", a: "Jet black", b: "Bright orange", c: "Royal blue", d: "Silver chrome", correct: "b", explanation: "Flight recorders are painted vivid fluorescent orange so crash investigators can spot them quickly." },
+    { category: "History", difficulty: "medium", question: "Which medieval plague pandemic swept across Europe between 1347 and 1351?", a: "Spanish Flu", b: "Black Death", c: "Antonine Plague", d: "Sweating Sickness", correct: "b", explanation: "The Black Death caused catastrophic population loss across medieval Eurasia." },
+    { category: "Geography", difficulty: "medium", question: "Which South American country shares no border with Brazil?", a: "Uruguay", b: "Chile", c: "Paraguay", d: "Peru", correct: "b", explanation: "Only Chile and Ecuador do not touch Brazil among mainland South American nations." },
+    { category: "Science", difficulty: "medium", question: "What clear liquid layer cushions the human brain and spinal cord from sudden jolts?", a: "Bile", b: "Cerebrospinal fluid", c: "Synovial fluid", d: "Lymph", correct: "b", explanation: "Cerebrospinal fluid buoys and protects the central nervous system inside the skull and spine." },
+    { category: "Technology", difficulty: "medium", question: "Which open-source operating system kernel was originally released by Linus Torvalds in 1991?", a: "Darwin", b: "Linux", c: "Plan 9", d: "Solaris", correct: "b", explanation: "Linus Torvalds announced the first Linux kernel hobby release in August 1991." },
+    { category: "Sports", difficulty: "medium", question: "Which Grand Slam tennis tournament is played on slow red crushed-brick clay courts?", a: "Wimbledon", b: "French Open", c: "US Open", d: "Australian Open", correct: "b", explanation: "Roland-Garros in Paris hosts the clay-court French Open every late spring." },
+    { category: "Literature", difficulty: "medium", question: "Which 1937 fantasy prelude introduced Bilbo Baggins setting out with thirteen dwarves?", a: "The Silmarillion", b: "The Hobbit", c: "Roverandom", d: "Earthsea", correct: "b", explanation: "J. R. R. Tolkien published 'The Hobbit' in 1937 before writing 'The Lord of the Rings'." },
+    { category: "Entertainment", difficulty: "medium", question: "Which woodwind instrument with a single reed plays the sinuous opening glissando in Gershwin's 'Rhapsody in Blue'?", a: "Flute", b: "Clarinet", c: "Oboe", d: "Bassoon", correct: "b", explanation: "The iconic upward clarinet slide launches George Gershwin's 1924 concert piece." },
+    { category: "Mathematics", difficulty: "medium", question: "What is the unique prime number between 18 and 22?", a: "20", b: "21", c: "19", d: "22", correct: "c", explanation: "19 has no positive integer divisors other than 1 and itself." },
+    { category: "Politics", difficulty: "hard", question: "Which 1957 agreement established the European Economic Community among six founding Western European nations?", a: "Treaty of Ghent", b: "Treaty of Rome", c: "Treaty of Nice", d: "Treaty of Utrecht", correct: "b", explanation: "Signed in Rome on March 25, 1957, it created the predecessor to the European Union." },
+    { category: "Science", difficulty: "hard", question: "Which law of thermodynamics states that the total entropy of an isolated system never decreases over time?", a: "First Law", b: "Second Law", c: "Third Law", d: "Zeroth Law", correct: "b", explanation: "The Second Law describes the irreversible tendency of isolated systems toward disorder." },
+    { category: "Geography", difficulty: "hard", question: "Which icy fjord-lined island archipelago north of Norway houses the Global Seed Vault?", a: "Novaya Zemlya", b: "Svalbard", c: "Orkney", d: "Aland", correct: "b", explanation: "Longyearbyen in Svalbard hosts the permafrost Global Seed Vault safeguarding crop diversity." },
+    { category: "General Knowledge", difficulty: "hard", question: "Which translucent hard-paste porcelain technique was guarded in China for centuries before Meissen replicated it?", a: "Raku", b: "Kaolin porcelain", c: "Delftware", d: "Terracotta", correct: "b", explanation: "True white porcelain combines kaolin clay and petuntse fired at extreme kiln heat." },
+    { category: "Technology", difficulty: "hard", question: "What cryptographic hash family includes SHA-256, widely used for digital signatures and integrity checks?", a: "Symmetric Cipher", b: "Secure Hash Algorithm", c: "Serial Host Array", d: "Socket Header Auth", correct: "b", explanation: "NIST published SHA-256 as part of the SHA-2 cryptographic hash standard." },
+    { category: "Sports", difficulty: "hard", question: "Which rowing university rivalry has been contested almost annually on London's Tideway since 1829?", a: "Harvard vs. Yale", b: "Oxford vs. Cambridge", c: "Eton vs. Harrow", d: "Durham vs. York", correct: "b", explanation: "The Boat Race pits Oxford and Cambridge eights along 4.2 miles of the River Thames." }
   ],
   round2: {
     tier100k: [
-      { category: "History", difficulty: "r2_100k", question: "Discovered in 1901 in a Persian royal context, which black diorite stele preserves the famous Babylonian legal code?", a: "Rosetta Stone", b: "Code of Hammurabi", c: "Behistun Relief", d: "Moabite Stone", correct: "b", explanation: "King Hammurabi of Babylon promulgated 282 laws carved onto a diorite stele around 1750 BCE." },
-      { category: "Science", difficulty: "r2_100k", question: "In chemistry, what law states that equal volumes of ideal gases at the same temperature and pressure contain equal numbers of molecules?", a: "Boyle's Law", b: "Avogadro's Law", c: "Dalton's Law", d: "Graham's Law", correct: "b", explanation: "Proposed by Amedeo Avogadro in 1811, this law underpins the modern mole concept." },
-      { category: "Geography", difficulty: "r2_100k", question: "Which strait links the Aegean Sea to the Sea of Marmara west of Istanbul?", a: "Kerch Strait", b: "Dardanelles", c: "Strait of Otranto", d: "Strait of Bonifacio", correct: "b", explanation: "Known in antiquity as the Hellespont, the Dardanelles links the Aegean Sea with the Sea of Marmara." },
-      { category: "Literature", difficulty: "r2_100k", question: "Which Mexican writer authored the landmark 1955 short novel 'Pedro Paramo'?", a: "Octavio Paz", b: "Juan Rulfo", c: "Carlos Fuentes", d: "Elena Garro", correct: "b", explanation: "Juan Rulfo's slim 1955 novel 'Pedro Paramo' strongly influenced modern Latin American literature." }
+      { category: "History", difficulty: "r2_100k", question: "Which 16th-century Inca emperor was captured by Francisco Pizarro at Cajamarca in 1532?", a: "Pachacuti", b: "Atahualpa", c: "Huayna Capac", d: "Tupac Amaru", correct: "b", explanation: "Pizarro's ambush at Cajamarca seized Atahualpa despite a room-sized ransom of gold and silver." },
+      { category: "Science", difficulty: "r2_100k", question: "Which gas law asserts that for a fixed gas at constant temperature, pressure varies inversely with volume?", a: "Charles's Law", b: "Boyle's Law", c: "Henry's Law", d: "Raoult's Law", correct: "b", explanation: "Robert Boyle published this inverse pressure-volume relationship in 1662." },
+      { category: "Geography", difficulty: "r2_100k", question: "Which strait divides the Russian mainland from the island of Sakhalin near the Sea of Okhotsk?", a: "Bering Strait", b: "Tatar Strait", c: "Tsugaru Strait", d: "La Perouse Strait", correct: "b", explanation: "The Tatar Strait separates Sakhalin Island from mainland Siberia." },
+      { category: "Literature", difficulty: "r2_100k", question: "Which Argentine writer authored the metaphysical short-story collection 'Ficciones'?", a: "Julio Cortazar", b: "Jorge Luis Borges", c: "Adolfo Bioy Casares", d: "Ernesto Sabato", correct: "b", explanation: "Jorge Luis Borges explored labyrinths, mirrors, and infinite libraries across 'Ficciones' (1944)." }
     ],
     tier250k: [
-      { category: "Politics", difficulty: "r2_250k", question: "Signed in 1992, which European treaty laid the legal foundation for the European Union and the Euro currency?", a: "Treaty of Rome", b: "Maastricht Treaty", c: "Schengen Agreement", d: "Treaty of Lisbon", correct: "b", explanation: "The Maastricht Treaty formally created the European Union and set convergence criteria for the single currency." },
-      { category: "Mathematics", difficulty: "r2_250k", question: "Which theorem guarantees that every integer greater than 1 can be factored uniquely into prime numbers?", a: "Chinese Remainder Theorem", b: "Fundamental Theorem of Arithmetic", c: "Fermat's Little Theorem", d: "Wilson's Theorem", correct: "b", explanation: "Unique prime factorization underpins number theory and modern RSA cryptography." },
-      { category: "Technology", difficulty: "r2_250k", question: "Which 1976 paper by Whitfield Diffie and Martin Hellman introduced public-key cryptography?", a: "On Distributed Communications", b: "New Directions in Cryptography", c: "A Method for Obtaining Digital Signatures", d: "Communication Theory of Secrecy Systems", correct: "b", explanation: "Diffie and Hellman's 1976 landmark showed two parties could establish a shared secret over a public channel." },
-      { category: "Sports", difficulty: "r2_250k", question: "Which gymnastic apparatus event is contested exclusively by women in standard artistic gymnastics competition?", a: "Vault", b: "Uneven bars", c: "Floor exercise", d: "Pommel horse", correct: "b", explanation: "Women compete on vault, uneven bars, balance beam, and floor exercise, whereas men compete on parallel bars and high bar." }
+      { category: "Politics", difficulty: "r2_250k", question: "Which 1648 sequence of diplomatic treaties concluded Europe's devastating Thirty Years' War?", a: "Peace of Utrecht", b: "Peace of Westphalia", c: "Congress of Vienna", d: "Treaty of Tilsit", correct: "b", explanation: "Signed at Munster and Osnabruck, Westphalia shaped the modern doctrine of state sovereignty." },
+      { category: "Mathematics", difficulty: "r2_250k", question: "What irrational constant approximately equal to 1.618 is known as the Golden Ratio?", a: "Euler's number e", b: "Phi (φ)", c: "Feigenbaum constant", d: "Catalan's constant", correct: "b", explanation: "Phi equals (1 + √5) / 2 and appears naturally in pentagons and Fibonacci ratios." },
+      { category: "Technology", difficulty: "r2_250k", question: "Which programming language introduced by John Backus at IBM in 1957 revolutionized scientific computing?", a: "COBOL", b: "FORTRAN", c: "Algol", d: "Pascal", correct: "b", explanation: "Short for Formula Translation, FORTRAN was the first widely adopted high-level compiled language." },
+      { category: "Sports", difficulty: "r2_250k", question: "Which cycling classic finishes inside the concrete velodrome at Roubaix after brutal cobblestone sectors?", a: "Milan–San Remo", b: "Paris–Roubaix", c: "Liege–Bastogne–Liege", d: "Tour of Flanders", correct: "b", explanation: "Known as 'The Hell of the North', Paris–Roubaix awards winners a mounted cobblestone trophy." }
     ],
     tier500k: [
-      { category: "Science", difficulty: "r2_500k", question: "Which experimental physicist earned the 1936 Nobel Prize for discovering the positron in cosmic-ray cloud chambers?", a: "Robert Millikan", b: "Carl David Anderson", c: "James Chadwick", d: "Arthur Compton", correct: "b", explanation: "Carl Anderson identified the first antimatter particle, the positively charged positron, in 1932." },
-      { category: "History", difficulty: "r2_500k", question: "Which 13th-century Venetian merchant dictated a famous travelogue while imprisoned in Genoa detailing Kublai Khan's court?", a: "Niccolo de' Conti", b: "Marco Polo", c: "Giovanni da Pian del Carpine", d: "Matteo Ricci", correct: "b", explanation: "Marco Polo collaborated with writer Rustichello da Pisa to recount his decades in East Asia." },
-      { category: "Entertainment", difficulty: "r2_500k", question: "Which 1959 film directed by William Wyler became the first movie in Oscar history to win 11 Academy Awards?", a: "Gone with the Wind", b: "Ben-Hur", c: "West Side Story", d: "Lawrence of Arabia", correct: "b", explanation: "Starring Charlton Heston, 'Ben-Hur' won 11 Oscars—a record equaled only by 'Titanic' and 'The Lord of the Rings: The Return of the King'." },
-      { category: "Geography", difficulty: "r2_500k", question: "Which vast high-altitude plateau, averaging over 4,500 meters above sea level, is nicknamed 'the Roof of the World'?", a: "Altiplano", b: "Tibetan Plateau", c: "Deccan Plateau", d: "Putorana Plateau", correct: "b", explanation: "Covering around 2.5 million square kilometers, the Tibetan Plateau is Earth's highest and largest plateau." }
+      { category: "Science", difficulty: "r2_500k", question: "Which physicist won the 1921 Nobel Prize for explaining the photoelectric effect rather than relativity?", a: "Max Planck", b: "Albert Einstein", c: "Hendrik Lorentz", d: "Arthur Eddington", correct: "b", explanation: "Einstein's 1905 light-quantum explanation of the photoelectric effect earned the 1921 Physics Nobel." },
+      { category: "History", difficulty: "r2_500k", question: "Which ancient trade network linked Han China with the Mediterranean world through Central Asian oases?", a: "Amber Road", b: "Silk Road", c: "Incense Route", d: "Royal Road", correct: "b", explanation: "Named by Ferdinand von Richthofen in 1877, the Silk Road carried silk, paper, spices, and ideas." },
+      { category: "Entertainment", difficulty: "r2_500k", question: "Which Swedish auteur directed the philosophical 1957 drama 'The Seventh Seal' featuring chess with Death?", a: "Carl Theodor Dreyer", b: "Ingmar Bergman", c: "Victor Sjostrom", d: "Lukas Moodysson", correct: "b", explanation: "Ingmar Bergman's 'The Seventh Seal' stars Max von Sydow as a medieval knight returning from the Crusades." },
+      { category: "Geography", difficulty: "r2_500k", question: "Which arid salt flat spanning over 10,000 square kilometers in southwestern Bolivia is the world's largest?", a: "Bonneville Salt Flats", b: "Salar de Uyuni", c: "Etosha Pan", d: "Makgadikgadi Pan", correct: "b", explanation: "After rains, Salar de Uyuni becomes a mirror reflecting the sky and holds massive lithium reserves." }
     ],
     tier1m: [
-      { category: "Mathematics", difficulty: "r2_1m", question: "Which Norwegian mathematician proved in 1824 that there is no general algebraic radical formula for degree-five polynomials?", a: "Niels Henrik Abel", b: "Sophus Lie", c: "Evariste Galois", d: "Carl Jacobi", correct: "a", explanation: "Niels Henrik Abel published the proof of the unsolvability of the general quintic in 1824 (the Abel-Ruffini theorem)." },
-      { category: "History", difficulty: "r2_1m", question: "Which 1689 English parliamentary statute established parliamentary supremacy and barred royal suspension of laws?", a: "Act of Settlement", b: "Bill of Rights 1689", c: "Petition of Right", d: "Habeas Corpus Act", correct: "b", explanation: "Passed after the Glorious Revolution, the 1689 English Bill of Rights curtailed monarchical authority." },
-      { category: "Literature", difficulty: "r2_1m", question: "In Dante Alighieri's 'Inferno', which ancient Roman poet serves as Dante's guide through Hell and Purgatory?", a: "Ovid", b: "Virgil", c: "Horace", d: "Seneca", correct: "b", explanation: "Virgil, author of the 'Aeneid', guides Dante through the realms of the Inferno and Purgatorio." },
-      { category: "Science", difficulty: "r2_1m", question: "Which English physicist discovered the neutron in 1932 by bombarding beryllium with alpha particles?", a: "Ernest Rutherford", b: "James Chadwick", c: "J. J. Thomson", d: "Frederick Soddy", correct: "b", explanation: "James Chadwick's 1932 discovery of the uncharged neutron earned the 1935 Nobel Prize in Physics." }
+      { category: "Mathematics", difficulty: "r2_1m", question: "Which French prodigy founded group theory at age 20 before dying in a duel in 1832?", a: "Evariste Galois", b: "Joseph Fourier", c: "Blaise Pascal", d: "Henri Poincare", correct: "a", explanation: "Galois connected field extensions and permutation groups to characterize solvable polynomial equations." },
+      { category: "History", difficulty: "r2_1m", question: "Which 1494 treaty mediated by Pope Alexander VI divided newly explored non-European lands between Spain and Portugal?", a: "Treaty of Zaragoza", b: "Treaty of Tordesillas", c: "Peace of Cateau-Cambresis", d: "Edict of Nantes", correct: "b", explanation: "The meridian of Tordesillas placed most of the Americas in Spain's sphere and Brazil in Portugal's." },
+      { category: "Literature", difficulty: "r2_1m", question: "Which 1966 novel by Jean Rhys serves as a prequel imagining Bertha Mason's youth before 'Jane Eyre'?", a: "Good Morning, Midnight", b: "Wide Sargasso Sea", c: "Orlando", d: "To the Lighthouse", correct: "b", explanation: "'Wide Sargasso Sea' reimagines Antoinette Cosway's life in colonial Jamaica." },
+      { category: "Science", difficulty: "r2_1m", question: "Which German chemist devised the ring structure of benzene in 1865 after famously dreaming of an ouroboros?", a: "Justus von Liebig", b: "August Kekule", c: "Robert Bunsen", d: "Hermann Kolbe", correct: "b", explanation: "Kekule's cyclical six-carbon structure launched modern aromatic organic chemistry." }
     ]
   },
   switchPool: [
-    { category: "General Knowledge", difficulty: "medium", question: "Which Baroque keyboard instrument produces sound by plucking its strings with quills rather than striking them with hammers?", a: "Clavichord", b: "Harpsichord", c: "Accordion", d: "Celesta", correct: "b", explanation: "Unlike a hammer-action piano, a harpsichord plucks each string with a quill or plastic plectrum." },
-    { category: "Science", difficulty: "medium", question: "Which noble gas emits a pale violet-blue glow in standard laboratory discharge tubes and is the third most abundant gas in dry air?", a: "Neon", b: "Argon", c: "Krypton", d: "Helium", correct: "b", explanation: "Argon makes up roughly 0.93% of dry Earth air, behind only nitrogen and oxygen." },
-    { category: "Geography", difficulty: "medium", question: "Which country consists of more than 17,000 islands straddling the Equator between the Indian and Pacific Oceans?", a: "Philippines", b: "Indonesia", c: "Japan", d: "Maldives", correct: "b", explanation: "Indonesia is the world's largest archipelagic state, spanning Sumatra, Java, Borneo, Sulawesi, and thousands of smaller islands." },
-    { category: "History", difficulty: "medium", question: "In which year did the Apollo 13 crew safely splash down in the Pacific Ocean after aborting their lunar landing?", a: "1968", b: "1970", c: "1972", d: "1974", correct: "b", explanation: "After an oxygen tank ruptured en route to the Moon, Apollo 13 returned safely to Earth on April 17, 1970." },
-    { category: "Sports", difficulty: "medium", question: "In ice hockey, what achievement occurs when three goals are scored by the same player in a single game?", a: "Shutout", b: "Hat trick", c: "Power play", d: "Breakaway", correct: "b", explanation: "Scoring three goals in one game is celebrated as a hat trick, often marked by fans tossing caps onto the ice." },
-    { category: "Entertainment", difficulty: "medium", question: "Which 1941 Orson Welles drama begins with newspaper tycoon Charles Foster Kane uttering the word 'Rosebud'?", a: "Casablanca", b: "Citizen Kane", c: "Sunset Boulevard", d: "The Maltese Falcon", correct: "b", explanation: "Orson Welles co-wrote, directed, and starred in 'Citizen Kane' (1941), a landmark of modern cinematography." },
-    { category: "Politics", difficulty: "medium", question: "Which Swiss city on the shores of Lake Geneva houses the European headquarters of the United Nations at the Palais des Nations?", a: "Basel", b: "Geneva", c: "Zurich", d: "Lausanne", correct: "b", explanation: "Geneva hosts the Palais des Nations, the World Health Organization, and the Red Cross headquarters." },
-    { category: "Technology", difficulty: "medium", question: "Which data format stands for 'JavaScript Object Notation' and uses human-readable key-value pairs?", a: "YAML", b: "JSON", c: "CSV", d: "BSON", correct: "b", explanation: "JSON (JavaScript Object Notation) is the lightweight text data interchange format ubiquitous in web APIs." }
+    { category: "General Knowledge", difficulty: "medium", question: "What astronomical phenomenon occurs twice yearly when day and night are nearly equal across Earth?", a: "Solstice", b: "Equinox", c: "Aphelion", d: "Precession", correct: "b", explanation: "Spring and autumn equinoxes occur when the Sun crosses directly above the celestial equator." },
+    { category: "Science", difficulty: "medium", question: "Which empirical scale numbered 0 to 12 estimates marine wind speeds from calm seas to hurricane force?", a: "Fujita scale", b: "Beaufort scale", c: "Kelvin scale", d: "Saffir scale", correct: "b", explanation: "Sir Francis Beaufort standardized the wind-force scale in 1805 for Royal Navy vessels." },
+    { category: "Geography", difficulty: "medium", question: "Which narrow mountainous country separates Austria and Switzerland along the Upper Rhine?", a: "Andorra", b: "Liechtenstein", c: "Luxembourg", d: "Monaco", correct: "b", explanation: "Liechtenstein is a doubly landlocked Alpine principality with Vaduz as its capital." },
+    { category: "History", difficulty: "medium", question: "In which year did the Berlin Airlift begin delivering food and coal to blockaded West Berlin?", a: "1946", b: "1948", c: "1951", d: "1954", correct: "b", explanation: "Allied cargo planes supplied West Berlin continuously from June 1948 until May 1949." },
+    { category: "Sports", difficulty: "medium", question: "In cricket, what name is given to dismissing a batter without letting them score a single run?", a: "Googly", b: "Duck", c: "Yorker", d: "Beamer", correct: "b", explanation: "Being out for zero runs is called a duck, derived from 'duck's egg' resembling the numeral 0." },
+    { category: "Entertainment", difficulty: "medium", question: "Which Japanese animator co-founded Studio Ghibli and directed 'Spirited Away'?", a: "Mamoru Hosoda", b: "Hayao Miyazaki", c: "Makoto Shinkai", d: "Satoshi Kon", correct: "b", explanation: "'Spirited Away' (2001) won the Academy Award for Best Animated Feature." },
+    { category: "Politics", difficulty: "medium", question: "Which international organization established in 1944 lends funds for long-term development infrastructure?", a: "NATO", b: "World Bank", c: "INTERPOL", d: "ASEAN", correct: "b", explanation: "Born at the Bretton Woods Conference, the World Bank finances infrastructure and poverty reduction." },
+    { category: "Technology", difficulty: "medium", question: "Which markup format developed in the 1990s uses angle-bracket tags like <item> and </item> for structured data?", a: "CSV", b: "XML", c: "INI", d: "TOML", correct: "b", explanation: "XML (eXtensible Markup Language) encodes human- and machine-readable hierarchical documents." }
   ]
 };
 
@@ -449,16 +454,21 @@ function validateShuffleQuestion(rawQ, roundNum, difficultyLabel) {
   return shuffled;
 }
 
+// Normalized fingerprint helper prevents near-duplicate stems (case/punctuation/whitespace)
+function normalizeQuestionFingerprint(str) {
+  return String(str || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
 // Track recently served questions so consecutive rounds never repeat
 const recentQuestionTexts = [];
-const MAX_RECENT_QUESTIONS = 120;
+const MAX_RECENT_QUESTIONS = 400;
 
 function recordRecentQuestions(questions) {
   if (!Array.isArray(questions)) return;
   for (const q of questions) {
-    const text = (q && (q.question || q.q) || '').trim();
-    if (text && !recentQuestionTexts.includes(text)) {
-      recentQuestionTexts.push(text);
+    const fp = normalizeQuestionFingerprint(q && (q.question || q.q));
+    if (fp && !recentQuestionTexts.includes(fp)) {
+      recentQuestionTexts.push(fp);
     }
   }
   while (recentQuestionTexts.length > MAX_RECENT_QUESTIONS) {
@@ -519,13 +529,14 @@ function partitionPoolByTopic(pool, topicFilter) {
 }
 
 function pickNonRepeating(pool, count, topicFilter = 'all') {
+  const recentSet = new Set(recentQuestionTexts);
   const pickFromSegment = (seg, needed) => {
     if (needed <= 0 || !seg.length) return [];
-    const fresh = seg.filter(q => !recentQuestionTexts.includes((q.question || '').trim()));
+    const fresh = seg.filter(q => !recentSet.has(normalizeQuestionFingerprint(q.question)));
     const picked = shuffleArray(fresh).slice(0, needed);
     if (picked.length < needed) {
-      const usedSet = new Set(picked.map(q => q.question));
-      const rem = shuffleArray(seg.filter(q => !usedSet.has(q.question))).slice(0, needed - picked.length);
+      const usedSet = new Set(picked.map(q => normalizeQuestionFingerprint(q.question)));
+      const rem = shuffleArray(seg.filter(q => !usedSet.has(normalizeQuestionFingerprint(q.question)))).slice(0, needed - picked.length);
       picked.push(...rem);
     }
     return picked;
@@ -551,12 +562,17 @@ function normalizeDifficultyFilter(raw) {
 }
 
 function dedupeQuestionsList(list, excludeSet = new Set()) {
+  const normalizedExclude = new Set();
+  for (const ex of excludeSet) {
+    const fp = normalizeQuestionFingerprint(ex);
+    if (fp) normalizedExclude.add(fp);
+  }
   const seen = new Set();
   const out = [];
   for (const q of list) {
-    const txt = (q && q.question ? String(q.question) : '').trim();
-    if (txt && !seen.has(txt) && !excludeSet.has(txt)) {
-      seen.add(txt);
+    const fp = normalizeQuestionFingerprint(q && q.question);
+    if (fp && !seen.has(fp) && !normalizedExclude.has(fp)) {
+      seen.add(fp);
       out.push(q);
     }
   }
@@ -687,8 +703,13 @@ function generateDynamicGameQuestions(mode = 'solo', batchSize = 50, excludeSet 
     };
   }
   if (mode === 'gauntlet') {
+    const normalizedExclude = new Set();
+    for (const ex of excludeSet) {
+      const fp = normalizeQuestionFingerprint(ex);
+      if (fp) normalizedExclude.add(fp);
+    }
     const pickRound = (pool, count, roundNum, diffLabel) => {
-      const filtered = pool.filter(q => !excludeSet.has((q.question || '').trim()));
+      const filtered = pool.filter(q => !normalizedExclude.has(normalizeQuestionFingerprint(q.question)));
       const picked = pickNonRepeating(filtered.length >= count ? filtered : pool, count, topic);
       return picked.map(q => normalizeGauntletQuestion(q, roundNum, diffLabel));
     };
@@ -705,15 +726,20 @@ function generateDynamicGameQuestions(mode = 'solo', batchSize = 50, excludeSet 
     };
   }
   if (mode === 'shuffle') {
-    const usedStems = new Set(excludeSet);
+    const usedStems = new Set();
+    for (const ex of excludeSet) {
+      const fp = normalizeQuestionFingerprint(ex);
+      if (fp) usedStems.add(fp);
+    }
     const takeUnique = (pool, count, roundNum, diffLabel) => {
       const out = [];
       const candidates = shuffleArray(prioritizePoolByTopic(pool, topic));
       for (const item of candidates) {
         if (out.length >= count) break;
         const validated = validateShuffleQuestion(item, roundNum, diffLabel || item.difficulty);
-        if (validated && !usedStems.has(validated.question)) {
-          usedStems.add(validated.question);
+        const fp = validated ? normalizeQuestionFingerprint(validated.question) : '';
+        if (validated && fp && !usedStems.has(fp)) {
+          usedStems.add(fp);
           out.push(validated);
         }
       }
@@ -722,8 +748,9 @@ function generateDynamicGameQuestions(mode = 'solo', batchSize = 50, excludeSet 
         for (const item of relaxed) {
           if (out.length >= count) break;
           const validated = validateShuffleQuestion(item, roundNum, diffLabel || item.difficulty);
-          if (validated && !out.some(x => x.question === validated.question) && !excludeSet.has(validated.question)) {
-            usedStems.add(validated.question);
+          const fp = validated ? normalizeQuestionFingerprint(validated.question) : '';
+          if (validated && fp && !out.some(x => normalizeQuestionFingerprint(x.question) === fp) && !usedStems.has(fp)) {
+            usedStems.add(fp);
             out.push(validated);
           }
         }
@@ -830,24 +857,61 @@ function decodeHtmlEntities(str) {
 
 // Persistent OpenTDB session token so live trivia questions never repeat across rounds
 let openTdbSessionToken = null;
+let openTdbBackoffUntil = 0;
+let geminiBackoffUntil = 0;
+
+function withTimeout(promise, ms, label = 'operation') {
+  let timer = null;
+  const timeoutPromise = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      const err = new Error(`${label} timed out after ${ms}ms`);
+      err.code = 'ETIMEDOUT';
+      reject(err);
+    }, ms);
+  });
+  return Promise.race([promise, timeoutPromise]).finally(() => {
+    if (timer) clearTimeout(timer);
+  });
+}
+
+function isNetworkOrTimeoutError(err) {
+  if (!err) return false;
+  const msg = `${err.name || ''} ${err.code || ''} ${err.message || ''}`;
+  return /timeout|ETIMEDOUT|ENOTFOUND|ECONNREFUSED|ECONNRESET|fetch failed|abort|network/i.test(msg);
+}
+
+async function fetchJsonWithTimeout(url, ms = 2500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    const resp = await fetch(url, { signal: controller.signal });
+    return await resp.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 async function getOpenTdbToken(forceNew = false) {
+  if (Date.now() < openTdbBackoffUntil) return null;
   if (openTdbSessionToken && !forceNew) return openTdbSessionToken;
   try {
-    const resp = await fetch('https://opentdb.com/api_token.php?command=request');
-    const data = await resp.json();
+    const data = await fetchJsonWithTimeout('https://opentdb.com/api_token.php?command=request', 2500);
     if (data && data.response_code === 0 && data.token) {
       openTdbSessionToken = data.token;
       return openTdbSessionToken;
     }
   } catch (e) {
-    // Ignore token request error
+    if (isNetworkOrTimeoutError(e)) {
+      openTdbBackoffUntil = Date.now() + 120000;
+    }
   }
   return null;
 }
 
 async function fetchOpenTdbBatch(amount, difficulty, categoryId = null) {
+  if (Date.now() < openTdbBackoffUntil) return [];
   const token = await getOpenTdbToken(false);
+  if (Date.now() < openTdbBackoffUntil) return [];
   const buildUrl = (tok, useCategory = true) => {
     let url = `https://opentdb.com/api.php?amount=${amount}&type=multiple`;
     if (difficulty) url += `&difficulty=${difficulty}`;
@@ -856,20 +920,25 @@ async function fetchOpenTdbBatch(amount, difficulty, categoryId = null) {
     return url;
   };
 
-  let resp = await fetch(buildUrl(token, true));
-  let data = await resp.json();
+  let data;
+  try {
+    data = await fetchJsonWithTimeout(buildUrl(token, true), 2500);
 
-  // If session token is exhausted (code 4) or invalid (code 3), request a fresh token and retry once
-  if (data && (data.response_code === 3 || data.response_code === 4)) {
-    const freshToken = await getOpenTdbToken(true);
-    resp = await fetch(buildUrl(freshToken, true));
-    data = await resp.json();
-  }
+    // If session token is exhausted (code 4) or invalid (code 3), request a fresh token and retry once
+    if (data && (data.response_code === 3 || data.response_code === 4)) {
+      const freshToken = await getOpenTdbToken(true);
+      data = await fetchJsonWithTimeout(buildUrl(freshToken, true), 2500);
+    }
 
-  // If category-specific request returned insufficient results (code 1), retry without category lock
-  if (categoryId && (!data || data.response_code !== 0 || !Array.isArray(data.results) || data.results.length < Math.min(amount, 3))) {
-    resp = await fetch(buildUrl(token, false));
-    data = await resp.json();
+    // If category-specific request returned insufficient results (code 1), retry without category lock
+    if (categoryId && (!data || data.response_code !== 0 || !Array.isArray(data.results) || data.results.length < Math.min(amount, 3))) {
+      data = await fetchJsonWithTimeout(buildUrl(token, false), 2500);
+    }
+  } catch (e) {
+    if (isNetworkOrTimeoutError(e)) {
+      openTdbBackoffUntil = Date.now() + 120000;
+    }
+    return [];
   }
 
   if (!data || data.response_code !== 0 || !Array.isArray(data.results)) {
@@ -1209,8 +1278,8 @@ app.post('/api/generate-questions', async (req, res) => {
     : '';
 
   try {
-    const ai = getGeminiClient();
-    // Priority 1: Gemini AI live generation (when GEMINI_API_KEY is configured)
+    const ai = Date.now() >= geminiBackoffUntil ? getGeminiClient() : null;
+    // Priority 1: Gemini AI live generation (when GEMINI_API_KEY is configured and responsive)
     if (ai) {
       try {
         let prompt = '';
@@ -1313,18 +1382,22 @@ Return a JSON object with "questions" (15 items) and "switchQuestions" (15 items
           requiredFields.push("switchQuestions");
         }
 
-        const response = await ai.models.generateContent({
-          model: 'gemini-4-hydrogen',
-          contents: prompt,
-          config: {
-            responseMimeType: 'application/json',
-            responseSchema: {
-              type: Type.OBJECT,
-              properties: schemaProperties,
-              required: requiredFields,
-            },
-          }
-        });
+        const response = await withTimeout(
+          ai.models.generateContent({
+            model: 'gemini-4-hydrogen',
+            contents: prompt,
+            config: {
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: Type.OBJECT,
+                properties: schemaProperties,
+                required: requiredFields,
+              },
+            }
+          }),
+          5000,
+          'gemini-generate-questions'
+        );
 
         const cleaned = (response.text || '').replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim();
         const parsed = JSON.parse(cleaned);
@@ -1415,6 +1488,9 @@ Return a JSON object with "questions" (15 items) and "switchQuestions" (15 items
           });
         }
       } catch (apiError) {
+        if (isNetworkOrTimeoutError(apiError)) {
+          geminiBackoffUntil = Date.now() + 120000;
+        }
         handleGeminiError('generate-questions', apiError);
       }
     }
@@ -1754,10 +1830,9 @@ Return strictly matching JSON.`;
   });
 });
 
-// POST /api/lifeline-hint - Generates calibrated Phone-A-Friend or Ask The Host advice
+// POST /api/lifeline-hint - Generates calibrated Phone-A-Friend advice
 app.post('/api/lifeline-hint', async (req, res) => {
   const body = req.body || {};
-  const lifeline = body.lifeline === 'ath' ? 'ath' : 'paf';
   const question = String(body.question || '').replace(/<[^>]*>/g, ' ').trim();
   const options = body.options && typeof body.options === 'object' ? body.options : {};
   const eliminated = Array.isArray(body.eliminated) ? body.eliminated.map(x => String(x).toLowerCase()) : [];
@@ -1797,13 +1872,6 @@ app.post('/api/lifeline-hint', async (req, res) => {
   const buildFallbackAdvice = () => {
     const upper = suggestedLetter.toUpperCase();
     const optLabel = options[suggestedLetter] ? ` ("${options[suggestedLetter]}")` : '';
-    if (lifeline === 'ath') {
-      if (confidence >= 84) {
-        return `Looking closely at ${category}, I'm feeling very good about Option ${upper}${optLabel}. I'd put my confidence around ${confidence}% — trust the studio instincts!`;
-      }
-      const backupUpper = (suggestedLetter !== targetLetter ? targetLetter : decoys).toUpperCase();
-      return `Tough call at Question ${level}! My gut leans toward Option ${upper}${optLabel}, though ${backupUpper} also crossed my mind. Around ${confidence}% confident — take a moment before you lock in.`;
-    }
     if (confidence >= 84) {
       return `Hey! I actually know this one — ${category} is right up my alley. Go with ${upper}${optLabel}. I'm about ${confidence}% sure!`;
     }
@@ -1816,9 +1884,7 @@ app.post('/api/lifeline-hint', async (req, res) => {
       const optionsBlock = ['a', 'b', 'c', 'd']
         .map(l => `${l.toUpperCase()}: ${eliminated.includes(l) ? '[ELIMINATED BY 50:50]' : (options[l] || '')}`)
         .join('\n');
-      const roleDesc = lifeline === 'ath'
-        ? 'You are the witty, dramatic host of Who Wants To Be A Millionaire giving the contestant honest, helpful guidance.'
-        : `You are ${fallbackPersona.name} (${fallbackPersona.title}), a sharp friend on Phone-A-Friend with only 30 seconds to help.`;
+      const roleDesc = `You are ${fallbackPersona.name} (${fallbackPersona.title}), a sharp friend on Phone-A-Friend with only 30 seconds to help.`;
       const prompt = `${roleDesc}
 Question #${level} (${category}): "${question}"
 Options:

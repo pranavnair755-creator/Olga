@@ -857,7 +857,16 @@ div {
 
 .moneyTreeDiv {
 	position:fixed;
-	background:radial-gradient(ellipse at 50% 42%, rgba(11, 36, 89, 0.96) 0%, rgba(4, 15, 42, 0.98) 68%, rgba(2, 5, 24, 0.99) 100%);
+	background-color:#041219;
+	background-image:
+		linear-gradient(90deg, rgba(2, 10, 16, 0.22) 0%, rgba(3, 14, 22, 0.68) 12%, rgba(3, 16, 24, 0.78) 50%, rgba(3, 14, 22, 0.68) 88%, rgba(2, 10, 16, 0.22) 100%),
+		linear-gradient(180deg, rgba(4, 14, 20, 0.34) 0%, rgba(2, 12, 18, 0.14) 18%, rgba(2, 12, 18, 0.14) 82%, rgba(4, 14, 20, 0.42) 100%),
+		url('/src/assets/images/christmas_moneytree_bg_1797855233927.jpg');
+	background-size:cover;
+	background-position:center center;
+	background-repeat:no-repeat;
+	border-left:1.5px solid rgba(253, 224, 71, 0.48);
+	box-shadow:-22px 0 60px rgba(0, 0, 0, 0.82), inset 1px 0 0 rgba(254, 240, 138, 0.28);
 	top:var(--mt-top, 48px);
 	right:0px;
 	bottom:auto;
@@ -935,11 +944,11 @@ div {
 
 .moneyTreeCloseBtn {
 	position:absolute;
-	top:12px;
-	right:12px;
-	background:rgba(10, 14, 35, 0.92);
-	border:1.5px solid #FEAD13;
-	color:#FEAD13;
+	top:14px;
+	right:14px;
+	background:rgba(20, 12, 22, 0.9);
+	border:1.5px solid #fde047;
+	color:#fde047;
 	width:36px;
 	height:36px;
 	border-radius:50%;
@@ -950,13 +959,14 @@ div {
 	display:flex;
 	align-items:center;
 	justify-content:center;
-	box-shadow:0 4px 14px rgba(0, 0, 0, 0.78);
-	transition:background 0.16s ease, color 0.16s ease, transform 0.16s ease;
+	box-shadow:0 4px 14px rgba(0, 0, 0, 0.8), 0 0 12px rgba(253, 224, 71, 0.2);
+	transition:background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
 }
 
 .moneyTreeCloseBtn:hover {
-	background:#FEAD13;
-	color:#000000;
+	background:#be123c;
+	border-color:#fef08a;
+	color:#fffbeb;
 	transform:scale(1.06);
 }
 
@@ -973,6 +983,8 @@ div {
 	height:100%;
 	object-fit:cover;
 	pointer-events:none;
+	opacity:0.08;
+	filter:saturate(0.9) hue-rotate(-25deg);
 	z-index:0;
 }
 
@@ -1492,6 +1504,23 @@ div {
 
 .timerSecondsDiv.timer-countdown-active>span:nth-child(1) {
 	filter:drop-shadow(0 0 8px rgba(74, 222, 128, 0.34));
+	transition:filter 0.3s ease, color 0.3s ease, transform 0.25s ease;
+}
+
+.timerSecondsDiv.timer-warning>span:nth-child(1) {
+	color:#fde68a;
+	filter:drop-shadow(0 0 14px rgba(251, 191, 36, 0.72)) drop-shadow(0 0 28px rgba(245, 158, 11, 0.36));
+}
+
+.timerSecondsDiv.timer-critical>span:nth-child(1) {
+	color:#fecaca;
+	filter:drop-shadow(0 0 18px rgba(248, 113, 113, 0.92)) drop-shadow(0 0 36px rgba(220, 38, 38, 0.62));
+	animation:timerCriticalBreath 1s ease-in-out infinite;
+}
+
+@keyframes timerCriticalBreath {
+	0%, 100% { transform:scale(1); }
+	35%      { transform:scale(1.07); }
 }
 
 .timerStrapDiv {
@@ -1511,7 +1540,7 @@ div {
 	height:387px;
 	left:0px;
 	right:0px;
-	bottom:-300px;
+	bottom:-450px;
 	z-index:46;
 }
 
@@ -2110,28 +2139,43 @@ div {
 	opacity:1;
 }
 
-.superpowerPromptTextDiv {
+.sp-prompt-inner {
 	position:absolute;
 	top:0px;
 	left:176px;
 	margin:0;
-	width:308px;
+	width:302px;
 	height:55px;
-	padding:0 10px;
+	padding:0 32px 0 12px;
 	box-sizing:border-box;
 	display:flex;
 	align-items:center;
 	justify-content:center;
+	gap:8px;
+	z-index:7;
+	pointer-events:none;
+}
+
+.superpowerPromptTextDiv {
+	position:relative;
+	margin:0;
+	width:auto;
+	height:auto;
+	padding:0;
+	box-sizing:border-box;
+	display:flex;
+	align-items:center;
+	justify-content:flex-start;
 	color:#fde047;
 	font-family:'Copperplate31bc', 'Segoe UI', 'Noto Sans', sans-serif;
-	font-size:13.5px;
+	font-size:11.5px;
 	line-height:1.18;
 	font-weight:900;
-	letter-spacing:0.6px;
+	letter-spacing:0.45px;
 	text-transform:uppercase;
-	text-align:center;
-	text-shadow:2px 2px 0px #000000;
-	z-index:6;
+	text-align:left;
+	text-shadow:1.5px 1.5px 0px #000000;
+	z-index:7;
 	pointer-events:none;
 }
 
@@ -2251,50 +2295,6 @@ div {
 	font-family:'Verdana', 'Segoe UI', sans-serif;
 }
 
-#superQuestionStageOverlay .sq-mode-badge {
-	position:absolute;
-	bottom:380px;
-	left:50%;
-	transform:translateX(-50%);
-	margin:0;
-	padding:6px 20px;
-	display:flex;
-	align-items:center;
-	gap:10px;
-	border-radius:8px;
-	background:linear-gradient(180deg, rgba(16, 12, 34, 0.92) 0%, rgba(5, 8, 22, 0.96) 100%);
-	border:1px solid rgba(251, 191, 36, 0.85);
-	box-shadow:0 8px 26px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(254, 240, 138, 0.35);
-	color:#fef08a;
-	font-family:'Copperplate31bc', 'Segoe UI', sans-serif;
-	font-size:15px;
-	font-weight:900;
-	letter-spacing:2.2px;
-	text-transform:uppercase;
-	white-space:nowrap;
-	z-index:26;
-	pointer-events:none;
-}
-
-#superQuestionStageOverlay .sq-mode-badge-diamond {
-	width:9px;
-	height:9px;
-	display:inline-block;
-	background:#fbbf24;
-	transform:rotate(45deg);
-	box-shadow:0 0 8px rgba(251, 191, 36, 0.9);
-}
-
-#superQuestionStageOverlay .sq-mode-badge-mult {
-	padding:2px 8px;
-	border-radius:4px;
-	background:linear-gradient(135deg, #d97706 0%, #facc15 100%);
-	color:#0b0800;
-	font-size:13px;
-	font-weight:900;
-	letter-spacing:0.6px;
-}
-
 #superQuestionStageOverlay .sq-question-strap {
 	position:absolute;
 	width:1920px;
@@ -2311,25 +2311,23 @@ div {
 }
 
 .sp-multiplier-chip {
-	position:absolute;
-	top:50%;
-	left:118px;
-	transform:translateY(-50%);
+	position:relative;
+	flex:0 0 auto;
 	margin:0;
-	width:42px;
-	height:32px;
+	width:36px;
+	height:26px;
 	display:flex;
 	align-items:center;
 	justify-content:center;
-	border-radius:6px;
+	border-radius:5px;
 	background:linear-gradient(135deg, #f59e0b 0%, #fef08a 55%, #d97706 100%);
 	border:1px solid #fffbeb;
 	color:#0d0900;
 	font-family:'Copperplate31bc', 'Segoe UI', sans-serif;
-	font-size:15px;
+	font-size:13px;
 	font-weight:900;
-	letter-spacing:0.4px;
-	box-shadow:0 2px 10px rgba(0, 0, 0, 0.65);
+	letter-spacing:0.3px;
+	box-shadow:0 2px 8px rgba(0, 0, 0, 0.65);
 	z-index:7;
 	pointer-events:none;
 }
@@ -2729,40 +2727,13 @@ div {
 	--studio-horizon-primary:rgba(37, 99, 235, 0.56);
 	--studio-horizon-secondary:rgba(124, 58, 237, 0.42);
 	--studio-ambient-tint:rgba(14, 165, 233, 0.28);
-	transition:
-		--studio-rim-primary 2.2s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-rim-secondary 2.2s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-arch-edge 2.2s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-wall-band 2.2s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-tier-glow 2.2s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-rib-glow 2.2s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-ramp-glow 2.2s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-truss-glow 2.2s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-pillar-face 2.2s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-floor-accent 2.2s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-floor-gold 2.2s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-floor-gold-hi 2.2s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-pod-trim 2.2s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-screen-ray 2.2s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-screen-core 2.2s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-beam-opacity 2.0s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-ray-opacity 2.0s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-floor-glow 2.0s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-vignette-opacity 2.2s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-beam-left-top 2.0s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-beam-left-mid 2.0s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-beam-right-top 2.0s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-beam-right-mid 2.0s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-beam-center-top 2.0s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-beam-center-mid 2.0s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-horizon-primary 2.0s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-horizon-secondary 2.0s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-ambient-tint 2.0s cubic-bezier(0.22, 1, 0.36, 1);
+	/* Studio color tokens are cross-faded synchronously via JS requestAnimationFrame for stutter-free fades */
+	transition:filter 1.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #studioStageBackdrop.is-phase-wrong,
 #studioStageBackdrop.is-phase-walk-away {
-	transition-duration:1.85s;
+	transition-duration:1.4s;
 }
 
 .studio-backdrop-base {
@@ -2958,6 +2929,75 @@ div {
 	animation:none !important;
 	filter:none !important;
 	opacity:1;
+}
+
+/* Dramatic obsidian blackout while Jump the Question black lozenges are in play */
+#studioStageBackdrop.is-phase-jump-blackout .studio-arena-floor,
+#studioStageBackdrop.is-phase-jump-blackout .studio-floor-facets,
+#studioStageBackdrop.is-phase-jump-blackout .studio-arena-ramps,
+#studioStageBackdrop.is-phase-jump-blackout .studio-balcony-wings,
+#studioStageBackdrop.is-phase-jump-blackout .studio-volumetric-cones,
+#studioStageBackdrop.is-phase-jump-blackout .studio-truss-matrix {
+	opacity:0.22;
+	transition:opacity 0.65s ease, filter 0.65s ease;
+}
+
+#studioStageBackdrop.is-phase-jump-blackout .studio-arches,
+#studioStageBackdrop.is-phase-jump-blackout .studio-light-rib-walls {
+	filter:saturate(0.32) brightness(0.72) contrast(1.18);
+	transition:filter 0.65s ease, opacity 0.65s ease;
+}
+
+#studioStageBackdrop.is-phase-jump-blackout .studio-center-curves,
+#studioStageBackdrop.is-phase-jump-blackout .studio-center-pod {
+	filter:brightness(1.15) saturate(0.55) drop-shadow(0 0 22px rgba(224, 242, 254, 0.28));
+	transition:filter 0.65s ease;
+}
+
+#studioStageBackdrop.is-phase-jump-blackout .studio-vignette {
+	opacity:0.9 !important;
+	transition:opacity 0.65s ease;
+}
+
+/* Progressive zero-flash stage tension glow in the final 10s / 5s */
+#studioStageBackdrop.is-timer-warning::after {
+	content:"";
+	position:absolute;
+	inset:0;
+	pointer-events:none;
+	z-index:3;
+	box-shadow:inset 0 0 180px rgba(245, 158, 11, 0.32);
+	transition:box-shadow 0.45s ease;
+}
+
+#studioStageBackdrop.is-timer-critical::after {
+	content:"";
+	position:absolute;
+	inset:0;
+	pointer-events:none;
+	z-index:3;
+	box-shadow:inset 0 0 240px rgba(220, 38, 38, 0.46), inset 0 0 90px rgba(251, 146, 60, 0.26);
+	transition:box-shadow 0.35s ease;
+}
+
+/* Tiered Shuffle Round 1 money reveal lozenge glows */
+.stageContainerDiv[data-game-mode="shuffle"] .winStrapDiv.win-value-low .winningsP {
+	color:#cbd5e1;
+	text-shadow:0 0 16px rgba(148, 163, 184, 0.45), 4px 3px 0px #000;
+}
+
+.stageContainerDiv[data-game-mode="shuffle"] .winStrapDiv.win-value-high .winningsP {
+	color:#e0f2fe;
+	text-shadow:0 0 24px rgba(56, 189, 248, 0.85), 0 0 46px rgba(250, 204, 21, 0.45), 4px 3px 0px #000;
+}
+
+.stageContainerDiv[data-game-mode="shuffle"] .winStrapDiv.win-value-mega {
+	filter:drop-shadow(0 0 28px rgba(250, 204, 21, 0.92)) drop-shadow(0 0 58px rgba(245, 158, 11, 0.58));
+}
+
+.stageContainerDiv[data-game-mode="shuffle"] .winStrapDiv.win-value-mega .winningsP {
+	color:#fef08a;
+	text-shadow:0 0 26px rgba(250, 204, 21, 0.98), 0 0 56px rgba(245, 158, 11, 0.72), 4px 3px 0px #000;
 }
 
 @keyframes studioTimerWaveRise {
@@ -3590,19 +3630,6 @@ html[data-perf-mode="lite"] #studioStageBackdrop[class*="is-cue-"] path {
 	opacity:0.98;
 }
 
-.studio-lighting-rig[data-lighting-theme^="lights-down"] {
-	transition:
-		--studio-beam-left-top 1.8s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-beam-left-mid 1.8s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-beam-right-top 1.8s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-beam-right-mid 1.8s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-beam-center-top 1.8s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-beam-center-mid 1.8s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-horizon-primary 1.8s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-horizon-secondary 1.8s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-ambient-tint 1.8s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 .studio-lighting-rig[data-lighting-theme^="lights-down"] .studio-spot-beam,
 .studio-lighting-rig[data-lighting-theme^="lights-down"] .studio-floor-light {
 	opacity:0.92;
@@ -3621,19 +3648,6 @@ html[data-perf-mode="lite"] #studioStageBackdrop[class*="is-cue-"] path {
 .studio-lighting-rig[data-lighting-theme^="lights-down"] .studio-floor-pool {
 	opacity:0.98;
 	transition:opacity 1.8s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.studio-lighting-rig[data-lighting-theme="wrong-answer"] {
-	transition:
-		--studio-beam-left-top 1.75s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-beam-left-mid 1.75s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-beam-right-top 1.75s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-beam-right-mid 1.75s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-beam-center-top 1.75s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-beam-center-mid 1.75s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-horizon-primary 1.75s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-horizon-secondary 1.75s cubic-bezier(0.22, 1, 0.36, 1),
-		--studio-ambient-tint 1.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .studio-lighting-rig[data-lighting-theme="wrong-answer"] .studio-spot-beam,
@@ -4038,6 +4052,7 @@ body[data-game-mode="shuffle"] #studioStageBackdrop {
 	z-index:0;
 	background:url('../Images/Large_Strap_Fill.png') no-repeat;
 	filter:brightness(0.48) saturate(1.26) hue-rotate(6deg);
+	transition:filter 0.35s ease;
 }
 
 .stageContainerDiv[data-game-mode="shuffle"] .questionStrapDiv > img {
@@ -4047,10 +4062,239 @@ body[data-game-mode="shuffle"] #studioStageBackdrop {
 .stageContainerDiv[data-game-mode="shuffle"] .answerStrapDiv .leftAnswerDiv > img:first-child,
 .stageContainerDiv[data-game-mode="shuffle"] .answerStrapDiv .rightAnswerDiv > img:first-child {
 	filter:brightness(0.48) saturate(1.26) hue-rotate(6deg);
+	transition:filter 0.35s ease;
 }
 
 .stageContainerDiv[data-game-mode="shuffle"] .answerStrapDiv > img[src*="Full_Answer_Strap_Gradient"] {
 	z-index:5;
+}
+
+/* Left-to-right black wipe synced with the 3s backslash (\) Jump glint (clears when new question arrives) */
+.questionJumpBlackWipe {
+	position:absolute;
+	top:0px;
+	left:0px;
+	margin:0;
+	width:1920px;
+	height:192px;
+	pointer-events:none;
+	z-index:1;
+	background:url('../Images/Large_Strap_Fill.png') no-repeat;
+	filter:brightness(0.05) saturate(0) contrast(1.45);
+	opacity:0;
+	clip-path:polygon(0px 0px, 0px 0px, 0px 100%, 0px 100%);
+}
+
+.stageContainerDiv[data-game-mode="shuffle"].shuffle-jump-active .questionStrapDiv .questionJumpBlackWipe {
+	opacity:1;
+	will-change:clip-path;
+	animation:jumpQuestionBlackWipe 3s linear 0s 1 forwards;
+}
+
+.stageContainerDiv[data-game-mode="shuffle"].shuffle-jump-active .answerStrapDiv .leftAnswerDiv:not(.answer-lock-animating)::before,
+.stageContainerDiv[data-game-mode="shuffle"].shuffle-jump-active .answerStrapDiv .rightAnswerDiv:not(.answer-lock-animating)::before {
+	content:"";
+	position:absolute;
+	top:0px;
+	left:0px;
+	margin:0;
+	width:857px;
+	height:96px;
+	pointer-events:none;
+	z-index:1;
+	background-repeat:no-repeat;
+	background-size:857px 96px;
+	filter:brightness(0.05) saturate(0) contrast(1.45);
+	clip-path:polygon(0px 0px, 0px 0px, 0px 100%, 0px 100%);
+	will-change:clip-path;
+}
+
+.stageContainerDiv[data-game-mode="shuffle"].shuffle-jump-active .answerStrapDiv .leftAnswerDiv:not(.answer-lock-animating)::before {
+	background-image:url('../Images/Normal_Answer_Left_Fill.png');
+	animation:jumpLeftOptionBlackWipe 3s linear 0s 1 forwards;
+}
+
+.stageContainerDiv[data-game-mode="shuffle"].shuffle-jump-active .answerStrapDiv .rightAnswerDiv:not(.answer-lock-animating)::before {
+	background-image:url('../Images/Normal_Answer_Right_Fill.png');
+	animation:jumpRightOptionBlackWipe 3s linear 0s 1 forwards;
+}
+
+.stageContainerDiv[data-game-mode="shuffle"].shuffle-jump-active .questionStrapDiv {
+	filter:drop-shadow(0 14px 30px rgba(0, 0, 0, 0.88)) drop-shadow(0 0 18px rgba(148, 163, 184, 0.25));
+}
+
+.stageContainerDiv[data-game-mode="shuffle"].shuffle-jump-active .questionStrapDiv .questionTd {
+	text-shadow:0 2px 10px rgba(0, 0, 0, 0.98), 0 0 12px rgba(255, 255, 255, 0.18);
+}
+
+@keyframes jumpQuestionBlackWipe {
+	0%     { clip-path:polygon(0px 0px, 0px 0px, 0px 100%, 0px 100%); }
+	12.9%  { clip-path:polygon(0px 0px, 0px 0px, 0px 100%, 0px 100%); }
+	15.5%  { clip-path:polygon(0px 0px, 0px 0px, 70px 100%, 0px 100%); }
+	84.5%  { clip-path:polygon(0px 0px, 1850px 0px, 1920px 100%, 0px 100%); }
+	87.1%  { clip-path:polygon(0px 0px, 1920px 0px, 1920px 100%, 0px 100%); }
+	100%   { clip-path:polygon(0px 0px, 1920px 0px, 1920px 100%, 0px 100%); }
+}
+
+@keyframes jumpLeftOptionBlackWipe {
+	0%     { clip-path:polygon(0px 0px, 0px 0px, 0px 100%, 0px 100%); }
+	18.4%  { clip-path:polygon(0px 0px, 0px 0px, 0px 100%, 0px 100%); }
+	19.8%  { clip-path:polygon(0px 0px, 0px 0px, 35px 100%, 0px 100%); }
+	50.4%  { clip-path:polygon(0px 0px, 822px 0px, 857px 100%, 0px 100%); }
+	51.8%  { clip-path:polygon(0px 0px, 857px 0px, 857px 100%, 0px 100%); }
+	100%   { clip-path:polygon(0px 0px, 857px 0px, 857px 100%, 0px 100%); }
+}
+
+@keyframes jumpRightOptionBlackWipe {
+	0%     { clip-path:polygon(0px 0px, 0px 0px, 0px 100%, 0px 100%); }
+	48.2%  { clip-path:polygon(0px 0px, 0px 0px, 0px 100%, 0px 100%); }
+	49.6%  { clip-path:polygon(0px 0px, 0px 0px, 35px 100%, 0px 100%); }
+	80.2%  { clip-path:polygon(0px 0px, 822px 0px, 857px 100%, 0px 100%); }
+	81.5%  { clip-path:polygon(0px 0px, 857px 0px, 857px 100%, 0px 100%); }
+	100%   { clip-path:polygon(0px 0px, 857px 0px, 857px 100%, 0px 100%); }
+}
+
+/* One huge, clearly visible backslash (\) glint sweep when Jump the Question lifeline is used */
+.questionStrapDiv.jump-huge-glint .questionLozengeGlint,
+.answerStrapDiv.jump-huge-glint .answerRowGlint {
+	z-index:14 !important;
+	filter:drop-shadow(0 0 18px rgba(255, 255, 255, 1)) drop-shadow(0 0 42px rgba(96, 165, 250, 0.98)) !important;
+}
+
+.questionStrapDiv.jump-huge-glint .questionLozengeGlintMask,
+.answerStrapDiv.jump-huge-glint .answerRowGlintMask {
+	filter:drop-shadow(0 0 16px rgba(255, 255, 255, 1)) !important;
+}
+
+.questionStrapDiv.jump-huge-glint .questionLozengeGlintBeam,
+.answerStrapDiv.jump-huge-glint .answerRowGlintBeam {
+	display:block !important;
+	width:760px !important;
+	background:linear-gradient(
+		70deg,
+		transparent 0%,
+		rgba(96, 165, 250, 0.35) 16%,
+		rgba(219, 234, 254, 0.92) 34%,
+		rgba(255, 255, 255, 1) 46%,
+		rgba(255, 255, 255, 1) 54%,
+		rgba(219, 234, 254, 0.92) 66%,
+		rgba(96, 165, 250, 0.35) 84%,
+		transparent 100%
+	) !important;
+	opacity:0;
+	will-change:transform, opacity;
+	animation:jumpHugeGlintSweep 3s linear 0s 1 forwards !important;
+}
+
+/* Full-body backslash glint synced to stage-space x = -760px -> 1920px */
+.questionStrapDiv.jump-huge-glint::after {
+	content:"";
+	position:absolute;
+	top:0px;
+	left:0px;
+	margin:0;
+	width:1920px;
+	height:192px;
+	pointer-events:none;
+	z-index:12;
+	-webkit-mask-image:url('../Images/Large_Strap_Fill.png');
+	mask-image:url('../Images/Large_Strap_Fill.png');
+	-webkit-mask-size:1920px 192px;
+	mask-size:1920px 192px;
+	-webkit-mask-repeat:no-repeat;
+	mask-repeat:no-repeat;
+	background-image:linear-gradient(
+		70deg,
+		transparent 0%,
+		rgba(59, 130, 246, 0.25) 14%,
+		rgba(147, 197, 253, 0.68) 28%,
+		rgba(255, 255, 255, 0.98) 45%,
+		rgba(255, 255, 255, 1) 50%,
+		rgba(255, 255, 255, 0.98) 55%,
+		rgba(147, 197, 253, 0.68) 72%,
+		rgba(59, 130, 246, 0.25) 86%,
+		transparent 100%
+	);
+	background-size:760px 192px;
+	background-repeat:no-repeat;
+	background-position:-760px 0px;
+	mix-blend-mode:screen;
+	animation:jumpHugeQuestionBodyGlint 3s linear 0s 1 forwards;
+}
+
+/* Exact hexagonal masks for Option A/C (left: 132px) and Option B/D (left: 930px) */
+.answerStrapDiv.jump-huge-glint .leftAnswerDiv:not(.answer-lock-animating)::after,
+.answerStrapDiv.jump-huge-glint .rightAnswerDiv:not(.answer-lock-animating)::after {
+	content:"";
+	position:absolute;
+	top:0px;
+	left:0px;
+	margin:0;
+	width:857px;
+	height:96px;
+	pointer-events:none;
+	z-index:12;
+	-webkit-mask-size:857px 96px;
+	mask-size:857px 96px;
+	-webkit-mask-repeat:no-repeat;
+	mask-repeat:no-repeat;
+	background-image:linear-gradient(
+		70deg,
+		transparent 0%,
+		rgba(59, 130, 246, 0.25) 14%,
+		rgba(147, 197, 253, 0.68) 28%,
+		rgba(255, 255, 255, 0.98) 45%,
+		rgba(255, 255, 255, 1) 50%,
+		rgba(255, 255, 255, 0.98) 55%,
+		rgba(147, 197, 253, 0.68) 72%,
+		rgba(59, 130, 246, 0.25) 86%,
+		transparent 100%
+	);
+	background-size:760px 96px;
+	background-repeat:no-repeat;
+	mix-blend-mode:screen;
+}
+
+.answerStrapDiv.jump-huge-glint .leftAnswerDiv:not(.answer-lock-animating)::after {
+	-webkit-mask-image:url('../Images/Normal_Answer_Left_Fill.png');
+	mask-image:url('../Images/Normal_Answer_Left_Fill.png');
+	background-position:-892px 0px;
+	animation:jumpHugeLeftOptionGlint 3s linear 0s 1 forwards;
+}
+
+.answerStrapDiv.jump-huge-glint .rightAnswerDiv:not(.answer-lock-animating)::after {
+	-webkit-mask-image:url('../Images/Normal_Answer_Right_Fill.png');
+	mask-image:url('../Images/Normal_Answer_Right_Fill.png');
+	background-position:-1690px 0px;
+	animation:jumpHugeRightOptionGlint 3s linear 0s 1 forwards;
+}
+
+@keyframes jumpHugeGlintSweep {
+	0%   { transform:translateX(-760px) skewX(20deg); opacity:0; }
+	5%   { opacity:1; }
+	93%  { opacity:1; }
+	100% { transform:translateX(1920px) skewX(20deg); opacity:0; }
+}
+
+@keyframes jumpHugeQuestionBodyGlint {
+	0%   { background-position:-760px 0px; opacity:0; }
+	5%   { opacity:1; }
+	93%  { opacity:1; }
+	100% { background-position:1920px 0px; opacity:0; }
+}
+
+@keyframes jumpHugeLeftOptionGlint {
+	0%   { background-position:-892px 0px; opacity:0; }
+	5%   { opacity:1; }
+	93%  { opacity:1; }
+	100% { background-position:1788px 0px; opacity:0; }
+}
+
+@keyframes jumpHugeRightOptionGlint {
+	0%   { background-position:-1690px 0px; opacity:0; }
+	5%   { opacity:1; }
+	93%  { opacity:1; }
+	100% { background-position:990px 0px; opacity:0; }
 }
 
 .stageContainerDiv[data-game-mode="shuffle"] .winStrapDiv::before {
@@ -4102,6 +4346,15 @@ body[data-game-mode="shuffle"] #studioStageBackdrop {
 	-webkit-mask-repeat:no-repeat;
 	mask-repeat:no-repeat;
 	background:#ffffff;
+}
+
+.stageContainerDiv[data-game-mode="shuffle"] .winStrapDiv #winStrapBonusBadge {
+	z-index:12;
+}
+
+.stageContainerDiv[data-game-mode="shuffle"] .totalPrizeMoneyDiv .totalPrizeDiv,
+.stageContainerDiv[data-game-mode="shuffle"] .totalPrizeMoneyDiv .totalPrizeMoneyWonDiv {
+	z-index:6;
 }
 
 body[data-game-mode="shuffle"] .stage-wing-rail,
@@ -4442,13 +4695,35 @@ html[data-perf-mode="lite"] .answerRowGlintBeam {
 	display:none !important;
 }
 
+html[data-perf-mode="lite"] .questionStrapDiv.jump-huge-glint .questionLozengeGlint,
+html[data-perf-mode="lite"] .answerStrapDiv.jump-huge-glint .answerRowGlint {
+	filter:drop-shadow(0 0 18px rgba(255, 255, 255, 1)) drop-shadow(0 0 42px rgba(96, 165, 250, 0.98)) !important;
+}
+
+html[data-perf-mode="lite"] .questionStrapDiv.jump-huge-glint .questionLozengeGlintMask,
+html[data-perf-mode="lite"] .answerStrapDiv.jump-huge-glint .answerRowGlintMask {
+	filter:drop-shadow(0 0 16px rgba(255, 255, 255, 1)) !important;
+}
+
+html[data-perf-mode="lite"] .questionStrapDiv.jump-huge-glint .questionLozengeGlintBeam,
+html[data-perf-mode="lite"] .answerStrapDiv.jump-huge-glint .answerRowGlintBeam {
+	display:block !important;
+	animation:jumpHugeGlintSweep 3s linear 0s 1 forwards !important;
+	will-change:transform, opacity !important;
+}
+
 html[data-perf-mode="lite"] .stageContainerDiv[data-game-mode="shuffle"] .winStrapDiv.win-shuffle-burst {
 	filter:none !important;
 	box-shadow:0 0 18px rgba(147, 197, 253, 0.55) !important;
 }
 
 html[data-perf-mode="lite"] .moneyTreeDiv {
-	background:radial-gradient(ellipse at 50% 45%, #0b2459 0%, #05102b 72%, #020817 100%) !important;
+	background-color:#041219 !important;
+	background-image:
+		linear-gradient(90deg, rgba(2, 10, 16, 0.25) 0%, rgba(3, 14, 22, 0.72) 12%, rgba(3, 16, 24, 0.82) 50%, rgba(3, 14, 22, 0.72) 88%, rgba(2, 10, 16, 0.25) 100%),
+		url('/src/assets/images/christmas_moneytree_bg_1797855233927.jpg') !important;
+	background-size:cover !important;
+	background-position:center center !important;
 }
 
 html[data-perf-mode="lite"] .stage-wing-rail {
@@ -4803,8 +5078,8 @@ html[data-perf-mode="lite"] #studioStageBackdrop .studio-volumetric-cones {
 }
 
 .moneyTreeDiv {
-	box-shadow: -18px 0 56px rgba(0, 0, 0, 0.76), inset 1px 0 0 rgba(125, 211, 252, 0.22);
-	border-left: 1px solid rgba(56, 189, 248, 0.26);
+	box-shadow: -22px 0 60px rgba(0, 0, 0, 0.82), inset 1px 0 0 rgba(254, 240, 138, 0.28);
+	border-left: 1.5px solid rgba(253, 224, 71, 0.48);
 	will-change: transform, opacity;
 }
 
@@ -4909,6 +5184,15 @@ html[data-perf-mode="lite"] .studio-floor-wave {
    Harmonizes cleanly with the restored studio backdrop & lighting rig.
    Respects prefers-reduced-motion and html[data-perf-mode="lite"].
    ============================================================================ */
+
+/* Keep full-arena holiday overlays hidden when default studio theme is active (Money Tree & all lozenges stay Christmas-themed) */
+html:not([data-seasonal-theme="christmas"]) .xmas-ambient-glow,
+html:not([data-seasonal-theme="christmas"]) .xmas-garland-svg,
+html:not([data-seasonal-theme="christmas"]) .xmas-snow-layer,
+html:not([data-seasonal-theme="christmas"]) .xmas-welcome-wreath,
+html:not([data-seasonal-theme="christmas"]) .xmas-welcome-kicker {
+	display:none !important;
+}
 
 /* 1. Backdrop Festive Undertones */
 html[data-seasonal-theme="christmas"] .xmas-ambient-glow {
@@ -5081,12 +5365,13 @@ html[data-seasonal-theme="christmas"] .welcome-setup-bar {
 	border-color: rgba(251, 191, 36, 0.34) !important;
 }
 
-/* 6. Question, Answer, Win & Side Strap Holiday Ornaments (Strictly outside text safe zone!) */
-html[data-seasonal-theme="christmas"] .questionStrapDiv {
-	filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.66)) drop-shadow(0 0 20px rgba(251, 191, 36, 0.22));
+/* 6. Question, Answer, Win, Side, Total Prize & Super Question Lozenge Christmas Ornaments (Always visible, strictly outside text safe zones!) */
+.questionStrapDiv,
+#superQuestionStageOverlay .sq-question-strap {
+	filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.66)) drop-shadow(0 0 18px rgba(251, 191, 36, 0.22));
 }
 
-html[data-seasonal-theme="christmas"] .xmas-lozenge-holly {
+.xmas-lozenge-holly {
 	position: absolute;
 	top: 18px;
 	width: 54px;
@@ -5096,48 +5381,80 @@ html[data-seasonal-theme="christmas"] .xmas-lozenge-holly {
 	filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
 }
 
-html[data-seasonal-theme="christmas"] .xmas-lozenge-holly--left {
+.xmas-lozenge-holly--left {
 	left: 196px;
 }
 
-html[data-seasonal-theme="christmas"] .xmas-lozenge-holly--right {
+.xmas-lozenge-holly--right {
 	right: 196px;
 }
 
-html[data-seasonal-theme="christmas"] .winStrapDiv .xmas-lozenge-holly {
+.winStrapDiv .xmas-lozenge-holly {
 	top: 22px;
 	width: 50px;
 	height: 32px;
 }
 
-html[data-seasonal-theme="christmas"] .winStrapDiv .xmas-lozenge-holly--left {
+.winStrapDiv .xmas-lozenge-holly--left {
 	left: 420px;
 }
 
-html[data-seasonal-theme="christmas"] .winStrapDiv .xmas-lozenge-holly--right {
+.winStrapDiv .xmas-lozenge-holly--right {
 	right: 420px;
 }
 
-html[data-seasonal-theme="christmas"] .xmas-answer-flake {
+.xmas-tpm-holly {
+	position: absolute;
+	top: 202px;
+	width: 44px;
+	height: 28px;
+	pointer-events: none;
+	z-index: 9;
+	filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.88));
+}
+
+.xmas-tpm-holly--left {
+	left: 492px;
+}
+
+.xmas-tpm-holly--right {
+	right: 492px;
+}
+
+.xmas-answer-flake {
 	position: absolute;
 	top: 36px;
 	width: 22px;
 	height: 22px;
 	pointer-events: none;
 	z-index: 9;
-	opacity: 0.92;
-	filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.62));
+	opacity: 0.94;
+	filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.65));
 }
 
-html[data-seasonal-theme="christmas"] .xmas-answer-flake--left {
+.xmas-answer-flake--left {
 	left: 132px;
 }
 
-html[data-seasonal-theme="christmas"] .xmas-answer-flake--right {
+.xmas-answer-flake--right {
 	right: 132px;
 }
 
-html[data-seasonal-theme="christmas"] .xmas-side-holly {
+#sqTpmInputStrap .xmas-answer-flake {
+	top: 60px;
+	width: 24px;
+	height: 24px;
+}
+
+#sqTpmInputStrap .xmas-answer-flake--left {
+	left: 486px;
+}
+
+#sqTpmInputStrap .xmas-answer-flake--right {
+	right: 486px;
+}
+
+.xmas-side-holly {
 	position: absolute;
 	top: 16px;
 	left: 158px;
@@ -5148,17 +5465,37 @@ html[data-seasonal-theme="christmas"] .xmas-side-holly {
 	filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
 }
 
+.xmas-side-holly--right {
+	left: auto;
+	right: 18px;
+	top: 17px;
+	width: 20px;
+	height: 20px;
+}
+
+.currentLevelStrapDiv,
+.currentCategoryStrapDiv,
+.superpowerPromptSideStrap {
+	filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.52)) drop-shadow(0 0 10px rgba(251, 191, 36, 0.16));
+}
+
+.totalPrizeMoneyDiv,
+.millionaireWinnerTitleDiv,
+#superQuestionStageOverlay .sq-tpm-input-strap {
+	filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.62)) drop-shadow(0 0 18px rgba(251, 191, 36, 0.22));
+}
+
 html[data-seasonal-theme="christmas"] .leftAnswerDiv:hover,
 html[data-seasonal-theme="christmas"] .rightAnswerDiv:hover {
 	filter: brightness(1.16) drop-shadow(0 0 14px rgba(251, 191, 36, 0.44));
 }
 
-html[data-seasonal-theme="christmas"] .winStrapDiv {
+.winStrapDiv {
 	filter: drop-shadow(0 14px 32px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 26px rgba(251, 191, 36, 0.36)) drop-shadow(0 0 14px rgba(225, 29, 72, 0.22));
 }
 
 /* 7. Timer Clock Holly Base Crest (Static & Calm — Zero Flashing!) */
-html[data-seasonal-theme="christmas"] .xmas-clock-holly {
+.xmas-clock-holly {
 	position: absolute;
 	bottom: 2px;
 	width: 36px;
@@ -5168,61 +5505,40 @@ html[data-seasonal-theme="christmas"] .xmas-clock-holly {
 	filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
 }
 
-html[data-seasonal-theme="christmas"] .xmas-clock-holly--left {
+.xmas-clock-holly--left {
 	left: calc(50% - 122px);
 }
 
-html[data-seasonal-theme="christmas"] .xmas-clock-holly--right {
+.xmas-clock-holly--right {
 	right: calc(50% - 122px);
 }
 
-html[data-seasonal-theme="christmas"] .timerBarGradientDiv {
+.timerBarGradientDiv {
 	filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.32));
 }
 
-/* 8. Money Tree Festive Midnight Pine, Top Star & Twinkling Rail */
-html[data-seasonal-theme="christmas"] .moneyTreeDiv {
-	background:
-		radial-gradient(ellipse at 50% 18%, rgba(251, 191, 36, 0.16) 0%, transparent 46%),
-		radial-gradient(ellipse at 50% 48%, rgba(6, 78, 59, 0.90) 0%, rgba(4, 24, 34, 0.96) 62%, rgba(24, 8, 22, 0.98) 100%);
-	border-left: 1px solid rgba(253, 224, 71, 0.42);
-	box-shadow: -20px 0 58px rgba(0, 0, 0, 0.8), inset 1px 0 0 rgba(254, 240, 138, 0.26);
-}
-
-html[data-seasonal-theme="christmas"] .moneyTreeBgVideo {
-	opacity: 0.42;
-	filter: saturate(1.15) hue-rotate(-14deg);
-}
-
-html[data-seasonal-theme="christmas"] .moneyTreeCloseBtn {
-	background: rgba(18, 12, 24, 0.92);
-	border-color: #fde047;
-	color: #fde047;
-}
-
-html[data-seasonal-theme="christmas"] .moneyTreeCloseBtn:hover {
-	background: #e11d48;
-	border-color: #fef08a;
-	color: #fffbeb;
-}
-
-html[data-seasonal-theme="christmas"] .xmas-mt-star {
+/* 8. Money Tree Always-On Christmas Gala Top Star, Twinkling Rail & Milestone Glow */
+.xmas-mt-star {
 	position: absolute;
-	top: 14px;
+	top: 16px;
 	left: 50%;
-	width: 58px;
-	height: 58px;
+	right: auto;
+	bottom: auto;
+	width: 54px;
+	height: 54px;
 	transform: translateX(-50%);
 	margin: 0;
 	pointer-events: none;
 	z-index: 6;
-	filter: drop-shadow(0 0 14px rgba(253, 224, 71, 0.72));
+	filter: drop-shadow(0 0 12px rgba(253, 224, 71, 0.78)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
 }
 
-html[data-seasonal-theme="christmas"] .xmas-mt-garland {
+.xmas-mt-garland {
 	position: absolute;
 	top: 0;
-	left: 0;
+	left: 2px;
+	right: auto;
+	bottom: 0;
 	width: 24px;
 	height: 1080px;
 	margin: 0;
@@ -5230,23 +5546,28 @@ html[data-seasonal-theme="christmas"] .xmas-mt-garland {
 	z-index: 6;
 }
 
-html[data-seasonal-theme="christmas"] .xmas-mt-bulb {
+.xmas-mt-bulb {
 	position: absolute;
-	width: 7px;
-	height: 7px;
+	width: 6.5px;
+	height: 6.5px;
 	border-radius: 50%;
 	animation: xmasBulbTwinkle 3.2s ease-in-out infinite;
 	will-change: opacity;
 }
 
-html[data-seasonal-theme="christmas"] .moneyTreeTable tr.mt-row-milestone td {
+.moneyTreeStageInner > img[src*="tree_seperator"] {
+	opacity: 0.72;
+	filter: sepia(0.65) hue-rotate(-8deg) saturate(1.4) brightness(1.05);
+}
+
+.moneyTreeTable tr.mt-row-milestone td {
 	text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 12px rgba(253, 224, 71, 0.48);
 }
 
 /* 9. Reduced Motion & Lite Performance Guards for Christmas FX */
 @media (prefers-reduced-motion: reduce) {
+	.xmas-mt-bulb,
 	html[data-seasonal-theme="christmas"] .xmas-fairy-bulb,
-	html[data-seasonal-theme="christmas"] .xmas-mt-bulb,
 	html[data-seasonal-theme="christmas"] .xmas-snowflake {
 		animation: none !important;
 	}
@@ -5809,8 +6130,8 @@ html[data-perf-mode="lite"] .studio-backdrop-base::after {
 }
 
 .moneyTreeDiv {
-	border-left: 1px solid rgba(251, 191, 36, 0.24);
-	box-shadow: -16px 0 48px rgba(0, 0, 0, 0.62);
+	border-left: 1.5px solid rgba(253, 224, 71, 0.48);
+	box-shadow: -22px 0 60px rgba(0, 0, 0, 0.82), inset 1px 0 0 rgba(254, 240, 138, 0.28);
 }
 
 .hud-progress-track {
@@ -5935,6 +6256,74 @@ html[data-perf-mode="lite"] .studio-backdrop-base::after {
 	.hud-progress-fill {
 		transition: none !important;
 	}
+}
+
+/* Money Tree — Jump the Question dual lifeline badges (Shuffle Format) */
+.jumpTreeLifeLine .lifelineTreeDiv {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transform: perspective(0px);
+}
+
+.jumpTreeLifeLine .jump-tree-icon-wrap {
+	position: relative;
+	display: block;
+	width: 126px;
+	height: 76px;
+	border-radius: 50%;
+	overflow: hidden;
+	box-shadow: 0 0 16px rgba(59, 130, 246, 0.65);
+	transition: opacity 0.25s ease, filter 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+	z-index: 1;
+}
+
+.jumpTreeLifeLine .jump-tree-icon {
+	position: absolute;
+	width: 106.4%;
+	height: 111.2%;
+	left: -3.16%;
+	top: -3.58%;
+	max-width: none;
+	display: block;
+	pointer-events: none;
+	transition: opacity 0.25s ease, filter 0.25s ease;
+}
+
+.jumpTreeLifeLine .lifelineUsedImg {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	margin: auto;
+	width: 126px;
+	height: 92px;
+	object-fit: contain;
+	opacity: 0;
+	pointer-events: none;
+	z-index: 5;
+	transition: opacity 0.22s ease;
+}
+
+.jumpTreeLifeLine.is-used .jump-tree-icon-wrap {
+	opacity: 0.56;
+	filter: grayscale(0.55) brightness(0.75);
+	box-shadow: 0 0 10px rgba(248, 113, 113, 0.45);
+}
+
+.jumpTreeLifeLine.is-used .lifelineUsedImg {
+	opacity: 1 !important;
+}
+
+.jumpLifeLine1.lifeline-available .lifelineTreeDiv::before,
+.jumpLifeLine1.lifeline-available .lifelineTreeImg {
+	animation-delay: 0.25s;
+}
+
+.jumpLifeLine2.lifeline-available .lifelineTreeDiv::before,
+.jumpLifeLine2.lifeline-available .lifelineTreeImg {
+	animation-delay: 0.5s;
 }
 
 

@@ -244,9 +244,14 @@
     switchQuestions: [],
     round1AssignedValues: [],
     round1Revealed: [], // null or revealed dollar value per Q1..Q10 slot
+    round1OutOfPlay: [], // boolean per Q1..Q10 slot indicating money removed via Jump the Question
     _lastWonShuffleValue: null,
-    questionResults: [], // array of { num, round, category, valueLabel, status: 'pending'|'won'|'lost'|'walked' }
-    usedLifelines: { ff: false, paf: false, ata: false, ath: false, stq: false },
+    questionResults: [], // array of { num, round, category, valueLabel, status: 'pending'|'won'|'lost'|'walked'|'jumped' }
+    usedLifelines: { ata: false },
+    jumpsRemaining: 2,
+    jumpsUsed: 0,
+    _jumpStep: 0, // 0=idle, 1=activated, 2=answer_revealed, 3=lozenge_gone, 4=money_revealed
+    _jumpFromPrompt: false,
     eliminated: { a: false, b: false, c: false, d: false },
     lockedOption: '',
     swappedOnCurrentQ: false,
@@ -261,14 +266,13 @@
     _pafTimerId: null,
     _pafSecondsLeft: 30,
     _pafHintData: null,
-    _stqStep: 0, // 0=idle, 1=activated, 2=old_answer_revealed, 3=question_cleared
-    _stqOldQuestion: null,
     _lockTimerId: null,
     _lockSecondsLeft: 10,
     _bankAnimRaf: 0,
     _preWalkPhase: 'question',
     selectedPoolGuess: null,
     _justClaimedPoolVal: null,
+    _justJumpedPoolVal: null,
     _poolClaimAnimTimeout: null,
 
     clearAsyncHandles: function() {
@@ -317,9 +321,11 @@
       this.switchQuestions = [];
       this.round1AssignedValues = shuffleArray(ROUND1_VALUE_POOL);
       this.round1Revealed = [null, null, null, null, null, null, null, null, null, null];
+      this.round1OutOfPlay = [false, false, false, false, false, false, false, false, false, false];
       this._lastWonShuffleValue = null;
       this.selectedPoolGuess = null;
       this._justClaimedPoolVal = null;
+      this._justJumpedPoolVal = null;
       this.questionResults = [];
       for (var i = 0; i < 14; i++) {
         this.questionResults.push({
@@ -330,7 +336,11 @@
           status: 'pending'
         });
       }
-      this.usedLifelines = { ff: false, paf: false, ata: false, ath: false, stq: false };
+      this.usedLifelines = { ata: false };
+      this.jumpsRemaining = 2;
+      this.jumpsUsed = 0;
+      this._jumpStep = 0;
+      this._jumpFromPrompt = false;
       this.eliminated = { a: false, b: false, c: false, d: false };
       this.lockedOption = '';
       this.swappedOnCurrentQ = false;
@@ -339,8 +349,9 @@
       this._pafStep = 0;
       this._pafSecondsLeft = 30;
       this._pafHintData = null;
-      this._stqStep = 0;
-      this._stqOldQuestion = null;
+      $('.totalPrizeMoneyWonDiv').text('$0');
+      $('.stageContainerDiv').removeClass('shuffle-jump-active');
+      $('.questionStrapDiv, .answerStrapDiv').removeClass('jump-huge-glint');
     },
 
     clearOtherModesAndStage: function() {
@@ -391,12 +402,11 @@
       $('#rapidFireStageHUD, #rapidFireStageBanner, #rapidFireSummaryOverlay').stop(true, true).hide();
       $('#gauntletStageHUD, #gauntletStageBanner, #gauntletRoundIntroCard, #gauntletExplanationCard, #gauntletSummaryOverlay').stop(true, true).hide();
       $('#superQuestionStageOverlay, #stageRulesOverlay, #soloEndSummaryModal').stop(true, true).hide();
-      $('#askTheHostModal').hide();
       $('.logoContainerDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
       $('.timerStrapDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
       if (typeof hideAmountWon === 'function') hideAmountWon();
       if (typeof window.stopShuffleLozengeParticleBurst === 'function') window.stopShuffleLozengeParticleBurst();
-      $('.winStrapDiv').stop(true, true).removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst').css({ opacity: 0, bottom: '30px', rotateX: '0deg' });
+      $('.winStrapDiv').stop(true, true).removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst win-jumped-out win-value-low win-value-high win-value-mega').css({ opacity: 0, bottom: '30px', rotateX: '0deg' });
       $('.ataGraphDiv').stop(true, true).css({ right: '-460px', opacity: 0 });
       $('.pafClockDiv').removeClass('is-open is-running is-warning is-critical is-paused').css('right', '');
       $('#pafCallerCard').removeClass('is-open is-talking is-thinking is-warning is-critical is-paused');
@@ -443,6 +453,7 @@
       }
       $('#btnTopShuffle').html('<span>Exit Shuffle</span>');
       $('#btnHostShuffle').addClass('active').html('<span class="btn-icon">🔀</span><span class="btn-text">Shuffle: ON</span>');
+      $('#btn5050, #btnPAF').hide();
 
       $('#shuffleSummaryOverlay').stop(true, true).hide();
       $('#shuffleStageBanner').stop(true, true).show();
@@ -632,7 +643,9 @@
       if (typeof hideQuestionAndAnswerStraps === 'function') hideQuestionAndAnswerStraps();
       if (typeof hideAmountWon === 'function') hideAmountWon();
       if (typeof window.stopShuffleLozengeParticleBurst === 'function') window.stopShuffleLozengeParticleBurst();
-      $('.winStrapDiv').stop(true, true).removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst').css({ opacity: 0, bottom: '30px', rotateX: '0deg' });
+      $('.stageContainerDiv').removeClass('shuffle-jump-active');
+      $('.questionStrapDiv, .answerStrapDiv').removeClass('jump-huge-glint');
+      $('.winStrapDiv').stop(true, true).removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst win-jumped-out win-value-low win-value-high win-value-mega').css({ opacity: 0, bottom: '30px', rotateX: '0deg' });
       window.__wrongAnswerLightingActive = false;
       window.__correctAnswerLightingActive = false;
       window.__millionaireWinLightingActive = false;
@@ -665,8 +678,8 @@
       this.phase = 'question_ready';
       this.lockedOption = '';
       this.swappedOnCurrentQ = false;
-      this._stqStep = 0;
-      this._stqOldQuestion = null;
+      this._jumpStep = 0;
+      this._jumpFromPrompt = false;
       this.selectedPoolGuess = null;
       this.eliminated = { a: false, b: false, c: false, d: false };
       this.closeAllActiveLifelineOverlays(true);
@@ -693,7 +706,9 @@
       $('#shuffleExplanationStrip').stop(true, true).hide();
       if (typeof hideAmountWon === 'function') hideAmountWon();
       if (typeof window.stopShuffleLozengeParticleBurst === 'function') window.stopShuffleLozengeParticleBurst();
-      $('.winStrapDiv').stop(true, true).removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst').css({ opacity: 0, bottom: '30px', rotateX: '0deg' });
+      $('.stageContainerDiv').removeClass('shuffle-jump-active');
+      $('.questionStrapDiv, .answerStrapDiv').removeClass('jump-huge-glint');
+      $('.winStrapDiv').stop(true, true).removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst win-jumped-out win-value-low win-value-high win-value-mega').css({ opacity: 0, bottom: '30px', rotateX: '0deg' });
 
       if (typeof hideQuestionAndAnswerStraps === 'function') {
         hideQuestionAndAnswerStraps();
@@ -985,7 +1000,7 @@
               if (r2Idx === 3) {
                 self.finalPrize = 1000000;
                 self.outcome = 'millionaire';
-                if (typeof showMillionaireTitleStrap === 'function') showMillionaireTitleStrap();
+                $('.totalPrizeMoneyWonDiv').text('$1 MILLION');
                 if (typeof showTotalPrizeMoneyStrap === 'function') {
                   showTotalPrizeMoneyStrap('$1 MILLION');
                 }
@@ -1065,7 +1080,7 @@
       }
       var $win = $('.winStrapDiv');
       clearTimeout(window.__shuffleWinSparkleTimeout);
-      $win.removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst');
+      $win.removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst win-jumped-out win-value-low win-value-high win-value-mega');
       if ($win.length && $win[0]) { void $win[0].offsetWidth; }
       $win.stop(true, true).transition({ perspective: 4096, bottom: '145px', rotateX: '90deg' }, 0).css('opacity', 1);
       $win.transition({ perspective: 4096, bottom: '71px', rotateX: '0deg' }, 300, 'cubic-bezier(0.22, 1, 0.36, 1)');
@@ -1111,7 +1126,7 @@
         if (!self.isActive || self._runId !== runId || self._qToken !== qToken) return;
 
         var $win = $('.winStrapDiv');
-        $win.removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst');
+        $win.removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst win-jumped-out win-value-low win-value-high win-value-mega');
         if (typeof window.stopShuffleLozengeParticleBurst === 'function') {
           window.stopShuffleLozengeParticleBurst();
         }
@@ -1152,11 +1167,24 @@
 
           $('.winningsP').html(formatDollars(assignedVal));
           $('#winStrapBonusBadge').text('+' + formatDollars(assignedVal) + ' ADDED TO BANK · TOTAL: ' + formatDollars(newBank)).show();
-          $win.removeClass('win-sparkle-active win-shuffle-burst');
+          $win.removeClass('win-sparkle-active win-shuffle-burst win-value-low win-value-high win-value-mega');
+          if (assignedVal >= 250000) {
+            $win.addClass('win-value-mega');
+          } else if (assignedVal >= 25000) {
+            $win.addClass('win-value-high');
+          } else if (assignedVal < 1000) {
+            $win.addClass('win-value-low');
+          }
           if ($win.length && $win[0]) { void $win[0].offsetWidth; }
           $win.addClass('win-sparkle-active win-shuffle-burst');
+          if (window.StudioSFX && typeof window.StudioSFX.moneyRevealStinger === 'function') {
+            window.StudioSFX.moneyRevealStinger(assignedVal);
+          }
+          if (typeof window.triggerLedColorSweep === 'function') {
+            window.triggerLedColorSweep(assignedVal >= 25000 ? 'correct_reveal' : (assignedVal >= 1000 ? 'option_reveal' : 'wrong_reveal'));
+          }
           if (typeof window.startWinStrapSparkleBurst === 'function') {
-            window.startWinStrapSparkleBurst(false);
+            window.startWinStrapSparkleBurst(assignedVal >= 250000);
           }
           if (typeof window.startShuffleLozengeParticleBurst === 'function') {
             window.startShuffleLozengeParticleBurst(assignedVal);
@@ -1197,6 +1225,9 @@
           if (!document.hidden) {
             var sample = remainingPool[Math.floor(Math.random() * remainingPool.length)];
             $winP.html(formatDollars(sample));
+            if (window.StudioSFX && typeof window.StudioSFX.moneySpinTick === 'function') {
+              window.StudioSFX.moneySpinTick(ticks / totalTicks);
+            }
           }
           if (ticks >= totalTicks) {
             clearInterval(spinInterval);
@@ -1211,10 +1242,12 @@
       var $strip = $('#shuffleExplanationStrip');
       if (!$strip.length) return;
       var nextLbl = (opts && opts.nextLabel) || 'Continue →';
-      var expText = (q && q.explanation) ? q.explanation : '';
+      var kicker = (opts && opts.kicker) || 'EXPLANATION';
+      var kickerColor = (opts && opts.kickerColor) || '#38bdf8';
+      var expText = (opts && opts.message) ? opts.message : ((q && q.explanation) ? q.explanation : '');
       var html = ''
         + '<div style="text-align:left;flex:1;min-width:0;">'
-        + '  <div style="font-size:10px;font-weight:800;color:#38bdf8;text-transform:uppercase;margin-bottom:3px;">EXPLANATION</div>'
+        + '  <div style="font-size:10px;font-weight:800;color:' + kickerColor + ';text-transform:uppercase;margin-bottom:3px;">' + escapeHtml(kicker) + '</div>'
         + '  <div style="font-size:13.5px;color:#f8fafc;line-height:1.45;">' + escapeHtml(expText) + '</div>'
         + '</div>'
         + '<button type="button" class="shuffle-cta-btn shuffle-cta-btn--gold" style="flex-shrink:0;" onclick="ShuffleEngine.advanceStep();">' + escapeHtml(nextLbl) + '</button>';
@@ -1229,9 +1262,13 @@
       var self = this;
       var $bannerBank = $('#shuffleBannerBankText');
       var $treeHdr = $('#shuffleTreeHeaderBanner');
+      var $tpmWon = $('.totalPrizeMoneyWonDiv');
       var applyBankLabel = function(v) {
-        var fmt = formatDollars(v);
+        var fmt = v >= 1000000 ? '$1 MILLION' : formatDollars(v);
         $bannerBank.text('BANK: ' + fmt);
+        if (!self.outcome) {
+          $tpmWon.text(fmt);
+        }
         var hdr = self.round === 1
           ? ('SHUFFLE TREE (Q1–Q10) · BANK: ' + fmt)
           : ('MILLION-DOLLAR TREE (Q11–Q14) · BANK: ' + fmt);
@@ -1276,8 +1313,8 @@
         this.revealQuestion();
       } else if (this.phase === 'question_prompt') {
         this.revealOptions();
-      } else if (this.phase === 'stq_flow') {
-        this.useSTQ();
+      } else if (this.phase === 'jump_flow') {
+        this.useJump();
       } else if (this.phase === 'locked') {
         this.revealOutcome();
       } else if (this.phase === 'await_value_reveal') {
@@ -1385,7 +1422,7 @@
 
       var self = this;
       var runId = this._runId;
-      var delayMs = this._preWalkPhase === 'question_ready' ? 750 : 1500;
+      var delayMs = this._preWalkPhase === 'question_ready' ? 2000 : 2400;
       this.scheduleTimeout(function() {
         if (!self.isActive || self._runId !== runId) return;
         if (typeof hideTotalPrizeMoneyStrap === 'function') hideTotalPrizeMoneyStrap();
@@ -1409,7 +1446,386 @@
      * INDEPENDENT SHUFFLE LIFELINES
      * ========================================================================= */
     canUseLifelineNow: function() {
-      return this.isActive && this.phase === 'question' && !this.lockedOption && !this._stqStep;
+      return this.isActive && this.phase === 'question' && !this.lockedOption && !this._jumpStep;
+    },
+
+    canJumpNow: function() {
+      if (!this.isActive) return false;
+      if (this._jumpStep > 0) return true; // Keep enabled through Steps 2, 3, 4, and 5
+      if (this.jumpsRemaining <= 0) return false;
+      if (this.qIndex >= 13) return false; // Cannot be used on the $1,000,000 question (Q14)
+      return (this.phase === 'question_prompt' || this.phase === 'question') && !this.lockedOption;
+    },
+
+    triggerJumpHugeGlint: function() {
+      var $straps = $('.questionStrapDiv, .answerStrapDiv');
+      if (!$straps.length) return;
+      clearTimeout(this._jumpGlintTimeout);
+      $straps.removeClass('jump-huge-glint');
+      $straps.each(function() { void this.offsetWidth; });
+      $straps.addClass('jump-huge-glint');
+      this._jumpGlintTimeout = this.scheduleTimeout(function() {
+        $straps.removeClass('jump-huge-glint');
+      }, 3150);
+    },
+
+    toggleTotalPrizeMoney: function() {
+      if (!this.isActive) return false;
+      var displayAmount = (this.outcome === 'millionaire')
+        ? '$1 MILLION'
+        : ((this.outcome === 'walked' || this.outcome === 'wrong_r1' || this.outcome === 'wrong_r2')
+          ? formatDollars(this.finalPrize || 0)
+          : formatDollars(this.bank || 0));
+      if (window.GameVariables && window.GameVariables.IsTotalPrizeMoneyShowing) {
+        if (typeof hideTotalPrizeMoneyStrap === 'function') hideTotalPrizeMoneyStrap();
+      } else {
+        if (typeof showTotalPrizeMoneyStrap === 'function') showTotalPrizeMoneyStrap(displayAmount);
+      }
+      return true;
+    },
+
+    showJumpedLozenge: function(val, badgeText) {
+      var text = val >= 1000000 ? '$1 MILLION' : formatDollars(val);
+      $('.winningsP').html(text);
+      if (badgeText) {
+        $('#winStrapBonusBadge').text(badgeText).show();
+      } else {
+        $('#winStrapBonusBadge').hide().text('');
+      }
+      var $win = $('.winStrapDiv');
+      clearTimeout(window.__shuffleWinSparkleTimeout);
+      clearTimeout(window.__shuffleLozengeBurstClassTimeout);
+      if (typeof window.stopShuffleLozengeParticleBurst === 'function') {
+        window.stopShuffleLozengeParticleBurst();
+      }
+      $win.removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst win-value-low win-value-high win-value-mega').addClass('win-jumped-out');
+      if ($win.length && $win[0]) { void $win[0].offsetWidth; }
+      $win.stop(true, true).transition({ perspective: 4096, bottom: '145px', rotateX: '90deg' }, 0).css('opacity', 1);
+      $win.transition({ perspective: 4096, bottom: '71px', rotateX: '0deg' }, 300, 'cubic-bezier(0.22, 1, 0.36, 1)');
+    },
+
+    useJump: function() {
+      if (!this.isActive) return false;
+      var self = this;
+      var runId = this._runId;
+      var qToken = this._qToken;
+      var slotIdx = this.qIndex;
+      var q = this.questions[slotIdx];
+      var isRound1 = (this.round === 1);
+
+      // Step 1: Activating Jump the Question (Switch Activate soundtrack)
+      if (this._jumpStep === 0) {
+        if (this.jumpsRemaining <= 0) {
+          if (typeof showToastNotification === 'function') {
+            showToastNotification('Both Jump the Question lifelines have already been used this game.');
+          }
+          return false;
+        }
+        if (this.qIndex >= 13) {
+          if (typeof showToastNotification === 'function') {
+            showToastNotification('Jump the Question cannot be used on the $1,000,000 question.');
+          }
+          return false;
+        }
+        if ((this.phase !== 'question_prompt' && this.phase !== 'question') || this.lockedOption) {
+          if (typeof showToastNotification === 'function') {
+            showToastNotification('Reveal the question first before jumping it.');
+          }
+          return false;
+        }
+
+        // Remember if options were hidden so Step 2 can reveal the answer cleanly
+        var jumpedFromPrompt = (this.phase === 'question_prompt');
+
+        // Consume one Jump charge; DO NOT reinstate any lifelines already used on this question
+        this.jumpsRemaining = Math.max(0, this.jumpsRemaining - 1);
+        this.jumpsUsed++;
+        this.hideMoneyTree();
+        this.closeAllActiveLifelineOverlays(true);
+        this.clearAsyncHandles();
+
+        if (this.questionResults[slotIdx]) {
+          this.questionResults[slotIdx].status = 'jumped';
+        }
+
+        this._jumpFromPrompt = jumpedFromPrompt;
+        this._jumpStep = 1;
+        this.phase = 'jump_flow';
+
+        if (typeof stopLongPassiveSound === 'function') stopLongPassiveSound();
+        if (typeof startLifelineActiveSound === 'function') {
+          startLifelineActiveSound(SHUFFLE_AUDIO.stqActivate);
+        }
+        if (typeof showLifeLineCentered === 'function') {
+          showLifeLineCentered('#jumpLifeLineCenterImg');
+        }
+        if (window.StudioSFX && typeof window.StudioSFX.jumpActivate === 'function') {
+          window.StudioSFX.jumpActivate();
+        } else if (window.StudioSFX && typeof window.StudioSFX.lifeline === 'function') {
+          window.StudioSFX.lifeline();
+        }
+        if (window.AudienceAudio && typeof window.AudienceAudio.playMurmur === 'function') {
+          window.AudienceAudio.playMurmur({ durationMs: 1400, intensity: 0.56, tension: 0.42 });
+        }
+        if (typeof window.syncLifelineBorderGlint === 'function') {
+          window.syncLifelineBorderGlint();
+        }
+        if (typeof window.updateStudioLighting === 'function') {
+          window.updateStudioLighting();
+        }
+        if (typeof window.triggerLedColorSweep === 'function') {
+          window.triggerLedColorSweep('music_drop');
+        }
+        // Start the left-to-right black wipe and huge 3s glint on the exact same frame
+        $('.stageContainerDiv').addClass('shuffle-jump-active');
+        this.triggerJumpHugeGlint();
+
+        this.updateHUD();
+        this.syncLifelineButtons();
+        if (typeof showToastNotification === 'function') {
+          showToastNotification('⬆ Jump Activated (1/5)! Click "Reveal Answer →" or press [J] / [→].');
+        }
+        return true;
+      }
+
+      // Step 2: Revealing the answer (Switch Answer Reveal soundtrack)
+      if (this._jumpStep === 1) {
+        this._jumpStep = 2;
+        var corrUpper = String((q && q.correct) || 'a').toUpperCase();
+
+        if (this._jumpFromPrompt) {
+          $('.questionStrapDiv').stop(true, true).transition({ perspective: 4096, bottom: '220px' }, 240, 'ease-out');
+          $('.answerGroupADiv, .answerGroupBDiv').stop(true, true).transition({ perspective: 4096, bottom: '0px' }, 240, 'ease-out');
+          $('.answerStrapDiv .letterP, .answerStrapDiv .answerP, .answerStrapDiv .diagonalImg').css('opacity', 1);
+          this._jumpFromPrompt = false;
+        }
+
+        if (typeof revealNormalToCorrectAnswerStep1 === 'function') {
+          revealNormalToCorrectAnswerStep1(corrUpper);
+        } else {
+          $('#answer' + corrUpper + ' .correctImg').css('opacity', 1);
+        }
+        if (typeof startLifelineActiveSound === 'function') {
+          startLifelineActiveSound(SHUFFLE_AUDIO.stqAnswerReveal);
+        }
+        if (typeof window.triggerLedColorSweep === 'function') {
+          window.triggerLedColorSweep('correct_reveal');
+        }
+
+        this.updateHUD();
+        this.syncLifelineButtons();
+        if (typeof showToastNotification === 'function') {
+          showToastNotification('✅ Correct Answer Was (' + corrUpper + ') (2/5)! Click "Hide Question →" or press [J] / [→].');
+        }
+        return true;
+      }
+
+      // Step 3: Lozenge disappears & money is put out of play (Switch Question Gone soundtrack)
+      if (this._jumpStep === 2) {
+        this._jumpStep = 3;
+
+        if (typeof hideLifeLineCentered === 'function') {
+          hideLifeLineCentered();
+        }
+        if (typeof startLifelineActiveSound === 'function') {
+          startLifelineActiveSound(SHUFFLE_AUDIO.stqQuestionGone);
+        }
+
+        if (isRound1) {
+          var lostVal = this.round1AssignedValues[slotIdx];
+          this.round1Revealed[slotIdx] = lostVal;
+          this.round1OutOfPlay[slotIdx] = true;
+          this._justJumpedPoolVal = lostVal;
+          if (this.selectedPoolGuess === lostVal) {
+            this.selectedPoolGuess = null;
+          }
+          clearTimeout(this._poolClaimAnimTimeout);
+          this._poolClaimAnimTimeout = this.scheduleTimeout(function() {
+            if (!self.isActive || self._runId !== runId) return;
+            self._justJumpedPoolVal = null;
+            self.renderRound1PoolChips();
+          }, 1600);
+        }
+
+        this.eliminated = { a: false, b: false, c: false, d: false };
+        if (window.GameVariables) {
+          window.GameVariables.AnswerAIsOut = false;
+          window.GameVariables.AnswerBIsOut = false;
+          window.GameVariables.AnswerCIsOut = false;
+          window.GameVariables.AnswerDIsOut = false;
+        }
+
+        var doneClear = false;
+        var finishClear = function() {
+          if (doneClear) return;
+          doneClear = true;
+          if (!self.isActive || self._runId !== runId || self._qToken !== qToken || self._jumpStep !== 3) return;
+          if (typeof hideQuestionAndAnswerStraps === 'function') hideQuestionAndAnswerStraps();
+          if (typeof resetAnswerStraps === 'function') resetAnswerStraps();
+          $('.finalImg, .correctImg, .diagonalImg').css('opacity', 0);
+          $('.answerP').css({ color: '#FFFFFF', 'text-shadow': '2px 2px 0px black', opacity: 0 });
+          $('.letterP').css({ color: '#EA932C', 'text-shadow': '2px 2px 0px black', opacity: 0 });
+          $('.answerStrapDiv, #answerA, #answerB, #answerC, #answerD').css('pointer-events', 'auto');
+        };
+
+        $('.answerGroupBDiv').stop(true, true).transition({ perspective: 4096, bottom: '-412px' }, 375, 'linear');
+        $('.answerGroupADiv').stop(true, true).transition({ perspective: 4096, bottom: '-412px' }, 375, 'linear');
+        $('.questionStrapDiv').stop(true, true).transition({ perspective: 4096, bottom: '-192px' }, 375, 'linear', finishClear);
+        this.scheduleTimeout(finishClear, 410);
+
+        this.updateHUD();
+        this.syncLifelineButtons();
+        if (typeof showToastNotification === 'function') {
+          showToastNotification('Question Hidden (3/5)! Click "Reveal Money Value →" or press [J] / [→].');
+        }
+        return true;
+      }
+
+      // Step 4: Reveal the money lozenge showing the skipped amount put out of play
+      if (this._jumpStep === 3) {
+        this._jumpStep = 4;
+
+        $('.questionStrapDiv, .answerGroupADiv, .answerGroupBDiv').stop(true, true);
+        if (typeof hideQuestionAndAnswerStraps === 'function') hideQuestionAndAnswerStraps();
+        if (typeof resetAnswerStraps === 'function') resetAnswerStraps();
+        $('.finalImg, .correctImg, .diagonalImg').css('opacity', 0);
+        $('.answerP').css({ color: '#FFFFFF', 'text-shadow': '2px 2px 0px black', opacity: 0 });
+        $('.letterP').css({ color: '#EA932C', 'text-shadow': '2px 2px 0px black', opacity: 0 });
+        $('.answerStrapDiv, #answerA, #answerB, #answerC, #answerD').css('pointer-events', 'auto');
+
+        var jumpedVal = isRound1 ? this.round1AssignedValues[slotIdx] : ROUND2_MILESTONES[slotIdx - 10];
+        if (typeof jumpedVal === 'number' && typeof this.showJumpedLozenge === 'function') {
+          this.showJumpedLozenge(jumpedVal, 'JUMPED · OUT OF PLAY');
+        }
+        if (window.StudioSFX && typeof window.StudioSFX.jumpMoneyOut === 'function') {
+          window.StudioSFX.jumpMoneyOut();
+        }
+        if (typeof window.triggerLedColorSweep === 'function') {
+          window.triggerLedColorSweep('wrong_reveal');
+        }
+
+        this.updateHUD();
+        this.syncLifelineButtons();
+        if (typeof showToastNotification === 'function') {
+          if (isRound1) {
+            var outAmt = formatDollars(this.round1AssignedValues[slotIdx]);
+            showToastNotification('Money Out of Play (4/5)! ' + outAmt + ' is out of play (Bank: ' + formatDollars(this.bank) + '). Click "' + (slotIdx >= 9 ? 'Continue to Round 2 →' : 'Next Question →') + '" or press [J] / [→].');
+          } else {
+            var r2Amt = formatDollars(ROUND2_MILESTONES[slotIdx - 10]);
+            showToastNotification('Money Out of Play (4/5)! ' + r2Amt + ' is out of play (Bank stays ' + formatDollars(this.bank) + '). Click "Next Question →" or press [J] / [→].');
+          }
+        }
+        return true;
+      }
+
+      // Step 5: Next question appears (Switch New Question soundtrack)
+      if (this._jumpStep === 4) {
+        this._jumpStep = 0;
+        this._jumpFromPrompt = false;
+
+        if (typeof hideAmountWon === 'function') hideAmountWon();
+        $('.winStrapDiv').stop(true, true).removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst win-jumped-out win-value-low win-value-high win-value-mega').css({ opacity: 0, bottom: '30px', rotateX: '0deg' });
+
+        if (isRound1 && slotIdx >= 9) {
+          this.showRound2Intro();
+          if (typeof startLifelineActiveSound === 'function') {
+            startLifelineActiveSound(SHUFFLE_AUDIO.stqNewQuestion);
+          }
+          this.syncLifelineButtons();
+          return true;
+        }
+
+        var nextIdx = slotIdx + 1;
+        if (nextIdx >= this.questions.length) {
+          this.showSummary();
+          return true;
+        }
+
+        this.clearAsyncHandles();
+        this._qToken = (this._qToken || 0) + 1;
+        this.qIndex = nextIdx;
+        this.round = nextIdx < 10 ? 1 : 2;
+        this.phase = 'question_prompt';
+        this.lockedOption = '';
+        this.swappedOnCurrentQ = false;
+        this.selectedPoolGuess = null;
+        this.eliminated = { a: false, b: false, c: false, d: false };
+
+        if (window.GameVariables) {
+          window.GameVariables.AnswerAIsOut = false;
+          window.GameVariables.AnswerBIsOut = false;
+          window.GameVariables.AnswerCIsOut = false;
+          window.GameVariables.AnswerDIsOut = false;
+        }
+
+        window.__lightsDownLightingTheme = null;
+        if (typeof window.clearWrongAnswerLighting === 'function') {
+          window.clearWrongAnswerLighting();
+        }
+        if (typeof window.setStudioLightsMilestonePulse === 'function') {
+          window.setStudioLightsMilestonePulse(false);
+        }
+        if (typeof window.updateStudioLighting === 'function') {
+          window.updateStudioLighting({ shuffleRound: this.round, shuffleQ: nextIdx + 1 });
+        }
+
+        var nextQ = this.questions[nextIdx];
+        var resolvedCat = (typeof window.resolveQuestionCategoryTag === 'function')
+          ? window.resolveQuestionCategoryTag(nextQ.category, nextQ.q)
+          : (nextQ.category || 'General Knowledge');
+        nextQ.category = resolvedCat;
+        if (this.questionResults[nextIdx]) {
+          this.questionResults[nextIdx].category = resolvedCat;
+        }
+        if (typeof window.updateQuestionStrapCategory === 'function') {
+          window.updateQuestionStrapCategory(resolvedCat);
+        }
+
+        if (typeof resetAnswerStraps === 'function') resetAnswerStraps();
+        $('.finalImg, .correctImg, .diagonalImg').css('opacity', 0);
+        $('.answerP').css({ color: '#FFFFFF', 'text-shadow': '2px 2px 0px black', opacity: 0 });
+        $('.letterP').css({ color: '#EA932C', 'text-shadow': '2px 2px 0px black', opacity: 0 });
+        $('.answerStrapDiv, #answerA, #answerB, #answerC, #answerD').css('pointer-events', 'auto');
+
+        $('.answerGroupBDiv').stop(true, true).transition({ perspective: 4096, bottom: '-331px' }, 0);
+        $('.answerGroupADiv').stop(true, true).transition({ perspective: 4096, bottom: '-256px' }, 0);
+        $('.questionStrapDiv').stop(true, true).transition({ perspective: 4096, bottom: '-192px', rotateX: '0deg' }, 0);
+
+        // Restore normal lozenge color (NOT black) when the new question arrives
+        clearTimeout(this._jumpGlintTimeout);
+        $('.stageContainerDiv').removeClass('shuffle-jump-active');
+        $('.questionStrapDiv, .answerStrapDiv').removeClass('jump-huge-glint');
+
+        $('.questionTd').html(nextQ.q);
+        $('#answerA .answerP').html(nextQ.a);
+        $('#answerB .answerP').html(nextQ.b);
+        $('#answerC .answerP').html(nextQ.c);
+        $('#answerD .answerP').html(nextQ.d);
+
+        if (typeof revealQuestionAndAnswerStraps === 'function') {
+          revealQuestionAndAnswerStraps();
+        } else {
+          $('.answerStrapDiv, .questionStrapDiv').css('opacity', 1);
+        }
+        $('.questionStrapDiv').stop(true, true).transition({ perspective: 4096, bottom: '62px' }, 650, 'cubic-bezier(0.5, 2, 0.5, 1)');
+
+        if (typeof startLifelineActiveSound === 'function') {
+          startLifelineActiveSound(SHUFFLE_AUDIO.stqNewQuestion);
+        }
+
+        if (typeof window.syncLifelineBorderGlint === 'function') {
+          window.syncLifelineBorderGlint();
+        }
+        this.updateHUD();
+        this.syncLifelineButtons();
+        if (typeof showToastNotification === 'function') {
+          var nextNote = this.round === 2 ? (' (' + formatDollars(ROUND2_MILESTONES[nextIdx - 10]) + ')') : '';
+          showToastNotification('✨ Question ' + (nextIdx + 1) + nextNote + ' Loaded (5/5)! Click "Reveal Options →" or press [→].');
+        }
+        return true;
+      }
+
+      return false;
     },
 
     closeAllActiveLifelineOverlays: function(silent) {
@@ -1432,15 +1848,15 @@
       this._ataStep = 0;
       $('.ataGraphDiv').stop(true, true).css({ right: '-460px', opacity: 0 });
 
-      this._stqStep = 0;
-      this._stqOldQuestion = null;
+      this._jumpStep = 0;
+      this._jumpFromPrompt = false;
+      clearTimeout(this._jumpGlintTimeout);
+      $('.stageContainerDiv').removeClass('shuffle-jump-active');
+      $('.questionStrapDiv, .answerStrapDiv').removeClass('jump-huge-glint');
       if (typeof hideLifeLineCentered === 'function') {
         hideLifeLineCentered();
       }
-      $('#shuffleBtnSTQ').text('Switch');
-
-      window.__athLifelineActive = false;
-      $('#askTheHostModal').hide();
+      $('#shuffleBtnJump .shuffle-jump-label').text('Jump Question');
 
       if (typeof window.syncLifelineBorderGlint === 'function') {
         window.syncLifelineBorderGlint();
@@ -1451,386 +1867,22 @@
     },
 
     use5050: function() {
-      if (!this.canUseLifelineNow()) {
-        if (typeof showToastNotification === 'function') {
-          showToastNotification('Reveal the four options first before using a lifeline.');
-        }
-        return false;
+      if (typeof showToastNotification === 'function') {
+        showToastNotification('50:50 is not available in Shuffle Format.');
       }
-      if (this.usedLifelines.ff) {
-        if (typeof showToastNotification === 'function') showToastNotification('50:50 has already been used this game.');
-        return false;
-      }
-      var q = this.questions[this.qIndex];
-      if (!q) return false;
-      var correct = String(q.correct || 'a').toLowerCase();
-      var wrongLetters = shuffleArray(['a', 'b', 'c', 'd'].filter(function(l) { return l !== correct; }));
-      var toRemove = wrongLetters.slice(0, 2);
-
-      this.usedLifelines.ff = true;
-      for (var i = 0; i < toRemove.length; i++) {
-        var l = toRemove[i];
-        var up = l.toUpperCase();
-        this.eliminated[l] = true;
-        if (window.GameVariables) {
-          window.GameVariables['Answer' + up + 'IsOut'] = true;
-        }
-        $('#answer' + up).css('pointer-events', 'none');
-        $('#answer' + up + ' .letterP').css('opacity', 0);
-        $('#answer' + up + ' .answerP').css('opacity', 0);
-        $('#answer' + up + ' .diagonalImg').css('opacity', 0);
-      }
-      if (typeof startShortActiveSound === 'function') startShortActiveSound('fifty_fifty.mp3');
-      if (window.StudioSFX && typeof window.StudioSFX.lifeline === 'function') window.StudioSFX.lifeline();
-      if (typeof window.triggerTemporaryLifelineGlint === 'function') {
-        window.triggerTemporaryLifelineGlint(2200);
-      }
-      this.syncLifelineButtons();
-      return true;
+      return false;
     },
 
     useSTQ: function() {
-      if (!this.isActive) return false;
-
-      // Step 1: Activate Switch the Question (SwtichActivate)
-      if (this._stqStep === 0) {
-        if (!this.canUseLifelineNow()) {
-          if (typeof showToastNotification === 'function') {
-            showToastNotification('Reveal the four options first before switching the question.');
-          }
-          return false;
-        }
-        if (this.usedLifelines.stq) {
-          if (typeof showToastNotification === 'function') showToastNotification('Switch the Question has already been used this game.');
-          return false;
-        }
-        if (!this.switchQuestions || !this.switchQuestions.length) {
-          var emergencySw = CLIENT_SHUFFLE_FALLBACK.switchPool || [];
-          for (var esIdx = 0; esIdx < emergencySw.length; esIdx++) {
-            var candSw = validateAndNormalizeQuestion(emergencySw[esIdx], this.round, 'switch');
-            if (candSw) this.switchQuestions.push(candSw);
-          }
-        }
-        if (!this.switchQuestions || !this.switchQuestions.length) {
-          if (typeof showToastNotification === 'function') showToastNotification('No reserve switch question available.');
-          return false;
-        }
-
-        var oldQ = this.questions[this.qIndex];
-        this.hideMoneyTree();
-        this.closeAllActiveLifelineOverlays(true);
-        this.usedLifelines.stq = true;
-        this._stqOldQuestion = oldQ;
-        this._stqStep = 1;
-        this.phase = 'stq_flow';
-
-        if (typeof stopLongPassiveSound === 'function') stopLongPassiveSound();
-        if (typeof startLifelineActiveSound === 'function') {
-          startLifelineActiveSound(SHUFFLE_AUDIO.stqActivate);
-        }
-        if (typeof stqPulseLifeLine === 'function') stqPulseLifeLine();
-        if (typeof stqLifeLineDisable === 'function') stqLifeLineDisable();
-        if (typeof showLifeLineCentered === 'function') {
-          showLifeLineCentered('#stqLifeLineCenterImg');
-        }
-        if (window.StudioSFX && typeof window.StudioSFX.lifeline === 'function') {
-          window.StudioSFX.lifeline();
-        }
-        if (window.AudienceAudio && typeof window.AudienceAudio.playMurmur === 'function') {
-          window.AudienceAudio.playMurmur({ durationMs: 1400, intensity: 0.56, tension: 0.42 });
-        }
-        if (typeof window.syncLifelineBorderGlint === 'function') {
-          window.syncLifelineBorderGlint();
-        }
-
-        this.updateHUD();
-        this.syncLifelineButtons();
-        if (typeof showToastNotification === 'function') {
-          showToastNotification('🔄 Switch Activated (1/4)! Click "Reveal Old Answer →" or press [S] / [→].');
-        }
-        return true;
+      if (typeof showToastNotification === 'function') {
+        showToastNotification('Switch the Question is not available in Shuffle Format.');
       }
-
-      // Step 2: Reveal the original question's correct answer in green (SwitchAnswerReveal)
-      if (this._stqStep === 1) {
-        this._stqStep = 2;
-        var oldQ2 = this._stqOldQuestion || this.questions[this.qIndex];
-        var oldCorrectUpper = String((oldQ2 && oldQ2.correct) || 'a').toUpperCase();
-
-        if (typeof revealNormalToCorrectAnswerStep1 === 'function') {
-          revealNormalToCorrectAnswerStep1(oldCorrectUpper);
-        } else {
-          $('#answer' + oldCorrectUpper + ' .correctImg').css('opacity', 1);
-        }
-        if (typeof startLifelineActiveSound === 'function') {
-          startLifelineActiveSound(SHUFFLE_AUDIO.stqAnswerReveal);
-        }
-
-        this.updateHUD();
-        this.syncLifelineButtons();
-        if (typeof showToastNotification === 'function') {
-          showToastNotification('✅ Original Answer Was (' + oldCorrectUpper + ') (2/4)! Click "Clear Question →" or press [S] / [→].');
-        }
-        return true;
-      }
-
-      // Step 3: Clear & slide away the old question and answer straps (SwitchQuestionGone)
-      if (this._stqStep === 2) {
-        this._stqStep = 3;
-        var self = this;
-        var runId = this._runId;
-        var qToken = this._qToken;
-
-        if (typeof hideLifeLineCentered === 'function') {
-          hideLifeLineCentered();
-        }
-        if (typeof startLifelineActiveSound === 'function') {
-          startLifelineActiveSound(SHUFFLE_AUDIO.stqQuestionGone);
-        }
-        if (window.AudienceAudio && typeof window.AudienceAudio.playApplause === 'function') {
-          window.AudienceAudio.playApplause({ durationMs: 1400, intensity: 0.55 });
-        }
-
-        this.eliminated = { a: false, b: false, c: false, d: false };
-        if (window.GameVariables) {
-          window.GameVariables.AnswerAIsOut = false;
-          window.GameVariables.AnswerBIsOut = false;
-          window.GameVariables.AnswerCIsOut = false;
-          window.GameVariables.AnswerDIsOut = false;
-        }
-
-        var doneClear = false;
-        var finishClear = function() {
-          if (doneClear) return;
-          doneClear = true;
-          if (!self.isActive || self._runId !== runId || self._qToken !== qToken || self._stqStep !== 3) return;
-          if (typeof hideQuestionAndAnswerStraps === 'function') hideQuestionAndAnswerStraps();
-          if (typeof resetAnswerStraps === 'function') resetAnswerStraps();
-          $('.finalImg, .correctImg, .diagonalImg').css('opacity', 0);
-          $('.answerP').css({ color: '#FFFFFF', 'text-shadow': '2px 2px 0px black', opacity: 0 });
-          $('.letterP').css({ color: '#EA932C', 'text-shadow': '2px 2px 0px black', opacity: 0 });
-          $('.answerStrapDiv, #answerA, #answerB, #answerC, #answerD').css('pointer-events', 'auto');
-        };
-
-        $('.answerGroupBDiv').stop(true, true).transition({ perspective: 4096, bottom: '-412px' }, 375, 'linear');
-        $('.answerGroupADiv').stop(true, true).transition({ perspective: 4096, bottom: '-412px' }, 375, 'linear');
-        $('.questionStrapDiv').stop(true, true).transition({ perspective: 4096, bottom: '-192px' }, 375, 'linear', finishClear);
-        this.scheduleTimeout(finishClear, 410);
-
-        this.updateHUD();
-        this.syncLifelineButtons();
-        if (typeof showToastNotification === 'function') {
-          showToastNotification('🔄 Old Question Cleared (3/4)! Click "New Question →" or press [S] / [→].');
-        }
-        return true;
-      }
-
-      // Step 4: Slide in the new replacement question strap & prepare options reveal (SwitchNewQuestion)
-      if (this._stqStep === 3) {
-        var nextQ = (this.switchQuestions && this.switchQuestions.length)
-          ? this.switchQuestions.shift()
-          : validateAndNormalizeQuestion(CLIENT_SHUFFLE_FALLBACK.switchPool[0], this.round, 'switch');
-        if (!nextQ) return false;
-
-        nextQ.round = this.round;
-        this.swappedOnCurrentQ = true;
-        this.questions[this.qIndex] = nextQ;
-
-        var resolvedCat = (typeof window.resolveQuestionCategoryTag === 'function')
-          ? window.resolveQuestionCategoryTag(nextQ.category, nextQ.q)
-          : (nextQ.category || 'General Knowledge');
-        nextQ.category = resolvedCat;
-        if (this.questionResults[this.qIndex]) {
-          this.questionResults[this.qIndex].category = resolvedCat;
-        }
-        if (typeof window.updateQuestionStrapCategory === 'function') {
-          window.updateQuestionStrapCategory(resolvedCat);
-        }
-
-        if (typeof resetAnswerStraps === 'function') resetAnswerStraps();
-        $('.finalImg, .correctImg, .diagonalImg').css('opacity', 0);
-        $('.answerP').css({ color: '#FFFFFF', 'text-shadow': '2px 2px 0px black', opacity: 0 });
-        $('.letterP').css({ color: '#EA932C', 'text-shadow': '2px 2px 0px black', opacity: 0 });
-        $('.answerStrapDiv, #answerA, #answerB, #answerC, #answerD').css('pointer-events', 'auto');
-
-        $('.answerGroupBDiv').stop(true, true).transition({ perspective: 4096, bottom: '-331px' }, 0);
-        $('.answerGroupADiv').stop(true, true).transition({ perspective: 4096, bottom: '-256px' }, 0);
-        $('.questionStrapDiv').stop(true, true).transition({ perspective: 4096, bottom: '-192px', rotateX: '0deg' }, 0);
-
-        $('.questionTd').html(nextQ.q);
-        $('#answerA .answerP').html(nextQ.a);
-        $('#answerB .answerP').html(nextQ.b);
-        $('#answerC .answerP').html(nextQ.c);
-        $('#answerD .answerP').html(nextQ.d);
-
-        if (typeof revealQuestionAndAnswerStraps === 'function') {
-          revealQuestionAndAnswerStraps();
-        } else {
-          $('.answerStrapDiv, .questionStrapDiv').css('opacity', 1);
-        }
-        $('.questionStrapDiv').stop(true, true).transition({ perspective: 4096, bottom: '62px' }, 650, 'cubic-bezier(0.5, 2, 0.5, 1)');
-
-        if (typeof startLifelineActiveSound === 'function') {
-          startLifelineActiveSound(SHUFFLE_AUDIO.stqNewQuestion);
-        }
-
-        this._stqStep = 0;
-        this._stqOldQuestion = null;
-        this.phase = 'question_prompt';
-
-        if (typeof window.syncLifelineBorderGlint === 'function') {
-          window.syncLifelineBorderGlint();
-        }
-        this.updateHUD();
-        this.syncLifelineButtons();
-        if (typeof showToastNotification === 'function') {
-          showToastNotification('✨ New Question Loaded (4/4)! Click "Reveal Options →" or press [→].');
-        }
-        return true;
-      }
-
       return false;
     },
 
     usePAF: function() {
-      if (!this.canUseLifelineNow()) {
-        if (typeof showToastNotification === 'function') showToastNotification('Reveal the four options first before calling a friend.');
-        return false;
-      }
-      if (this._pafStep === 0) {
-        if (this.usedLifelines.paf) {
-          if (typeof showToastNotification === 'function') showToastNotification('Phone-A-Friend has already been used this game.');
-          return false;
-        }
-        this.usedLifelines.paf = true;
-        this._pafStep = 1;
-        this._pafSecondsLeft = 30;
-        this._pafHintData = null;
-        this.hideMoneyTree();
-        this.syncLifelineButtons();
-        if (typeof window.syncLifelineBorderGlint === 'function') {
-          window.syncLifelineBorderGlint();
-        }
-
-        if (typeof stopLongPassiveSound === 'function') stopLongPassiveSound();
-        if (typeof startLifelinePassiveSound === 'function') startLifelinePassiveSound('paf_start.mp3', true);
-
-        $('.pafClockTimeDiv>span').text('30');
-        for (var b = 0; b < 30; b++) {
-          $('#pafBarTimer' + b + 'Img').css('opacity', 0);
-        }
-        $('#pafBarTimer30Img').css('opacity', 1);
-        var pafClk = document.querySelector('.pafClockDiv');
-        if (pafClk) {
-          pafClk.style.right = '';
-          pafClk.classList.remove('is-running', 'is-warning', 'is-critical', 'is-paused');
-          if (!pafClk.classList.contains('is-open')) void pafClk.offsetWidth;
-          pafClk.classList.add('is-open');
-        }
-
-        var q = this.questions[this.qIndex];
-        var self = this;
-        var runId = this._runId;
-        var qToken = this._qToken;
-        $('#pafCallerName').text('Friend On The Line');
-        $('#pafCallerRole').text('Shuffle Hotline');
-        if (typeof window.pafSyncCallerAvatar === 'function') window.pafSyncCallerAvatar('Friend Line');
-        $('#pafCallerMessage').text('"I\'m ready! Click Start 30s or press P to begin the call."');
-        if (typeof window.pafSetConfidenceVisual === 'function') window.pafSetConfidenceVisual(0, 'Standby');
-        else $('#pafCallerConfidence').text('Standby');
-        var pafCard = document.getElementById('pafCallerCard');
-        if (pafCard) {
-          pafCard.classList.remove('is-talking', 'is-thinking', 'is-warning', 'is-critical', 'is-paused');
-          pafCard.style.display = 'flex';
-          void pafCard.offsetWidth;
-          pafCard.classList.add('is-open');
-        }
-        if (typeof window.pafSyncTension === 'function') window.pafSyncTension(30, false, false);
-
-        if (q && typeof fetch === 'function') {
-          var elim = [];
-          ['a', 'b', 'c', 'd'].forEach(function(l) { if (self.eliminated[l]) elim.push(l); });
-          fetch('/api/lifeline-hint', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              lifeline: 'paf',
-              question: q.rawText || q.q,
-              options: { a: q.a, b: q.b, c: q.c, d: q.d },
-              eliminated: elim,
-              correct: q.correct,
-              level: this.qIndex + 1,
-              category: q.category || 'General Knowledge'
-            })
-          }).then(function(r) { return r.json(); }).then(function(res) {
-            if (!self.isActive || self._runId !== runId || self._qToken !== qToken) return;
-            if (res && res.advice) {
-              self._pafHintData = res;
-              if (res.persona && res.persona.name) {
-                $('#pafCallerName').text(res.persona.name);
-                $('#pafCallerRole').text(res.persona.title || 'Studio Friend');
-                if (typeof window.pafSyncCallerAvatar === 'function') window.pafSyncCallerAvatar(res.persona.name);
-              }
-              if (self._pafStep === 2) {
-                $('#pafCallerMessage').text('"' + res.advice + '"');
-                if (typeof window.pafSetConfidenceVisual === 'function') window.pafSetConfidenceVisual(res.confidence || 78);
-                else $('#pafCallerConfidence').text((res.confidence || 78) + '% Confident');
-              }
-            }
-          }).catch(function() {});
-        }
-        return true;
-      } else if (this._pafStep === 1) {
-        this._pafStep = 2;
-        if (typeof startLifelineActiveSound === 'function') startLifelineActiveSound('paf_countdown.mp3');
-        this.scheduleTimeout(function() { if (typeof stopLifelinePassiveSound === 'function') stopLifelinePassiveSound(); }, 180);
-
-        $('#pafCallerCard').removeClass('is-thinking').addClass('is-open is-talking');
-        if (typeof window.pafSyncTension === 'function') window.pafSyncTension(30, false, true);
-        var qCur = this.questions[this.qIndex];
-        var hint = this._pafHintData;
-        if (hint && hint.advice) {
-          $('#pafCallerMessage').text('"' + hint.advice + '"');
-          if (typeof window.pafSetConfidenceVisual === 'function') window.pafSetConfidenceVisual(hint.confidence || 78);
-          else $('#pafCallerConfidence').text((hint.confidence || 78) + '% Confident');
-        } else if (qCur) {
-          var activeOpts = ['a', 'b', 'c', 'd'].filter(function(l) { return !this.eliminated[l]; }, this);
-          var pickL = activeOpts.indexOf(qCur.correct) !== -1 ? qCur.correct : activeOpts[0];
-          $('#pafCallerMessage').text('"Thinking quickly... I\'m leaning toward Option ' + pickL.toUpperCase() + ' (' + qCur[pickL] + '). Good luck!"');
-          var fallbackConf = (this.round === 1 ? 82 : 68);
-          if (typeof window.pafSetConfidenceVisual === 'function') window.pafSetConfidenceVisual(fallbackConf);
-          else $('#pafCallerConfidence').text(fallbackConf + '% Confident');
-        }
-
-        var self2 = this;
-        var rId = this._runId;
-        var qTok = this._qToken;
-        this._pafTimerId = setInterval(function() {
-          if (!self2.isActive || self2._runId !== rId || self2._qToken !== qTok || self2._pafStep !== 2) {
-            clearInterval(self2._pafTimerId);
-            self2._pafTimerId = null;
-            return;
-          }
-          self2._pafSecondsLeft--;
-          var left = Math.max(0, self2._pafSecondsLeft);
-          var elapsed = 30 - left;
-          $('.pafClockTimeDiv>span').text(String(left));
-          if (elapsed >= 1 && elapsed <= 30) {
-            $('#pafBarTimer' + (31 - elapsed) + 'Img').css('opacity', 0);
-            $('#pafBarTimer' + (30 - elapsed) + 'Img').css('opacity', 1);
-          }
-          if (typeof window.pafSyncTension === 'function') window.pafSyncTension(left, false, true);
-          if (left <= 0) {
-            clearInterval(self2._pafTimerId);
-            self2._pafTimerId = null;
-            self2.endPAF(false);
-          }
-        }, 1000);
-        this._intervals.push(this._pafTimerId);
-        return true;
-      } else if (this._pafStep === 2) {
-        this.endPAF(true);
-        return true;
+      if (typeof showToastNotification === 'function') {
+        showToastNotification('Phone-A-Friend is not available in Shuffle Format.');
       }
       return false;
     },
@@ -2017,66 +2069,6 @@
       }, 350);
     },
 
-    useATH: function() {
-      if (!this.canUseLifelineNow()) {
-        if (typeof showToastNotification === 'function') showToastNotification('Reveal the four options first before consulting the Host.');
-        return false;
-      }
-      if (this.usedLifelines.ath) {
-        if (typeof showToastNotification === 'function') showToastNotification('Ask The Host has already been used this game.');
-        return false;
-      }
-      var $modal = $('#askTheHostModal');
-      if (!$modal.length) return false;
-
-      var q = this.questions[this.qIndex];
-      if (!q) return false;
-      this.usedLifelines.ath = true;
-      this.syncLifelineButtons();
-
-      var elim = [];
-      var self = this;
-      ['a', 'b', 'c', 'd'].forEach(function(l) { if (self.eliminated[l]) elim.push(l); });
-      var active = ['a', 'b', 'c', 'd'].filter(function(l) { return !self.eliminated[l]; });
-      var corr = String(q.correct || 'a').toLowerCase();
-      if (active.indexOf(corr) === -1 && active.length) corr = active[0];
-      var conf = this.round === 1 ? (82 + Math.floor(Math.random() * 12)) : (66 + Math.floor(Math.random() * 16));
-      var fallbackHtml = 'In this Shuffle Format round, looking closely at <em>' + escapeHtml(q.category) + '</em>, I am leaning toward <strong>Option (' + corr.toUpperCase() + ')</strong> with about ' + conf + '% confidence.';
-      $('#hostAdviceText').html(fallbackHtml);
-      $('#hostConfidenceBar').css('width', conf + '%').text(conf + '% Confident');
-
-      window.__athLifelineActive = true;
-      if (typeof window.syncLifelineBorderGlint === 'function') {
-        window.syncLifelineBorderGlint();
-      }
-      $modal.css('display', 'flex').hide().fadeIn(200);
-      if (typeof startLifelineActiveSound === 'function') startLifelineActiveSound('lifeline_1_on.mp3');
-      if (window.StudioSFX && typeof window.StudioSFX.lifeline === 'function') window.StudioSFX.lifeline();
-
-      if (typeof fetch === 'function') {
-        fetch('/api/lifeline-hint', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            lifeline: 'ath',
-            question: q.rawText || q.q,
-            options: { a: q.a, b: q.b, c: q.c, d: q.d },
-            eliminated: elim,
-            correct: corr,
-            level: this.qIndex + 1,
-            category: q.category || 'General Knowledge'
-          })
-        }).then(function(r) { return r.json(); }).then(function(res) {
-          if (res && res.advice && $modal.is(':visible')) {
-            $('#hostAdviceText').html(escapeHtml(res.advice));
-            var cv = Math.min(98, Math.max(50, parseInt(res.confidence, 10) || conf));
-            $('#hostConfidenceBar').css('width', cv + '%').text(cv + '% Confident');
-          }
-        }).catch(function() {});
-      }
-      return true;
-    },
-
     /* =========================================================================
      * SHUFFLE MONEY TREE (14 LEVELS + LOOPING BACKGROUND VIDEO) & STAGE CONTROLS
      * ========================================================================= */
@@ -2101,38 +2093,33 @@
         var qRes = this.questionResults[idx];
         var catName = (qObj && qObj.category ? String(qObj.category) : (qRes && qRes.category ? String(qRes.category) : 'General Knowledge')).toUpperCase();
 
-        var isWon = (this.round1Revealed[idx] !== null);
+        var isJumped = !!(this.round1OutOfPlay && this.round1OutOfPlay[idx]);
+        var isWon = (this.round1Revealed[idx] !== null) && !isJumped;
         var wonVal = this.round1Revealed[idx];
         var isLost = !!(qRes && qRes.status === 'lost');
-        var isCurrent = (this.qIndex === idx) && !isWon && !isLost && this.phase !== 'summary' && this.phase !== 'idle' && this.phase !== 'loading';
+        var isCurrent = (this.qIndex === idx) && !isWon && !isJumped && !isLost && this.phase !== 'summary' && this.phase !== 'idle' && this.phase !== 'loading';
 
         var trClass = '';
-        var diagImg = '';
-        var isHighlightedRow = false;
 
         if (isCurrent) {
           trClass = 'mt-row-current';
-          diagImg = 'Images/white_diagonal_money_tree_highlight.png';
-          isHighlightedRow = true;
         } else if (isWon) {
           trClass = 'mt-shuffle-won mt-row-cleared';
-          diagImg = 'Images/white_diagonal_money_tree.png';
+        } else if (isJumped) {
+          trClass = 'mt-shuffle-jumped';
         } else if (isLost) {
           trClass = 'mt-shuffle-lost';
         }
 
-        // Round 1 (Q1-Q10): Category only before won, CATEGORY -- $VALUE after won
+        // Round 1 (Q1-Q10): Category only before resolved, CATEGORY -- $VALUE after won, CATEGORY -- $VALUE (OUT) after jumped
         var displayLabel = isWon
           ? (escapeHtml(catName) + ' -- ' + formatDollars(wonVal))
-          : escapeHtml(catName);
-
-        var tdBg = isHighlightedRow ? " style=\"background-image:url('Images/follower.png');color:#000000;text-shadow:0px 0px transparent;\"" : '';
-        var diagStyle = diagImg ? (" style=\"background-image:url('" + diagImg + "');\"") : '';
+          : (isJumped ? (escapeHtml(catName) + ' -- ' + formatDollars(wonVal) + ' (OUT)') : escapeHtml(catName));
 
         html += "<tr id='moneyTreeTr" + lvl + "' class='" + trClass + "'>";
-        html += "<td class='moneyTreeLevelTd'" + tdBg + ">" + lvl + "</td>";
-        html += "<td class='moneyTreeDiagonalTd'" + diagStyle + "></td>";
-        html += "<td class='moneyTreeAmountTd'" + tdBg + ">" + displayLabel + "</td>";
+        html += "<td class='moneyTreeLevelTd'>" + lvl + "</td>";
+        html += "<td class='moneyTreeDiagonalTd'></td>";
+        html += "<td class='moneyTreeAmountTd'>" + displayLabel + "</td>";
         html += '</tr>';
       }
 
@@ -2147,15 +2134,20 @@
 
     syncTreeLifelines: function() {
       if (!this.isActive) return;
-      $('.pafLifeLine').stop(true, true).css({ left: '101px', opacity: 1 });
-      $('.ffLifeLine').stop(true, true).css({ left: '246px', opacity: 1 });
-      $('.ataLifeLine').stop(true, true).css({ left: '391px', opacity: 1 });
-      $('.stqLifeLine').stop(true, true).css({ left: '536px', opacity: 1 });
-
-      $('.pafLifeLine .lifelineUsedImg').css('opacity', this.usedLifelines.paf ? 1 : 0);
-      $('.ffLifeLine .lifelineUsedImg').css('opacity', this.usedLifelines.ff ? 1 : 0);
+      $('.pafLifeLine').stop(true, true).hide();
+      $('.ffLifeLine').stop(true, true).hide();
+      $('.stqLifeLine').stop(true, true).hide();
+      $('.ataLifeLine').stop(true, true).show().css({ left: '138px', opacity: 1 });
       $('.ataLifeLine .lifelineUsedImg').css('opacity', this.usedLifelines.ata ? 1 : 0);
-      $('.stqLifeLine .lifelineUsedImg').css('opacity', this.usedLifelines.stq ? 1 : 0);
+
+      var jump1Used = (this.jumpsUsed >= 1) || (this.jumpsRemaining <= 1);
+      var jump2Used = (this.jumpsUsed >= 2) || (this.jumpsRemaining <= 0);
+      var $j1 = $('.jumpLifeLine1');
+      var $j2 = $('.jumpLifeLine2');
+      $j1.stop(true, true).show().css({ left: '318px', opacity: 1 }).toggleClass('is-used', jump1Used);
+      $j1.find('.lifelineUsedImg').css('opacity', jump1Used ? 1 : 0);
+      $j2.stop(true, true).show().css({ left: '498px', opacity: 1 }).toggleClass('is-used', jump2Used);
+      $j2.find('.lifelineUsedImg').css('opacity', jump2Used ? 1 : 0);
     },
 
     showMoneyTree: function() {
@@ -2201,25 +2193,47 @@
       var allowUse = this.canUseLifelineNow();
 
       var map = [
-        { key: 'ff', hudId: '#shuffleBtnFF', deckId: '#btn5050' },
-        { key: 'paf', hudId: '#shuffleBtnPAF', deckId: '#btnPAF' },
-        { key: 'ata', hudId: '#shuffleBtnATA', deckId: '#btnATA' },
-        { key: 'ath', hudId: '#shuffleBtnATH', deckId: '#btnATH' },
-        { key: 'stq', hudId: '#shuffleBtnSTQ', deckId: '#btnSTQ' }
+        { key: 'ata', hudId: '#shuffleBtnATA', deckId: '#btnATA' }
       ];
       for (var i = 0; i < map.length; i++) {
         var m = map[i];
         var used = !!this.usedLifelines[m.key];
-        var inFlow = (m.key === 'paf' && this._pafStep > 0) || (m.key === 'ata' && this._ataStep > 0) || (m.key === 'stq' && this._stqStep > 0);
+        var inFlow = (m.key === 'ata' && this._ataStep > 0);
         var disabled = (used && !inFlow) || (!allowUse && !inFlow);
         $(m.hudId).prop('disabled', disabled).toggleClass('is-used', used && !inFlow).toggleClass('is-live', inFlow);
         $(m.deckId).toggleClass('btn-used', used && !inFlow);
       }
 
-      if (this._stqStep > 0) {
-        $('#shuffleBtnSTQ').text('Step ' + Math.min(4, this._stqStep + 1) + '/4');
-      } else {
-        $('#shuffleBtnSTQ').text('Switch');
+      var $jumpBtn = $('#shuffleBtnJump');
+      var $jumpLabel = $jumpBtn.find('.shuffle-jump-label');
+      var $jumpCount = $('#shuffleJumpCount');
+      if ($jumpBtn.length) {
+        var isMillionQ = (this.qIndex >= 13);
+        var jumpInFlow = (this._jumpStep > 0);
+        var noJumps = (this.jumpsRemaining <= 0);
+        var canJump = this.canJumpNow();
+        $jumpBtn
+          .prop('disabled', !canJump)
+          .toggleClass('is-used', noJumps && !jumpInFlow)
+          .toggleClass('is-live', jumpInFlow)
+          .toggleClass('is-q14-locked', isMillionQ && !noJumps && !jumpInFlow);
+        if (jumpInFlow) {
+          $jumpLabel.text('Step ' + Math.min(5, this._jumpStep + 1) + '/5');
+          $jumpCount.text('STEP ' + this._jumpStep + '/5');
+          $jumpBtn.attr('title', 'Advance Jump the Question (Key: J or →)');
+        } else if (noJumps) {
+          $jumpLabel.text('Jump Question');
+          $jumpCount.text('0 LEFT');
+          $jumpBtn.attr('title', 'Jump the Question — No charges remaining');
+        } else if (isMillionQ) {
+          $jumpLabel.text('Jump Question');
+          $jumpCount.text('$1M LOCKED');
+          $jumpBtn.attr('title', 'Jump the Question cannot be used on the $1,000,000 question');
+        } else {
+          $jumpLabel.text('Jump Question');
+          $jumpCount.text(this.jumpsRemaining + ' LEFT');
+          $jumpBtn.attr('title', 'Jump the Question (Key: J) — Skip this question; its money is put out of play');
+        }
       }
 
       this.syncTreeLifelines();
@@ -2243,17 +2257,26 @@
       var qNum = this.qIndex + 1;
       $('#shuffleBannerRoundText').text(this.round === 1 ? ('SHUFFLE ROUND · QUESTION ' + Math.min(qNum, 10) + ' OF 10') : ('MILLION-DOLLAR ROUND · QUESTION ' + qNum + ' OF 14'));
       $('#shuffleBannerBankText').text('BANK: ' + formatDollars(this.bank));
+      if (!this.outcome) {
+        $('.totalPrizeMoneyWonDiv').text(formatDollars(this.bank));
+      } else if (this.outcome === 'millionaire') {
+        $('.totalPrizeMoneyWonDiv').text('$1 MILLION');
+      } else {
+        $('.totalPrizeMoneyWonDiv').text(formatDollars(this.finalPrize || 0));
+      }
       this.updateAiPackHud();
 
       // Action button visibility on left banner
       var $nextBtn = $('#shuffleStageNextBtn');
-      if (this.phase === 'stq_flow') {
-        if (this._stqStep === 1) {
-          $nextBtn.text('Reveal Old Answer →').show();
-        } else if (this._stqStep === 2) {
-          $nextBtn.text('Clear Question →').show();
-        } else if (this._stqStep === 3) {
-          $nextBtn.text('New Question →').show();
+      if (this.phase === 'jump_flow') {
+        if (this._jumpStep === 1) {
+          $nextBtn.text('Reveal Answer →').show();
+        } else if (this._jumpStep === 2) {
+          $nextBtn.text('Hide Question →').show();
+        } else if (this._jumpStep === 3) {
+          $nextBtn.text('Reveal Money Value →').show();
+        } else if (this._jumpStep === 4) {
+          $nextBtn.text(this.round === 1 && this.qIndex >= 9 ? 'Continue to Round 2 →' : 'Next Question →').show();
         } else {
           $nextBtn.hide();
         }
@@ -2270,14 +2293,20 @@
         $nextBtn.hide();
       }
 
-      if (this.phase === 'stq_flow') {
-        var oldCorrUp = (this._stqOldQuestion && this._stqOldQuestion.correct) ? String(this._stqOldQuestion.correct).toUpperCase() : '';
-        if (this._stqStep === 1) {
-          $('#shuffleHudSafetyNote').text('SWITCH STEP 1/4 · Switch Activated · Reveal Old Answer');
-        } else if (this._stqStep === 2) {
-          $('#shuffleHudSafetyNote').text('SWITCH STEP 2/4 · Old Answer: (' + oldCorrUp + ') · Clear Question');
-        } else if (this._stqStep === 3) {
-          $('#shuffleHudSafetyNote').text('SWITCH STEP 3/4 · Question Cleared · Load New Question');
+      if (this.phase === 'jump_flow') {
+        var jumpQ = this.questions[this.qIndex];
+        var jumpCorrUp = (jumpQ && jumpQ.correct) ? String(jumpQ.correct).toUpperCase() : '';
+        if (this._jumpStep === 1) {
+          $('#shuffleHudSafetyNote').text('JUMP STEP 1/5 · Jump Activated · Reveal Answer');
+        } else if (this._jumpStep === 2) {
+          $('#shuffleHudSafetyNote').text('JUMP STEP 2/5 · Answer Was (' + jumpCorrUp + ') · Hide Question');
+        } else if (this._jumpStep === 3) {
+          $('#shuffleHudSafetyNote').text('JUMP STEP 3/5 · Question Hidden · Reveal Money Value');
+        } else if (this._jumpStep === 4) {
+          var lostStr = this.round === 1
+            ? formatDollars(this.round1AssignedValues[this.qIndex])
+            : formatDollars(ROUND2_MILESTONES[this.qIndex - 10]);
+          $('#shuffleHudSafetyNote').text('JUMP STEP 4/5 · ' + lostStr + ' Out of Play · Bank: ' + formatDollars(this.bank));
         }
       } else if (this.round === 1) {
         var revealedCount = 0;
@@ -2285,9 +2314,10 @@
           if (this.round1Revealed[r] !== null) revealedCount++;
         }
         var leftCount = Math.max(0, 10 - revealedCount);
-        $('#shuffleHudSafetyNote').text('Q' + Math.min(qNum, 10) + '/10 · ' + leftCount + ' Values Left · Wrong: $1,000 · Walk: 50%');
+        $('#shuffleHudSafetyNote').text('Q' + Math.min(qNum, 10) + '/10 · ' + leftCount + ' Values Left · Jumps: ' + this.jumpsRemaining + ' · Wrong: $1,000 · Walk: 50%');
       } else {
-        $('#shuffleHudSafetyNote').text('Q' + qNum + '/14 · Milestone Round · Wrong: $25,000 · Walk: 100%');
+        var jumpNote = this.qIndex >= 13 ? 'Locked ($1M)' : String(this.jumpsRemaining);
+        $('#shuffleHudSafetyNote').text('Q' + qNum + '/14 · Jumps: ' + jumpNote + ' · Wrong: $25,000 · Walk: 100%');
       }
 
       var isRound2 = (this.round === 2 || this.qIndex >= 10);
@@ -2325,11 +2355,16 @@
       $wrap.show();
 
       var claimedMap = {};
+      var jumpedMap = {};
       var claimedCount = 0;
       for (var i = 0; i < 10; i++) {
         var rev = this.round1Revealed[i];
         if (rev !== null && typeof rev === 'number') {
-          claimedMap[rev] = true;
+          if (this.round1OutOfPlay && this.round1OutOfPlay[i]) {
+            jumpedMap[rev] = true;
+          } else {
+            claimedMap[rev] = true;
+          }
           claimedCount++;
         }
       }
@@ -2354,14 +2389,22 @@
         var $chip = $(this);
         var chipVal = Number($chip.attr('data-pool-val'));
         var isClaimed = !!claimedMap[chipVal];
-        var isSelected = !isClaimed && (self.selectedPoolGuess === chipVal);
+        var isJumped = !!jumpedMap[chipVal];
+        var isResolved = isClaimed || isJumped;
+        var isSelected = !isResolved && (self.selectedPoolGuess === chipVal);
         var isJustClaimed = isClaimed && (self._justClaimedPoolVal === chipVal);
+        var isJustJumped = isJumped && (self._justJumpedPoolVal === chipVal);
 
         $chip.toggleClass('is-claimed', isClaimed);
+        $chip.toggleClass('is-jumped', isJumped);
         $chip.toggleClass('is-selected', isSelected);
         $chip.toggleClass('is-just-claimed', isJustClaimed);
+        $chip.toggleClass('is-just-jumped', isJustJumped);
         $chip.attr('aria-pressed', isSelected ? 'true' : 'false');
-        $chip.prop('disabled', isClaimed);
+        $chip.attr('title', isJumped
+          ? (formatDollars(chipVal) + ' — Jumped (Out of Play)')
+          : (isClaimed ? (formatDollars(chipVal) + ' — Won') : ('Mark ' + formatDollars(chipVal) + ' as target value')));
+        $chip.prop('disabled', isResolved);
       });
     },
 
@@ -2661,6 +2704,7 @@
           + aiNote
           + '<div class="shuffle-rule-grid">'
           + '  <div class="shuffle-rule-box"><div class="shuffle-rule-head">Correct Answer</div><div class="shuffle-rule-val">Reveal Hidden Value &amp; Add to Bank</div></div>'
+          + '  <div class="shuffle-rule-box"><div class="shuffle-rule-head">Jump the Question (×2)</div><div class="shuffle-rule-val">Skip Q · Its Money Is Out of Play</div></div>'
           + '  <div class="shuffle-rule-box"><div class="shuffle-rule-head">Walk Away Anytime</div><div class="shuffle-rule-val">Keep 50% of Current Bank (Rounded Down)</div></div>'
           + '  <div class="shuffle-rule-box"><div class="shuffle-rule-head">Incorrect Answer</div><div class="shuffle-rule-val">Game Ends · Receive $1,000</div></div>'
           + '</div>'
@@ -2680,6 +2724,7 @@
           + '  <div class="is-top"><span>Q14</span><strong>$1,000,000</strong></div>'
           + '</div>'
           + '<div class="shuffle-rule-grid">'
+          + '  <div class="shuffle-rule-box"><div class="shuffle-rule-head">Jump Left: ' + this.jumpsRemaining + '</div><div class="shuffle-rule-val">Skip Q11–Q13 (Bank Unchanged) · Locked on $1M</div></div>'
           + '  <div class="shuffle-rule-box"><div class="shuffle-rule-head">Walk Away (Round 2)</div><div class="shuffle-rule-val">Keep 100% of Your Current Bank</div></div>'
           + '  <div class="shuffle-rule-box"><div class="shuffle-rule-head">Incorrect Answer</div><div class="shuffle-rule-val">Game Ends · Receive $25,000</div></div>'
           + '</div>'
@@ -2745,7 +2790,9 @@
       if (typeof hideTotalPrizeMoneyStrap === 'function') hideTotalPrizeMoneyStrap();
       $('#shuffleCenterCard, #shuffleExplanationStrip').stop(true, true).hide();
       if (typeof window.stopShuffleLozengeParticleBurst === 'function') window.stopShuffleLozengeParticleBurst();
-      $('.winStrapDiv').stop(true, true).removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst').css({ opacity: 0, bottom: '30px', rotateX: '0deg' });
+      $('.stageContainerDiv').removeClass('shuffle-jump-active');
+      $('.questionStrapDiv, .answerStrapDiv').removeClass('jump-huge-glint');
+      $('.winStrapDiv').stop(true, true).removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst win-jumped-out win-value-low win-value-high win-value-mega').css({ opacity: 0, bottom: '30px', rotateX: '0deg' });
 
       var outcomeBadge = 'GAME COMPLETE';
       var subtitle = 'Thank you for playing Who Wants To Be A Millionaire – Shuffle Format!';
@@ -2776,10 +2823,13 @@
         var r = this.questionResults[i];
         var roundLbl = r.round === 1 ? 'Shuffle' : 'Million-Dollar';
         var valLbl = r.round === 1
-          ? (r.status === 'won' ? formatDollars(r.assignedValue) : 'Hidden (' + formatDollars(r.assignedValue) + ')')
-          : formatDollars(r.assignedValue);
+          ? (r.status === 'won'
+            ? formatDollars(r.assignedValue)
+            : (r.status === 'jumped' ? (formatDollars(r.assignedValue) + ' (Out of Play)') : ('Hidden (' + formatDollars(r.assignedValue) + ')')))
+          : (r.status === 'jumped' ? (formatDollars(r.assignedValue) + ' (Out of Play)') : formatDollars(r.assignedValue));
         var statusHtml = '<span style="color:#64748b;">Not Reached</span>';
         if (r.status === 'won') statusHtml = '<span style="color:#4ade80;font-weight:700;">Correct</span>';
+        else if (r.status === 'jumped') statusHtml = '<span style="color:#60a5fa;font-weight:700;">Jumped</span>';
         else if (r.status === 'lost') statusHtml = '<span style="color:#f87171;font-weight:700;">Incorrect</span>';
         else if (r.status === 'walked') statusHtml = '<span style="color:#fde047;font-weight:700;">Walked Away</span>';
 
@@ -2812,9 +2862,12 @@
       this._runId = (this._runId || 0) + 1;
       this.isActive = false;
       this.phase = 'idle';
-      this._stqStep = 0;
-      this._stqOldQuestion = null;
-      $('#shuffleBtnSTQ').text('Switch');
+      this._jumpStep = 0;
+      this._jumpFromPrompt = false;
+      clearTimeout(this._jumpGlintTimeout);
+      $('.stageContainerDiv').removeClass('shuffle-jump-active');
+      $('.questionStrapDiv, .answerStrapDiv').removeClass('jump-huge-glint');
+      $('#shuffleBtnJump .shuffle-jump-label').text('Jump Question');
 
       stopAudioLayer();
       if (window.GameVariables) {
@@ -2824,7 +2877,8 @@
         window.GameVariables.AnswerDIsOut = false;
       }
       $('.answerStrapDiv, #answerA, #answerB, #answerC, #answerD').css('pointer-events', 'auto');
-      $('#btn5050, #btnPAF, #btnATA, #btnATH, #btnSTQ').removeClass('btn-used');
+      $('#btn5050, #btnPAF').show();
+      $('#btn5050, #btnPAF, #btnATA, #btnSTQ').removeClass('btn-used');
       if (typeof window.syncLifelineBorderGlint === 'function') {
         window.syncLifelineBorderGlint();
       }
@@ -2832,6 +2886,12 @@
       $('.moneyTreeDiv').removeClass('is-shuffle-tree');
       $('.moneyTreeTable').removeClass('tree-shuffle tree-shuffle-r1 tree-shuffle-r2');
       $('#shuffleTreeHeaderBanner, #shuffleR2TreeFooter').hide();
+      $('.jumpTreeLifeLine').stop(true, true).hide().removeClass('is-used lifeline-available lifeline-just-unlocked');
+      $('.jumpTreeLifeLine .lifelineUsedImg').css('opacity', 0);
+      $('.pafLifeLine').css('left', '138px').show();
+      $('.ffLifeLine').css('left', '318px').show();
+      $('.ataLifeLine').css('left', '498px').show();
+      $('.stqLifeLine').show();
       $('.lifelineTreeHolderDiv .lifelineUsedImg').css('opacity', 0);
       $('#shuffleBtnMoneyTree').removeClass('is-tree-open').show();
       $('#btnTopTree').show();
@@ -2845,7 +2905,7 @@
       if (typeof hideMillionaireTitleStrap === 'function') hideMillionaireTitleStrap();
       if (typeof hideTotalPrizeMoneyStrap === 'function') hideTotalPrizeMoneyStrap();
       if (typeof window.stopShuffleLozengeParticleBurst === 'function') window.stopShuffleLozengeParticleBurst();
-      $('.winStrapDiv').stop(true, true).removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst').css({ opacity: 0, bottom: '30px', rotateX: '0deg' });
+      $('.winStrapDiv').stop(true, true).removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst win-jumped-out win-value-low win-value-high win-value-mega').css({ opacity: 0, bottom: '30px', rotateX: '0deg' });
       window.__wrongAnswerLightingActive = false;
       window.__lightsDownLightingTheme = null;
       if (typeof window.setStudioLightsMilestonePulse === 'function') {

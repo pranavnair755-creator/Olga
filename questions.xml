@@ -1,135 +1,135 @@
 <questions>
 	<fastest difficulty="0">
-		<text>Starting with the earliest, arrange these four historic inventions in chronological order of their debut.</text>
-		<a>World Wide Web</a>
-		<b>Printing press</b>
-		<c>Telephone</c>
-		<d>Steam locomotive</d>
+		<text>Starting with the earliest, arrange these four famous global landmarks by the year their construction was completed.</text>
+		<a>Eiffel Tower</a>
+		<b>Great Pyramid of Giza</b>
+		<c>Burj Khalifa</c>
+		<d>Sydney Opera House</d>
 		<correctOrder>
 			<one>b</one>
-			<two>d</two>
-			<three>c</three>
-			<four>a</four>
+			<two>a</two>
+			<three>d</three>
+			<four>c</four>
 		</correctOrder>
 	</fastest>
 	<question>
-		<category>World Geography</category>
-		<text>Which ocean is the largest and deepest on Earth, covering roughly one-third of the planet's surface?</text>
-		<a correct="no">Atlantic Ocean</a>
-		<b correct="no">Indian Ocean</b>
-		<c correct="yes">Pacific Ocean</c>
-		<d correct="no">Southern Ocean</d>
+		<category>Natural World</category>
+		<text>Which tall African mammal uses its exceptionally long neck to browse leaves high in acacia trees?</text>
+		<a correct="no">Okapi</a>
+		<b correct="yes">Giraffe</b>
+		<c correct="no">Impala</c>
+		<d correct="no">Kudu</d>
 	</question>
 	<question>
 		<category>Everyday Science</category>
-		<text>Which organ inside the human body pumps blood continuously through the circulatory system?</text>
-		<a correct="yes">Heart</a>
-		<b correct="no">Liver</b>
-		<c correct="no">Kidney</c>
-		<d correct="no">Pancreas</d>
+		<text>What optical phenomenon splits white sunlight into a rainbow arc when passing through airborne water droplets?</text>
+		<a correct="yes">Refraction</a>
+		<b correct="no">Condensation</b>
+		<c correct="no">Sublimation</c>
+		<d correct="no">Convection</d>
 	</question>
 	<question>
-		<category>Language &amp; Literature</category>
-		<text>In the classic fairy tale "Beauty and the Beast", what flower does Beauty ask her father to bring back?</text>
-		<a correct="no">Tulip</a>
-		<b correct="no">Lily</b>
-		<c correct="no">Daisy</c>
-		<d correct="yes">Rose</d>
+		<category>World Geography</category>
+		<text>Which European city is famously divided into historic sides called Buda and Pest by the Danube River?</text>
+		<a correct="no">Prague</a>
+		<b correct="no">Bratislava</b>
+		<c correct="no">Vienna</c>
+		<d correct="yes">Budapest</d>
 	</question>
 	<question>
 		<category>Sports</category>
-		<text>In standard association football (soccer), how many players from one team are allowed on the pitch at kickoff?</text>
-		<a correct="no">Nine</a>
-		<b correct="yes">Eleven</b>
-		<c correct="no">Twelve</c>
-		<d correct="no">Ten</d>
+		<text>In baseball, how many outs must a fielding team record to finish one half-inning?</text>
+		<a correct="no">Two</a>
+		<b correct="yes">Three</b>
+		<c correct="no">Four</c>
+		<d correct="no">Six</d>
 	</question>
 	<question>
-		<category>Culinary Culture</category>
-		<text>Which Italian flatbread topped with tomato sauce, mozzarella, and basil takes its name from a 19th-century queen?</text>
-		<a correct="yes">Margherita</a>
-		<b correct="no">Marinara</b>
-		<c correct="no">Focaccia</c>
-		<d correct="no">Calzone</d>
+		<category>Culinary World</category>
+		<text>Guacamole is a creamy savory dip traditionally mashed from which green fruit native to Mexico?</text>
+		<a correct="yes">Avocado</a>
+		<b correct="no">Tomatillo</b>
+		<c correct="no">Chayote</c>
+		<d correct="no">Guava</d>
 	</question>
 	<question>
 		<category>Chemistry</category>
-		<text>On the periodic table, which chemical element is represented by the symbol "Au", taken from Latin?</text>
-		<a correct="no">Silver</a>
-		<b correct="no">Aluminum</b>
-		<c correct="no">Argon</c>
-		<d correct="yes">Gold</d>
+		<text>Which metallic element bears the chemical symbol "Ag", derived from the Latin word argentum?</text>
+		<a correct="no">Argon</a>
+		<b correct="no">Antimony</b>
+		<c correct="no">Arsenic</c>
+		<d correct="yes">Silver</d>
 	</question>
 	<question>
-		<category>World Landmarks</category>
-		<text>Built in the 15th century high in the Andes Mountains, the citadel of Machu Picchu lies in which country?</text>
-		<a correct="no">Bolivia</a>
-		<b correct="no">Ecuador</b>
-		<c correct="yes">Peru</c>
-		<d correct="no">Colombia</d>
-	</question>
-	<question>
-		<category>Space Science</category>
-		<text>Which planet in our solar system is surrounded by the most prominent and extensive ring system?</text>
-		<a correct="no">Jupiter</a>
-		<b correct="yes">Saturn</b>
-		<c correct="no">Uranus</c>
-		<d correct="no">Neptune</d>
-	</question>
-	<question>
-		<category>Cinema</category>
-		<text>Who directed the 1997 blockbuster "Titanic" and later the record-breaking sci-fi film "Avatar"?</text>
-		<a correct="yes">James Cameron</a>
-		<b correct="no">Ridley Scott</b>
-		<c correct="no">Peter Jackson</c>
-		<d correct="no">Christopher Nolan</d>
-	</question>
-	<question>
-		<category>World History</category>
-		<text>Which ancient trade route network linked East Asia with the Mediterranean world from the 2nd century BCE onward?</text>
-		<a correct="no">Amber Road</a>
-		<b correct="no">Royal Road</b>
-		<c correct="no">Spice Strait</c>
-		<d correct="yes">Silk Road</d>
-	</question>
-	<question>
-		<category>Music Theory</category>
-		<text>What Italian tempo marking on a musical score instructs performers to play briskly and at a lively pace?</text>
-		<a correct="no">Largo</a>
-		<b correct="no">Adagio</b>
-		<c correct="yes">Allegro</c>
-		<d correct="no">Andante</d>
-	</question>
-	<question>
-		<category>Botany &amp; Ecology</category>
-		<text>Through which tiny pores on the underside of leaves do plants primarily exchange carbon dioxide and oxygen?</text>
-		<a correct="no">Xylem</a>
-		<b correct="yes">Stomata</b>
-		<c correct="no">Anthers</c>
-		<d correct="no">Rhizomes</d>
-	</question>
-	<question>
-		<category>Global Capitals</category>
-		<text>What is the capital city of Canada, chosen by Queen Victoria in 1857 along the border of Ontario and Quebec?</text>
-		<a correct="no">Toronto</a>
-		<b correct="no">Montreal</b>
-		<c correct="no">Vancouver</c>
-		<d correct="yes">Ottawa</d>
+		<category>Space Exploration</category>
+		<text>Which moon of Saturn possesses a thick golden atmosphere and liquid hydrocarbon lakes on its surface?</text>
+		<a correct="no">Europa</a>
+		<b correct="no">Ganymede</b>
+		<c correct="yes">Titan</c>
+		<d correct="no">Enceladus</d>
 	</question>
 	<question>
 		<category>Literature</category>
-		<text>Which Japanese novelist authored "Kafka on the Shore", "Norwegian Wood", and "1Q84"?</text>
-		<a correct="yes">Haruki Murakami</a>
-		<b correct="no">Kazuo Ishiguro</b>
-		<c correct="no">Yukio Mishima</c>
-		<d correct="no">Ryunosuke Akutagawa</d>
+		<text>Who wrote the 1960 Pulitzer Prize-winning novel "To Kill a Mockingbird"?</text>
+		<a correct="no">Toni Morrison</a>
+		<b correct="yes">Harper Lee</b>
+		<c correct="no">Flannery O'Connor</c>
+		<d correct="no">Pearl S. Buck</d>
+	</question>
+	<question>
+		<category>World History</category>
+		<text>Which volcanic eruption in 79 CE buried the Roman cities of Pompeii and Herculaneum beneath ash?</text>
+		<a correct="yes">Mount Vesuvius</a>
+		<b correct="no">Mount Etna</b>
+		<c correct="no">Stromboli</c>
+		<d correct="no">Mount Pelée</d>
+	</question>
+	<question>
+		<category>Music</category>
+		<text>Which Austrian composer wrote the lively orchestral piece "A Little Night Music" (Eine kleine Nachtmusik)?</text>
+		<a correct="no">Franz Schubert</a>
+		<b correct="no">Ludwig van Beethoven</b>
+		<c correct="no">Johannes Brahms</c>
+		<d correct="yes">Wolfgang Amadeus Mozart</d>
+	</question>
+	<question>
+		<category>Global Architecture</category>
+		<text>Designed by Antoni Gaudi in Barcelona, which soaring basilica has been under construction since 1882?</text>
+		<a correct="no">Seville Cathedral</a>
+		<b correct="no">Burgos Cathedral</b>
+		<c correct="yes">Sagrada Familia</c>
+		<d correct="no">Palacio Real</d>
+	</question>
+	<question>
+		<category>Human Biology</category>
+		<text>Which specialized nerve cell transmits electrical impulses throughout the brain and spinal cord?</text>
+		<a correct="no">Osteocyte</a>
+		<b correct="yes">Neuron</a>
+		<c correct="no">Chondrocyte</c>
+		<d correct="no">Adipocyte</d>
+	</question>
+	<question>
+		<category>Global Capitals</category>
+		<text>What is the capital city of New Zealand, situated near the southern tip of the North Island?</text>
+		<a correct="no">Auckland</a>
+		<b correct="no">Christchurch</a>
+		<c correct="no">Hamilton</c>
+		<d correct="yes">Wellington</d>
+	</question>
+	<question>
+		<category>Physics</category>
+		<text>Which named effect explains why a siren sounds higher in pitch while approaching and lower after passing?</text>
+		<a correct="yes">Doppler effect</a>
+		<b correct="no">Coriolis effect</a>
+		<c correct="no">Photoelectric effect</a>
+		<d correct="no">Tyndall effect</d>
 	</question>
 	<question>
 		<category>1 MILLION Grand Finale</category>
-		<text>Which Austrian physicist is famous for the 1926 wave equation that forms a cornerstone of quantum mechanics?</text>
-		<a correct="no">Max Born</a>
-		<b correct="no">Werner Heisenberg</b>
-		<c correct="yes">Erwin Schrodinger</c>
-		<d correct="no">Wolfgang Pauli</d>
+		<text>Which English mathematician published the 1936 paper introducing the theoretical "Entscheidungsproblem" computing machine?</text>
+		<a correct="no">Alonzo Church</a>
+		<b correct="no">Kurt Godel</a>
+		<c correct="yes">Alan Turing</c>
+		<d correct="no">John von Neumann</d>
 	</question>
 </questions>

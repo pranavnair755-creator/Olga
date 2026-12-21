@@ -120,159 +120,159 @@ var lastFastestFingerIdx = -1;
 
 var fastestFingerQuestionsList = [
 	{
-		question: "Starting with the earliest theatrical release, arrange these Christopher Nolan films chronologically:",
-		a: "Interstellar",
-		b: "Memento",
-		c: "Oppenheimer",
-		d: "Inception",
+		question: "Starting with the earliest founding year, arrange these world-famous museums chronologically:",
+		a: "MoMA (New York)",
+		b: "British Museum (London)",
+		c: "Guggenheim Bilbao",
+		d: "Louvre Museum (Paris)",
 		order: [
-			{ letter: "B:", text: "Memento (2000)" },
-			{ letter: "D:", text: "Inception (2010)" },
-			{ letter: "A:", text: "Interstellar (2014)" },
-			{ letter: "C:", text: "Oppenheimer (2023)" }
+			{ letter: "B:", text: "British Museum (1753)" },
+			{ letter: "D:", text: "Louvre Museum (1793)" },
+			{ letter: "A:", text: "MoMA (1929)" },
+			{ letter: "C:", text: "Guggenheim Bilbao (1997)" }
 		]
 	},
 	{
-		question: "Starting with the lowest atomic number, arrange these noble gases on the periodic table:",
-		a: "Argon",
-		b: "Helium",
-		c: "Krypton",
-		d: "Neon",
+		question: "Starting from the Sun outward, arrange these four rocky inner planets in order:",
+		a: "Earth",
+		b: "Mercury",
+		c: "Mars",
+		d: "Venus",
 		order: [
-			{ letter: "B:", text: "Helium (2)" },
-			{ letter: "D:", text: "Neon (10)" },
-			{ letter: "A:", text: "Argon (18)" },
-			{ letter: "C:", text: "Krypton (36)" }
+			{ letter: "B:", text: "Mercury (1st)" },
+			{ letter: "D:", text: "Venus (2nd)" },
+			{ letter: "A:", text: "Earth (3rd)" },
+			{ letter: "C:", text: "Mars (4th)" }
 		]
 	},
 	{
-		question: "Starting with the earliest invention, arrange these communication breakthroughs chronologically:",
-		a: "Morse Telegraph",
-		b: "Gutenberg Printing Press",
-		c: "World Wide Web",
-		d: "Bell's Telephone",
+		question: "Starting with the fewest sides, arrange these flat polygons in ascending order:",
+		a: "Heptagon",
+		b: "Pentagon",
+		c: "Nonagon",
+		d: "Hexagon",
 		order: [
-			{ letter: "B:", text: "Gutenberg Printing Press (~1440)" },
-			{ letter: "A:", text: "Morse Telegraph (1837)" },
-			{ letter: "D:", text: "Bell's Telephone (1876)" },
-			{ letter: "C:", text: "World Wide Web (1989)" }
+			{ letter: "B:", text: "Pentagon (5 sides)" },
+			{ letter: "D:", text: "Hexagon (6 sides)" },
+			{ letter: "A:", text: "Heptagon (7 sides)" },
+			{ letter: "C:", text: "Nonagon (9 sides)" }
 		]
 	},
 	{
-		question: "Starting from the farthest north and moving south, arrange these European capitals by latitude:",
-		a: "Rome",
-		b: "Reykjavik",
-		c: "Paris",
-		d: "Valletta",
+		question: "Starting with the earliest first publication, arrange these classic novels chronologically:",
+		a: "The Great Gatsby",
+		b: "Frankenstein",
+		c: "The Catcher in the Rye",
+		d: "Dracula",
 		order: [
-			{ letter: "B:", text: "Reykjavik (64.1° N)" },
-			{ letter: "C:", text: "Paris (48.9° N)" },
-			{ letter: "A:", text: "Rome (41.9° N)" },
-			{ letter: "D:", text: "Valletta (35.9° N)" }
+			{ letter: "B:", text: "Frankenstein (1818)" },
+			{ letter: "D:", text: "Dracula (1897)" },
+			{ letter: "A:", text: "The Great Gatsby (1925)" },
+			{ letter: "C:", text: "The Catcher in the Rye (1951)" }
 		]
 	},
 	{
-		question: "Starting with the fewest active players per side, arrange these sports:",
-		a: "Basketball",
-		b: "Singles Tennis",
-		c: "Rugby Union",
-		d: "Baseball",
+		question: "Starting from the shortest wavelength, arrange these electromagnetic waves in order:",
+		a: "Visible light",
+		b: "Gamma rays",
+		c: "Radio waves",
+		d: "Ultraviolet",
 		order: [
-			{ letter: "B:", text: "Singles Tennis (1 player)" },
-			{ letter: "A:", text: "Basketball (5 players)" },
-			{ letter: "D:", text: "Baseball (9 players)" },
-			{ letter: "C:", text: "Rugby Union (15 players)" }
+			{ letter: "B:", text: "Gamma rays" },
+			{ letter: "D:", text: "Ultraviolet" },
+			{ letter: "A:", text: "Visible light" },
+			{ letter: "C:", text: "Radio waves" }
 		]
 	},
 	{
-		question: "Starting with the earliest founding year, arrange these automobile makers chronologically:",
-		a: "Toyota",
-		b: "Ford Motor Company",
-		c: "Tesla",
-		d: "Honda",
+		question: "Starting with the earliest Olympics hosted, arrange these host cities chronologically:",
+		a: "Tokyo (first time)",
+		b: "Athens (modern first)",
+		c: "London (third time)",
+		d: "Sydney",
 		order: [
-			{ letter: "B:", text: "Ford Motor Company (1903)" },
-			{ letter: "A:", text: "Toyota (1937)" },
-			{ letter: "D:", text: "Honda (1948)" },
-			{ letter: "C:", text: "Tesla (2003)" }
+			{ letter: "B:", text: "Athens (1896)" },
+			{ letter: "A:", text: "Tokyo (1964)" },
+			{ letter: "D:", text: "Sydney (2000)" },
+			{ letter: "C:", text: "London (2012)" }
 		]
 	},
 	{
-		question: "Starting with the smallest surface area, arrange these four Earth oceans from smallest to largest:",
-		a: "Indian Ocean",
-		b: "Arctic Ocean",
-		c: "Pacific Ocean",
-		d: "Atlantic Ocean",
+		question: "Starting with the smallest land area, arrange these four countries from smallest to largest:",
+		a: "Iceland",
+		b: "Singapore",
+		c: "Australia",
+		d: "Portugal",
 		order: [
-			{ letter: "B:", text: "Arctic Ocean" },
-			{ letter: "A:", text: "Indian Ocean" },
-			{ letter: "D:", text: "Atlantic Ocean" },
-			{ letter: "C:", text: "Pacific Ocean" }
+			{ letter: "B:", text: "Singapore" },
+			{ letter: "D:", text: "Portugal" },
+			{ letter: "A:", text: "Iceland" },
+			{ letter: "C:", text: "Australia" }
 		]
 	},
 	{
-		question: "Starting with the smallest factor, arrange these SI metric prefixes from smallest to largest:",
-		a: "Kilo",
-		b: "Milli",
-		c: "Mega",
-		d: "Micro",
+		question: "Starting with the earliest release year, arrange these video game consoles chronologically:",
+		a: "PlayStation 2",
+		b: "Nintendo Entertainment System",
+		c: "Nintendo Switch",
+		d: "Super Nintendo (SNES)",
 		order: [
-			{ letter: "D:", text: "Micro (10^-6)" },
-			{ letter: "B:", text: "Milli (10^-3)" },
-			{ letter: "A:", text: "Kilo (10^3)" },
-			{ letter: "C:", text: "Mega (10^6)" }
+			{ letter: "B:", text: "NES (1983 JP)" },
+			{ letter: "D:", text: "SNES (1990 JP)" },
+			{ letter: "A:", text: "PlayStation 2 (2000)" },
+			{ letter: "C:", text: "Nintendo Switch (2017)" }
 		]
 	},
 	{
-		question: "Starting with the earliest launch, arrange these landmarks of space exploration chronologically:",
-		a: "Apollo 11",
-		b: "Sputnik 1",
-		c: "Voyager 1",
-		d: "Hubble Space Telescope",
+		question: "Starting with the highest pitched and moving lower, arrange these standard choral voice parts:",
+		a: "Tenor",
+		b: "Soprano",
+		c: "Bass",
+		d: "Alto",
 		order: [
-			{ letter: "B:", text: "Sputnik 1 (1957)" },
-			{ letter: "A:", text: "Apollo 11 (1969)" },
-			{ letter: "C:", text: "Voyager 1 (1977)" },
-			{ letter: "D:", text: "Hubble Space Telescope (1990)" }
+			{ letter: "B:", text: "Soprano" },
+			{ letter: "D:", text: "Alto" },
+			{ letter: "A:", text: "Tenor" },
+			{ letter: "C:", text: "Bass" }
 		]
 	},
 	{
-		question: "Starting with the earliest birth year, arrange these classical composers chronologically:",
-		a: "Wolfgang Amadeus Mozart",
-		b: "Antonio Vivaldi",
-		c: "Frederic Chopin",
-		d: "Pyotr Ilyich Tchaikovsky",
+		question: "Starting with the lowest altitude, arrange these layers of Earth's atmosphere upward:",
+		a: "Mesosphere",
+		b: "Troposphere",
+		c: "Thermosphere",
+		d: "Stratosphere",
 		order: [
-			{ letter: "B:", text: "Antonio Vivaldi (1678)" },
-			{ letter: "A:", text: "Wolfgang Amadeus Mozart (1756)" },
-			{ letter: "C:", text: "Frederic Chopin (1810)" },
-			{ letter: "D:", text: "Pyotr Ilyich Tchaikovsky (1840)" }
+			{ letter: "B:", text: "Troposphere" },
+			{ letter: "D:", text: "Stratosphere" },
+			{ letter: "A:", text: "Mesosphere" },
+			{ letter: "C:", text: "Thermosphere" }
 		]
 	},
 	{
-		question: "Starting with the shortest duration, arrange these musical notes in 4/4 time:",
-		a: "Quarter note",
-		b: "Sixteenth note",
-		c: "Whole note",
-		d: "Half note",
+		question: "Starting with the earliest historical period, arrange these geological eras chronologically:",
+		a: "Mesozoic",
+		b: "Precambrian",
+		c: "Cenozoic",
+		d: "Paleozoic",
 		order: [
-			{ letter: "B:", text: "Sixteenth note (1/4 beat)" },
-			{ letter: "A:", text: "Quarter note (1 beat)" },
-			{ letter: "D:", text: "Half note (2 beats)" },
-			{ letter: "C:", text: "Whole note (4 beats)" }
+			{ letter: "B:", text: "Precambrian" },
+			{ letter: "D:", text: "Paleozoic" },
+			{ letter: "A:", text: "Mesozoic" },
+			{ letter: "C:", text: "Cenozoic" }
 		]
 	},
 	{
-		question: "Starting from softest to hardest, arrange these reference minerals on the Mohs scale:",
-		a: "Quartz",
-		b: "Talc",
-		c: "Diamond",
-		d: "Calcite",
+		question: "Starting with the smallest denomination, arrange these U.S. paper currency portraits in order:",
+		a: "Andrew Jackson",
+		b: "George Washington",
+		c: "Benjamin Franklin",
+		d: "Abraham Lincoln",
 		order: [
-			{ letter: "B:", text: "Talc (1)" },
-			{ letter: "D:", text: "Calcite (3)" },
-			{ letter: "A:", text: "Quartz (7)" },
-			{ letter: "C:", text: "Diamond (10)" }
+			{ letter: "B:", text: "Washington ($1)" },
+			{ letter: "D:", text: "Lincoln ($5)" },
+			{ letter: "A:", text: "Jackson ($20)" },
+			{ letter: "C:", text: "Franklin ($100)" }
 		]
 	}
 ];

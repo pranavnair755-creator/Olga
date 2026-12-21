@@ -8,12 +8,12 @@ table {
 	line-height: 1;
 	font-size: 0;
 	left: 42px;
+	right: auto;
 	width: 676px;
-	bottom: 108px;
+	bottom: 100px;
 	table-layout: fixed;
 	border-collapse: collapse;
 	box-sizing: border-box;
-	scale: 100% 100%;
 	transform-origin: center;
 	z-index: 2;
 }
@@ -34,13 +34,15 @@ table {
 
 .moneyTreeAmountTd {
 	font-family: 'Copperplate31bc', 'Segoe UI', 'Noto Sans', sans-serif;
-	font-size: 28pt;
-	color: #FEAD13;
+	font-size: 27pt;
+	color: #fcd34d;
 	letter-spacing: 0.2px;
-	text-shadow: 2px 2px 0px black;
-	padding-left: 16px;
+	text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.96);
+	padding-left: 12px;
 	padding-right: 22px;
 	width: 540px;
+	min-width: 540px;
+	max-width: 540px;
 	height: 51px;
 	text-align: left;
 	white-space: nowrap;
@@ -51,13 +53,15 @@ table {
 
 .moneyTreeAmountWhiteTd {
 	font-family: 'Copperplate31bc', 'Segoe UI', 'Noto Sans', sans-serif;
-	font-size: 28pt;
+	font-size: 27pt;
 	color: #FFFFFF;
 	letter-spacing: 0.2px;
-	text-shadow: 2px 2px 0px black;
-	padding-left: 16px;
+	text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.96), 0 0 12px rgba(253, 224, 71, 0.36);
+	padding-left: 12px;
 	padding-right: 22px;
 	width: 540px;
+	min-width: 540px;
+	max-width: 540px;
 	height: 51px;
 	text-align: left;
 	white-space: nowrap;
@@ -73,17 +77,17 @@ table {
 	height: 51px;
 	padding: 0;
 	background-position: center center;
-	background-size: 38px 19px;
+	background-size: 54px 27px;
 	background-repeat: no-repeat;
 }
 
 .moneyTreeLevelTd {
 	font-family: 'Copperplate31bc', 'Segoe UI', 'Noto Sans', sans-serif;
-	font-size: 28pt;
-	color: #FEAD13;
-	letter-spacing: -1px;
-	text-shadow: 2px 2px 0px black;
-	padding-left: 16px;
+	font-size: 26pt;
+	color: #fcd34d;
+	letter-spacing: -0.6px;
+	text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.96);
+	padding-left: 12px;
 	padding-right: 8px;
 	text-align: right;
 	width: 82px;
@@ -95,11 +99,11 @@ table {
 
 .moneyTreeLevelWhiteTd {
 	font-family: 'Copperplate31bc', 'Segoe UI', 'Noto Sans', sans-serif;
-	font-size: 28pt;
+	font-size: 26pt;
 	color: #FFFFFF;
-	letter-spacing: -1px;
-	text-shadow: 2px 2px 0px black;
-	padding-left: 16px;
+	letter-spacing: -0.6px;
+	text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.96), 0 0 12px rgba(253, 224, 71, 0.36);
+	padding-left: 12px;
 	padding-right: 8px;
 	text-align: right;
 	width: 82px;
@@ -113,7 +117,7 @@ table {
 .moneyTreeTable.tree-10q {
 	left: 42px;
 	width: 676px;
-	bottom: 132px;
+	bottom: 128px;
 }
 
 .moneyTreeTable.tree-10q tr {
@@ -126,7 +130,7 @@ table {
 	font-size: 25pt;
 	width: 540px;
 	height: 68px;
-	padding-left: 16px;
+	padding-left: 12px;
 	padding-right: 22px;
 	letter-spacing: -0.3px;
 }
@@ -141,7 +145,7 @@ table {
 .moneyTreeTable.tree-10q .moneyTreeDiagonalTd {
 	width: 54px;
 	height: 68px;
-	background-size: 42px 21px;
+	background-size: 62px 31px;
 }
 
 .questionTable {
@@ -176,39 +180,78 @@ table {
 	opacity: 1;
 }
 
-/* Seamless unified broadcast gold highlight bar across all 3 columns */
+/* Cleared rows show crisp faceted transparent diamond */
+.moneyTreeTable tr.mt-row-cleared td.moneyTreeDiagonalTd {
+	background-image: url('/white_diagonal_money_tree.png');
+	background-position: center center;
+	background-size: 54px 27px;
+	background-repeat: no-repeat;
+}
+
+.moneyTreeTable.tree-10q tr.mt-row-cleared td.moneyTreeDiagonalTd,
+.moneyTreeTable.tree-shuffle-r1 tr.mt-row-cleared td.moneyTreeDiagonalTd,
+.moneyTreeTable.tree-shuffle-r2 tr.mt-row-cleared td.moneyTreeDiagonalTd {
+	background-size: 62px 31px;
+}
+
+/* Seamless unified festive champagne-gold highlight bar across all 3 columns */
 .moneyTreeTable tr.mt-row-current td {
-	background-image: linear-gradient(180deg, #ffe08a 0%, #f59e0b 48%, #d97706 54%, #fbbf24 100%);
+	background-color: transparent;
+	background-image: linear-gradient(180deg, #fef08a 0%, #f59e0b 48%, #d97706 54%, #fbbf24 100%);
 	background-size: 100% 100%;
 	background-repeat: no-repeat;
-	box-shadow: inset 0 1.5px 0 rgba(255, 251, 235, 0.85), inset 0 -1.5px 0 rgba(120, 53, 15, 0.72);
+	box-shadow: inset 0 1.5px 0 rgba(255, 251, 235, 0.9), inset 0 -1.5px 0 rgba(120, 53, 15, 0.78);
+	color: #090d16;
+	text-shadow: none;
 }
 
 .moneyTreeTable tr.mt-row-current td:first-child {
-	border-top-left-radius: 10px;
-	border-bottom-left-radius: 10px;
-	box-shadow: inset 2px 0 0 rgba(255, 251, 235, 0.85), inset 0 1.5px 0 rgba(255, 251, 235, 0.85), inset 0 -1.5px 0 rgba(120, 53, 15, 0.72);
+	border-top-left-radius: 11px;
+	border-bottom-left-radius: 11px;
+	box-shadow: inset 2px 0 0 rgba(255, 251, 235, 0.9), inset 0 1.5px 0 rgba(255, 251, 235, 0.9), inset 0 -1.5px 0 rgba(120, 53, 15, 0.78);
 }
 
 .moneyTreeTable tr.mt-row-current td:last-child {
-	border-top-right-radius: 10px;
-	border-bottom-right-radius: 10px;
-	box-shadow: inset -2px 0 0 rgba(255, 251, 235, 0.78), inset 0 1.5px 0 rgba(255, 251, 235, 0.85), inset 0 -1.5px 0 rgba(120, 53, 15, 0.72);
-}
-
-.moneyTreeTable tr.mt-row-current .moneyTreeDiagonalTd {
-	background-position: center center;
-	background-size: 38px 19px, 100% 100%;
-	background-repeat: no-repeat;
+	border-top-right-radius: 11px;
+	border-bottom-right-radius: 11px;
+	box-shadow: inset -2px 0 0 rgba(255, 251, 235, 0.85), inset 0 1.5px 0 rgba(255, 251, 235, 0.9), inset 0 -1.5px 0 rgba(120, 53, 15, 0.78);
 }
 
 .moneyTreeTable tr.mt-row-current td.moneyTreeDiagonalTd {
 	background-color: transparent;
+	background-image:
+		url('/white_diagonal_money_tree.png'),
+		linear-gradient(180deg, #fef08a 0%, #f59e0b 48%, #d97706 54%, #fbbf24 100%);
+	background-position: center center, 0 0;
+	background-size: 56px 28px, 100% 100%;
+	background-repeat: no-repeat, no-repeat;
 }
 
+.moneyTreeTable.tree-10q tr.mt-row-current td.moneyTreeDiagonalTd,
+.moneyTreeTable.tree-shuffle-r1 tr.mt-row-current td.moneyTreeDiagonalTd,
+.moneyTreeTable.tree-shuffle-r2 tr.mt-row-current td.moneyTreeDiagonalTd {
+	background-size: 64px 32px, 100% 100%;
+}
+
+/* Milestone current row: festive royal sapphire-emerald glow bar */
 .moneyTreeTable tr.mt-row-milestone.mt-row-current td {
 	background-image: linear-gradient(180deg, #38bdf8 0%, #0284c7 48%, #0369a1 54%, #0ea5e9 100%);
-	box-shadow: inset 0 1.5px 0 rgba(224, 242, 254, 0.88), inset 0 -1.5px 0 rgba(12, 74, 110, 0.75);
+	box-shadow: inset 0 1.5px 0 rgba(224, 242, 254, 0.92), inset 0 -1.5px 0 rgba(12, 74, 110, 0.8);
+	color: #ffffff;
+	text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.moneyTreeTable tr.mt-row-milestone.mt-row-current td.moneyTreeDiagonalTd {
+	background-image:
+		url('/white_diagonal_money_tree.png'),
+		linear-gradient(180deg, #38bdf8 0%, #0284c7 48%, #0369a1 54%, #0ea5e9 100%);
+	background-position: center center, 0 0;
+	background-size: 56px 28px, 100% 100%;
+	background-repeat: no-repeat, no-repeat;
+}
+
+.moneyTreeTable.tree-10q tr.mt-row-milestone.mt-row-current td.moneyTreeDiagonalTd {
+	background-size: 64px 32px, 100% 100%;
 }
 
 /* Shuffle Format Round 1 (Q1-Q10) 10-Level Category Money Tree */
@@ -229,7 +272,7 @@ table {
 	height: 68px;
 	width: 540px;
 	max-width: 540px;
-	padding-left: 14px;
+	padding-left: 12px;
 	padding-right: 18px;
 	letter-spacing: -0.2px;
 	overflow: hidden;
@@ -246,7 +289,7 @@ table {
 .moneyTreeTable.tree-shuffle-r1 .moneyTreeDiagonalTd {
 	width: 54px;
 	height: 68px;
-	background-size: 40px 20px;
+	background-size: 62px 31px;
 }
 
 /* Shuffle Format Round 2 (Q11-Q14) Separate 4-Level Million-Dollar Money Tree */
@@ -330,8 +373,14 @@ table {
 	box-shadow: inset 2px 0 0 rgba(255, 255, 255, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.56), inset 0 -1px 0 rgba(255, 255, 255, 0.56);
 }
 
-.moneyTreeTable.tree-shuffle-r2 tr.mt-row-current td {
-	border-radius: 0;
+.moneyTreeTable.tree-shuffle-r2 tr.mt-row-current td:first-child {
+	border-top-left-radius: 16px;
+	border-bottom-left-radius: 16px;
+}
+
+.moneyTreeTable.tree-shuffle-r2 tr.mt-row-current td:last-child {
+	border-top-right-radius: 16px;
+	border-bottom-right-radius: 16px;
 }
 
 .r2-tree-cell {
@@ -388,6 +437,14 @@ table {
 	opacity: 0.45;
 }
 
+.moneyTreeTable.tree-shuffle-r1 tr.mt-shuffle-jumped td,
+.moneyTreeTable.tree-shuffle-r2 tr.mt-shuffle-jumped td {
+	opacity: 0.56;
+	color: #93c5fd;
+	text-decoration: line-through;
+	text-decoration-color: rgba(248, 113, 113, 0.85);
+}
+
 .shuffle-tree-header {
 	position: absolute;
 	top: 214px;
@@ -400,11 +457,11 @@ table {
 	font-size: 14pt;
 	font-weight: 800;
 	letter-spacing: 0.9px;
-	color: #ffffff;
-	text-shadow: 2px 2px 0 #000, 0 0 14px rgba(255, 255, 255, 0.28);
+	color: #fef3c7;
+	text-shadow: 2px 2px 0 #000, 0 0 14px rgba(253, 224, 71, 0.38);
 	font-variant-numeric: tabular-nums;
-	border-bottom: 1px solid rgba(255, 255, 255, 0.42);
-	padding-bottom: 8px;
+	border-bottom: 1px solid rgba(253, 224, 71, 0.48);
+	padding-bottom: 9px;
 }
 
 .shuffle-r2-tree-footer {

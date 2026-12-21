@@ -73,14 +73,17 @@ function playLightsDownSound(){
 function playBackgroundSound(){
 	var level = (window.GameVariables && window.GameVariables.QuestionLevel) ? window.GameVariables.QuestionLevel : 1;
 	var isTenQ = !!(window.GameVariables && ((window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length === 10) || window.GameVariables.IsTenQuestionFormat));
+	var isSuperpowerActive = !!(window.GameVariables && window.GameVariables.IsSuperpowerActiveOnQuestion);
 	clearTimeout(window._lightsDownStopTimeout);
 	clearTimeout(window._bgStopActiveTimeout);
 
-	var targetTrack = (window.GameVariables && window.GameVariables.RoundBackgroundSounds && window.GameVariables.RoundBackgroundSounds[level - 1])
-		? window.GameVariables.RoundBackgroundSounds[level - 1]
-		: ((level < 6 && !isTenQ) ? "q1_to_q5_bed.mp3" : "timer_bed.mp3");
+	var targetTrack = isSuperpowerActive
+		? '/public/assets/aistudio/Q15-Clean_0e553ba0.ogg'
+		: ((window.GameVariables && window.GameVariables.RoundBackgroundSounds && window.GameVariables.RoundBackgroundSounds[level - 1])
+			? window.GameVariables.RoundBackgroundSounds[level - 1]
+			: ((level < 6 && !isTenQ) ? "q1_to_q5_bed.mp3" : "timer_bed.mp3"));
 
-	if(level < 6 && !isTenQ){
+	if(!isSuperpowerActive && level < 6 && !isTenQ){
 		if(window.GameVariables.FirstTierBackgroundSoundPlaying == false || !window.GameVariables.LongPassiveSound || window.GameVariables.LongPassiveSound.paused){
 			window.GameVariables.FirstTierBackgroundSoundPlaying = true;
 			startLongPassiveSound(window.GameVariables.RoundBackgroundSounds[level - 1] || "q1_to_q5_bed.mp3", true);

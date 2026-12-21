@@ -326,6 +326,33 @@
 			floorGlow: 1.0,
 			vignetteOpacity: 0.16,
 			pulseDuration: '4.2s'
+		},
+		jump_blackout: {
+			id: 'jump_blackout',
+			label: 'Jump Blackout',
+			description: 'Obsidian-midnight studio blackout with razor ice-silver rims and tight spotlight tunnel while Jump is active.',
+			rimPrimary: '#0f172a',
+			rimSecondary: '#1e3a8a',
+			archEdge: '#e0f2fe',
+			wallBand: '#1e293b',
+			tierGlow: '#38bdf8',
+			ribGlow: '#94a3b8',
+			rampGlow: '#334155',
+			trussGlow: '#e2e8f0',
+			pillarFace: '#1e293b',
+			floorAccent: '#38bdf8',
+			floorGold: '#64748b',
+			floorGoldHighlight: '#f1f5f9',
+			podTrim: '#e0f2fe',
+			screenRay: '#38bdf8',
+			screenCore: '#020617',
+			beamColorLeft: '#e0f2fe',
+			beamColorRight: '#38bdf8',
+			beamIntensity: 0.42,
+			rayOpacity: 0.22,
+			floorGlow: 0.20,
+			vignetteOpacity: 0.86,
+			pulseDuration: '6s'
 		}
 	};
 
@@ -425,23 +452,6 @@
 			beamColorLeft: '#a855f7',
 			beamColorRight: '#60a5fa'
 		},
-		ath: {
-			rimPrimary: '#059669',
-			rimSecondary: '#0d9488',
-			archEdge: '#34d399',
-			wallBand: '#10b981',
-			tierGlow: '#2dd4bf',
-			ribGlow: '#a7f3d0',
-			rampGlow: '#14b8a6',
-			trussGlow: '#ccfbf1',
-			pillarFace: '#047857',
-			floorAccent: '#10b981',
-			podTrim: '#d1fae5',
-			screenRay: '#10b981',
-			screenCore: '#5eead4',
-			beamColorLeft: '#34d399',
-			beamColorRight: '#2dd4bf'
-		},
 		stq: {
 			rimPrimary: '#db2777',
 			rimSecondary: '#c026d3',
@@ -482,6 +492,7 @@
 		crossfadeId: 0,
 		currentPalette: null,
 		currentScalars: null,
+		currentDerived: null,
 		lastContext: {}
 	};
 
@@ -717,7 +728,63 @@
 		}
 	}
 
-	function writePaletteInstant(backdrop, palette, scalars) {
+	var DERIVED_RGBA_MAP = {
+		leftTop: '--studio-beam-left-top',
+		leftMid: '--studio-beam-left-mid',
+		rightTop: '--studio-beam-right-top',
+		rightMid: '--studio-beam-right-mid',
+		centerTop: '--studio-beam-center-top',
+		centerMid: '--studio-beam-center-mid',
+		horizonPrimary: '--studio-horizon-primary',
+		horizonSecondary: '--studio-horizon-secondary',
+		ambient: '--studio-ambient-tint'
+	};
+
+	var DERIVED_RGB_MAP = {
+		rimPrimaryRgb: '--studio-rim-primary-rgb',
+		rimSecondaryRgb: '--studio-rim-secondary-rgb'
+	};
+
+	function parseRgbaString(str) {
+		if (!str) return null;
+		var s = String(str).trim();
+		var m = s.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+		if (m) {
+			return { r: parseFloat(m[1]), g: parseFloat(m[2]), b: parseFloat(m[3]), a: m[4] !== undefined ? parseFloat(m[4]) : 1 };
+		}
+		if (s.charAt(0) === '#') {
+			var c = hexToRgb(s);
+			return { r: c.r, g: c.g, b: c.b, a: 1 };
+		}
+		return null;
+	}
+
+	function parseTripletString(str) {
+		if (!str) return null;
+		var m = String(str).trim().match(/^([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)$/);
+		if (!m) return null;
+		return { r: parseFloat(m[1]), g: parseFloat(m[2]), b: parseFloat(m[3]) };
+	}
+
+	function writeDerivedInstant(st, derived) {
+		if (!derived) return;
+		if (!state.currentDerived) state.currentDerived = {};
+		var dk;
+		for (dk in DERIVED_RGBA_MAP) {
+			if (Object.prototype.hasOwnProperty.call(DERIVED_RGBA_MAP, dk) && derived[dk]) {
+				st.setProperty(DERIVED_RGBA_MAP[dk], derived[dk]);
+				state.currentDerived[dk] = derived[dk];
+			}
+		}
+		for (dk in DERIVED_RGB_MAP) {
+			if (Object.prototype.hasOwnProperty.call(DERIVED_RGB_MAP, dk) && derived[dk]) {
+				st.setProperty(DERIVED_RGB_MAP[dk], derived[dk]);
+				state.currentDerived[dk] = derived[dk];
+			}
+		}
+	}
+
+	function writePaletteInstant(backdrop, palette, scalars, derived) {
 		if (!backdrop) return;
 		var st = backdrop.style;
 		if (palette) {
@@ -748,17 +815,21 @@
 				state.currentScalars.vignetteOpacity = scalars.vignetteOpacity;
 			}
 		}
+		if (derived) {
+			writeDerivedInstant(st, derived);
+		}
 	}
 
 	function crossfadePaletteTo(backdrop, targetPalette, durationMs, opts) {
 		if (!backdrop || !targetPalette) return;
 		opts = opts || {};
 		var targetScalars = opts.scalars || null;
+		var targetDerived = opts.derived || null;
 		var dur = (typeof durationMs === 'number') ? durationMs : 720;
 
 		if (dur <= 0 || prefersReducedMotion() || isLitePerfMode() || !state.currentPalette) {
 			cancelCrossfade();
-			writePaletteInstant(backdrop, targetPalette, targetScalars);
+			writePaletteInstant(backdrop, targetPalette, targetScalars, targetDerived);
 			if (typeof opts.onComplete === 'function') opts.onComplete();
 			return;
 		}
@@ -791,7 +862,38 @@
 			}
 		}
 
-		if (keys.length === 0 && scalarKeys.length === 0) {
+		var rgbaKeys = [];
+		var startRgba = {};
+		var endRgba = {};
+		var rgbKeys = [];
+		var startTriplet = {};
+		var endTriplet = {};
+		if (targetDerived) {
+			var curDerived = state.currentDerived || {};
+			for (var rk in DERIVED_RGBA_MAP) {
+				if (!Object.prototype.hasOwnProperty.call(DERIVED_RGBA_MAP, rk) || !targetDerived[rk]) continue;
+				var toR = parseRgbaString(targetDerived[rk]);
+				if (!toR) continue;
+				var fromR = parseRgbaString(curDerived[rk]) || toR;
+				if (Math.abs(fromR.r - toR.r) < 0.5 && Math.abs(fromR.g - toR.g) < 0.5 && Math.abs(fromR.b - toR.b) < 0.5 && Math.abs(fromR.a - toR.a) < 0.005) continue;
+				startRgba[rk] = fromR;
+				endRgba[rk] = toR;
+				rgbaKeys.push(rk);
+			}
+			for (var tk in DERIVED_RGB_MAP) {
+				if (!Object.prototype.hasOwnProperty.call(DERIVED_RGB_MAP, tk) || !targetDerived[tk]) continue;
+				var toT = parseTripletString(targetDerived[tk]);
+				if (!toT) continue;
+				var fromT = parseTripletString(curDerived[tk]) || toT;
+				if (Math.abs(fromT.r - toT.r) < 0.5 && Math.abs(fromT.g - toT.g) < 0.5 && Math.abs(fromT.b - toT.b) < 0.5) continue;
+				startTriplet[tk] = fromT;
+				endTriplet[tk] = toT;
+				rgbKeys.push(tk);
+			}
+		}
+
+		if (keys.length === 0 && scalarKeys.length === 0 && rgbaKeys.length === 0 && rgbKeys.length === 0) {
+			if (targetDerived) writeDerivedInstant(backdrop.style, targetDerived);
 			if (typeof opts.onComplete === 'function') opts.onComplete();
 			return;
 		}
@@ -840,6 +942,33 @@
 					var v = startScalars[sk] + (endScalars[sk] - startScalars[sk]) * p;
 					st.setProperty(sCssMap[sk], v.toFixed(2));
 					state.currentScalars[sk] = v;
+				}
+			}
+
+			if (rgbaKeys.length > 0 || rgbKeys.length > 0) {
+				if (!state.currentDerived) state.currentDerived = {};
+				for (var ri = 0; ri < rgbaKeys.length; ri++) {
+					var rKey = rgbaKeys[ri];
+					var ra = startRgba[rKey];
+					var rb = endRgba[rKey];
+					var rr = Math.round(ra.r + (rb.r - ra.r) * p);
+					var rg = Math.round(ra.g + (rb.g - ra.g) * p);
+					var rbl = Math.round(ra.b + (rb.b - ra.b) * p);
+					var ral = ra.a + (rb.a - ra.a) * p;
+					var rgbaStr = 'rgba(' + rr + ', ' + rg + ', ' + rbl + ', ' + ral.toFixed(3) + ')';
+					st.setProperty(DERIVED_RGBA_MAP[rKey], rgbaStr);
+					state.currentDerived[rKey] = rgbaStr;
+				}
+				for (var ti = 0; ti < rgbKeys.length; ti++) {
+					var tKey = rgbKeys[ti];
+					var ta = startTriplet[tKey];
+					var tb = endTriplet[tKey];
+					var tr = Math.round(ta.r + (tb.r - ta.r) * p);
+					var tg = Math.round(ta.g + (tb.g - ta.g) * p);
+					var tbl = Math.round(ta.b + (tb.b - ta.b) * p);
+					var tStr = tr + ', ' + tg + ', ' + tbl;
+					st.setProperty(DERIVED_RGB_MAP[tKey], tStr);
+					state.currentDerived[tKey] = tStr;
 				}
 			}
 
@@ -1098,6 +1227,27 @@
 			vignetteOpacity: vigOp
 		};
 
+		// Merge any explicit RGBA overrides from customPair (e.g. 100 studio light presets) into derived so beams fade synchronously with the walls
+		var targetDerived = Object.assign({}, derived);
+		if (ctx.customPair && ctx.customPair.leftTop) {
+			var cpFields = ['leftTop', 'leftMid', 'rightTop', 'rightMid', 'centerTop', 'centerMid', 'horizonPrimary', 'horizonSecondary', 'ambient'];
+			for (var cpi = 0; cpi < cpFields.length; cpi++) {
+				var cpf = cpFields[cpi];
+				if (ctx.customPair[cpf]) targetDerived[cpf] = ctx.customPair[cpf];
+			}
+		}
+
+		// Clear any stale direct overrides on rig.style so #studioStageBackdrop is the single smoothly animated source of truth
+		rig.style.removeProperty('--studio-beam-left-top');
+		rig.style.removeProperty('--studio-beam-left-mid');
+		rig.style.removeProperty('--studio-beam-right-top');
+		rig.style.removeProperty('--studio-beam-right-mid');
+		rig.style.removeProperty('--studio-beam-center-top');
+		rig.style.removeProperty('--studio-beam-center-mid');
+		rig.style.removeProperty('--studio-horizon-primary');
+		rig.style.removeProperty('--studio-horizon-secondary');
+		rig.style.removeProperty('--studio-ambient-tint');
+
 		var skipSweepInterrupt = (
 			(state.activeSweepType === 'music_drop' || state.activeSweepType === 'correct_reveal' || state.activeSweepType === 'wrong_reveal') &&
 			ctx.source !== 'sweep-settle' &&
@@ -1116,53 +1266,19 @@
 		if (!skipSweepInterrupt) {
 			if (useInstant) {
 				cancelCrossfade();
-				writePaletteInstant(backdrop, targetPalette, targetScalars);
+				writePaletteInstant(backdrop, targetPalette, targetScalars, targetDerived);
 			} else {
 				var fadeDuration = (typeof ctx.crossfadeMs === 'number')
 					? ctx.crossfadeMs
-					: (activeLifelineKey ? 1500 : (isOutcomePhase ? 2200 : 1950));
+					: (ctx.customPair ? 1400 : (activeLifelineKey ? 1550 : (isOutcomePhase ? 1900 : 1850)));
 				crossfadePaletteTo(backdrop, targetPalette, fadeDuration, {
 					easing: 'inOut',
-					scalars: targetScalars
+					scalars: targetScalars,
+					derived: targetDerived
 				});
 			}
 		}
 		rootStyle.setProperty('--studio-pulse-duration', working.pulseDuration || '9s');
-
-		rootStyle.setProperty('--studio-beam-left-top', derived.leftTop);
-		rootStyle.setProperty('--studio-beam-left-mid', derived.leftMid);
-		rootStyle.setProperty('--studio-beam-right-top', derived.rightTop);
-		rootStyle.setProperty('--studio-beam-right-mid', derived.rightMid);
-		rootStyle.setProperty('--studio-beam-center-top', derived.centerTop);
-		rootStyle.setProperty('--studio-beam-center-mid', derived.centerMid);
-		rootStyle.setProperty('--studio-horizon-primary', derived.horizonPrimary);
-		rootStyle.setProperty('--studio-horizon-secondary', derived.horizonSecondary);
-		rootStyle.setProperty('--studio-ambient-tint', derived.ambient);
-		rootStyle.setProperty('--studio-rim-primary-rgb', derived.rimPrimaryRgb);
-		rootStyle.setProperty('--studio-rim-secondary-rgb', derived.rimSecondaryRgb);
-
-		// Also keep --studio-beam-* directly synced on rig if customPair passed explicit RGBA strings
-		if (ctx.customPair && ctx.customPair.leftTop) {
-			rig.style.setProperty('--studio-beam-left-top', ctx.customPair.leftTop);
-			rig.style.setProperty('--studio-beam-left-mid', ctx.customPair.leftMid);
-			rig.style.setProperty('--studio-beam-right-top', ctx.customPair.rightTop);
-			rig.style.setProperty('--studio-beam-right-mid', ctx.customPair.rightMid);
-			rig.style.setProperty('--studio-beam-center-top', ctx.customPair.centerTop);
-			rig.style.setProperty('--studio-beam-center-mid', ctx.customPair.centerMid);
-			rig.style.setProperty('--studio-horizon-primary', ctx.customPair.horizonPrimary);
-			rig.style.setProperty('--studio-horizon-secondary', ctx.customPair.horizonSecondary);
-			rig.style.setProperty('--studio-ambient-tint', ctx.customPair.ambient);
-		} else {
-			rig.style.removeProperty('--studio-beam-left-top');
-			rig.style.removeProperty('--studio-beam-left-mid');
-			rig.style.removeProperty('--studio-beam-right-top');
-			rig.style.removeProperty('--studio-beam-right-mid');
-			rig.style.removeProperty('--studio-beam-center-top');
-			rig.style.removeProperty('--studio-beam-center-mid');
-			rig.style.removeProperty('--studio-horizon-primary');
-			rig.style.removeProperty('--studio-horizon-secondary');
-			rig.style.removeProperty('--studio-ambient-tint');
-		}
 
 		var activeModeKey = detectActiveGameMode();
 		backdrop.setAttribute('data-game-mode', activeModeKey);
@@ -1204,6 +1320,8 @@
 		backdrop.classList.toggle('is-phase-walk-away', phaseKey === 'walk_away');
 		backdrop.classList.toggle('is-phase-grand-win', phaseKey === 'grand_win');
 		backdrop.classList.toggle('is-phase-millionaire', phaseKey === 'grand_win');
+		backdrop.classList.toggle('is-phase-jump-blackout', phaseKey === 'jump_blackout');
+		rig.classList.toggle('is-phase-jump-blackout', phaseKey === 'jump_blackout');
 		backdrop.classList.toggle('is-answer-locked', !!ctx.locked);
 		rig.classList.toggle('is-answer-locked', !!ctx.locked);
 		backdrop.classList.toggle('is-lifeline-lifted', !!ctx.lifelineActive);
@@ -1266,10 +1384,21 @@
 
 		var baseTheme = STUDIO_PHASE_THEMES[effectivePhase] || STUDIO_PHASE_THEMES.intro;
 		var modeKeyNow = detectActiveGameMode();
-		var modeOverride = (!meta.isPreview && MODE_LED_SCHEMES[modeKeyNow] && /^(round_1|round_2|round_3|round_4|round_finale)$/.test(effectivePhase))
+		var isRoundPhaseNow = /^(round_1|round_2|round_3|round_4|round_finale)$/.test(effectivePhase);
+		var gvNow = global.GameVariables || {};
+		var soloOverride = null;
+		if (modeKeyNow === 'solo' && !meta.isPreview && isRoundPhaseNow) {
+			var qLevelSolo = gvNow.IsSuperQuestionOpen
+				? 15
+				: Math.max(1, Math.min(15, Number(meta.questionLevel || gvNow.QuestionLevel || 1)));
+			soloOverride = SOLO_QUESTION_THEMES[qLevelSolo] || SOLO_QUESTION_THEMES[1];
+		}
+		var modeOverride = (!meta.isPreview && !soloOverride && MODE_LED_SCHEMES[modeKeyNow] && isRoundPhaseNow)
 			? MODE_LED_SCHEMES[modeKeyNow]
 			: null;
-		var theme = modeOverride ? Object.assign({}, baseTheme, modeOverride) : baseTheme;
+		var theme = soloOverride
+			? Object.assign({}, baseTheme, soloOverride)
+			: (modeOverride ? Object.assign({}, baseTheme, modeOverride) : baseTheme);
 		applyThemeToDOM(effectivePhase, theme, Object.assign({}, meta, {
 			locked: (state.previewPhase && typeof meta.locked !== 'boolean') ? state.locked : !!meta.locked,
 			lifelineActive: !!state.lifelineActive,
@@ -1300,31 +1429,30 @@
 	}
 
 	/**
-	 * Distinct studio LED color scheme per game mode.
+	 * Distinct studio LED color palette for every single round/question (Q1–Q15) in Solo Mode.
+	 */
+	var SOLO_QUESTION_THEMES = {
+		1:  { rimPrimary: '#2563eb', rimSecondary: '#38bdf8', archEdge: '#60a5fa', wallBand: '#0ea5e9', tierGlow: '#93c5fd', ribGlow: '#7dd3fc', rampGlow: '#1d4ed8', trussGlow: '#e0f2fe', pillarFace: '#2563eb', floorAccent: '#38bdf8', floorGold: '#60a5fa', floorGoldHighlight: '#f0f9ff', podTrim: '#bae6fd', screenRay: '#38bdf8', screenCore: '#1e40af', beamColorLeft: '#3b82f6', beamColorRight: '#38bdf8', beamIntensity: 0.88, rayOpacity: 0.76, floorGlow: 0.96, vignetteOpacity: 0.36, pulseDuration: '9.0s' },
+		2:  { rimPrimary: '#0891b2', rimSecondary: '#22d3ee', archEdge: '#67e8f9', wallBand: '#06b6d4', tierGlow: '#a5f3fc', ribGlow: '#67e8f9', rampGlow: '#0e7490', trussGlow: '#ecfeff', pillarFace: '#0891b2', floorAccent: '#22d3ee', floorGold: '#38bdf8', floorGoldHighlight: '#ecfeff', podTrim: '#cffafe', screenRay: '#22d3ee', screenCore: '#155e75', beamColorLeft: '#06b6d4', beamColorRight: '#67e8f9', beamIntensity: 0.89, rayOpacity: 0.78, floorGlow: 0.97, vignetteOpacity: 0.36, pulseDuration: '8.8s' },
+		3:  { rimPrimary: '#0284c7', rimSecondary: '#2dd4bf', archEdge: '#5eead4', wallBand: '#0ea5e9', tierGlow: '#99f6e4', ribGlow: '#5eead4', rampGlow: '#0369a1', trussGlow: '#f0fdfa', pillarFace: '#0284c7', floorAccent: '#2dd4bf', floorGold: '#38bdf8', floorGoldHighlight: '#f0fdfa', podTrim: '#ccfbf1', screenRay: '#2dd4bf', screenCore: '#075985', beamColorLeft: '#0ea5e9', beamColorRight: '#2dd4bf', beamIntensity: 0.90, rayOpacity: 0.79, floorGlow: 0.98, vignetteOpacity: 0.35, pulseDuration: '8.6s' },
+		4:  { rimPrimary: '#0d9488', rimSecondary: '#34d399', archEdge: '#5eead4', wallBand: '#14b8a6', tierGlow: '#6ee7b7', ribGlow: '#99f6e4', rampGlow: '#0f766e', trussGlow: '#ecfdf5', pillarFace: '#0d9488', floorAccent: '#34d399', floorGold: '#2dd4bf', floorGoldHighlight: '#f0fdfa', podTrim: '#a7f3d0', screenRay: '#14b8a6', screenCore: '#115e59', beamColorLeft: '#14b8a6', beamColorRight: '#34d399', beamIntensity: 0.91, rayOpacity: 0.80, floorGlow: 0.99, vignetteOpacity: 0.35, pulseDuration: '8.4s' },
+		5:  { rimPrimary: '#10b981', rimSecondary: '#facc15', archEdge: '#34d399', wallBand: '#059669', tierGlow: '#fde047', ribGlow: '#6ee7b7', rampGlow: '#047857', trussGlow: '#fef08a', pillarFace: '#10b981', floorAccent: '#34d399', floorGold: '#facc15', floorGoldHighlight: '#fffbeb', podTrim: '#fde68a', screenRay: '#10b981', screenCore: '#065f46', beamColorLeft: '#34d399', beamColorRight: '#facc15', beamIntensity: 0.95, rayOpacity: 0.85, floorGlow: 1.0,  vignetteOpacity: 0.34, pulseDuration: '7.4s' },
+		6:  { rimPrimary: '#16a34a', rimSecondary: '#a3e635', archEdge: '#4ade80', wallBand: '#22c55e', tierGlow: '#bef264', ribGlow: '#86efac', rampGlow: '#15803d', trussGlow: '#f7fee7', pillarFace: '#16a34a', floorAccent: '#4ade80', floorGold: '#a3e635', floorGoldHighlight: '#f7fee7', podTrim: '#bbf7d0', screenRay: '#22c55e', screenCore: '#166534', beamColorLeft: '#22c55e', beamColorRight: '#84cc16', beamIntensity: 0.91, rayOpacity: 0.80, floorGlow: 0.98, vignetteOpacity: 0.36, pulseDuration: '8.0s' },
+		7:  { rimPrimary: '#4f46e5', rimSecondary: '#60a5fa', archEdge: '#818cf8', wallBand: '#6366f1', tierGlow: '#a5b4fc', ribGlow: '#93c5fd', rampGlow: '#4338ca', trussGlow: '#eef2ff', pillarFace: '#4f46e5', floorAccent: '#818cf8', floorGold: '#60a5fa', floorGoldHighlight: '#eef2ff', podTrim: '#c7d2fe', screenRay: '#6366f1', screenCore: '#312e81', beamColorLeft: '#6366f1', beamColorRight: '#60a5fa', beamIntensity: 0.92, rayOpacity: 0.81, floorGlow: 0.99, vignetteOpacity: 0.37, pulseDuration: '7.8s' },
+		8:  { rimPrimary: '#7c3aed', rimSecondary: '#c084fc', archEdge: '#a78bfa', wallBand: '#8b5cf6', tierGlow: '#d8b4fe', ribGlow: '#c4b5fd', rampGlow: '#6d28d9', trussGlow: '#f5f3ff', pillarFace: '#7c3aed', floorAccent: '#a855f7', floorGold: '#c084fc', floorGoldHighlight: '#faf5ff', podTrim: '#ddd6fe', screenRay: '#8b5cf6', screenCore: '#4c1d95', beamColorLeft: '#8b5cf6', beamColorRight: '#c084fc', beamIntensity: 0.93, rayOpacity: 0.82, floorGlow: 1.0,  vignetteOpacity: 0.38, pulseDuration: '7.5s' },
+		9:  { rimPrimary: '#a855f7', rimSecondary: '#f472b6', archEdge: '#d946ef', wallBand: '#c026d3', tierGlow: '#f0abfc', ribGlow: '#f5d0fe', rampGlow: '#9333ea', trussGlow: '#fdf4ff', pillarFace: '#a855f7', floorAccent: '#e879f9', floorGold: '#f472b6', floorGoldHighlight: '#fdf4ff', podTrim: '#f5d0fe', screenRay: '#d946ef', screenCore: '#701a75', beamColorLeft: '#c084fc', beamColorRight: '#f472b6', beamIntensity: 0.94, rayOpacity: 0.84, floorGlow: 1.0,  vignetteOpacity: 0.38, pulseDuration: '7.2s' },
+		10: { rimPrimary: '#db2777', rimSecondary: '#fde047', archEdge: '#f472b6', wallBand: '#ec4899', tierGlow: '#fef08a', ribGlow: '#f9a8d4', rampGlow: '#be185d', trussGlow: '#fffbeb', pillarFace: '#db2777', floorAccent: '#f472b6', floorGold: '#facc15', floorGoldHighlight: '#fffbeb', podTrim: '#fde68a', screenRay: '#ec4899', screenCore: '#831843', beamColorLeft: '#f472b6', beamColorRight: '#facc15', beamIntensity: 0.97, rayOpacity: 0.88, floorGlow: 1.0,  vignetteOpacity: 0.34, pulseDuration: '6.6s' },
+		11: { rimPrimary: '#e11d48', rimSecondary: '#fb7185', archEdge: '#fda4af', wallBand: '#f43f5e', tierGlow: '#fecdd3', ribGlow: '#fb7185', rampGlow: '#be123c', trussGlow: '#fff1f2', pillarFace: '#e11d48', floorAccent: '#fb7185', floorGold: '#fb923c', floorGoldHighlight: '#fff1f2', podTrim: '#fecdd3', screenRay: '#f43f5e', screenCore: '#881337', beamColorLeft: '#f43f5e', beamColorRight: '#fb7185', beamIntensity: 0.95, rayOpacity: 0.85, floorGlow: 1.0,  vignetteOpacity: 0.39, pulseDuration: '6.8s' },
+		12: { rimPrimary: '#ea580c', rimSecondary: '#fbbf24', archEdge: '#fb923c', wallBand: '#f97316', tierGlow: '#fde68a', ribGlow: '#fdba74', rampGlow: '#c2410c', trussGlow: '#fff7ed', pillarFace: '#ea580c', floorAccent: '#fb923c', floorGold: '#fbbf24', floorGoldHighlight: '#fffbeb', podTrim: '#fed7aa', screenRay: '#f97316', screenCore: '#7c2d12', beamColorLeft: '#f97316', beamColorRight: '#fbbf24', beamIntensity: 0.96, rayOpacity: 0.86, floorGlow: 1.0,  vignetteOpacity: 0.39, pulseDuration: '6.4s' },
+		13: { rimPrimary: '#dc2626', rimSecondary: '#f59e0b', archEdge: '#f87171', wallBand: '#ef4444', tierGlow: '#fcd34d', ribGlow: '#fca5a5', rampGlow: '#b91c1c', trussGlow: '#fef2f2', pillarFace: '#dc2626', floorAccent: '#ef4444', floorGold: '#f59e0b', floorGoldHighlight: '#fffbeb', podTrim: '#fecaca', screenRay: '#ef4444', screenCore: '#7f1d1d', beamColorLeft: '#ef4444', beamColorRight: '#f59e0b', beamIntensity: 0.98, rayOpacity: 0.88, floorGlow: 1.0,  vignetteOpacity: 0.40, pulseDuration: '6.0s' },
+		14: { rimPrimary: '#f43f5e', rimSecondary: '#fcd34d', archEdge: '#fda4af', wallBand: '#fbbf24', tierGlow: '#fef08a', ribGlow: '#fde68a', rampGlow: '#e11d48', trussGlow: '#fffbeb', pillarFace: '#e11d48', floorAccent: '#fbbf24', floorGold: '#fde047', floorGoldHighlight: '#ffffff', podTrim: '#fef08a', screenRay: '#f59e0b', screenCore: '#9f1239', beamColorLeft: '#fb7185', beamColorRight: '#fde047', beamIntensity: 0.99, rayOpacity: 0.90, floorGlow: 1.0,  vignetteOpacity: 0.36, pulseDuration: '5.6s' },
+		15: { rimPrimary: '#f59e0b', rimSecondary: '#fef08a', archEdge: '#fde047', wallBand: '#fbbf24', tierGlow: '#fffbeb', ribGlow: '#fef08a', rampGlow: '#d97706', trussGlow: '#ffffff', pillarFace: '#f59e0b', floorAccent: '#fde047', floorGold: '#facc15', floorGoldHighlight: '#ffffff', podTrim: '#fef9c3', screenRay: '#fde047', screenCore: '#92400e', beamColorLeft: '#fde047', beamColorRight: '#fffbeb', beamIntensity: 1.0,  rayOpacity: 0.94, floorGlow: 1.0,  vignetteOpacity: 0.30, pulseDuration: '5.0s' }
+	};
+
+	/**
+	 * Distinct studio LED color scheme per non-Solo game mode.
 	 */
 	var MODE_LED_SCHEMES = {
-		solo: {
-			rimPrimary: '#2563eb',
-			rimSecondary: '#06b6d4',
-			archEdge: '#38bdf8',
-			wallBand: '#0ea5e9',
-			tierGlow: '#fde047',
-			ribGlow: '#7dd3fc',
-			rampGlow: '#0284c7',
-			trussGlow: '#fef08a',
-			pillarFace: '#2563eb',
-			floorAccent: '#22d3ee',
-			floorGold: '#facc15',
-			floorGoldHighlight: '#fffbeb',
-			podTrim: '#bae6fd',
-			screenRay: '#38bdf8',
-			screenCore: '#1d4ed8',
-			beamColorLeft: '#38bdf8',
-			beamColorRight: '#22d3ee',
-			beamIntensity: 0.90,
-			rayOpacity: 0.78,
-			floorGlow: 0.98
-		},
 		tournament: {
 			rimPrimary: '#f59e0b',
 			rimSecondary: '#e11d48',
@@ -1459,6 +1587,7 @@
 			if (se.outcome === 'millionaire') return 'grand_win';
 			if (se.outcome === 'walkaway' || se.outcome === 'walk_away' || se.outcome === 'walked') return 'walk_away';
 			if (se.outcome && String(se.outcome).indexOf('wrong') === 0) return 'wrong_answer';
+			if (se._jumpStep >= 1 && se._jumpStep <= 4) return 'jump_blackout';
 			var sRound = (typeof opts.shuffleRound === 'number') ? opts.shuffleRound : (Number(se.round) || 1);
 			var sQ = (typeof opts.shuffleQ === 'number') ? opts.shuffleQ : ((Number(se.qIndex) || 0) + 1);
 			if (sRound >= 2 || sQ >= 11) {
@@ -1533,13 +1662,11 @@
 			activeLifeline = opts.activeLifeline;
 		} else if (global.__ffLifelineActive) {
 			activeLifeline = 'ff';
-		} else if (global.__athLifelineActive) {
-			activeLifeline = 'ath';
 		} else if ((gv.pafLifeLineSequenceCounter && gv.pafLifeLineSequenceCounter > 0) || (se && se.isActive && se._pafStep > 0)) {
 			activeLifeline = 'paf';
 		} else if ((gv.ataLifeLineSequenceCounter && gv.ataLifeLineSequenceCounter > 0) || (se && se.isActive && se._ataStep > 0)) {
 			activeLifeline = 'ata';
-		} else if ((gv.stqLifeLineSequenceCounter && gv.stqLifeLineSequenceCounter > 0) || (se && se.isActive && se._stqStep > 0)) {
+		} else if (gv.stqLifeLineSequenceCounter && gv.stqLifeLineSequenceCounter > 0) {
 			activeLifeline = 'stq';
 		}
 		var lifelineActive = !!activeLifeline;
@@ -1603,8 +1730,9 @@
 		) ? customPairs[customIdx] : null;
 
 		// Preserve special Lights Down button overrides on beams/arches when active
+		var isSoloLive = (detectActiveGameMode() === 'solo');
 		var ldTheme = global.__lightsDownLightingTheme;
-		if (!state.previewPhase && !customPair && ldTheme && !global.__wrongAnswerLightingActive && !global.__millionaireWinLightingActive && !global.__walkAwayLightingActive) {
+		if (!state.previewPhase && !customPair && ldTheme && (!isSoloLive || global.__lightsDownManual) && !global.__wrongAnswerLightingActive && !global.__millionaireWinLightingActive && !global.__walkAwayLightingActive) {
 			var ldMap = {
 				'lights-down-1': { leftColor: '#3b82f6', rightColor: '#22d3ee' },
 				'lights-down-2': { leftColor: '#a855f7', rightColor: '#facc15' },
@@ -1614,11 +1742,18 @@
 				liveCtx.customPair = Object.assign({}, ldMap[ldTheme]);
 				liveCtx.themeAttribute = ldTheme;
 			}
-		} else if (customPair) {
+		}
+		var qLevelCtx = (typeof options.questionLevel === 'number') ? options.questionLevel : (Number(gv.QuestionLevel) || 1);
+		liveCtx.questionLevel = qLevelCtx;
+		if (customPair) {
 			liveCtx.customPair = customPair;
 			liveCtx.themeAttribute = 'custom-h-' + customPair.id;
-		} else {
-			liveCtx.themeAttribute = options.themeAttribute || phase;
+		} else if (!liveCtx.themeAttribute) {
+			if (isSoloLive && /^(round_1|round_2|round_3|round_4|round_finale)$/.test(phase)) {
+				liveCtx.themeAttribute = options.themeAttribute || (gv.IsSuperQuestionOpen ? 'solo-super' : ('solo-q' + Math.max(1, Math.min(15, qLevelCtx))));
+			} else {
+				liveCtx.themeAttribute = options.themeAttribute || phase;
+			}
 		}
 
 		setStudioPhase(phase, liveCtx);

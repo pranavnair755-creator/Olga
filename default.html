@@ -342,8 +342,6 @@
 			#remixStudioModal *,
 			#gameHistoryModal,
 			#gameHistoryModal *,
-			#askTheHostModal,
-			#askTheHostModal *,
 			#keyboardHelpModal,
 			#keyboardHelpModal * {
 				position: relative !important;
@@ -877,7 +875,7 @@
 						<span>•</span>
 						<span>⌨️ <strong>Hotkeys 1, 2, 3, 4</strong> (or <strong>A–D</strong> in Tournament)</span>
 						<span>•</span>
-						<span>💰 <strong>50:50, Phone-A-Friend, Ask The Host</strong></span>
+						<span>💰 <strong>50:50, Phone-A-Friend, Ask The Audience</strong></span>
 					</div>
 				</div>
 			</div>
@@ -1649,10 +1647,6 @@
 							<span class="btn-key">P</span>
 							<span class="btn-text">PAF</span>
 						</button>
-						<button id="btnATH" class="btn-gold" style="border-color:#38bdf8;" title="Ask The Host Lifeline (Key: H)">
-							<span class="btn-key">H</span>
-							<span class="btn-text">Ask Host</span>
-						</button>
 						<button id="btnATA" title="Ask The Audience (Key: A)">
 							<span class="btn-key">A</span>
 							<span class="btn-text">ATA</span>
@@ -1996,37 +1990,6 @@
 
 		<!-- Tournament is now played directly on stage (see #tournamentStageHUD, #tournamentStageBanner, #tournamentStageCoronation) -->
 
-		<!-- Ask The Host Lifeline Modal -->
-		<div id="askTheHostModal" class="custom-modal-overlay" onclick="$(this).fadeOut(200);">
-			<div class="custom-modal-card" style="max-width:540px;" onclick="event.stopPropagation();">
-				<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:12px;margin-bottom:16px;">
-					<div style="display:flex;align-items:center;gap:10px;">
-						<div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#1d4ed8);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 12px rgba(56,189,248,0.4);">🎙️</div>
-						<div>
-							<h3 style="margin:0;font-size:17px;color:#f8fafc;font-weight:700;">Ask The Host Consultation</h3>
-							<p style="margin:2px 0 0;font-size:11.5px;color:#94a3b8;">Charismatic Host analysis and probability estimation</p>
-						</div>
-					</div>
-					<button onclick="$('#askTheHostModal').fadeOut(200);" style="background:transparent;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
-				</div>
-				<div style="background:rgba(15,23,42,0.8);border:1px solid rgba(56,189,248,0.3);border-radius:8px;padding:16px;margin-bottom:14px;">
-					<div style="font-size:12px;font-weight:700;color:#38bdf8;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">HOST ADVICE:</div>
-					<div id="hostAdviceText" style="font-size:14px;color:#f8fafc;line-height:1.5;margin-bottom:14px;"></div>
-					<div>
-						<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#94a3b8;margin-bottom:4px;">
-							<span>Host Confidence:</span>
-						</div>
-						<div class="confidence-meter-bg">
-							<div id="hostConfidenceBar" class="confidence-meter-fill" style="width:85%;">85% Confident</div>
-						</div>
-					</div>
-				</div>
-				<div style="display:flex;justify-content:flex-end;">
-					<button onclick="$('#askTheHostModal').fadeOut(200);" style="background:#0284c7;color:#fff;border:none;padding:8px 20px;border-radius:6px;cursor:pointer;font-weight:700;font-size:12px;">Lock In Mind & Return</button>
-				</div>
-			</div>
-		</div>
-
 		<!-- Keyboard Shortcuts & Broadcast Guide Modal -->
 		<div id="keyboardHelpModal" class="custom-modal-overlay" onclick="$(this).fadeOut(200);">
 			<div class="custom-modal-card" style="max-width:620px;" onclick="event.stopPropagation();">
@@ -2057,7 +2020,6 @@
 						<div style="display:flex;flex-direction:column;gap:6px;color:#cbd5e1;">
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">F</kbd> 50:50 Lifeline</div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">P</kbd> Phone-A-Friend Lifeline</div>
-							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">H</kbd> Ask The Host Lifeline</div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">A</kbd> Ask The Audience Lifeline</div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">X</kbd> Activate Fastest Finger First</div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">Esc</kbd> Exit Tournament / Close Modal</div>
@@ -2187,18 +2149,6 @@
 			if (btnTopTourney) btnTopTourney.addEventListener('click', openTournament);
 			var btnHostTourney = document.getElementById('btnHostTournament');
 			if (btnHostTourney) btnHostTourney.addEventListener('click', openTournament);
-
-			// Ask The Host Lifeline Listener
-			var btnATH = document.getElementById('btnATH');
-			if (btnATH) {
-				btnATH.addEventListener('click', function() {
-					if (typeof window.askTheHostLifeline === 'function') {
-						window.askTheHostLifeline();
-					} else {
-						pressKey(72);
-					}
-				});
-			}
 
 			// Shortcuts Guide Listener
 			var btnShortcuts = document.getElementById('btnOpenShortcuts');

@@ -451,7 +451,7 @@ function hideAmountWon(){
 	stopWinStrapSparkleBurst();
 	stopShuffleLozengeParticleBurst();
 	$('#winStrapBonusBadge').hide().text('');
-	$('.winStrapDiv').removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst').css('opacity', 0);
+	$('.winStrapDiv').removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst win-jumped-out win-value-low win-value-high win-value-mega').css('opacity', 0);
 }
 
 function reduceAmountWon(){
@@ -635,12 +635,18 @@ function startTpmGoldParticles(){
 	window.__tpmParticleRafId = requestAnimationFrame(frame);
 }
 
-function showTotalPrizeMoneyStrap(){
+function showTotalPrizeMoneyStrap(overrideText){
 	stopTpmGoldParticles();
 	window.GameVariables.IsTotalPrizeMoneyShowing = true;
 
 	var $tpm = $('.totalPrizeMoneyDiv');
 	var $wonEl = $('.totalPrizeMoneyWonDiv');
+	if(overrideText !== undefined && overrideText !== null && String(overrideText).trim() !== ''){
+		var formattedOverride = (typeof overrideText === 'number')
+			? (overrideText >= 1000000 ? '$1 MILLION' : ('$' + __winUsFormatter.format(overrideText)))
+			: String(overrideText).trim();
+		$wonEl.text(formattedOverride);
+	}
 	var finalText = ($wonEl.text() || '$0').trim();
 	var isMillionText = /million/i.test(finalText);
 	var digitsOnly = finalText.replace(/[^0-9]/g, '');
@@ -709,6 +715,7 @@ function showTotalPrizeMoneyStrap(){
 
 function hideTotalPrizeMoneyStrap(){
 	stopTpmGoldParticles();
+	window.__tpmFinalPrizeText = null;
 	window.GameVariables.IsTotalPrizeMoneyShowing = false;
 	$('.totalPrizeMoneyDiv').removeClass('tpm-reveal-active tpm-won').transition({perspective:0, 'bottom':'-450px'}, 500, 'ease-in');
 }

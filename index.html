@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-seasonal-theme="christmas">
+<html lang="en" data-seasonal-theme="default">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -596,8 +596,6 @@
 			#remixStudioModal *,
 			#gameHistoryModal,
 			#gameHistoryModal *,
-			#askTheHostModal,
-			#askTheHostModal *,
 			#keyboardHelpModal,
 			#keyboardHelpModal *,
 			#studioLightPickerModal,
@@ -727,6 +725,39 @@
 				white-space: nowrap !important;
 				overflow: hidden !important;
 				text-overflow: ellipsis !important;
+			}
+			.studio-light-cat-tag {
+				font-size: 9.5px !important;
+				font-weight: 600 !important;
+				color: #94a3b8 !important;
+				text-transform: uppercase !important;
+				letter-spacing: 0.35px !important;
+			}
+			.studio-light-cat-bar {
+				display: flex !important;
+				flex-wrap: wrap !important;
+				gap: 5px !important;
+				margin-bottom: 10px !important;
+			}
+			.studio-light-cat-btn {
+				background: rgba(15, 23, 42, 0.78) !important;
+				border: 1px solid rgba(148, 163, 184, 0.25) !important;
+				color: #cbd5e1 !important;
+				border-radius: 6px !important;
+				padding: 4px 9px !important;
+				font-size: 11px !important;
+				font-weight: 700 !important;
+				cursor: pointer !important;
+				transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease !important;
+			}
+			.studio-light-cat-btn:hover {
+				border-color: rgba(56, 189, 248, 0.65) !important;
+				color: #f8fafc !important;
+			}
+			.studio-light-cat-btn.is-active {
+				background: rgba(251, 191, 36, 0.2) !important;
+				border-color: rgba(251, 191, 36, 0.78) !important;
+				color: #fde68a !important;
 			}
 			/* Final-5s Timer Critical Urgency */
 			.timerSecondsDiv.timer-critical > span:nth-child(1) {
@@ -2645,11 +2676,148 @@
 				58%  { transform: scale(1.04); filter: brightness(1.12); opacity: 0.95; }
 				100% { transform: scale(0.97); filter: brightness(1); opacity: 0.38; }
 			}
+			.shuffle-pool-chip.is-jumped {
+				opacity: 0.42;
+				text-decoration: line-through;
+				color: #93c5fd;
+				background: rgba(15, 23, 42, 0.72);
+				border-color: rgba(96, 165, 250, 0.45);
+				border-style: dashed;
+				box-shadow: none;
+				cursor: default;
+				transform: translateY(0) scale(0.97);
+			}
+			.shuffle-pool-chip.is-just-jumped {
+				opacity: 1;
+				color: #e0f2fe;
+				background: linear-gradient(180deg, rgba(29, 78, 216, 0.75), rgba(30, 58, 138, 0.65));
+				border-color: #60a5fa;
+				border-style: solid;
+				box-shadow: 0 0 16px rgba(96, 165, 250, 0.75);
+				animation: shufflePoolChipClaimed 1.35s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+				z-index: 3;
+			}
+			.shuffle-jump-btn {
+				display: flex !important;
+				align-items: center !important;
+				justify-content: space-between !important;
+				gap: 8px !important;
+				width: 100%;
+				padding: 6px 10px !important;
+				border-radius: 7px;
+				background: linear-gradient(180deg, rgba(29, 78, 216, 0.38) 0%, rgba(15, 23, 42, 0.92) 100%);
+				border: 1px solid rgba(96, 165, 250, 0.62);
+				color: #e0f2fe;
+				cursor: pointer;
+				box-shadow: 0 2px 10px rgba(29, 78, 216, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+				transition: background 150ms ease, border-color 150ms ease, opacity 150ms ease, transform 120ms ease;
+			}
+			.shuffle-jump-btn:hover:not(:disabled) {
+				background: linear-gradient(180deg, rgba(37, 99, 235, 0.56) 0%, rgba(30, 58, 138, 0.92) 100%);
+				border-color: #93c5fd;
+				transform: translateY(-1px);
+			}
+			.shuffle-jump-btn:disabled {
+				opacity: 0.44;
+				cursor: not-allowed;
+				transform: none;
+			}
+			.shuffle-jump-btn.is-used {
+				opacity: 0.34;
+				filter: grayscale(0.7);
+				border-color: rgba(148, 163, 184, 0.28);
+			}
+			.shuffle-jump-btn.is-q14-locked {
+				opacity: 0.46;
+				border-color: rgba(245, 158, 11, 0.42);
+				background: rgba(15, 23, 42, 0.78);
+			}
+			.shuffle-jump-btn.is-live {
+				opacity: 1;
+				border-color: #38bdf8;
+				background: linear-gradient(180deg, rgba(14, 116, 144, 0.72) 0%, rgba(12, 74, 110, 0.88) 100%);
+				box-shadow: 0 0 18px rgba(56, 189, 248, 0.55), inset 0 1px 0 rgba(224, 242, 254, 0.3);
+			}
+			.shuffle-jump-btn.is-live .shuffle-jump-badge {
+				background: rgba(2, 132, 199, 0.85);
+				border-color: #bae6fd;
+				color: #ffffff;
+			}
+			.shuffle-jump-left {
+				display: flex !important;
+				align-items: center !important;
+				gap: 8px !important;
+				min-width: 0;
+			}
+			.shuffle-jump-icon-wrap {
+				position: relative;
+				display: inline-block;
+				width: 45px;
+				height: 27px;
+				border-radius: 50%;
+				overflow: hidden;
+				flex-shrink: 0;
+				box-shadow: 0 0 10px rgba(59, 130, 246, 0.62);
+			}
+			.shuffle-jump-icon {
+				position: absolute;
+				width: 106.4%;
+				height: 111.2%;
+				left: -3.16%;
+				top: -3.58%;
+				max-width: none;
+				display: block;
+				pointer-events: none;
+			}
+			.shuffle-jump-label {
+				font-size: 11px;
+				font-weight: 800;
+				letter-spacing: 0.4px;
+				text-transform: uppercase;
+				color: #f0f9ff;
+				white-space: nowrap;
+			}
+			.shuffle-jump-badge {
+				font-size: 9.5px;
+				font-weight: 900;
+				letter-spacing: 0.45px;
+				padding: 3px 7px;
+				border-radius: 999px;
+				background: rgba(30, 64, 175, 0.75);
+				border: 1px solid rgba(147, 197, 253, 0.55);
+				color: #dbeafe;
+				white-space: nowrap;
+				font-variant-numeric: tabular-nums;
+			}
+			.shuffle-jump-btn.is-q14-locked .shuffle-jump-badge {
+				background: rgba(120, 53, 15, 0.6);
+				border-color: rgba(251, 191, 36, 0.55);
+				color: #fde68a;
+			}
+			.shuffle-jump-btn.is-used .shuffle-jump-badge {
+				background: rgba(30, 41, 59, 0.8);
+				border-color: rgba(148, 163, 184, 0.35);
+				color: #94a3b8;
+			}
+			.winStrapDiv.win-jumped-out .winningsP {
+				color: #93c5fd !important;
+				text-decoration: line-through;
+				text-decoration-thickness: 4px;
+				text-decoration-color: rgba(248, 113, 113, 0.88);
+				text-shadow: 0 0 18px rgba(59, 130, 246, 0.55), 2px 2px 0 #000 !important;
+			}
+			.winStrapDiv.win-jumped-out #winStrapBonusBadge {
+				background: linear-gradient(180deg, rgba(30, 58, 138, 0.96), rgba(15, 23, 42, 0.98)) !important;
+				border-color: rgba(147, 197, 253, 0.72) !important;
+				color: #dbeafe !important;
+				box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), 0 0 16px rgba(59, 130, 246, 0.45) !important;
+			}
 			@media (prefers-reduced-motion: reduce) {
 				.shuffle-pool-chip,
 				.shuffle-pool-chip::before,
 				.shuffle-pool-chip.is-selected:not(.is-claimed),
-				.shuffle-pool-chip.is-just-claimed {
+				.shuffle-pool-chip.is-just-claimed,
+				.shuffle-pool-chip.is-just-jumped {
 					animation: none !important;
 					transition: none !important;
 					transform: none !important;
@@ -2690,7 +2858,7 @@
 			}
 			.shuffle-lifeline-row {
 				display: grid !important;
-				grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+				grid-template-columns: 1fr !important;
 				gap: 5px !important;
 				margin-bottom: 9px !important;
 			}
@@ -3370,6 +3538,50 @@
 			.topbar-action-btn.is-muted {
 				border-color: rgba(248, 113, 113, 0.5) !important;
 				color: #fecaca !important;
+			}
+			.topbar-lights-wrap {
+				display: inline-flex !important;
+				align-items: center !important;
+				gap: 2px !important;
+				background: rgba(15, 23, 42, 0.55) !important;
+				border: 1px solid rgba(56, 189, 248, 0.34) !important;
+				border-radius: 7px !important;
+				padding: 1px !important;
+			}
+			.topbar-lights-wrap .topbar-action-btn {
+				border-color: transparent !important;
+				background: transparent !important;
+				box-shadow: none !important;
+			}
+			.topbar-lights-wrap .topbar-lights-pinned {
+				padding: 4px 8px !important;
+				gap: 6px !important;
+				color: #e2e8f0 !important;
+				white-space: nowrap !important;
+			}
+			.topbar-lights-wrap .topbar-lights-pinned.is-active {
+				background: rgba(251, 191, 36, 0.16) !important;
+				color: #fef08a !important;
+			}
+			.topbar-lights-wrap .topbar-light-step {
+				padding: 4px 6px !important;
+				font-size: 13px !important;
+				line-height: 1 !important;
+				color: #93c5fd !important;
+			}
+			.topbar-lights-wrap .topbar-light-step:hover,
+			.topbar-lights-wrap .topbar-lights-pinned:hover {
+				background: rgba(30, 58, 138, 0.55) !important;
+				color: #ffffff !important;
+			}
+			.topbar-light-swatch {
+				display: inline-block !important;
+				width: 14px !important;
+				height: 14px !important;
+				border-radius: 4px !important;
+				border: 1px solid rgba(255, 255, 255, 0.5) !important;
+				background: linear-gradient(135deg, #00e5ff, #3b82f6) !important;
+				flex-shrink: 0 !important;
 			}
 			/* Compact Topbar Tools Popover (declutters desktop gameplay bar while keeping mobile drawer flat) */
 			#topAppBar {
@@ -4935,9 +5147,9 @@
 				</button>
 			</div>
 
-			<!-- Tournament Stage Coronation: Post-Q10 Victory Podium -->
+			<!-- Tournament Stage Coronation: Post-Q10 Victory / Elimination Menu -->
 			<div id="tournamentStageCoronation" class="tourney-coronation-overlay" style="display:none;">
-				<div style="font-size:56px;margin-bottom:12px;filter:drop-shadow(0 0 20px rgba(251,191,36,0.6));">👑</div>
+				<div id="stageCoronationIcon" style="font-size:56px;margin-bottom:12px;filter:drop-shadow(0 0 20px rgba(251,191,36,0.6));">👑</div>
 				<h2 id="stageCoronationTitle" style="font-size:26px;font-weight:800;color:#fbbf24;margin-bottom:12px;letter-spacing:0.5px;"></h2>
 				<p id="stageCoronationDesc" style="font-size:14.5px;color:#cbd5e1;max-width:720px;margin:0 auto 16px;line-height:1.55;"></p>
 				<div id="tourneyRoundRecap" class="tourney-round-recap"></div>
@@ -4945,11 +5157,11 @@
 					<button id="btnStageEnterHotSeat" onclick="TournamentEngine.launchFinaleHotSeat();" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;border:none;padding:14px 30px;border-radius:8px;cursor:pointer;font-weight:800;font-size:14.5px;box-shadow:0 0 25px rgba(245,158,11,0.6);">
 						Enter $1 Million Hot Seat Grand Finale (10 Questions) →
 					</button>
-					<button onclick="TournamentEngine.startTournamentGame();" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.25);color:#fff;padding:14px 24px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">
+					<button id="btnStageReplayTournament" onclick="TournamentEngine.startTournamentGame();" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.25);color:#fff;padding:14px 24px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">
 						Replay Tournament
 					</button>
-					<button onclick="TournamentEngine.exitToSoloMode();" style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;padding:14px 20px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">
-						Exit to Solo Mode
+					<button id="btnStageMainMenu" onclick="TournamentEngine.returnToMainMenu();" style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;padding:14px 20px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">
+						Main Menu
 					</button>
 				</div>
 			</div>
@@ -5279,12 +5491,17 @@
 
 				<div id="shuffleBannerControls" class="shuffle-banner-controls">
 					<div class="shuffle-lifeline-row" style="margin-bottom:0 !important;">
-						<button type="button" id="shuffleBtnFF" class="shuffle-lifeline-btn" onclick="ShuffleEngine.use5050();" title="50:50 (Key: F)">50:50</button>
-						<button type="button" id="shuffleBtnPAF" class="shuffle-lifeline-btn" onclick="ShuffleEngine.usePAF();" title="Phone-A-Friend (Key: P)">PAF</button>
-						<button type="button" id="shuffleBtnATA" class="shuffle-lifeline-btn" onclick="ShuffleEngine.useATA();" title="Ask The Audience (Key: A)">ATA</button>
-						<button type="button" id="shuffleBtnATH" class="shuffle-lifeline-btn" onclick="ShuffleEngine.useATH();" title="Ask The Host (Key: K)">Host</button>
-						<button type="button" id="shuffleBtnSTQ" class="shuffle-lifeline-btn" onclick="ShuffleEngine.useSTQ();" title="Switch Question (Key: S)">Switch</button>
+						<button type="button" id="shuffleBtnATA" class="shuffle-lifeline-btn" onclick="ShuffleEngine.useATA();" title="Ask The Audience (Key: A)">Ask The Audience (A)</button>
 					</div>
+					<button type="button" id="shuffleBtnJump" class="shuffle-jump-btn" onclick="ShuffleEngine.useJump();" title="Jump the Question (Key: J) — Skip this question; its money is put out of play">
+						<span class="shuffle-jump-left">
+							<span class="shuffle-jump-icon-wrap" aria-hidden="true">
+								<img src="/public/assets/aistudio/image_3fcde8f3.png" alt="Jump the Question" class="shuffle-jump-icon" />
+							</span>
+							<span class="shuffle-jump-label">Jump Question</span>
+						</span>
+						<span id="shuffleJumpCount" class="shuffle-jump-badge">2 LEFT</span>
+					</button>
 					<button type="button" id="shuffleBtnWalkAway" class="shuffle-walk-btn" onclick="ShuffleEngine.requestWalkAway();" title="Walk Away (Key: W)">Walk Away (50%: $0)</button>
 					<div class="shuffle-banner-util-row">
 						<button type="button" id="shuffleBtnMoneyTree" class="shuffle-util-btn" onclick="ShuffleEngine.toggleMoneyTree();" title="Toggle Money Tree (Keys: ← or M)">Money Tree</button>
@@ -5365,6 +5582,7 @@
 			<!-- Question Strap Div -->
 			<div class="questionStrapDiv">
 				<img src="Images/Large_Strap_Gradient.png" />
+				<div class="questionJumpBlackWipe" aria-hidden="true"></div>
 				<div class="questionLozengeGlint"><div class="questionLozengeGlintMask"><div class="questionLozengeGlintBeam"></div></div></div>
 				<svg class="xmas-lozenge-holly xmas-lozenge-holly--left" viewBox="0 0 54 34" aria-hidden="true">
 					<path d="M27,22 C15,24 7,17 4,8 C13,9 21,13 27,22 Z" fill="#0d6e4e" stroke="#86efac" stroke-width="1"/>
@@ -5463,6 +5681,7 @@
 			<div class="answerStrapLifeLineCenterDiv">
 				<div class="answerStrapLifeLineCenterContainerDiv">
 					<img src="Images/stq.png" class="lifelineCenterImg" id="stqLifeLineCenterImg"/>
+					<img src="/public/assets/aistudio/image_3fcde8f3.png" class="lifelineCenterImg" id="jumpLifeLineCenterImg" alt="Jump the Question" style="height:108px;width:auto;margin-top:8px;clip-path:ellipse(46.7% 44.6% at 49.94% 48.14%);filter:drop-shadow(0 0 18px rgba(59,130,246,0.75));"/>
 				</div>
 			</div>
 			
@@ -5930,6 +6149,18 @@
 				<img src="Images/Small_TPM_Strap_Gradient.png" style="top:87px;"/>
 				<img src="Images/white_diagonal.png" style="top:240px;left:468px;"/>
 				<img src="Images/white_diagonal.png" style="top:240px;right:468px;"/>
+				<svg class="xmas-tpm-holly xmas-tpm-holly--left" viewBox="0 0 54 34" aria-hidden="true">
+					<path d="M27,22 C15,24 7,17 4,8 C13,9 21,13 27,22 Z" fill="#0d6e4e" stroke="#86efac" stroke-width="1"/>
+					<path d="M29,22 C31,10 39,4 49,5 C44,14 37,19 29,22 Z" fill="#0b5d42" stroke="#86efac" stroke-width="1"/>
+					<circle cx="27" cy="21" r="4.2" fill="#e11d48" stroke="#fecdd3" stroke-width="0.8"/>
+					<circle cx="33" cy="24" r="3.4" fill="#fbbf24" stroke="#fef08a" stroke-width="0.7"/>
+				</svg>
+				<svg class="xmas-tpm-holly xmas-tpm-holly--right" viewBox="0 0 54 34" aria-hidden="true">
+					<path d="M27,22 C39,24 47,17 50,8 C41,9 33,13 27,22 Z" fill="#0d6e4e" stroke="#86efac" stroke-width="1"/>
+					<path d="M25,22 C23,10 15,4 5,5 C10,14 17,19 25,22 Z" fill="#0b5d42" stroke="#86efac" stroke-width="1"/>
+					<circle cx="27" cy="21" r="4.2" fill="#e11d48" stroke="#fecdd3" stroke-width="0.8"/>
+					<circle cx="21" cy="24" r="3.4" fill="#fbbf24" stroke="#fef08a" stroke-width="0.7"/>
+				</svg>
 				<div class="millionaireWinnerNameDiv">Unnamed Player</div>
 				<div class="millionaireWinnerDiv">MILLIONAIRE</div>
 			</div>
@@ -5947,6 +6178,18 @@
 				<canvas id="tpmGoldParticleCanvas" class="tpm-gold-particle-canvas" width="1920" height="387" aria-hidden="true"></canvas>
 				<img src="Images/white_diagonal.png" class="tpm-diag-left" style="top:240px;left:468px;"/>
 				<img src="Images/white_diagonal.png" class="tpm-diag-right" style="top:240px;right:468px;"/>
+				<svg class="xmas-tpm-holly xmas-tpm-holly--left" viewBox="0 0 54 34" aria-hidden="true">
+					<path d="M27,22 C15,24 7,17 4,8 C13,9 21,13 27,22 Z" fill="#0d6e4e" stroke="#86efac" stroke-width="1"/>
+					<path d="M29,22 C31,10 39,4 49,5 C44,14 37,19 29,22 Z" fill="#0b5d42" stroke="#86efac" stroke-width="1"/>
+					<circle cx="27" cy="21" r="4.2" fill="#e11d48" stroke="#fecdd3" stroke-width="0.8"/>
+					<circle cx="33" cy="24" r="3.4" fill="#fbbf24" stroke="#fef08a" stroke-width="0.7"/>
+				</svg>
+				<svg class="xmas-tpm-holly xmas-tpm-holly--right" viewBox="0 0 54 34" aria-hidden="true">
+					<path d="M27,22 C39,24 47,17 50,8 C41,9 33,13 27,22 Z" fill="#0d6e4e" stroke="#86efac" stroke-width="1"/>
+					<path d="M25,22 C23,10 15,4 5,5 C10,14 17,19 25,22 Z" fill="#0b5d42" stroke="#86efac" stroke-width="1"/>
+					<circle cx="27" cy="21" r="4.2" fill="#e11d48" stroke="#fecdd3" stroke-width="0.8"/>
+					<circle cx="21" cy="24" r="3.4" fill="#fbbf24" stroke="#fef08a" stroke-width="0.7"/>
+				</svg>
 				<div class="totalPrizeDiv">TOTAL PRIZE</div>
 				<div class="totalPrizeMoneyWonDiv">$0</div>
 			</div>
@@ -5986,22 +6229,41 @@
 				<img src="Images/small_side_strap.png" class="sp-side-border" />
 				<img src="Images/small_side_strap_gold_fill.png" class="sp-side-gold-fill" />
 				<img src="Images/small_side_strap_gold.png" class="sp-side-gold-border" />
-				<div class="sp-multiplier-chip" aria-hidden="true">2×</div>
-				<div id="superpowerPromptText" class="superpowerPromptTextDiv">
-					PRESS B TO ACTIVATE<br/>SUPER POWER
+				<div class="sp-prompt-inner">
+					<div class="sp-multiplier-chip" aria-hidden="true">2×</div>
+					<div id="superpowerPromptText" class="superpowerPromptTextDiv">
+						PRESS B TO ACTIVATE<br/>SUPER POWER
+					</div>
 				</div>
+				<svg class="xmas-side-holly xmas-side-holly--right" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M12,13 C6,14 3,10 2,5 C7,6 10,9 12,13 Z" fill="#0d6e4e" stroke="#86efac" stroke-width="0.8"/>
+					<path d="M13,13 C15,7 19,4 22,5 C20,10 17,12 13,13 Z" fill="#0a5a40" stroke="#86efac" stroke-width="0.8"/>
+					<circle cx="12" cy="14" r="2.7" fill="#e11d48" stroke="#fecdd3" stroke-width="0.6"/>
+					<circle cx="15.5" cy="16" r="2.2" fill="#fbbf24"/>
+				</svg>
 			</div>
 
 			<!-- Super Question Broadcast Stage Overlay (Uses native question lozenge + Large TPM typing strap) -->
 			<div id="superQuestionStageOverlay" style="display:none;">
-				<div id="sqModeBadge" class="sq-mode-badge" aria-hidden="true">
-					<span class="sq-mode-badge-diamond"></span>
-					<span>SUPER QUESTION</span>
-					<span class="sq-mode-badge-mult">2×</span>
-				</div>
 				<div id="sqQuestionStrap" class="sq-question-strap">
 					<img src="Images/Large_Strap_Gradient.png" class="sq-q-grad-img" />
 					<div class="questionLozengeGlint"><div class="questionLozengeGlintMask"><div class="questionLozengeGlintBeam"></div></div></div>
+					<svg class="xmas-lozenge-holly xmas-lozenge-holly--left" viewBox="0 0 54 34" aria-hidden="true">
+						<path d="M27,22 C15,24 7,17 4,8 C13,9 21,13 27,22 Z" fill="#0d6e4e" stroke="#86efac" stroke-width="1"/>
+						<path d="M29,22 C31,10 39,4 49,5 C44,14 37,19 29,22 Z" fill="#0b5d42" stroke="#86efac" stroke-width="1"/>
+						<path d="M24,23 C18,30 10,32 5,28 C12,24 18,22 24,23 Z" fill="#065f46" stroke="#a7f3d0" stroke-width="0.8"/>
+						<circle cx="27" cy="21" r="4.2" fill="#e11d48" stroke="#fecdd3" stroke-width="0.8"/>
+						<circle cx="33" cy="24" r="3.4" fill="#f43f5e" stroke="#fecdd3" stroke-width="0.7"/>
+						<circle cx="22.5" cy="25" r="3.1" fill="#fbbf24" stroke="#fef08a" stroke-width="0.7"/>
+					</svg>
+					<svg class="xmas-lozenge-holly xmas-lozenge-holly--right" viewBox="0 0 54 34" aria-hidden="true">
+						<path d="M27,22 C39,24 47,17 50,8 C41,9 33,13 27,22 Z" fill="#0d6e4e" stroke="#86efac" stroke-width="1"/>
+						<path d="M25,22 C23,10 15,4 5,5 C10,14 17,19 25,22 Z" fill="#0b5d42" stroke="#86efac" stroke-width="1"/>
+						<path d="M30,23 C36,30 44,32 49,28 C42,24 36,22 30,23 Z" fill="#065f46" stroke="#a7f3d0" stroke-width="0.8"/>
+						<circle cx="27" cy="21" r="4.2" fill="#e11d48" stroke="#fecdd3" stroke-width="0.8"/>
+						<circle cx="21" cy="24" r="3.4" fill="#f43f5e" stroke="#fecdd3" stroke-width="0.7"/>
+						<circle cx="31.5" cy="25" r="3.1" fill="#fbbf24" stroke="#fef08a" stroke-width="0.7"/>
+					</svg>
 					<table class="questionTable">
 						<tr>
 							<td id="sqQuestionText" class="questionTd">
@@ -6020,6 +6282,8 @@
 					<img src="Images/Large_TPM_Strap_Gradient.png" class="sq-tpm-grad-img" />
 					<img src="Images/white_diagonal.png" class="sq-tpm-diag sq-tpm-diag-left" />
 					<img src="Images/white_diagonal.png" class="sq-tpm-diag sq-tpm-diag-right" />
+					<svg class="xmas-answer-flake xmas-answer-flake--left" viewBox="0 0 24 24" aria-hidden="true"><g stroke="#fde68a" stroke-width="1.4" stroke-linecap="round" fill="none"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/><line x1="19.1" y1="4.9" x2="4.9" y2="19.1"/></g><circle cx="12" cy="12" r="2.2" fill="#e11d48"/></svg>
+					<svg class="xmas-answer-flake xmas-answer-flake--right" viewBox="0 0 24 24" aria-hidden="true"><g stroke="#fde68a" stroke-width="1.4" stroke-linecap="round" fill="none"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/><line x1="19.1" y1="4.9" x2="4.9" y2="19.1"/></g><circle cx="12" cy="12" r="2.2" fill="#e11d48"/></svg>
 					<div class="sq-bottom-slot">
 						<input
 							id="sqAnswerInput"
@@ -6049,32 +6313,48 @@
 			<video id="moneyTreeBgVideo" class="moneyTreeBgVideo" src="/public/assets/aistudio/Who_Wants_To_Be_A_Millionaire__-_Background_Video_Loop__360p__youtube___online-video-cutter.com__991aad5e.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
 			<button type="button" class="moneyTreeCloseBtn" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.hideMoneyTree();}else{slideOutMoneyTree();}" title="Close Money Tree" aria-label="Close Money Tree">✕</button>
 			<div class="moneyTreeStageInner">
-				<div class="lifelineTreeHolderDiv pafLifeLine" style="top:100px;left:138px;transform:perspective(0px);cursor:pointer;" title="Phone A Friend" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.usePAF();}else if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 80}));}else{pafPulseLifeLine();startGeneralSound('lifeline_1_on.mp3');}">
+				<div class="lifelineTreeHolderDiv pafLifeLine" style="top:96px;left:138px;transform:perspective(0px);cursor:pointer;" title="Phone A Friend" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.usePAF();}else if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 80}));}else{pafPulseLifeLine();startGeneralSound('lifeline_1_on.mp3');}">
 					<div class="lifelineTreeDiv">
 						<img src="Images/paf.png" class="lifelineTreeImg"/>
 						<img src="Images/paf_yellow.png" class="lifelineYellowTreeImg"/>
 						<img src="Images/lifeline_used.png" class="lifelineUsedImg"/>
 					</div>
 				</div>
-				<div class="lifelineTreeHolderDiv ffLifeLine" style="top:100px;left:318px;cursor:pointer;" title="50:50 Lifeline" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.use5050();}else if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 70}));}else{ffPulseLifeLine();startGeneralSound('lifeline_2_on.mp3');}">
+				<div class="lifelineTreeHolderDiv ffLifeLine" style="top:96px;left:318px;cursor:pointer;" title="50:50 Lifeline" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.use5050();}else if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 70}));}else{ffPulseLifeLine();startGeneralSound('lifeline_2_on.mp3');}">
 					<div class="lifelineTreeDiv" style="transform:perspective(0px);">
 						<img src="Images/5050.png" class="lifelineTreeImg"/>
 						<img src="Images/5050_yellow.png" class="lifelineYellowTreeImg"/>
 						<img src="Images/lifeline_used.png" class="lifelineUsedImg"/>
 					</div>
 				</div>
-				<div class="lifelineTreeHolderDiv ataLifeLine" style="top:100px;left:498px;cursor:pointer;" title="Ask The Audience" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.useATA();}else if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 65}));}else{ataPulseLifeLine();startGeneralSound('lifeline_3_on.mp3');}">
+				<div class="lifelineTreeHolderDiv ataLifeLine" style="top:96px;left:498px;cursor:pointer;" title="Ask The Audience" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.useATA();}else if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 65}));}else{ataPulseLifeLine();startGeneralSound('lifeline_3_on.mp3');}">
 					<div class="lifelineTreeDiv" style="transform:perspective(0px);">
 						<img src="Images/ata.png" class="lifelineTreeImg"/>
 						<img src="Images/ata_yellow.png" class="lifelineYellowTreeImg"/>
 						<img src="Images/lifeline_used.png" class="lifelineUsedImg"/>
 					</div>
 				</div>
-				<div class="lifelineTreeHolderDiv stqLifeLine" style="top:100px;left:760px;opacity:0;cursor:pointer;" title="Switch The Question (Key: S)" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.useSTQ();}else if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 83}));}else{stqPulseLifeLine();startGeneralSound('lifeline_4_on.mp3');}">
+				<div class="lifelineTreeHolderDiv stqLifeLine" style="top:96px;left:760px;opacity:0;cursor:pointer;" title="Switch The Question (Key: S)" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){if(typeof showToastNotification==='function')showToastNotification('Switch the Question is not available in Shuffle Format.');}else if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 83}));}else{stqPulseLifeLine();startGeneralSound('lifeline_4_on.mp3');}">
 					<div class="lifelineTreeDiv" style="transform:perspective(0px);">
 						<img src="Images/stq.png" class="lifelineTreeImg"/>
 						<img src="Images/stq_yellow.png" class="lifelineYellowTreeImg"/>
 						<img src="Images/lifeline_used.png" class="lifelineUsedImg"/>
+					</div>
+				</div>
+				<div class="lifelineTreeHolderDiv jumpTreeLifeLine jumpLifeLine1" id="treeJumpLifeLine1" data-jump-slot="1" style="top:96px;left:318px;display:none;cursor:pointer;" title="Jump the Question #1 (Key: J)" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.useJump();}">
+					<div class="lifelineTreeDiv" style="transform:perspective(0px);">
+						<span class="jump-tree-icon-wrap" aria-hidden="true">
+							<img src="/public/assets/aistudio/image_3fcde8f3.png" class="lifelineTreeImg jump-tree-icon" alt="Jump the Question 1"/>
+						</span>
+						<img src="Images/lifeline_used.png" class="lifelineUsedImg" alt="Used"/>
+					</div>
+				</div>
+				<div class="lifelineTreeHolderDiv jumpTreeLifeLine jumpLifeLine2" id="treeJumpLifeLine2" data-jump-slot="2" style="top:96px;left:498px;display:none;cursor:pointer;" title="Jump the Question #2 (Key: J)" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.useJump();}">
+					<div class="lifelineTreeDiv" style="transform:perspective(0px);">
+						<span class="jump-tree-icon-wrap" aria-hidden="true">
+							<img src="/public/assets/aistudio/image_3fcde8f3.png" class="lifelineTreeImg jump-tree-icon" alt="Jump the Question 2"/>
+						</span>
+						<img src="Images/lifeline_used.png" class="lifelineUsedImg" alt="Used"/>
 					</div>
 				</div>
 
@@ -6084,7 +6364,7 @@
 				</table>
 				<div id="shuffleR2TreeFooter" class="shuffle-r2-tree-footer" style="display:none;"></div>
 				<img src="Images/tree_seperator.png" />
-				<svg class="xmas-mt-star" viewBox="0 0 64 64" aria-hidden="true">
+				<svg class="xmas-mt-star" width="54" height="54" viewBox="0 0 64 64" aria-hidden="true">
 					<defs>
 						<radialGradient id="xmasStarGlow" cx="50%" cy="50%" r="50%">
 							<stop offset="0%" stop-color="#fef08a" stop-opacity="0.9"/>
@@ -6124,6 +6404,7 @@
 			<!-- Mobile Quick Controls (visible on <= 900px) -->
 			<div class="topbar-mobile-quick">
 				<button type="button" id="btnMobileMenu" class="topbar-action-btn" onclick="if(typeof window.showMainMenu==='function')window.showMainMenu();" title="Main Menu">Menu</button>
+				<button type="button" id="btnMobileLights" class="topbar-action-btn" onclick="if(typeof window.openStudioLightPickerModal==='function')window.openStudioLightPickerModal();" title="100 Studio Lights"><span id="mobileLightSwatch" class="topbar-light-swatch"></span><span id="mobileLightLabel">Lights</span></button>
 				<button type="button" id="btnMobileNext" class="topbar-action-btn" title="Advance / Reveal Options">Next →</button>
 				<button type="button" id="btnMobileDeck" class="topbar-action-btn" aria-expanded="false" title="Open Broadcast Control Deck">Deck</button>
 				<button type="button" id="btnMobileDrawerToggle" class="topbar-action-btn" aria-expanded="false" aria-controls="topbarCollapsibleMenu" title="Modes & Studio Tools">☰</button>
@@ -6146,6 +6427,14 @@
 					<button id="btnTopTree" class="topbar-action-btn" onclick="if(typeof toggleMoneyTreeDisplay==='function')toggleMoneyTreeDisplay();else pressKey(37);" title="Toggle Money Tree (Left Arrow)">Tree</button>
 					<button id="btnTopNext" class="topbar-action-btn" title="Next step / Reveal options (Right Arrow / Enter)">Next →</button>
 					<button id="btnToggleDeckTop" class="topbar-action-btn" aria-expanded="false" title="Open Broadcast Control Deck &amp; Difficulty Settings">Deck</button>
+					<div class="topbar-lights-wrap" id="topbarLightsWrap" role="group" aria-label="Studio Lights">
+						<button type="button" id="btnTopLightPrev" class="topbar-action-btn topbar-light-step" onclick="if(typeof window.cycleCustomStudioLightPair==='function')window.cycleCustomStudioLightPair(-1);" title="Previous Studio Light (Shift+H)">‹</button>
+						<button type="button" id="btnTopStudioLights" class="topbar-action-btn topbar-lights-pinned" onclick="if(typeof window.openStudioLightPickerModal==='function')window.openStudioLightPickerModal();" title="Choose from 100 Studio Lights (Press H to cycle)">
+							<span id="topLightSwatch" class="topbar-light-swatch"></span>
+							<span id="topLightBtnLabel">Lights · Auto</span>
+						</button>
+						<button type="button" id="btnTopLightNext" class="topbar-action-btn topbar-light-step" onclick="if(typeof window.cycleCustomStudioLightPair==='function')window.cycleCustomStudioLightPair(1);" title="Next Studio Light (H)">›</button>
+					</div>
 					<div class="topbar-audio-wrap" id="topbarAudioWrap">
 						<button id="btnQuickMute" class="topbar-action-btn" aria-pressed="false" title="Mute / Unmute game sound"><span>Sound</span></button>
 						<button type="button" id="btnQuickAudioMenu" class="topbar-action-btn" aria-expanded="false" aria-controls="topbarAudioPopover" title="Switch music track or mute music only">▾</button>
@@ -6168,11 +6457,10 @@
 						</div>
 					</div>
 					<div class="topbar-tools-wrap" id="topbarToolsWrap">
-						<button type="button" id="btnTopToolsMenu" class="topbar-action-btn" aria-expanded="false" aria-controls="topbarToolsPopover" title="Studio lighting, audio, records, and session tools">Tools ▾</button>
+						<button type="button" id="btnTopToolsMenu" class="topbar-action-btn" aria-expanded="false" aria-controls="topbarToolsPopover" title="Studio audio, records, and session tools">Tools ▾</button>
 						<div class="topbar-tools-popover" id="topbarToolsPopover" role="menu" aria-label="Studio &amp; Game Tools">
 							<div class="topbar-tools-group">
-								<span class="topbar-tools-heading">Studio &amp; Lighting</span>
-								<button id="btnTopStudioLights" class="topbar-action-btn" onclick="if(typeof window.openStudioLightPickerModal==='function')window.openStudioLightPickerModal();" title="Press H to cycle 100 Studio Light pairs, or click to pick any pair">Lights (H)</button>
+								<span class="topbar-tools-heading">Studio &amp; Audio</span>
 								<button id="btnTopRemixStudio" class="topbar-action-btn" title="Soundtrack Remix Studio">Audio</button>
 							</div>
 							<div class="topbar-tools-group">
@@ -6276,7 +6564,6 @@
 								<div class="group-buttons">
 									<button id="btn5050" class="btn-gold" title="50:50 Lifeline (Key: F)"><span class="btn-key">F</span><span class="btn-text">50:50</span></button>
 									<button id="btnPAF" class="btn-gold" title="Phone-A-Friend (Key: P)"><span class="btn-key">P</span><span class="btn-text">PAF</span></button>
-									<button id="btnATH" class="btn-gold" style="border-color:#38bdf8;" title="Ask The Host Lifeline"><span class="btn-icon">🎙️</span><span class="btn-text">Host</span></button>
 									<button id="btnATA" title="Ask The Audience (Key: A)"><span class="btn-key">A</span><span class="btn-text">ATA</span></button>
 									<button id="btnSTQ" class="btn-gold" title="Switch The Question (Key: S)"><span class="btn-key">S</span><span class="btn-text">Switch</span></button>
 									<button id="btnSuperpowerBuzzer" class="btn-gold" style="display:none;border-color:#facc15;background:linear-gradient(135deg,#991b1b,#d97706);color:#fff;" title="2x Superpower Buzzer (Q6-Q10 before options, Key: B or V)"><span class="btn-key">B/V</span><span class="btn-text">2x Buzzer</span></button>
@@ -6833,37 +7120,6 @@
 
 		<!-- Tournament is now played directly on stage (see #tournamentStageHUD, #tournamentStageBanner, #tournamentStageCoronation) -->
 
-		<!-- Ask The Host Lifeline Modal -->
-		<div id="askTheHostModal" class="custom-modal-overlay" onclick="if(typeof window.closeAskTheHostModal === 'function'){ window.closeAskTheHostModal(); } else { $(this).fadeOut(200); }">
-			<div class="custom-modal-card" style="max-width:540px;" onclick="event.stopPropagation();">
-				<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:12px;margin-bottom:16px;">
-					<div style="display:flex;align-items:center;gap:10px;">
-						<div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#1d4ed8);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 12px rgba(56,189,248,0.4);">🎙️</div>
-						<div>
-							<h3 style="margin:0;font-size:17px;color:#f8fafc;font-weight:700;">Ask The Host Consultation</h3>
-							<p style="margin:2px 0 0;font-size:11.5px;color:#94a3b8;">Charismatic Host analysis and probability estimation</p>
-						</div>
-					</div>
-					<button onclick="if(typeof window.closeAskTheHostModal === 'function'){ window.closeAskTheHostModal(); } else { $('#askTheHostModal').fadeOut(200); }" style="background:transparent;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
-				</div>
-				<div style="background:rgba(15,23,42,0.8);border:1px solid rgba(56,189,248,0.3);border-radius:8px;padding:16px;margin-bottom:14px;">
-					<div style="font-size:12px;font-weight:700;color:#38bdf8;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">HOST ADVICE:</div>
-					<div id="hostAdviceText" style="font-size:14px;color:#f8fafc;line-height:1.5;margin-bottom:14px;"></div>
-					<div>
-						<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#94a3b8;margin-bottom:4px;">
-							<span>Host Confidence:</span>
-						</div>
-						<div class="confidence-meter-bg">
-							<div id="hostConfidenceBar" class="confidence-meter-fill" style="width:85%;">85% Confident</div>
-						</div>
-					</div>
-				</div>
-				<div style="display:flex;justify-content:flex-end;">
-					<button onclick="if(typeof window.closeAskTheHostModal === 'function'){ window.closeAskTheHostModal(); } else { $('#askTheHostModal').fadeOut(200); }" style="background:#0284c7;color:#fff;border:none;padding:8px 20px;border-radius:6px;cursor:pointer;font-weight:700;font-size:12px;">Lock In Mind & Return</button>
-				</div>
-			</div>
-		</div>
-
 		<!-- Shuffle Format Gemini AI Question Expansion Modal -->
 		<div id="shuffleAiExpandModal" class="custom-modal-overlay" onclick="if(window.ShuffleEngine){ShuffleEngine.closeAiExpandModal();}else{$(this).fadeOut(200);}">
 			<div class="custom-modal-card" style="max-width:680px;border-color:rgba(52,211,153,0.58) !important;" onclick="event.stopPropagation();">
@@ -6962,7 +7218,7 @@
 						<div style="font-weight:700;color:#38bdf8;margin-bottom:8px;">LIFELINES &amp; STUDIO</div>
 						<div style="display:flex;flex-direction:column;gap:6px;color:#cbd5e1;">
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">F</kbd> 50:50 · <kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">P</kbd> Phone · <kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">A</kbd> Audience</div>
-							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">K</kbd> Ask Host · <kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">S</kbd> Switch · <kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">W</kbd> Walk Away</div>
+							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">S</kbd> Switch · <kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">J</kbd> Jump · <kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">W</kbd> Walk Away</div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">H</kbd> Studio Lights (100 Pairs) <span style="color:#94a3b8;font-size:11px;">(Shift+H prev · Alt+H Auto)</span></div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">B / V</kbd> 2x Superpower Buzzer (Q6–Q10, before options)</div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">X</kbd> Activate Fastest Finger First</div>
@@ -6996,7 +7252,20 @@
 					<button type="button" onclick="if(typeof window.pickRandomStudioLightPair==='function')window.pickRandomStudioLightPair();">🎲 Random</button>
 					<button type="button" onclick="if(typeof window.setCustomStudioLightPair==='function')window.setCustomStudioLightPair(-1);">↺ Auto Lights (Alt+H)</button>
 					<button type="button" onclick="$('#studioLightPickerModal').fadeOut(150);if(typeof window.toggleStudioPhasePreviewDrawer==='function')window.toggleStudioPhasePreviewDrawer(true);">Phase Preview &amp; Tuner</button>
-					<input id="studioLightSearchInput" type="text" placeholder="Filter 100 light pairs by name or number..." oninput="if(typeof window.renderStudioLightPickerGrid==='function')window.renderStudioLightPickerGrid(this.value);" />
+					<input id="studioLightSearchInput" type="text" placeholder="Filter 100 new lights by name, family, or #..." oninput="if(typeof window.renderStudioLightPickerGrid==='function')window.renderStudioLightPickerGrid(this.value);" />
+				</div>
+				<div id="studioLightCategoryBar" class="studio-light-cat-bar" role="tablist" aria-label="Light families">
+					<button type="button" class="studio-light-cat-btn is-active" data-light-cat="all" onclick="window.setStudioLightCategoryFilter('all');">All (100)</button>
+					<button type="button" class="studio-light-cat-btn" data-light-cat="Broadcast" onclick="window.setStudioLightCategoryFilter('Broadcast');">Broadcast</button>
+					<button type="button" class="studio-light-cat-btn" data-light-cat="Neon" onclick="window.setStudioLightCategoryFilter('Neon');">Neon</button>
+					<button type="button" class="studio-light-cat-btn" data-light-cat="Jewel" onclick="window.setStudioLightCategoryFilter('Jewel');">Jewel</button>
+					<button type="button" class="studio-light-cat-btn" data-light-cat="Sunset" onclick="window.setStudioLightCategoryFilter('Sunset');">Sunset</button>
+					<button type="button" class="studio-light-cat-btn" data-light-cat="Ocean" onclick="window.setStudioLightCategoryFilter('Ocean');">Ocean</button>
+					<button type="button" class="studio-light-cat-btn" data-light-cat="Cosmic" onclick="window.setStudioLightCategoryFilter('Cosmic');">Cosmic</button>
+					<button type="button" class="studio-light-cat-btn" data-light-cat="Nature" onclick="window.setStudioLightCategoryFilter('Nature');">Nature</button>
+					<button type="button" class="studio-light-cat-btn" data-light-cat="Pastel" onclick="window.setStudioLightCategoryFilter('Pastel');">Pastel</button>
+					<button type="button" class="studio-light-cat-btn" data-light-cat="Gala" onclick="window.setStudioLightCategoryFilter('Gala');">Gala</button>
+					<button type="button" class="studio-light-cat-btn" data-light-cat="Contrast" onclick="window.setStudioLightCategoryFilter('Contrast');">Contrast</button>
 				</div>
 				<div id="studioLightPickerGrid" class="studio-light-grid"></div>
 				<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px;flex-wrap:wrap;">
@@ -7363,6 +7632,7 @@
 				}
 
 				window.__lightsDownLightingTheme = chosen;
+				window.__lightsDownManual = !!(opts && opts.manual);
 				if (typeof window.updateStudioLighting === 'function') {
 					window.updateStudioLighting();
 				}
@@ -7373,6 +7643,7 @@
 			};
 
 			window.clearLightsDownLighting = function() {
+				window.__lightsDownManual = false;
 				if (!window.__lightsDownLightingTheme) return;
 				window.__lightsDownLightingTheme = null;
 				if (typeof window.updateStudioLighting === 'function') {
@@ -7386,7 +7657,7 @@
 				if (typeof window.setStudioLightsMilestonePulse === 'function') {
 					window.setStudioLightsMilestonePulse(false);
 				}
-				var theme = window.triggerLightsDownLighting({ cycle: true });
+				var theme = window.triggerLightsDownLighting({ cycle: true, manual: true });
 				if (typeof window.syncStudioLightUI === 'function') {
 					window.syncStudioLightUI();
 				}
@@ -7420,8 +7691,18 @@
 			window.setStudioLightsTimerPulse = function(isRunning) {
 				var backdrop = document.getElementById('studioStageBackdrop');
 				var rig = backdrop ? backdrop.querySelector('.studio-lighting-rig') : document.querySelector('#studioStageBackdrop .studio-lighting-rig');
-				if (backdrop) backdrop.classList.toggle('is-timer-pulsing', !!isRunning);
-				if (rig) rig.classList.toggle('is-timer-pulsing', !!isRunning);
+				if (backdrop) {
+					backdrop.classList.toggle('is-timer-pulsing', !!isRunning);
+					if (!isRunning) {
+						backdrop.classList.remove('is-timer-warning', 'is-timer-critical');
+					}
+				}
+				if (rig) {
+					rig.classList.toggle('is-timer-pulsing', !!isRunning);
+					if (!isRunning) {
+						rig.classList.remove('is-timer-warning', 'is-timer-critical');
+					}
+				}
 			};
 
 			window.__activeLightsDownAudio = null;
@@ -7536,6 +7817,7 @@
 
 			// 100 Curated Studio Spotlight Light Pairs (selectable via 'H' key or Studio Light Picker)
 			window.__customStudioLightIndex = -1;
+			window.__studioLightCategoryFilter = 'all';
 			window.STUDIO_LIGHT_PAIRS = (function() {
 				function hexToRgb(hex) {
 					var clean = String(hex || '#38bdf8').replace('#', '');
@@ -7556,107 +7838,118 @@
 						b: Math.round((a.b + b.b) / 2)
 					};
 				}
+				// 100 brand-new studio spotlight presets grouped in 10 families of 10
 				var defs = [
-					['Electric Cyan & Sapphire', '#22d3ee', '#2563eb'],
-					['Royal Violet & Amber Gold', '#a855f7', '#facc15'],
-					['Crimson & Ice Blue', '#f43f5e', '#38bdf8'],
-					['Cobalt & Platinum Silver', '#3b82f6', '#e2e8f0'],
-					['Emerald & Cyan Pulse', '#10b981', '#06b6d4'],
-					['Deep Indigo & Solar Gold', '#4f46e5', '#f59e0b'],
-					['Midnight Teal & Champagne', '#14b8a6', '#fde68a'],
-					['Hot Magenta & Electric Blue', '#ec4899', '#3b82f6'],
-					['Studio Gold & Crimson', '#fbbf24', '#ef4444'],
-					['Arctic White & Sky Blue', '#f8fafc', '#0ea5e9'],
-					['Cyber Pink & Acid Cyan', '#ff2a85', '#00f5d4'],
-					['Laser Lime & Ultraviolet', '#84cc16', '#9333ea'],
-					['Synthwave Magenta & Sunset Orange', '#d946ef', '#f97316'],
-					['Neon Aqua & Electric Indigo', '#06b6d4', '#6366f1'],
-					['Hyper Coral & Neon Mint', '#fb7185', '#34d399'],
-					['Plasma Purple & Neon Chartreuse', '#a855f7', '#a3e635'],
-					['Vaporwave Pink & Turquoise', '#f472b6', '#2dd4bf'],
-					['Voltage Yellow & Cobalt', '#fde047', '#1d4ed8'],
-					['Neon Tangerine & Deep Violet', '#fb923c', '#7c3aed'],
-					['Laser Red & Cyber Ice', '#ff1e56', '#38bdf8'],
-					['Ruby & Sapphire', '#e11d48', '#2563eb'],
-					['Emerald & Amethyst', '#059669', '#9333ea'],
-					['Topaz & Aquamarine', '#f59e0b', '#2dd4bf'],
-					['Garnet & Champagne Pearl', '#be123c', '#fef08a'],
-					['Jade & Rose Quartz', '#10b981', '#f472b6'],
-					['Tanzanite & Citrine', '#6366f1', '#eab308'],
-					['Peridot & Royal Blue', '#84cc16', '#1d4ed8'],
-					['Opaline Cyan & Amethyst', '#67e8f9', '#c084fc'],
-					['Tourmaline & Amber', '#ec4899', '#d97706'],
-					['Onyx Violet & Diamond Blue', '#7e22ce', '#7dd3fc'],
-					['Solar Flare & Deep Crimson', '#fbbf24', '#dc2626'],
-					['Tangerine & Berry Rose', '#f97316', '#db2777'],
-					['Peach Glow & Dusk Indigo', '#fdba74', '#4f46e5'],
-					['Molten Gold & Ember Red', '#f59e0b', '#b91c1c'],
-					['Coral Sunrise & Twilight Purple', '#fb7185', '#7c3aed'],
-					['Sahara Amber & Teal Horizon', '#d97706', '#0d9488'],
-					['Marigold & Plum', '#eab308', '#a21caf'],
-					['Scarlet & Apricot', '#ef4444', '#fb923c'],
-					['Sunset Gold & Ocean Azure', '#facc15', '#0284c7'],
-					['Copper Bronze & Ice Cyan', '#ea580c', '#22d3ee'],
-					['Glacial Ice & Abyssal Blue', '#bae6fd', '#1e40af'],
-					['Seafoam Mint & Deep Teal', '#6ee7b7', '#0f766e'],
-					['Frost Blue & Lavender Mist', '#7dd3fc', '#c4b5fd'],
-					['Pacific Turquoise & Navy', '#14b8a6', '#1d4ed8'],
-					['Boreal Cyan & Arctic Silver', '#06b6d4', '#cbd5e1'],
-					['Lagoon Green & Sky Azure', '#34d399', '#38bdf8'],
-					['Deep Marine & Coral Reef', '#0369a1', '#fb7185'],
-					['Polar Mint & Periwinkle', '#a7f3d0', '#818cf8'],
-					['Glacier White & Electric Teal', '#e0f2fe', '#0d9488'],
-					['Storm Blue & Gold Lightning', '#3b82f6', '#fde047'],
-					['Aurora Green & Cosmic Violet', '#22c55e', '#8b5cf6'],
-					['Nebula Rose & Starlight Cyan', '#f43f5e', '#67e8f9'],
-					['Stardust Gold & Deep Space Blue', '#fde047', '#3730a3'],
-					['Pulsar Magenta & Aqua', '#e879f9', '#22d3ee'],
-					['Milky Way Violet & Mint', '#a855f7', '#6ee7b7'],
-					['Orion Blue & Betelgeuse Red', '#2563eb', '#ef4444'],
-					['Supernova Peach & Indigo', '#fca5a5', '#6366f1'],
-					['Comet Cyan & Solar Amber', '#38bdf8', '#fbbf24'],
-					['Quasar Pink & Cobalt', '#f472b6', '#1d4ed8'],
-					['Eclipse Silver & Crimson', '#cbd5e1', '#e11d48'],
-					['Rainforest Green & Sunbeam', '#16a34a', '#facc15'],
-					['Lime Zest & Turquoise', '#a3e635', '#14b8a6'],
-					['Sage Mint & Terracotta', '#4ade80', '#ea580c'],
-					['Matcha & Cherry Blossom', '#84cc16', '#f9a8d4'],
-					['Pine Emerald & Warm Honey', '#059669', '#fbbf24'],
-					['Citrus Orange & Key Lime', '#f97316', '#84cc16'],
-					['Spring Clover & Lilac', '#22c55e', '#c084fc'],
-					['Cactus Teal & Desert Rose', '#0d9488', '#fb7185'],
-					['Meadow Gold & Sky Blue', '#eab308', '#38bdf8'],
-					['Moss Emerald & Ruby Berry', '#10b981', '#be123c'],
-					['Cotton Candy Pink & Baby Blue', '#f9a8d4', '#93c5fd'],
-					['Soft Lavender & Buttercream', '#d8b4fe', '#fef08a'],
-					['Mint Cream & Blush Rose', '#a7f3d0', '#fda4af'],
-					['Periwinkle & Apricot Mist', '#a5b4fc', '#fdba74'],
-					['Lilac Bloom & Seafoam', '#e879f9', '#5eead4'],
-					['Rosewater & Glacier Sky', '#fbcfe8', '#7dd3fc'],
-					['Champagne Ivory & Orchid', '#fef3c7', '#c084fc'],
-					['Pistachio & Peach Sorbet', '#bef264', '#fca5a5'],
-					['Wisteria & Aqua Mist', '#c4b5fd', '#67e8f9'],
-					['Coral Pastel & Sky Lavender', '#fda4af', '#818cf8'],
-					['Emerald Flare & Crimson', '#10b981', '#ef4444'],
-					['Rose Quartz & Ice', '#fb7185', '#e0f2fe'],
-					['Championship Gold & Trophy White', '#facc15', '#f8fafc'],
-					['Velvet Maroon & Brass Gold', '#9f1239', '#f59e0b'],
-					['Fireworks Red & Spark Blue', '#dc2626', '#0ea5e9'],
-					['Carnival Magenta & Lime', '#db2777', '#84cc16'],
-					['Gala Silver & Royal Purple', '#e2e8f0', '#7c3aed'],
-					['Velvet Plum & Rose Gold', '#86198f', '#fda4af'],
-					['Spotlight Amber & Studio Teal', '#fbbf24', '#0d9488'],
-					['Finale Platinum & Gold', '#f1f5f9', '#eab308'],
-					['Crimson & Emerald', '#ef4444', '#10b981'],
-					['Cobalt & Tangerine', '#2563eb', '#f97316'],
-					['Magenta & Electric Cyan', '#ec4899', '#06b6d4'],
-					['Indigo & Neon Lime', '#4f46e5', '#a3e635'],
-					['Gold & Royal Violet', '#f59e0b', '#7c3aed'],
-					['Scarlet & Turquoise', '#e11d48', '#14b8a6'],
-					['Pure Cyan Pair', '#22d3ee', '#06b6d4'],
-					['Twin Gold Finale', '#fbbf24', '#eab308'],
-					['Dual Amethyst Showcase', '#a855f7', '#c084fc'],
-					['Supernova White & Azure', '#f8fafc', '#3b82f6']
+					// Broadcast (1-10)
+					['Cerulean Beam & Royal Navy', '#00b4d8', '#1d4ed8', 'Broadcast'],
+					['Prime Indigo & Ice Platinum', '#3730a3', '#e0f2fe', 'Broadcast'],
+					['Studio Cobalt & Champagne Glow', '#2563eb', '#fcd34d', 'Broadcast'],
+					['Headline Crimson & Cool Slate', '#be123c', '#94a3b8', 'Broadcast'],
+					['Live Desk Teal & Warm Ivory', '#0f766e', '#fef3c7', 'Broadcast'],
+					['Arena Blue & Tungsten Amber', '#0284c7', '#f59e0b', 'Broadcast'],
+					['Network Violet & Chrome Mist', '#6d28d9', '#dbeafe', 'Broadcast'],
+					['Silver Spotlight & Deep Azure', '#e2e8f0', '#0369a1', 'Broadcast'],
+					['Spotlight Bronze & Cobalt Sky', '#d97706', '#38bdf8', 'Broadcast'],
+					['Grandstand Steel & Electric Blue', '#64748b', '#00d2ff', 'Broadcast'],
+					// Neon (11-20)
+					['Hyper Magenta & Cyber Lime', '#ff0080', '#a3e635', 'Neon'],
+					['Nitro Aqua & Laser Fuchsia', '#00f5ff', '#f0abfc', 'Neon'],
+					['Acid Volt & Deep Ultraviolet', '#d9f99d', '#6d28d9', 'Neon'],
+					['Arcade Coral & Electric Mint', '#ff5e5b', '#00f5a0', 'Neon'],
+					['Pulse Berry & Cyan Strobe', '#e11d74', '#22d3ee', 'Neon'],
+					['Turbo Amber & Neon Indigo', '#ffbe0b', '#4361ee', 'Neon'],
+					['Laser Peach & Plasma Violet', '#ff9f68', '#a855f7', 'Neon'],
+					['Volt Jade & Shocking Pink', '#2ec4b6', '#ff3c9e', 'Neon'],
+					['Neon Chartreuse & Sapphire Laser', '#bef264', '#2563eb', 'Neon'],
+					['Cyber Tangerine & Holo Aqua', '#ff6b35', '#38f9d7', 'Neon'],
+					// Jewel (21-30)
+					['Sapphire Crown & White Diamond', '#1e3a8a', '#f8fafc', 'Jewel'],
+					['Imperial Emerald & Antique Gold', '#047857', '#d97706', 'Jewel'],
+					['Alexandrite & Deep Teal', '#7e22ce', '#0f766e', 'Jewel'],
+					['Morganite Blush & Sterling', '#f472b6', '#cbd5e1', 'Jewel'],
+					['Imperial Topaz & Royal Plum', '#ea580c', '#6b21a8', 'Jewel'],
+					['Aquamarine Spark & Obsidian Blue', '#5eead4', '#1e40af', 'Jewel'],
+					['Carnelian Red & Honey Citrine', '#dc2626', '#facc15', 'Jewel'],
+					['Tanzanite Dusk & Pearl Ice', '#4f46e5', '#f1f5f9', 'Jewel'],
+					['Kunzite Rose & Malachite Green', '#ec4899', '#15803d', 'Jewel'],
+					['Smoky Amber & Zircon Blue', '#b45309', '#06b6d4', 'Jewel'],
+					// Sunset (31-40)
+					['Amber Dusk & Twilight Plum', '#f59e0b', '#581c87', 'Sunset'],
+					['Vermilion Sky & Peach Halo', '#e11d48', '#fdba74', 'Sunset'],
+					['Canyon Rust & Indigo Horizon', '#c2410c', '#3730a3', 'Sunset'],
+					['Flamingo Cloud & Violet Mist', '#fb7185', '#8b5cf6', 'Sunset'],
+					['Honey Apricot & Bordeaux', '#fbbf24', '#881337', 'Sunset'],
+					['Saffron Flare & Oceanic Dusk', '#f97316', '#0369a1', 'Sunset'],
+					['Goldenrod & Deep Magenta', '#eab308', '#a21caf', 'Sunset'],
+					['Sunset Persimmon & Slate Blue', '#f43f5e', '#475569', 'Sunset'],
+					['Terra Glow & Evening Aqua', '#ea580c', '#2dd4bf', 'Sunset'],
+					['Sunburst Gold & Velvet Dusk', '#fde047', '#4c1d95', 'Sunset'],
+					// Ocean (41-50)
+					['Mariana Trench & Biolume Cyan', '#0c4a6e', '#22d3ee', 'Ocean'],
+					['Lagoon Foam & Cobalt Reef', '#99f6e4', '#1d4ed8', 'Ocean'],
+					['Kelp Forest & Sea Glass', '#115e59', '#6ee7b7', 'Ocean'],
+					['Arctic Drift & Glacier Azure', '#e0f2fe', '#0284c7', 'Ocean'],
+					['Coral Atoll & Aegean Blue', '#fb7185', '#0284c7', 'Ocean'],
+					['Pelagic Indigo & Surf White', '#1e3a8a', '#f0f9ff', 'Ocean'],
+					['Caribbean Teal & Sand Gold', '#14b8a6', '#fde68a', 'Ocean'],
+					['Fjord Silver & Deep Atlantic', '#94a3b8', '#075985', 'Ocean'],
+					['Tidal Mint & Royal Marine', '#34d399', '#2563eb', 'Ocean'],
+					['Storm Surge & Lightning Cyan', '#334155', '#00e5ff', 'Ocean'],
+					// Cosmic (51-60)
+					['Andromeda Haze & Star Gold', '#6366f1', '#fde047', 'Cosmic'],
+					['Horsehead Nebula & Frost', '#be185d', '#bae6fd', 'Cosmic'],
+					['Quantum Violet & Photon Mint', '#7c3aed', '#2dd4bf', 'Cosmic'],
+					['Solar Corona & Midnight Space', '#fb923c', '#1e1b4b', 'Cosmic'],
+					['Event Horizon & Redshift', '#0f172a', '#ef4444', 'Cosmic'],
+					['Astral Cyan & Pulsar Rose', '#06b6d4', '#f472b6', 'Cosmic'],
+					['Galactic Jade & Nova White', '#10b981', '#f8fafc', 'Cosmic'],
+					['Cassini Gold & Ring Indigo', '#eab308', '#312e81', 'Cosmic'],
+					['Interstellar Iris & Ice Beam', '#818cf8', '#e0f2fe', 'Cosmic'],
+					['Blackhole Crimson & Ion Blue', '#991b1b', '#38bdf8', 'Cosmic'],
+					// Nature (61-70)
+					['Moss Canopy & Morning Dew', '#3f6212', '#d9f99d', 'Nature'],
+					['Cedar Bark & Forest Mint', '#92400e', '#34d399', 'Nature'],
+					['Lotus Pink & Bamboo Jade', '#f472b6', '#059669', 'Nature'],
+					['Sunflower Gold & Meadow Green', '#facc15', '#16a34a', 'Nature'],
+					['Alpine Pine & Crisp Snow', '#065f46', '#f8fafc', 'Nature'],
+					['Lavender Field & Sage Leaf', '#a78bfa', '#86efac', 'Nature'],
+					['Autumn Maple & Harvest Gold', '#b91c1c', '#f59e0b', 'Nature'],
+					['Eucalyptus Mist & Warm Clay', '#6ee7b7', '#c2410c', 'Nature'],
+					['Fern Emerald & Rain Sky', '#15803d', '#38bdf8', 'Nature'],
+					['Citrus Grove & Blossom White', '#84cc16', '#fef9c3', 'Nature'],
+					// Pastel (71-80)
+					['Cloud Peony & Powder Sky', '#fbcfe8', '#bae6fd', 'Pastel'],
+					['Sorbet Peach & Mint Milk', '#fed7aa', '#a7f3d0', 'Pastel'],
+					['Dewy Lilac & Lemon Chiffon', '#ddd6fe', '#fef08a', 'Pastel'],
+					['Sherbet Coral & Soft Aqua', '#fecaca', '#99f6e4', 'Pastel'],
+					['Iris Cream & Rose Mist', '#c7d2fe', '#fce7f3', 'Pastel'],
+					['Melon Blush & Sage Ice', '#fda4af', '#bbf7d0', 'Pastel'],
+					['Macaron Blue & Vanilla Bean', '#93c5fd', '#fef3c7', 'Pastel'],
+					['Hydrangea & Champagne Mist', '#a5b4fc', '#fde68a', 'Pastel'],
+					['Petal Quartz & Pearl Teal', '#f9a8d4', '#5eead4', 'Pastel'],
+					['Almond Blossom & Glacier Lilac', '#fff1f2', '#c4b5fd', 'Pastel'],
+					// Gala (81-90)
+					['Yuletide Holly & Star Gold', '#dc2626', '#fbbf24', 'Gala'],
+					['Winter Pine & Warm Candlelight', '#047857', '#fde68a', 'Gala'],
+					['Frost Crystal & Champagne Silk', '#e0f2fe', '#f59e0b', 'Gala'],
+					['Velvet Burgundy & Mirror Silver', '#881337', '#e2e8f0', 'Gala'],
+					['Masquerade Gold & Royal Indigo', '#eab308', '#3730a3', 'Gala'],
+					['Red Carpet & Flash White', '#b91c1c', '#f8fafc', 'Gala'],
+					['Tuxedo Black & Brass Sheen', '#1e293b', '#facc15', 'Gala'],
+					['Solstice Plum & Rose Foil', '#701a75', '#fda4af', 'Gala'],
+					['Oscar Gold & Velvet Teal', '#fbbf24', '#0f766e', 'Gala'],
+					['Firelight Amber & Cranberry', '#f97316', '#9f1239', 'Gala'],
+					// Contrast (91-100)
+					['Cherry Red & Electric Mint', '#ef4444', '#00f5a0', 'Contrast'],
+					['Solar Yellow & Midnight Navy', '#fde047', '#1e3a8a', 'Contrast'],
+					['Cobalt Surge & Lava Orange', '#1d4ed8', '#ff5722', 'Contrast'],
+					['Toxic Lime & Crimson Flash', '#84cc16', '#e11d48', 'Contrast'],
+					['Ice White & Royal Violet', '#f8fafc', '#6d28d9', 'Contrast'],
+					['Turquoise Bolt & Scarlet', '#06b6d4', '#dc2626', 'Contrast'],
+					['Pure Amber & Obsidian Blue', '#f59e0b', '#0f172a', 'Contrast'],
+					['Fuchsia Pop & Forest Jade', '#d946ef', '#059669', 'Contrast'],
+					['Platinum Flash & Magma Red', '#f1f5f9', '#b91c1c', 'Contrast'],
+					['Ultraviolet & Championship Gold', '#7c3aed', '#facc15', 'Contrast']
 				];
 				return defs.map(function(entry, idx) {
 					var L = hexToRgb(entry[1]);
@@ -7665,17 +7958,18 @@
 					return {
 						id: idx + 1,
 						name: entry[0],
+						category: entry[3] || 'Studio',
 						leftColor: entry[1],
 						rightColor: entry[2],
-						leftTop: rgba(L, '0.62'),
-						leftMid: rgba(L, '0.28'),
-						rightTop: rgba(R, '0.62'),
-						rightMid: rgba(R, '0.28'),
-						centerTop: rgba(M, '0.44'),
-						centerMid: rgba(M, '0.20'),
-						horizonPrimary: rgba(L, '0.52'),
-						horizonSecondary: rgba(R, '0.42'),
-						ambient: rgba(M, '0.26')
+						leftTop: rgba(L, '0.66'),
+						leftMid: rgba(L, '0.30'),
+						rightTop: rgba(R, '0.66'),
+						rightMid: rgba(R, '0.30'),
+						centerTop: rgba(M, '0.46'),
+						centerMid: rgba(M, '0.22'),
+						horizonPrimary: rgba(L, '0.56'),
+						horizonSecondary: rgba(R, '0.46'),
+						ambient: rgba(M, '0.28')
 					};
 				});
 			})();
@@ -7685,14 +7979,35 @@
 				var pairs = window.STUDIO_LIGHT_PAIRS || [];
 				var isCustom = (typeof idx === 'number' && idx >= 0 && idx < pairs.length);
 				var activePair = isCustom ? pairs[idx] : null;
+				var grad = activePair
+					? ('linear-gradient(135deg, ' + activePair.leftColor + ', ' + activePair.rightColor + ')')
+					: 'linear-gradient(135deg, #00e5ff, #3b82f6)';
 				var badge = document.getElementById('hostLightsCounterBadge');
 				if (badge) {
 					badge.textContent = activePair ? ('#' + activePair.id + '/100') : '(Auto)';
 				}
 				var topBtn = document.getElementById('btnTopStudioLights');
 				if (topBtn) {
-					topBtn.textContent = activePair ? ('Lights #' + activePair.id) : 'Lights (H)';
 					topBtn.classList.toggle('is-active', !!activePair);
+					topBtn.title = activePair
+						? ('#' + activePair.id + '/100: ' + activePair.name + ' (' + activePair.category + ') — Click to browse, H for next')
+						: 'Choose from 100 Studio Lights (Press H to cycle)';
+				}
+				var topLabel = document.getElementById('topLightBtnLabel');
+				if (topLabel) {
+					topLabel.textContent = activePair ? ('Light #' + activePair.id) : 'Lights · Auto';
+				}
+				var topSwatch = document.getElementById('topLightSwatch');
+				if (topSwatch) {
+					topSwatch.style.background = grad;
+				}
+				var mobSwatch = document.getElementById('mobileLightSwatch');
+				if (mobSwatch) {
+					mobSwatch.style.background = grad;
+				}
+				var mobLabel = document.getElementById('mobileLightLabel');
+				if (mobLabel) {
+					mobLabel.textContent = activePair ? ('#' + activePair.id) : 'Lights';
 				}
 				var swatch = document.getElementById('studioLightActiveSwatch');
 				if (swatch) {
@@ -7703,14 +8018,25 @@
 				var label = document.getElementById('studioLightActiveLabel');
 				if (label) {
 					label.textContent = activePair
-						? ('Active #' + activePair.id + '/100: ' + activePair.name + ' (Press H for next)')
-						: 'Active: Auto Mode Lighting — Press H anytime to cycle 100 pairs';
+						? ('Active #' + activePair.id + '/100: ' + activePair.name + ' · ' + activePair.category + ' (Press H for next)')
+						: 'Active: Auto Mode Lighting — Press H anytime to cycle 100 new pairs';
 				}
 				var cards = document.querySelectorAll('#studioLightPickerGrid .studio-light-card');
 				for (var i = 0; i < cards.length; i++) {
 					var cIdx = Number(cards[i].getAttribute('data-light-idx'));
 					cards[i].classList.toggle('is-active', isCustom && cIdx === idx);
 				}
+			};
+
+			window.setStudioLightCategoryFilter = function(cat) {
+				window.__studioLightCategoryFilter = cat || 'all';
+				var btns = document.querySelectorAll('#studioLightCategoryBar .studio-light-cat-btn');
+				for (var i = 0; i < btns.length; i++) {
+					var bCat = btns[i].getAttribute('data-light-cat');
+					btns[i].classList.toggle('is-active', bCat === window.__studioLightCategoryFilter);
+				}
+				var searchEl = document.getElementById('studioLightSearchInput');
+				window.renderStudioLightPickerGrid(searchEl ? searchEl.value : '', window.__studioLightCategoryFilter);
 			};
 
 			window.setCustomStudioLightPair = function(index) {
@@ -7757,16 +8083,18 @@
 				return window.setCustomStudioLightPair(idx);
 			};
 
-			window.renderStudioLightPickerGrid = function(filterText) {
+			window.renderStudioLightPickerGrid = function(filterText, categoryOverride) {
 				var grid = document.getElementById('studioLightPickerGrid');
 				if (!grid) return;
 				var pairs = window.STUDIO_LIGHT_PAIRS || [];
 				var q = String(filterText || '').trim().toLowerCase();
+				var activeCat = (typeof categoryOverride === 'string' && categoryOverride) ? categoryOverride : (window.__studioLightCategoryFilter || 'all');
 				var html = [];
 				for (var i = 0; i < pairs.length; i++) {
 					var p = pairs[i];
+					if (activeCat !== 'all' && p.category !== activeCat) continue;
 					if (q) {
-						var hay = ('#' + p.id + ' ' + p.id + ' ' + p.name).toLowerCase();
+						var hay = ('#' + p.id + ' ' + p.id + ' ' + p.name + ' ' + (p.category || '')).toLowerCase();
 						if (hay.indexOf(q) === -1) continue;
 					}
 					var isAct = (window.__customStudioLightIndex === i) ? ' is-active' : '';
@@ -7774,7 +8102,7 @@
 						'<button type="button" class="studio-light-card' + isAct + '" data-light-idx="' + i + '" onclick="window.setCustomStudioLightPair(' + i + ');">' +
 							'<span class="studio-light-swatch" style="background:linear-gradient(90deg,' + p.leftColor + ',' + p.rightColor + ');"></span>' +
 							'<span class="studio-light-info">' +
-								'<span class="studio-light-num">#' + p.id + '</span>' +
+								'<span class="studio-light-num">#' + p.id + ' · <span class="studio-light-cat-tag">' + (p.category || '') + '</span></span>' +
 								'<span class="studio-light-name">' + p.name + '</span>' +
 							'</span>' +
 						'</button>'
@@ -7790,7 +8118,7 @@
 
 			window.openStudioLightPickerModal = function() {
 				var searchEl = document.getElementById('studioLightSearchInput');
-				window.renderStudioLightPickerGrid(searchEl ? searchEl.value : '');
+				window.renderStudioLightPickerGrid(searchEl ? searchEl.value : '', window.__studioLightCategoryFilter || 'all');
 				$('#studioLightPickerModal').css('display', 'flex').hide().fadeIn(200);
 			};
 
@@ -7821,7 +8149,6 @@
 				if (se && se.isActive) {
 					if (se._pafStep && se._pafStep > 0) shuffleLifelineKey = 'lifeline-paf';
 					else if (se._ataStep && se._ataStep > 0) shuffleLifelineKey = 'lifeline-ata';
-					else if (se._stqStep && se._stqStep > 0) shuffleLifelineKey = 'lifeline-stq';
 				}
 				var activeLifelineKey = null;
 				if (!welcomeVisible) {
@@ -7835,8 +8162,6 @@
 						activeLifelineKey = 'lifeline-ata';
 					} else if (gv.stqLifeLineSequenceCounter && gv.stqLifeLineSequenceCounter > 0) {
 						activeLifelineKey = 'lifeline-stq';
-					} else if (window.__athLifelineActive) {
-						activeLifelineKey = 'lifeline-ath';
 					}
 				}
 
@@ -7973,17 +8298,6 @@
 						horizonPrimary: 'rgba(236, 72, 153, 0.46)',
 						horizonSecondary: 'rgba(234, 179, 8, 0.36)',
 						ambient: 'rgba(236, 72, 153, 0.24)'
-					},
-					'lifeline-ath': {
-						leftTop: 'rgba(250, 204, 21, 0.60)',
-						leftMid: 'rgba(202, 138, 4, 0.26)',
-						rightTop: 'rgba(96, 165, 250, 0.58)',
-						rightMid: 'rgba(37, 99, 235, 0.26)',
-						centerTop: 'rgba(254, 240, 138, 0.44)',
-						centerMid: 'rgba(147, 197, 253, 0.20)',
-						horizonPrimary: 'rgba(234, 179, 8, 0.48)',
-						horizonSecondary: 'rgba(59, 130, 246, 0.38)',
-						ambient: 'rgba(250, 204, 21, 0.24)'
 					},
 					// Super Question (Pre-Q6 2x Superpower Challenge): bright blue and purple
 					'super-question': {
@@ -8266,6 +8580,9 @@
 					window.GameVariables.SoloRunId = (window.GameVariables.SoloRunId || 0) + 1;
 					window.__soloGameLaunched = false;
 					window.__soloLaunchInFlight = false;
+					if (typeof window.clearSoloResetInFlight === 'function') {
+						window.clearSoloResetInFlight();
+					}
 					window.GameVariables.QuestionInProgress = false;
 					window.GameVariables.IsPlayingFasestFinger = false;
 					window.GameVariables.IsSuperQuestionOpen = false;
@@ -8983,16 +9300,6 @@
 				});
 			}
 
-			// Ask The Host Lifeline Listener
-			var btnATH = document.getElementById('btnATH');
-			if (btnATH) {
-				btnATH.addEventListener('click', function() {
-					if (typeof window.askTheHostLifeline === 'function') {
-						window.askTheHostLifeline();
-					}
-				});
-			}
-
 			// Shortcuts Guide Listener
 			var btnShortcuts = document.getElementById('btnOpenShortcuts');
 			if (btnShortcuts) {
@@ -9065,7 +9372,7 @@
 				}
 			});
 
-			// Global hotkey for Shortcuts ('?') — Host Lifeline ('H') is routed cleanly inside KeyboardController.js
+			// Global hotkey for Shortcuts ('?')
 			$(document).on('keydown', function(e) {
 				if ((e.keyCode === 191 || e.key === '?') && !$(e.target).is('input, textarea, select')) {
 					if (typeof window.toggleKeyboardHelpModal === 'function') {
@@ -9193,7 +9500,6 @@
 				window.GameVariables.pafLifeLineSequenceCounter = 0;
 				window.GameVariables.ataLifeLineSequenceCounter = 0;
 				window.GameVariables.PAFClockPaused = false;
-				window.__athLifelineActive = false;
 				window.__ffLifelineActive = false;
 				window.__wrongAnswerLightingActive = false;
 				window.__correctAnswerLightingActive = false;
@@ -9413,10 +9719,11 @@
 				if (window.__soloLaunchInFlight && !opts.forceRestart) {
 					return;
 				}
-				if (!opts.fromReset && typeof __soloResetInFlight !== 'undefined' && __soloResetInFlight) {
+				if (!opts.fromReset && typeof window.isSoloResetInFlight === 'function' && window.isSoloResetInFlight()) {
 					return;
 				}
 				window.__soloLaunchInFlight = true;
+				try {
 				var ov = document.getElementById('stageWelcomeOverlay');
 				if (ov) {
 					$(ov).data('dismissed', true).stop(true, true).hide();
@@ -9560,6 +9867,9 @@
 					} else {
 						showToastNotification("✨ Solo Mode Ready (15 Questions + Super Sandook)! Press [→] or [Next →] for Question 1.");
 					}
+				}
+				} finally {
+					window.__soloLaunchInFlight = false;
 				}
 			};
 
@@ -9867,6 +10177,23 @@
 		<script>
 			// Christmas Gala Lightweight Procedural Snowflakes & Twinkling Fairy Bulbs
 			(function initChristmasDecor() {
+				// Always populate the Christmas-themed Money Tree vertical twinkling lights
+				var mtGarland = document.getElementById('christmasMtGarland');
+				if (mtGarland && !mtGarland.childNodes.length) {
+					var mtColors = ['#fde047', '#fb7185', '#34d399', '#e0f2fe'];
+					for (var m = 0; m < 18; m++) {
+						var dot = document.createElement('span');
+						dot.className = 'xmas-mt-bulb';
+						var col = mtColors[m % mtColors.length];
+						dot.style.top = (42 + m * 57) + 'px';
+						dot.style.left = (m % 2 === 0 ? '4px' : '11px');
+						dot.style.background = col;
+						dot.style.boxShadow = '0 0 9px ' + col + ', 0 0 16px ' + col;
+						dot.style.animationDelay = ((m * 0.42) % 3.6).toFixed(2) + 's';
+						mtGarland.appendChild(dot);
+					}
+				}
+
 				if (document.documentElement.getAttribute('data-seasonal-theme') !== 'christmas') return;
 				var ns = 'http://www.w3.org/2000/svg';
 
@@ -9914,23 +10241,6 @@
 						g.appendChild(cap);
 
 						bulbGroup.appendChild(g);
-					}
-				}
-
-				// 2. Money Tree Vertical Twinkling Lights along Separator Edge
-				var mtGarland = document.getElementById('christmasMtGarland');
-				if (mtGarland && !mtGarland.childNodes.length) {
-					var mtColors = ['#fde047', '#fb7185', '#34d399', '#e0f2fe'];
-					for (var m = 0; m < 18; m++) {
-						var dot = document.createElement('span');
-						dot.className = 'xmas-mt-bulb';
-						var col = mtColors[m % mtColors.length];
-						dot.style.top = (42 + m * 57) + 'px';
-						dot.style.left = (m % 2 === 0 ? '4px' : '11px');
-						dot.style.background = col;
-						dot.style.boxShadow = '0 0 10px ' + col + ', 0 0 18px ' + col;
-						dot.style.animationDelay = ((m * 0.42) % 3.6).toFixed(2) + 's';
-						mtGarland.appendChild(dot);
 					}
 				}
 
@@ -10252,7 +10562,6 @@
 					window.GameVariables.ataLifeLineSequenceCounter = 0;
 					window.GameVariables.PAFClockPaused = false;
 					window.GameVariables.commericalSequenceCounter = 0;
-					window.__athLifelineActive = false;
 					window.__ffLifelineActive = false;
 					window.__wrongAnswerLightingActive = false;
 					window.__correctAnswerLightingActive = false;

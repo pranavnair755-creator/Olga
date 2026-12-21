@@ -45,13 +45,9 @@ $(document).ready(function(){
 				}
 				return;
 			}
-			var $openModal = $('#remixStudioModal, #gameHistoryModal, #askTheHostModal, #keyboardHelpModal, #pictureZoomModal, #studioLightPickerModal, #soloEndSummaryModal, #shuffleAiExpandModal, #stageRulesOverlay').filter(':visible');
+			var $openModal = $('#remixStudioModal, #gameHistoryModal, #keyboardHelpModal, #pictureZoomModal, #studioLightPickerModal, #soloEndSummaryModal, #shuffleAiExpandModal, #stageRulesOverlay').filter(':visible');
 			if($openModal.length > 0) {
-				if($openModal.is('#askTheHostModal') && typeof window.closeAskTheHostModal === 'function'){
-					window.closeAskTheHostModal();
-				} else {
-					$openModal.fadeOut(200);
-				}
+				$openModal.fadeOut(200);
 				return;
 			}
 		}
@@ -77,12 +73,6 @@ $(document).ready(function(){
 			else if(e.keyCode == 39 || ((e.keyCode == 13 || e.keyCode == 32) && !$(e.target).is('button, a, select'))) { // Right Arrow, Enter, Space
 				if(e.keyCode == 13 || e.keyCode == 32) e.preventDefault();
 				window.TournamentEngine.advanceStageStep();
-				return;
-			}
-			else if(e.keyCode == 75) { // K = Ask The Host
-				if(typeof window.askTheHostLifeline === 'function') {
-					window.askTheHostLifeline();
-				}
 				return;
 			}
 			else if(e.keyCode == 27) { // Escape
@@ -200,24 +190,30 @@ $(document).ready(function(){
 				window.ShuffleEngine.advanceStep();
 				return;
 			}
-			else if(e.keyCode == 70) { // F = 50:50
-				window.ShuffleEngine.use5050();
+			else if(e.keyCode == 70) { // F = 50:50 (removed in Shuffle Format)
+				if(typeof showToastNotification === 'function') {
+					showToastNotification('50:50 is not available in Shuffle Format.');
+				}
 				return;
 			}
-			else if(e.keyCode == 80) { // P = Phone-A-Friend
-				window.ShuffleEngine.usePAF();
+			else if(e.keyCode == 80) { // P = Phone-A-Friend (removed in Shuffle Format)
+				if(typeof showToastNotification === 'function') {
+					showToastNotification('Phone-A-Friend is not available in Shuffle Format.');
+				}
 				return;
 			}
 			else if(e.keyCode == 65) { // A = Ask The Audience
 				window.ShuffleEngine.useATA();
 				return;
 			}
-			else if(e.keyCode == 75) { // K = Ask The Host
-				window.ShuffleEngine.useATH();
+			else if(e.keyCode == 83) { // S = Switch the Question (removed in Shuffle Format)
+				if(typeof showToastNotification === 'function') {
+					showToastNotification('Switch the Question is not available in Shuffle Format.');
+				}
 				return;
 			}
-			else if(e.keyCode == 83) { // S = Switch the Question
-				window.ShuffleEngine.useSTQ();
+			else if(e.keyCode == 74) { // J = Jump the Question
+				window.ShuffleEngine.useJump();
 				return;
 			}
 			else if(e.keyCode == 87) { // W = Walk Away
@@ -229,13 +225,18 @@ $(document).ready(function(){
 				window.ShuffleEngine.toggleMoneyTree();
 				return;
 			}
+			else if(e.keyCode == 40) { // Down Arrow = Toggle Total Prize Money lozenge
+				e.preventDefault();
+				window.ShuffleEngine.toggleTotalPrizeMoney();
+				return;
+			}
 			else if(e.keyCode == 27) { // Esc = Return to Main Menu
 				window.ShuffleEngine.returnToMainMenu();
 				return;
 			}
-			else if([38, 40, 48, 67, 69, 71, 76, 78, 81, 85, 88].indexOf(e.keyCode) !== -1 || e.fromControlDeck) {
+			else if([38, 48, 67, 69, 71, 76, 78, 81, 85, 88].indexOf(e.keyCode) !== -1 || e.fromControlDeck) {
 				if(typeof showToastNotification === 'function') {
-					showToastNotification("🔀 Shuffle Format: 1–4 Answer · → Next · ← / M Tree · F/P/A/K/S Lifelines · W Walk Away · Esc Menu.");
+					showToastNotification("🔀 Shuffle Format: 1–4 Answer · → Next · ← / M Tree · ↓ Total Prize · A/J Lifelines · W Walk Away · Esc Menu.");
 				}
 				return;
 			}
@@ -277,9 +278,6 @@ $(document).ready(function(){
 					if(typeof stopLifelinePassiveSound === 'function') stopLifelinePassiveSound();
 					if(typeof stopLifelineActiveSound === 'function') stopLifelineActiveSound();
 					if(typeof slideOutATAGraph === 'function') slideOutATAGraph(hadAtaRevealed);
-				}
-				if(window.__athLifelineActive && typeof window.closeAskTheHostModal === 'function'){
-					window.closeAskTheHostModal();
 				}
 				if(window.StudioAnalytics && typeof window.StudioAnalytics.markQuestionAnswered === 'function'){
 					window.StudioAnalytics.markQuestionAnswered();
@@ -537,7 +535,7 @@ $(document).ready(function(){
 				window.GameVariables.TimerReady = false;
 			}
 		}
-		else if(e.keyCode == 39 || ((e.keyCode == 13 || e.keyCode == 32) && !$(e.target).is('button, a, select') && !$('#remixStudioModal, #gameHistoryModal, #askTheHostModal, #keyboardHelpModal, #pictureZoomModal, #studioLightPickerModal, #soloEndSummaryModal, #shuffleAiExpandModal, #stageRulesOverlay').is(':visible'))) // key 'right arrow', Enter, or Space for question navigation
+		else if(e.keyCode == 39 || ((e.keyCode == 13 || e.keyCode == 32) && !$(e.target).is('button, a, select') && !$('#remixStudioModal, #gameHistoryModal, #keyboardHelpModal, #pictureZoomModal, #studioLightPickerModal, #soloEndSummaryModal, #shuffleAiExpandModal, #stageRulesOverlay').is(':visible'))) // key 'right arrow', Enter, or Space for question navigation
 		{
 			if(e.keyCode == 32) e.preventDefault();
 			if(window.__welcomeDismissing || ($('#stageWelcomeOverlay').is(':visible') && !$('#stageWelcomeOverlay').data('dismissed'))){
@@ -1274,12 +1272,6 @@ $(document).ready(function(){
 				}
 			}
 		}
-		else if(e.keyCode == 75) // key 'k' for Ask The Host lifeline
-		{
-			if(typeof window.askTheHostLifeline === 'function'){
-				window.askTheHostLifeline();
-			}
-		}
 		else if(e.keyCode == 76) // key 'l' for life line strap animations
 		{
 			if(window.GameVariables.QuestionInProgress == true){
@@ -1595,9 +1587,6 @@ $(document).ready(function(){
 					}
 					if(window.GameVariables.ataLifeLineSequenceCounter > 0 && typeof slideOutATAGraph === 'function'){
 						slideOutATAGraph(window.GameVariables.ataLifeLineSequenceCounter >= 3);
-					}
-					if(window.__athLifelineActive && typeof window.closeAskTheHostModal === 'function'){
-						window.closeAskTheHostModal();
 					}
 					if(typeof stopLifelinePassiveSound === 'function') stopLifelinePassiveSound();
 					if(typeof stopLifelineActiveSound === 'function') stopLifelineActiveSound();

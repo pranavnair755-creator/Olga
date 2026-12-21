@@ -34,53 +34,53 @@
 
   var TOURNAMENT_QUESTIONS = [
     {
-      q: "Which famous river flows northward directly through the city of Cairo, Egypt?",
-      a: "Tigris", b: "Nile", c: "Euphrates", d: "Zambezi",
+      q: "Which desert covering much of northern Chile is recognized as the driest non-polar desert on Earth?",
+      a: "Sonoran Desert", b: "Atacama Desert", c: "Mojave Desert", d: "Gobi Desert",
       correct: "b", category: "World Geography"
     },
     {
-      q: "Which muscular organ pumps oxygenated and deoxygenated blood continuously through the human circulatory system?",
-      a: "Lungs", b: "Heart", c: "Liver", d: "Spleen",
+      q: "Which protein inside human fingernails, hair, and rhinoceros horns provides tough structural protection?",
+      a: "Collagen", b: "Keratin", c: "Elastin", d: "Myosin",
       correct: "b", category: "Human Biology"
     },
     {
-      q: "Which fictional consulting detective created by Sir Arthur Conan Doyle resided at 221B Baker Street?",
-      a: "Hercule Poirot", b: "Sherlock Holmes", c: "Philip Marlowe", d: "Sam Spade",
+      q: "Who wrote the gothic adventure novel 'The Count of Monte Cristo' in 1844?",
+      a: "Victor Hugo", b: "Alexandre Dumas", c: "Honore de Balzac", d: "Jules Verne",
       correct: "b", category: "Classic Literature"
     },
     {
-      q: "How many flat square faces form a standard geometric cube?",
-      a: "4", b: "6", c: "8", d: "12",
+      q: "What is the exact sum of the interior angles of a regular pentagon?",
+      a: "360 degrees", b: "540 degrees", c: "720 degrees", d: "600 degrees",
       correct: "b", category: "Geometry"
     },
     {
-      q: "What traditional Japanese art consists of folding paper into decorative figures without cutting or gluing?",
-      a: "Ikebana", b: "Origami", c: "Kintsugi", d: "Bonsai",
+      q: "In South Korean tradition, what colorful formal attire featuring a short jacket and full skirt is worn on holidays?",
+      a: "Kimono", b: "Hanbok", c: "Ao dai", d: "Dirndl",
       correct: "b", category: "World Culture"
     },
     {
-      q: "Which metallic element is represented by the chemical symbol 'Fe' on the periodic table?",
-      a: "Iridium", b: "Indium", c: "Iron", d: "Francium",
+      q: "Which chemical element carries the symbol 'Sn', derived from its Latin name stannum?",
+      a: "Antimony", b: "Strontium", c: "Tin", d: "Selenium",
       correct: "c", category: "Chemistry"
     },
     {
-      q: "What is the name of the massive, centuries-old anticyclonic storm visible on Jupiter?",
-      a: "Dark Vortex", b: "Great Red Spot", c: "Cassini Division", d: "Caloris Basin",
+      q: "Which massive volcano on Mars is the tallest known planetary mountain in the solar system?",
+      a: "Tharsis Tholus", b: "Olympus Mons", c: "Arsia Mons", d: "Elysium Mons",
       correct: "b", category: "Astronomy"
     },
     {
-      q: "Which Mediterranean port city founded by Alexander the Great housed the most celebrated library of antiquity?",
-      a: "Pergamum", b: "Alexandria", c: "Antioch", d: "Syracuse",
+      q: "Which ancient trade metropolis in southern Turkey was famed in antiquity for its Temple of Artemis?",
+      a: "Byzantium", b: "Ephesus", c: "Miletus", d: "Tarsus",
       correct: "b", category: "Ancient History"
     },
     {
-      q: "Which orchestral woodwind instrument produces sound using a double reed rather than a single reed?",
-      a: "Clarinet", b: "Alto saxophone", c: "Oboe", d: "Flute",
+      q: "Which orchestral percussion instrument uses tuned wooden rosewood bars struck by yarn or rubber mallets?",
+      a: "Glockenspiel", b: "Vibraphone", c: "Marimba", d: "Celesta",
       correct: "c", category: "Classical Music"
     },
     {
-      q: "Which electrical law states that current through a conductor is directly proportional to voltage at constant temperature?",
-      a: "Faraday's law", b: "Ohm's law", c: "Coulomb's law", d: "Hooke's law",
+      q: "Which conservation principle states that the total momentum of an isolated system remains constant over time?",
+      a: "Bernoulli's principle", b: "Conservation of momentum", c: "Archimedes' principle", d: "Pascal's principle",
       correct: "b", category: "Physics"
     }
   ];
@@ -176,6 +176,7 @@
         clearTimeout(window.GameVariables.PAFClockTimeout);
       }
       this._tourneyRunId = (this._tourneyRunId || 0) + 1;
+      this.userQualifiedForFinale = false;
       clearTimeout(window.__ataVoteTimeout);
       clearTimeout(window.__ataDoneTimeout);
 
@@ -842,41 +843,95 @@
     finishTournament: function() {
       clearInterval(this.timerInterval);
       if (typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
-      if (typeof window.triggerCorrectAnswerLighting === 'function') {
-        window.triggerCorrectAnswerLighting({ isMilestone: true, durationMs: 3400 });
-      } else if (typeof window.clearWrongAnswerLighting === 'function') {
-        window.clearWrongAnswerLighting();
-      }
-      var sorted = this.players.filter(function(p) { return !p.isEliminated; }).sort(function(a, b) {
-        if (b.score !== a.score) return b.score - a.score;
-        return a.totalTime - b.totalTime;
-      });
 
-      var winner = sorted[0];
-      var isUserWinner = winner && winner.isUser;
-
-      // Play victory fanfare
-      if (typeof startLongActiveSound === 'function') {
-        startLongActiveSound("q10_correct.mp3");
+      var allSorted = this.getSortedPlayers();
+      var userPlayer = null;
+      var userRank = allSorted.length;
+      for (var ui = 0; ui < allSorted.length; ui++) {
+        if (allSorted[ui].isUser) {
+          userPlayer = allSorted[ui];
+          userRank = ui + 1;
+          break;
+        }
       }
-      if (window.AudienceAudio && typeof window.AudienceAudio.playApplause === 'function') {
-        window.AudienceAudio.playApplause({ durationMs: 3600, intensity: 0.94 });
-      }
+      var activeSorted = allSorted.filter(function(p) { return !p.isEliminated; });
+      var winner = activeSorted[0] || allSorted[0];
+      var isUserWinner = !!(winner && winner.isUser);
+      var userMadeTop4 = !!(userPlayer && !userPlayer.isEliminated && userRank <= 4);
+      this.userQualifiedForFinale = userMadeTop4;
 
       $('#tournamentStageBanner').hide();
       var $coronation = $('#tournamentStageCoronation');
       $coronation.stop(true, true).fadeIn(300);
 
-      if (isUserWinner) {
-        $('#stageCoronationTitle').html('👑 CONGRATULATIONS! YOU WON THE TOURNAMENT HOT SEAT!');
-        $('#stageCoronationDesc').html('You scored <strong>' + winner.score + ' pts</strong> with a lightning total speed of <strong>' + winner.totalTime.toFixed(2) + 's</strong>, finishing <strong>#1 on the Leaderboard</strong>!<br/>You have officially qualified for the Grand Finale Hot Seat to play for <strong>$1 MILLION</strong>!');
-        $('#btnStageEnterHotSeat').show().text('Enter $1 Million Hot Seat Grand Finale (10 Questions) →');
+      var $icon = $('#stageCoronationIcon');
+      var $title = $('#stageCoronationTitle');
+      var $desc = $('#stageCoronationDesc');
+      var $hotSeatBtn = $('#btnStageEnterHotSeat');
+      var $replayBtn = $('#btnStageReplayTournament');
+      var $menuBtn = $('#btnStageMainMenu');
+
+      if (userMadeTop4) {
+        if (typeof window.triggerCorrectAnswerLighting === 'function') {
+          window.triggerCorrectAnswerLighting({ isMilestone: true, durationMs: 3400 });
+        } else if (typeof window.clearWrongAnswerLighting === 'function') {
+          window.clearWrongAnswerLighting();
+        }
+        if (typeof startLongActiveSound === 'function') {
+          startLongActiveSound("q10_correct.mp3");
+        }
+        if (window.AudienceAudio && typeof window.AudienceAudio.playApplause === 'function') {
+          window.AudienceAudio.playApplause({ durationMs: 3600, intensity: 0.94 });
+        }
+        $title.css('color', '#fbbf24');
+        $replayBtn.css({ background: 'rgba(255,255,255,0.08)', color: '#fff', border: '1px solid rgba(255,255,255,0.25)', boxShadow: 'none' }).text('Replay Tournament');
+        $menuBtn.css({ background: 'rgba(239,68,68,0.15)', color: '#fca5a5', border: '1px solid rgba(239,68,68,0.3)' }).text('Main Menu');
+        if (isUserWinner) {
+          $icon.text('👑').css('filter', 'drop-shadow(0 0 20px rgba(251,191,36,0.6))');
+          $title.html('CONGRATULATIONS! YOU WON THE TOURNAMENT HOT SEAT!');
+          $desc.html('You scored <strong>' + winner.score + ' pts</strong> with a total speed of <strong>' + winner.totalTime.toFixed(2) + 's</strong>, finishing <strong>#1 on the Leaderboard</strong>!<br/>You have qualified for the 10-Question Grand Finale Hot Seat for <strong>$1 MILLION</strong>!');
+          $hotSeatBtn.show().text('Enter $1 Million Hot Seat Grand Finale (10 Questions) →');
+        } else {
+          var wName = escHtml(winner ? winner.name : 'Contestant');
+          var wScore = winner ? winner.score : '0';
+          $icon.text('🏅').css('filter', 'drop-shadow(0 0 20px rgba(56,189,248,0.6))');
+          $title.html('TOP 4 QUALIFIED! (#' + userRank + ' FINISH)');
+          $desc.html('You finished <strong>#' + userRank + ' of ' + allSorted.length + '</strong> with <strong>' + userPlayer.score + ' pts</strong> (' + userPlayer.totalTime.toFixed(2) + 's).<br/>Winner: <strong>' + wName + '</strong> (' + wScore + ' pts). Because you made the <strong>Top 4</strong>, you can enter the 10-Question $1 Million Finale!');
+          $hotSeatBtn.show().text('Enter 10-Question $1 Million Finale →');
+        }
       } else {
-        var wName = escHtml(winner ? winner.name : 'Aarav Sharma');
-        var wScore = winner ? winner.score : '940';
-        $('#stageCoronationTitle').html('⚡ Tournament Knockout Concluded');
-        $('#stageCoronationDesc').html('Contestant <strong>' + wName + '</strong> won the Hot Seat with ' + wScore + ' pts.<br/>You finished strong! You can now challenge the Hot Seat for $1 Million or replay the tournament.');
-        $('#btnStageEnterHotSeat').show().text('Enter Hot Seat as Challenger ($1 Million Finale) →');
+        if (typeof window.triggerWrongAnswerLighting === 'function') {
+          window.triggerWrongAnswerLighting();
+        }
+        if (typeof startLongActiveSound === 'function') {
+          startLongActiveSound("q1_to_q5_lose.mp3");
+        }
+        if (window.AudienceAudio && typeof window.AudienceAudio.playGasp === 'function') {
+          window.AudienceAudio.playGasp({ intensity: 0.85 });
+        }
+        var uScore = userPlayer ? userPlayer.score : 0;
+        var uTime = userPlayer ? userPlayer.totalTime.toFixed(2) : '0.00';
+        var topName = escHtml(winner ? winner.name : 'Contestant');
+        var topScore = winner ? winner.score : '0';
+        $icon.text('🚫').css('filter', 'drop-shadow(0 0 20px rgba(239,68,68,0.65))');
+        $title.css('color', '#f87171').html('ELIMINATED — MISSED THE TOP 4');
+        $desc.html(
+          'You finished <strong>#' + userRank + ' of ' + allSorted.length + '</strong> with <strong>' + uScore + ' pts</strong> (' + uTime + 's). Leader: <strong>' + topName + '</strong> (' + topScore + ' pts).<br/>' +
+          'Only the <strong>Top 4 contestants</strong> advance to the 10-Question $1 Million format.<br/>' +
+          '<span style="color:#fde68a;font-weight:700;">Would you like to replay the tournament or return to the Main Menu?</span>'
+        );
+        $hotSeatBtn.hide();
+        $replayBtn.css({
+          background: 'linear-gradient(135deg,#f59e0b,#d97706)',
+          color: '#0f172a',
+          border: 'none',
+          boxShadow: '0 0 22px rgba(245,158,11,0.5)'
+        }).text('↻ Replay Tournament');
+        $menuBtn.css({
+          background: 'rgba(255,255,255,0.1)',
+          color: '#f8fafc',
+          border: '1px solid rgba(255,255,255,0.32)'
+        }).text('🏠 Main Menu');
       }
 
       this.renderRoundRecap(winner);
@@ -886,7 +941,20 @@
       }
     },
 
+    returnToMainMenu: function() {
+      this.exitToSoloMode(false);
+      if (typeof window.showMainMenu === 'function') {
+        window.showMainMenu();
+      }
+    },
+
     launchFinaleHotSeat: function() {
+      if (!this.userQualifiedForFinale) {
+        if (typeof showToastNotification === 'function') {
+          showToastNotification('🚫 Top 4 finish required to enter the 10-Question Finale.');
+        }
+        return;
+      }
       this.exitToSoloMode(false);
 
       // Configure game variables for 10-Question Finale Money Tree in USD ($)
@@ -955,6 +1023,7 @@
       }
       this._tourneyRunId = (this._tourneyRunId || 0) + 1;
       this.isActive = false;
+      this.userQualifiedForFinale = false;
       this.waitingForNext = false;
       this.userAnswered = false;
 
@@ -989,117 +1058,6 @@
 
     renderTournamentModal: function() {
       this.startTournamentGame();
-    }
-  };
-
-  /* =========================================================================
-   * ASK THE HOST LIFELINE IMPLEMENTATION
-   * ========================================================================= */
-  window.askTheHostLifeline = function() {
-    if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
-      window.ShuffleEngine.useATH();
-      return;
-    }
-    var $modal = $('#askTheHostModal');
-    if (!$modal.length) return;
-
-    var currentQ = null;
-    if (window.TournamentEngine && window.TournamentEngine.isActive) {
-      var tList = (window.TournamentEngine.activeQuestions && window.TournamentEngine.activeQuestions.length > 0)
-        ? window.TournamentEngine.activeQuestions
-        : TOURNAMENT_QUESTIONS;
-      currentQ = tList[window.TournamentEngine.currentQuestionIndex];
-    } else if (window.GameVariables && window.GameVariables.QuestionInProgress && window.GameVariables.QuestionsAndAnswers && window.GameVariables.QuestionLevel) {
-      if (window.GameVariables.IsSuperpowerActiveOnQuestion) {
-        if (typeof showToastNotification === 'function') {
-          showToastNotification("⛔ Cannot use Ask The Host while 2x Superpower is active!");
-        }
-        return;
-      }
-      currentQ = window.GameVariables.QuestionsAndAnswers[window.GameVariables.QuestionLevel - 1];
-    } else {
-      if (typeof showToastNotification === 'function') {
-        showToastNotification("🎙️ Start or reveal a question first to Ask The Host!");
-      }
-      return;
-    }
-
-    var gv = window.GameVariables || {};
-    var eliminated = [];
-    if (gv.AnswerAIsOut) eliminated.push('a');
-    if (gv.AnswerBIsOut) eliminated.push('b');
-    if (gv.AnswerCIsOut) eliminated.push('c');
-    if (gv.AnswerDIsOut) eliminated.push('d');
-
-    var qText = currentQ ? (currentQ.q || currentQ.Question || '') : '';
-    var optA = currentQ ? (currentQ.a || currentQ.AnswerA || '') : '';
-    var optB = currentQ ? (currentQ.b || currentQ.AnswerB || '') : '';
-    var optC = currentQ ? (currentQ.c || currentQ.AnswerC || '') : '';
-    var optD = currentQ ? (currentQ.d || currentQ.AnswerD || '') : '';
-    var correctLetterRaw = (currentQ && (currentQ.correct || currentQ.CorrectAnswer))
-      ? String(currentQ.correct || currentQ.CorrectAnswer).toLowerCase()
-      : 'b';
-    var activeLetters = ['a', 'b', 'c', 'd'].filter(function(l) { return eliminated.indexOf(l) === -1; });
-    if (activeLetters.indexOf(correctLetterRaw) === -1 && activeLetters.length) {
-      correctLetterRaw = activeLetters[0];
-    }
-    var correctLetter = correctLetterRaw.toUpperCase();
-    var confidence = 85 + Math.floor(Math.random() * 12);
-    var hostCommentary = currentQ
-      ? ("Thinking it through... Looking closely at the question, I am strongly leaning toward <strong>Option (" + correctLetter + ")</strong> with roughly " + confidence + "% confidence. Take a steady breath before you lock it in!")
-      : "Here is my advice as your Host: Trust your first instinct. Take a deep breath!";
-
-    $('#hostAdviceText').html(hostCommentary);
-    $('#hostConfidenceBar').css('width', confidence + '%').text(confidence + '% Confident');
-
-    window.__athLifelineActive = true;
-    if (typeof window.syncLifelineBorderGlint === 'function') {
-      window.syncLifelineBorderGlint();
-    }
-    if (window.StudioAnalytics && typeof window.StudioAnalytics.recordLifeline === 'function') {
-      window.StudioAnalytics.recordLifeline('Ask Host');
-    }
-    $modal.css('display', 'flex').hide().fadeIn(200);
-
-    if (typeof startLifelineActiveSound === 'function') {
-      startLifelineActiveSound("lifeline_1_on.mp3");
-    }
-    if (window.AudienceAudio && typeof window.AudienceAudio.playMurmur === 'function') {
-      window.AudienceAudio.playMurmur({ durationMs: 1600, intensity: 0.56, tension: 0.35 });
-    }
-    if (window.StudioSFX && typeof window.StudioSFX.lifeline === 'function') {
-      window.StudioSFX.lifeline();
-    }
-
-    if (currentQ && typeof fetch === 'function') {
-      var reqLevel = (window.TournamentEngine && window.TournamentEngine.isActive)
-        ? (window.TournamentEngine.currentQuestionIndex + 1)
-        : (gv.QuestionLevel || 1);
-      fetch('/api/lifeline-hint', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          lifeline: 'ath',
-          question: qText,
-          options: { a: optA, b: optB, c: optC, d: optD },
-          eliminated: eliminated,
-          correct: correctLetterRaw,
-          level: reqLevel,
-          category: currentQ.category || currentQ.Category || 'General Knowledge'
-        })
-      }).then(function(r) { return r.json(); }).then(function(res) {
-        if (res && res.advice && $modal.is(':visible')) {
-          var safeAdvice = String(res.advice)
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-          $('#hostAdviceText').html(safeAdvice);
-          var cVal = Math.min(98, Math.max(50, parseInt(res.confidence, 10) || confidence));
-          $('#hostConfidenceBar').css('width', cVal + '%').text(cVal + '% Confident');
-        }
-      }).catch(function() {});
-    }
-
-    if (typeof showToastNotification === 'function') {
-      showToastNotification("🎙️ Host Lifeline Consulted!");
     }
   };
 

@@ -34,6 +34,11 @@ function renderMoneyTreeTable(){
 		.toggleClass('tree-10q', totalLevels === 10)
 		.html(htmlTableString);
 	$('#shuffleTreeHeaderBanner, #shuffleR2TreeFooter').hide();
+	$('.jumpTreeLifeLine').stop(true, true).hide().removeClass('is-used lifeline-available lifeline-just-unlocked');
+	$('.jumpTreeLifeLine .lifelineUsedImg').css('opacity', 0);
+	$('.pafLifeLine').css('left', '138px').show();
+	$('.ffLifeLine').css('left', '318px').show();
+	$('.ataLifeLine').css('left', '498px').show();
 }
 
 function playMoneyTreeBgVideo(){
@@ -145,21 +150,19 @@ function toggleMoneyTreeDisplay(){
 }
 
 function setLevelOnMoneyTree(level){
-	$('.moneyTreeLevelWhiteTd, .moneyTreeAmountWhiteTd').css({'color':'#FFFFFF', 'text-shadow':'2px 2px 0px black', 'background-image':'none'});
-	$('.moneyTreeLevelTd, .moneyTreeAmountTd').css({'color':'#FEAD13', 'text-shadow':'2px 2px 0px black', 'background-image':'none'});
-	$('.moneyTreeDiagonalTd, .moneyTreeDiagonalWhiteTd').css('background-image','none');
+	$('.moneyTreeLevelWhiteTd, .moneyTreeAmountWhiteTd').css({'color':'', 'text-shadow':'', 'background-image':''});
+	$('.moneyTreeLevelTd, .moneyTreeAmountTd').css({'color':'', 'text-shadow':'', 'background-image':''});
+	$('.moneyTreeDiagonalTd, .moneyTreeDiagonalWhiteTd').css('background-image','');
 
 	$('.moneyTreeTable tr').removeClass('mt-row-cleared mt-row-current');
 
 	for(var i = 1; i < level; i++){
 		var targetId = '#moneyTreeTr' + i;
-		$(targetId + ' .moneyTreeDiagonalTd').css('background-image','url(' + 'Images/white_diagonal_money_tree.png' +')');
-		
+
 		if((i + 1) == level){
 			$(targetId).addClass('mt-row-current');
 			$(targetId + ' .moneyTreeLevelTd, ' + targetId + ' .moneyTreeAmountTd').css({'color':'#090d16', 'text-shadow':'none'});
 			$(targetId + ' .moneyTreeLevelWhiteTd, ' + targetId + ' .moneyTreeAmountWhiteTd').css({'color':'#FFFFFF', 'text-shadow':'0 1px 4px rgba(0,0,0,0.85)'});
-			$(targetId + ' .moneyTreeDiagonalTd').css('background-image','url(' + 'Images/white_diagonal_money_tree_highlight.png' +')');
 		} else {
 			$(targetId).addClass('mt-row-cleared');
 		}
@@ -184,22 +187,10 @@ function scaleTreeLevels(level){
 	$(targetId).addClass('mt-row-current').removeClass('mt-row-cleared');
 	$(targetId + ' .moneyTreeLevelTd, ' + targetId + ' .moneyTreeAmountTd').css({'color':'#090d16', 'text-shadow':'none'});
 	$(targetId + ' .moneyTreeLevelWhiteTd, ' + targetId + ' .moneyTreeAmountWhiteTd').css({'color':'#FFFFFF', 'text-shadow':'0 1px 4px rgba(0,0,0,0.85)'});
-	$(targetId + ' .moneyTreeDiagonalTd').css('background-image','url(' + 'Images/white_diagonal_money_tree_highlight.png' +')');
 	
 	if((level - 1) > 0){
 		$(previousTargetId).removeClass('mt-row-current').addClass('mt-row-cleared');
-	}
-	if((level - 1) % 5 === 0){
-		$(previousTargetId + ' .moneyTreeLevelWhiteTd, ' + previousTargetId + ' .moneyTreeAmountWhiteTd').css({'color':'#FFFFFF', 'text-shadow':'2px 2px 0px black'});
-		$(previousTargetId + ' .moneyTreeDiagonalTd').css('background-image','url(' + 'Images/white_diagonal_money_tree.png' +')');
-	}
-	else{
-		$(previousTargetId + ' td').css('background-image','none');
-		$(previousTargetId + ' .moneyTreeLevelTd').css('color','#FEAD13');
-		$(previousTargetId + ' .moneyTreeLevelTd').css('text-shadow','2px 2px 0px black');
-		$(previousTargetId + ' .moneyTreeAmountTd').css('color','#FEAD13');
-		$(previousTargetId + ' .moneyTreeAmountTd').css('text-shadow','2px 2px 0px black');
-		$(previousTargetId + ' .moneyTreeDiagonalTd').css('background-image','url(' + 'Images/white_diagonal_money_tree.png' +')');
+		$(previousTargetId + ' td').css({'color':'', 'text-shadow':'', 'background-image':''});
 	}
 	
 	var totalLevels = (window.GameVariables && window.GameVariables.PrizeAmounts) ? window.GameVariables.PrizeAmounts.length : 15;
@@ -212,18 +203,7 @@ function scaleTreeLevels(level){
 
 function unscaleTreeLevels(level){
 	clearTimeout(window.GameVariables.ScaleTreeTimeout);
-	$('.moneyTreeLevelWhiteTd').css('color','#FFFFFF');
-	$('.moneyTreeAmountWhiteTd').css('color','#FFFFFF');
-	$('.moneyTreeLevelTd').css('color','#FEAD13');
-	$('.moneyTreeLevelTd').css('text-shadow','2px 2px 0px black');
-	$('.moneyTreeAmountTd').css('color','#FEAD13');
-	$('.moneyTreeAmountTd').css('text-shadow','2px 2px 0px black');
-	$('.moneyTreeAmountWhiteTd').css('background-image','none');
-	$('.moneyTreeAmountTd').css('background-image','none');
-	$('.moneyTreeLevelWhiteTd').css('background-image','none');
-	$('.moneyTreeLevelTd').css('background-image','none');
-	$('.moneyTreeDiagonalTd').css('background-image','none');
-	$('.moneyTreeDiagonalTd, .moneyTreeDiagonalWhiteTd').css('background-image','none');
+	$('.moneyTreeTable td').css({'color':'', 'text-shadow':'', 'background-image':''});
 	setLevelOnMoneyTree(window.GameVariables.QuestionLevel);
 }
 

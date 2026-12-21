@@ -9,7 +9,7 @@ window.syncLifelineBorderGlint = function(){
 		se && se.isActive && (
 			(se._pafStep && se._pafStep > 0) ||
 			(se._ataStep && se._ataStep > 0) ||
-			(se._stqStep && se._stqStep > 0)
+			(se._jumpStep && se._jumpStep > 0)
 		)
 	);
 	var isLifelineInUse = !!(
@@ -17,7 +17,6 @@ window.syncLifelineBorderGlint = function(){
 		(gv.pafLifeLineSequenceCounter && gv.pafLifeLineSequenceCounter > 0) ||
 		(gv.ataLifeLineSequenceCounter && gv.ataLifeLineSequenceCounter > 0) ||
 		(gv.stqLifeLineSequenceCounter && gv.stqLifeLineSequenceCounter > 0) ||
-		window.__athLifelineActive ||
 		window.__ffLifelineActive
 	);
 	var $stage = $('.stageContainerDiv');
@@ -39,7 +38,8 @@ var __prevLifelineAvailability = {
 	ff: false,
 	ata: false,
 	stq: false,
-	ath: false
+	jump1: false,
+	jump2: false
 };
 var __lifelineUnlockTimers = {};
 
@@ -68,20 +68,20 @@ window.syncLifelineAvailabilityPulse = function(options){
 	var isRapidFire = !!(rf && rf.isActive);
 	var isGauntlet = !!(ge && ge.isActive);
 
-	var next = { paf: false, ff: false, ata: false, stq: false, ath: false };
+	var next = { paf: false, ff: false, ata: false, stq: false, jump1: false, jump2: false };
 
 	if(isShuffle){
 		var canShuffle = (typeof se.canUseLifelineNow === 'function') ? !!se.canUseLifelineNow() : false;
+		var canJump = (typeof se.canJumpNow === 'function') ? !!se.canJumpNow() : false;
 		var used = se.usedLifelines || {};
 		next.paf = canShuffle && !used.paf && !(se._pafStep > 0);
 		next.ff  = canShuffle && !used.ff;
 		next.ata = canShuffle && !used.ata && !(se._ataStep > 0);
-		next.stq = canShuffle && !used.stq && !(se._stqStep > 0);
-		next.ath = canShuffle && !used.ath;
+		next.stq = false;
+		next.jump1 = canJump && !((se.jumpsUsed >= 1) || (se.jumpsRemaining <= 1));
+		next.jump2 = canJump && !((se.jumpsUsed >= 2) || (se.jumpsRemaining <= 0));
 	} else if(isTournament || isRapidFire || isGauntlet){
-		if(isTournament && te && te.questionInProgress && !te.answerLocked){
-			next.ath = true;
-		}
+		// No classic/ATH lifeline pulse in these modes
 	} else {
 		var soloReady = !!(
 			gv.QuestionInProgress &&
@@ -100,18 +100,18 @@ window.syncLifelineAvailabilityPulse = function(options){
 		next.ff  = soloReady && !gv.IsFFLifeLineUsed && !window.__ffLifelineActive;
 		next.ata = soloReady && !gv.IsATALifeLineUsed && !(gv.ataLifeLineSequenceCounter > 0);
 		next.stq = soloReady && !gv.IsSTQLifeLineUsed && !(gv.stqLifeLineSequenceCounter > 0) && (level >= stqUnlockLvl || !!opts.forceStqUnlock);
-		next.ath = soloReady && !window.__athLifelineActive;
 	}
 
 	var targets = {
 		paf: $('.pafLifeLine, .pafStrapLifeLine, #btnPAF, #shuffleBtnPAF'),
 		ff:  $('.ffLifeLine, .ffStrapLifeLine, #btn5050, #shuffleBtnFF'),
 		ata: $('.ataLifeLine, .ataStrapLifeLine, #btnATA, #shuffleBtnATA'),
-		stq: $('.stqLifeLine, .stqStrapLifeLine, #btnSTQ, #shuffleBtnSTQ'),
-		ath: $('#btnATH, #shuffleBtnATH')
+		stq: $('.stqLifeLine, .stqStrapLifeLine, #btnSTQ'),
+		jump1: $('.jumpLifeLine1'),
+		jump2: $('.jumpLifeLine2')
 	};
 
-	['paf', 'ff', 'ata', 'stq', 'ath'].forEach(function(key){
+	['paf', 'ff', 'ata', 'stq', 'jump1', 'jump2'].forEach(function(key){
 		var isAvail = !!next[key];
 		var wasAvail = !!__prevLifelineAvailability[key];
 		var $els = targets[key];
@@ -135,14 +135,6 @@ window.triggerTemporaryLifelineGlint = function(durationMs){
 		window.__ffLifelineActive = false;
 		window.syncLifelineBorderGlint();
 	}, durationMs || 2200);
-};
-
-window.closeAskTheHostModal = function(){
-	window.__athLifelineActive = false;
-	if (typeof window.syncLifelineBorderGlint === 'function') {
-		window.syncLifelineBorderGlint();
-	}
-	$('#askTheHostModal').fadeOut(200);
 };
 
 /****************************************************************************************************************/
@@ -821,7 +813,7 @@ function stqLifeLineSlideOut(){
 	$('.ffStrapLifeLine').transition({perspective:0, 'left':'745px'}, 500);
 	$('.ataStrapLifeLine').transition({perspective:0, 'left':'1090px'}, 500);
 	$('.stqStrapLifeLine').transition({perspective:0, 'left':'1870px'}, 500);
-	$('.stqLifeLine, .stqStrapLifeLine, #btnSTQ, #shuffleBtnSTQ').removeClass('lifeline-available lifeline-just-unlocked');
+	$('.stqLifeLine, .stqStrapLifeLine, #btnSTQ').removeClass('lifeline-available lifeline-just-unlocked');
 }
 
 function stqPulseLifeLine(){
@@ -855,7 +847,7 @@ function stqLifeLineDisable(){
 	$('.stqLifeLine .lifelineTreeImg').css('opacity', 1);
 	$('.stqStrapLifeLine .lifelineUsedStrapImg').css('opacity', 1);
 	$('.stqStrapLifeLine .lifelineStrapImg').css('opacity', 1);
-	$('.stqLifeLine, .stqStrapLifeLine, #btnSTQ, #shuffleBtnSTQ').removeClass('lifeline-available lifeline-just-unlocked');
+	$('.stqLifeLine, .stqStrapLifeLine, #btnSTQ').removeClass('lifeline-available lifeline-just-unlocked');
 }
 
 function switchOutToNewQuestion(){

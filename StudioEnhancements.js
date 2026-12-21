@@ -109,8 +109,59 @@
       playTone(659.25, 0.20, 'sine', 0.11, 0.07);
       playTone(1046.5, 0.28, 'triangle', 0.09, 0.14);
     },
-    timerCriticalTick: function() {
-      playTone(880, 0.06, 'square', 0.055, 0, 660);
+    timerWarningTick: function(secLeft) {
+      var s = (typeof secLeft === 'number') ? secLeft : 8;
+      var boost = Math.max(0, Math.min(1, (10 - s) / 5));
+      var baseFreq = 490 + boost * 130;
+      playTone(baseFreq, 0.055, 'triangle', 0.048 + boost * 0.02, 0, baseFreq * 0.88);
+    },
+    timerCriticalTick: function(secLeft) {
+      var s = (typeof secLeft === 'number') ? Math.max(1, Math.min(5, secLeft)) : 3;
+      var urgency = (6 - s) / 5; // 0.2 at 5s -> 1.0 at 1s
+      var freq = 760 + urgency * 320;
+      playTone(freq, 0.075, 'triangle', 0.065 + urgency * 0.035, 0, freq * 0.82);
+      playTone(freq * 1.5, 0.045, 'sine', 0.035 + urgency * 0.02, 0.01);
+      if (s <= 2) {
+        playTone(110, 0.18, 'sine', 0.09, 0, 68);
+      }
+    },
+    jumpActivate: function() {
+      playTone(135, 0.72, 'sine', 0.16, 0, 42);
+      playTone(270, 0.45, 'triangle', 0.07, 0.04, 110);
+      playNoiseBurst('bandpass', 2200, 420, 2.2, 0.42, 0.045, 0);
+      playTone(880, 0.24, 'sine', 0.055, 0.12, 1320);
+    },
+    jumpMoneyOut: function() {
+      playTone(392.00, 0.26, 'triangle', 0.10, 0, 349.23);
+      playTone(261.63, 0.52, 'sine', 0.13, 0.14, 196.00);
+      playTone(130.81, 0.60, 'sine', 0.10, 0.16, 98.00);
+    },
+    moneySpinTick: function(progress) {
+      var p = Math.max(0, Math.min(1, Number(progress) || 0));
+      var freq = 420 + p * 540;
+      playTone(freq, 0.038, 'triangle', 0.036 + p * 0.022, 0, freq * 1.06);
+    },
+    moneyRevealStinger: function(value) {
+      var v = Number(value) || 0;
+      if (v >= 250000) {
+        playTone(523.25, 0.34, 'triangle', 0.13, 0);
+        playTone(659.25, 0.36, 'triangle', 0.12, 0.07);
+        playTone(783.99, 0.42, 'triangle', 0.12, 0.14);
+        playTone(1046.5, 0.72, 'sine', 0.15, 0.22);
+        playTone(1318.5, 0.65, 'sine', 0.09, 0.28);
+        playNoiseBurst('highpass', 2400, 4200, 1.4, 0.36, 0.04, 0.12);
+      } else if (v >= 25000) {
+        playTone(440.00, 0.26, 'triangle', 0.11, 0);
+        playTone(554.37, 0.28, 'triangle', 0.10, 0.08);
+        playTone(659.25, 0.40, 'sine', 0.12, 0.16);
+        playTone(880.00, 0.48, 'sine', 0.09, 0.22);
+      } else if (v >= 1000) {
+        playTone(392.00, 0.22, 'sine', 0.10, 0);
+        playTone(493.88, 0.32, 'triangle', 0.09, 0.10);
+      } else {
+        playTone(220.00, 0.28, 'triangle', 0.10, 0, 146.83);
+        playTone(146.83, 0.42, 'sine', 0.11, 0.12, 110.00);
+      }
     },
     walkAway: function() {
       playTone(587.33, 0.24, 'triangle', 0.10, 0);

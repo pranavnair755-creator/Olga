@@ -9,230 +9,242 @@
 (function () {
 	'use strict';
 
+	var Q15_SUPER_AUDIO_URL = '/public/assets/aistudio/Q15-Clean_0e553ba0.ogg';
+
+	function ensureQ15SuperAudioPlaying(forceRestart) {
+		if (typeof startLongPassiveSound !== 'function') return;
+		var gv = window.GameVariables;
+		var lp = gv && gv.LongPassiveSound;
+		var alreadyPlaying = !!(lp && !lp.paused && lp.src && lp.src.indexOf('Q15-Clean_0e553ba0.ogg') !== -1);
+		if (forceRestart || !alreadyPlaying) {
+			startLongPassiveSound(Q15_SUPER_AUDIO_URL, true);
+		}
+	}
+
 	var SUPER_QUESTIONS = [
 		{
 			category: 'Geography',
-			question: 'Which river forms much of the border between Texas in the United States and northern Mexico?',
-			answer: 'Rio Grande',
-			aliases: ['rio grande', 'the rio grande', 'rio bravo'],
-			hint: 'Known in Mexico as the Rio Bravo.'
+			question: 'Which narrow strait separates Spain in southern Europe from Morocco in North Africa?',
+			answer: 'Strait of Gibraltar',
+			aliases: ['strait of gibraltar', 'gibraltar', 'gibraltar strait'],
+			hint: 'Connects the Atlantic Ocean to the Mediterranean Sea.'
 		},
 		{
 			category: 'Chemistry',
-			question: 'What is the single-letter chemical symbol for Tungsten on the periodic table?',
-			answer: 'W',
-			aliases: ['w'],
-			hint: 'Derived from its older mineral name, wolfram.'
+			question: 'Which liquid metallic element with atomic number 80 has the symbol "Hg" from hydrargyrum?',
+			answer: 'Mercury',
+			aliases: ['mercury', 'hg', 'quicksilver'],
+			hint: 'Historically used inside glass thermometers and barometers.'
 		},
 		{
 			category: 'Astronomy',
-			question: 'Which planet is the largest in our solar system by both mass and volume?',
-			answer: 'Jupiter',
-			aliases: ['jupiter'],
-			hint: 'A gas giant fifth from the Sun.'
+			question: 'What is the name of the spiral galaxy that is the closest major neighbor to our Milky Way?',
+			answer: 'Andromeda',
+			aliases: ['andromeda', 'andromeda galaxy', 'm31', 'messier 31'],
+			hint: 'Roughly 2.5 million light-years away.'
 		},
 		{
 			category: 'World Capitals',
-			question: 'What is the capital city of Portugal?',
-			answer: 'Lisbon',
-			aliases: ['lisbon', 'lisboa'],
-			hint: 'Port city at the mouth of the Tagus River.'
+			question: 'What is the capital city of Sweden, built across fourteen islands connected by over fifty bridges?',
+			answer: 'Stockholm',
+			aliases: ['stockholm'],
+			hint: 'Hosts the annual Nobel Prize banquets in Physics, Chemistry, and Literature.'
 		},
 		{
 			category: 'Human Body',
-			question: 'How many permanent teeth does a typical adult human have, including four wisdom teeth?',
-			answer: '32',
-			aliases: ['32', 'thirty two', 'thirty-two'],
-			hint: 'Sixteen in the upper jaw and sixteen in the lower.'
+			question: 'Which triangular shoulder muscle gives the upper arm its rounded contour and helps lift the arm sideways?',
+			answer: 'Deltoid',
+			aliases: ['deltoid', 'deltoid muscle'],
+			hint: 'Named after the Greek letter delta.'
 		},
 		{
 			category: 'Mathematics',
-			question: 'What is the only even prime number?',
-			answer: '2',
-			aliases: ['2', 'two'],
-			hint: 'It is also the smallest prime number.'
+			question: 'What is the name of a nine-sided flat polygon in geometry?',
+			answer: 'Nonagon',
+			aliases: ['nonagon', 'enneagon'],
+			hint: 'Its interior angles add up to 1,260 degrees.'
 		},
 		{
 			category: 'History',
-			question: 'In which calendar year did Apollo 11 astronauts first walk on the Moon?',
-			answer: '1969',
-			aliases: ['1969'],
-			hint: 'Happened on July 20 of that year.'
+			question: 'In which year did the Berlin Wall fall, symbolizing the end of the Cold War division of Europe?',
+			answer: '1989',
+			aliases: ['1989'],
+			hint: 'Opened on the evening of November 9.'
 		},
 		{
 			category: 'Literature',
-			question: 'What is the name of the obsessive whaling captain pursuing Moby-Dick in Herman Melville’s novel?',
-			answer: 'Ahab',
-			aliases: ['ahab', 'captain ahab'],
-			hint: 'Commander of the ship Pequod.'
+			question: 'Who is the clever young protagonist trapped in a dreamlike world after following a White Rabbit down a burrow?',
+			answer: 'Alice',
+			aliases: ['alice', 'alice liddell'],
+			hint: 'Created by Lewis Carroll in 1865.'
 		},
 		{
 			category: 'Music',
-			question: 'How many horizontal lines form a standard musical staff?',
-			answer: '5',
-			aliases: ['5', 'five'],
-			hint: 'With four spaces between them.'
+			question: 'Which Italian tempo marking instructs musicians to play slowly and broadly?',
+			answer: 'Largo',
+			aliases: ['largo', 'adagio', 'lento'],
+			hint: 'Literally means "broad" in Italian.'
 		},
 		{
 			category: 'Cell Biology',
-			question: 'Which membrane-bound organelle holds most of a eukaryotic cell’s genetic DNA?',
-			answer: 'Nucleus',
-			aliases: ['nucleus', 'the nucleus', 'cell nucleus'],
-			hint: 'Known as the cell’s control center.'
+			question: 'Which green light-absorbing pigment inside plant chloroplasts captures sunlight for photosynthesis?',
+			answer: 'Chlorophyll',
+			aliases: ['chlorophyll', 'chlorophyll a'],
+			hint: 'Gives leaves their characteristic emerald color.'
 		},
 		{
 			category: 'Physics',
-			question: 'What SI unit measures wave frequency in cycles per second?',
-			answer: 'Hertz',
-			aliases: ['hertz', 'hz'],
-			hint: 'Named after German physicist Heinrich Hertz.'
+			question: 'What SI unit measures electrical resistance, symbolized by the Greek letter omega?',
+			answer: 'Ohm',
+			aliases: ['ohm', 'ohms'],
+			hint: 'Named after German physicist Georg Simon Ohm.'
 		},
 		{
 			category: 'Cinema',
-			question: 'In the 1939 film "The Wizard of Oz", what jewel-colored footwear does Dorothy wear along the Yellow Brick Road?',
-			answer: 'Ruby slippers',
-			aliases: ['ruby slippers', 'ruby', 'red slippers', 'ruby shoes'],
-			hint: 'Clicked together three times to return home.'
+			question: 'Which 1993 Steven Spielberg blockbuster brought cloned dinosaurs to life on Isla Nublar?',
+			answer: 'Jurassic Park',
+			aliases: ['jurassic park'],
+			hint: 'Adapted from Michael Crichton’s bestselling novel.'
 		},
 		{
 			category: 'Indian Heritage',
-			question: 'In which city of Punjab does the Golden Temple (Sri Harmandir Sahib) stand?',
-			answer: 'Amritsar',
-			aliases: ['amritsar'],
-			hint: 'Sacred center of Sikhism.'
+			question: 'In which Rajasthan city stands the pink sandstone palace façade known as the Hawa Mahal?',
+			answer: 'Jaipur',
+			aliases: ['jaipur'],
+			hint: 'Famously nicknamed the Pink City.'
 		},
 		{
 			category: 'Marine Life',
-			question: 'Which whale species is the largest toothed predator on Earth and dives deep for giant squid?',
-			answer: 'Sperm whale',
-			aliases: ['sperm whale', 'sperm whales'],
-			hint: 'Inspired Herman Melville’s famous white whale.'
+			question: 'Which translucent stinging sea creature is composed of roughly 95 percent water and lacks a brain or heart?',
+			answer: 'Jellyfish',
+			aliases: ['jellyfish', 'jelly', 'sea jelly', 'medusa'],
+			hint: 'Propels itself by pulsing its umbrella-like bell.'
 		},
 		{
 			category: 'Technology',
-			question: 'What three-letter acronym names a computer’s volatile Random Access Memory?',
-			answer: 'RAM',
-			aliases: ['ram', 'random access memory'],
-			hint: 'Distinct from long-term storage.'
+			question: 'What three-letter acronym describes a computer’s central processing unit?',
+			answer: 'CPU',
+			aliases: ['cpu', 'central processing unit'],
+			hint: 'Executes the arithmetic and logic instructions of programs.'
 		},
 		{
 			category: 'World Landmarks',
-			question: 'In which Southeast Asian country is the vast 12th-century temple complex of Angkor Wat located?',
-			answer: 'Cambodia',
-			aliases: ['cambodia'],
-			hint: 'Depicted on its national flag.'
+			question: 'In which South American country do the high-altitude Inca ruins of Machu Picchu sit?',
+			answer: 'Peru',
+			aliases: ['peru'],
+			hint: 'Built above the Sacred Valley in the Andes.'
 		},
 		{
 			category: 'Sports',
-			question: 'How many holes make up a standard full round of championship golf?',
-			answer: '18',
-			aliases: ['18', 'eighteen'],
-			hint: 'Nine on the front, nine on the back.'
+			question: 'How many interlocking rings appear on the official Olympic flag?',
+			answer: '5',
+			aliases: ['5', 'five'],
+			hint: 'Representing the union of five inhabited continents.'
 		},
 		{
 			category: 'Culinary Arts',
-			question: 'Which pungent green Japanese condiment paste is traditionally served alongside sushi and sashimi?',
-			answer: 'Wasabi',
-			aliases: ['wasabi'],
-			hint: 'Known for clearing the sinuses.'
+			question: 'Which Italian blue-veined cheese aged in limestone caves originates from Lombardy and Piedmont?',
+			answer: 'Gorgonzola',
+			aliases: ['gorgonzola'],
+			hint: 'Often tossed into creamy pasta sauces or pear salads.'
 		},
 		{
 			category: 'Space Exploration',
-			question: 'What is the name of the NASA infrared space telescope launched in December 2021 as Hubble’s successor?',
-			answer: 'James Webb',
-			aliases: ['james webb', 'jwst', 'james webb space telescope', 'webb'],
-			hint: 'Has a 6.5-meter segmented gold-coated mirror.'
+			question: 'Which robotic NASA rover landed inside Jezero Crater on Mars in February 2021 accompanied by the helicopter Ingenuity?',
+			answer: 'Perseverance',
+			aliases: ['perseverance', 'percy', 'mars 2020'],
+			hint: 'Collects rock core samples for future return to Earth.'
 		},
 		{
 			category: 'Mythology',
-			question: 'In Greek mythology, which Titan was condemned to hold up the celestial heavens on his shoulders?',
-			answer: 'Atlas',
-			aliases: ['atlas'],
-			hint: 'Also gives his name to bound collections of maps.'
+			question: 'In Norse mythology, what is the name of Thor’s enchanted hammer forged by dwarven smiths?',
+			answer: 'Mjolnir',
+			aliases: ['mjolnir', 'mjöllnir', 'mjollnir'],
+			hint: 'Always returns to the thunder god’s hand after being thrown.'
 		},
 		{
 			category: 'Chemistry',
-			question: 'Which heavy metallic element has the chemical symbol "Pb" from the Latin plumbum?',
-			answer: 'Lead',
-			aliases: ['lead', 'pb'],
-			hint: 'Has atomic number 82.'
+			question: 'Which dense, silvery-white precious metal has atomic number 78 and the chemical symbol "Pt"?',
+			answer: 'Platinum',
+			aliases: ['platinum', 'pt'],
+			hint: 'Widely prized for fine jewelry and catalytic converters.'
 		},
 		{
 			category: 'Geography',
-			question: 'Which Central American engineering canal completed in 1914 links the Atlantic and Pacific Oceans?',
-			answer: 'Panama Canal',
-			aliases: ['panama canal', 'the panama canal', 'panama'],
-			hint: 'Cuts through the narrow Isthmus of Panama.'
+			question: 'Which African desert across Namibia and Angola is considered one of the oldest coastal deserts on Earth?',
+			answer: 'Namib Desert',
+			aliases: ['namib', 'namib desert'],
+			hint: 'Home to towering crimson sand dunes at Sossusvlei.'
 		},
 		{
 			category: 'Arts & Culture',
-			question: 'Which Italian Renaissance master sculpted the marble statue "David" in Florence and painted the Sistine Chapel ceiling?',
-			answer: 'Michelangelo',
-			aliases: ['michelangelo', 'michelangelo buonarroti'],
-			hint: 'Born in Caprese in 1475.'
+			question: 'Which Spanish painter created the anti-war mural "Guernica" in monochrome grays, blacks, and whites in 1937?',
+			answer: 'Pablo Picasso',
+			aliases: ['pablo picasso', 'picasso'],
+			hint: 'Co-founder of the Cubist art movement.'
 		},
 		{
 			category: 'Games',
-			question: 'At the start of a standard chess game, how many pawns does each player have on the board?',
-			answer: '8',
-			aliases: ['8', 'eight'],
-			hint: 'One across every file of the second rank.'
+			question: 'In standard chess, how many total squares make up the entire checkered board?',
+			answer: '64',
+			aliases: ['64', 'sixty four', 'sixty-four'],
+			hint: 'Eight files across by eight ranks deep.'
 		},
 		{
 			category: 'Currencies',
-			question: 'What is the common currency shared by twenty European Union nations, symbolized by €?',
-			answer: 'Euro',
-			aliases: ['euro', 'eur'],
-			hint: 'Adopted as cash in 2002.'
+			question: 'What is the official national currency of Japan, symbolized by ¥?',
+			answer: 'Yen',
+			aliases: ['yen', 'japanese yen', 'jpy'],
+			hint: 'Its name literally translates to "round object".'
 		},
 		{
 			category: 'Physics',
-			question: 'At standard sea-level pressure, at what degree Fahrenheit does pure water boil?',
-			answer: '212',
-			aliases: ['212', '212 degrees', '212 f'],
-			hint: 'Water freezes at 32 on the same scale.'
+			question: 'At what temperature are the Celsius and Fahrenheit scales numerically equal?',
+			answer: '-40',
+			aliases: ['-40', 'minus 40', 'negative 40', '-40 degrees'],
+			hint: 'A bitterly cold reading far below freezing.'
 		},
 		{
 			category: 'Geography',
-			question: 'Which Himalayan peak on the Nepal-China border is the highest mountain above sea level on Earth?',
-			answer: 'Mount Everest',
-			aliases: ['mount everest', 'everest', 'mt everest', 'sagarmatha', 'chomolungma'],
-			hint: 'Elevates 8,848.86 meters above sea level.'
+			question: 'Which dormant volcanic peak on Honshu Island is Japan’s tallest mountain?',
+			answer: 'Mount Fuji',
+			aliases: ['mount fuji', 'fuji', 'mt fuji', 'fujisan'],
+			hint: 'Famed for its symmetrical snow-capped cone.'
 		},
 		{
 			category: 'Indian Culture',
-			question: 'Which multi-day Tamil harvest festival celebrates boiling freshly harvested rice in clay pots every January?',
-			answer: 'Pongal',
-			aliases: ['pongal', 'thai pongal'],
-			hint: 'Literally means "overflowing" in Tamil.'
+			question: 'Which vibrant spring festival celebrated across India marks the season with clouds of colored powder called gulal?',
+			answer: 'Holi',
+			aliases: ['holi'],
+			hint: 'Often called the Festival of Colors.'
 		},
 		{
 			category: 'Biology',
-			question: 'What class of protein acts as a biological catalyst to speed up chemical reactions inside living cells?',
-			answer: 'Enzyme',
-			aliases: ['enzyme', 'enzymes'],
-			hint: 'Names often end with the suffix "-ase".'
+			question: 'What iron-containing protein inside red blood cells binds oxygen for transport from the lungs?',
+			answer: 'Hemoglobin',
+			aliases: ['hemoglobin', 'haemoglobin'],
+			hint: 'Gives oxygenated arterial blood its scarlet hue.'
 		},
 		{
 			category: 'World Capitals',
-			question: 'What is the capital city of Kenya?',
-			answer: 'Nairobi',
-			aliases: ['nairobi'],
-			hint: 'Famed for the wildlife national park beside the city.'
+			question: 'What is the capital city of Canada, situated where the Rideau Canal meets the Ottawa River?',
+			answer: 'Ottawa',
+			aliases: ['ottawa'],
+			hint: 'Sits in Ontario across the river from Gatineau, Quebec.'
 		},
 		{
 			category: 'Botany',
-			question: 'What concentric annual markings inside a temperate tree trunk allow scientists to determine its age?',
-			answer: 'Tree rings',
-			aliases: ['tree rings', 'growth rings', 'rings', 'annual rings'],
-			hint: 'Studied in the science of dendrochronology.'
+			question: 'Which woody tropical plant belonging to the grass family is the fastest-growing land plant on Earth?',
+			answer: 'Bamboo',
+			aliases: ['bamboo'],
+			hint: 'Forms the primary diet of the giant panda.'
 		},
 		{
 			category: 'Astronomy',
-			question: 'What is the name of the icy ring of dwarf planets and small bodies orbiting beyond Neptune, including Pluto?',
-			answer: 'Kuiper Belt',
-			aliases: ['kuiper belt', 'the kuiper belt', 'edgeworth kuiper belt'],
-			hint: 'Named after Dutch-American astronomer Gerard Kuiper.'
+			question: 'What is the term for a rapidly spinning neutron star that emits periodic beams of electromagnetic radiation?',
+			answer: 'Pulsar',
+			aliases: ['pulsar', 'pulsars'],
+			hint: 'Acts like a cosmic lighthouse sweeping past Earth.'
 		}
 	];
 
@@ -587,6 +599,12 @@
 		clearTimeout(superpowerPromptActiveTimeout);
 		superpowerPromptActiveTimeout = null;
 		stopSqTpmSparkleBurst();
+		if (typeof stopLongPassiveSound === 'function' && window.GameVariables && window.GameVariables.LongPassiveSound && window.GameVariables.LongPassiveSound.src && window.GameVariables.LongPassiveSound.src.indexOf('Q15-Clean_0e553ba0.ogg') !== -1) {
+			stopLongPassiveSound();
+		}
+		if (typeof stopLongActiveSound === 'function' && window.GameVariables && window.GameVariables.LongActiveSound && window.GameVariables.LongActiveSound.src && /lights_down_classic\.mp3|final_answer_5\.mp3/.test(window.GameVariables.LongActiveSound.src)) {
+			stopLongActiveSound();
+		}
 		slideOutSuperpowerPromptStrap(true);
 		if (typeof window.clearWrongAnswerLighting === 'function') {
 			window.clearWrongAnswerLighting();
@@ -691,21 +709,26 @@
 
 		setSuperQuestionSideStraps('SUPER QUESTION', catLabel, false);
 
-		// Play Q6 Lights Down cue; let host/user press [→] manually to reveal question + side straps together
+		// Play Lights Down music before revealing the Super Question; press [→] to reveal question + start Q15-Clean bed
+		window.__lightsDownLightingTheme = null;
+		window.__lightsDownManual = false;
 		if (typeof window.setStudioLightsMilestonePulse === 'function') {
 			window.setStudioLightsMilestonePulse(false);
 		}
 		if (typeof window.updateStudioLighting === 'function') {
 			window.updateStudioLighting();
 		}
-		if (typeof startLongActiveSound === 'function') {
-			startLongActiveSound('lights_down_1.mp3');
-		}
 		if (typeof stopLongPassiveSound === 'function') {
-			setTimeout(stopLongPassiveSound, 250);
+			stopLongPassiveSound();
+		}
+		if (typeof startLongActiveSound === 'function') {
+			startLongActiveSound('lights_down_classic.mp3');
+		}
+		if (typeof window.triggerStudioLedCue === 'function') {
+			window.triggerStudioLedCue('lights-down');
 		}
 		if (typeof showToastNotification === 'function') {
-			showToastNotification('⚡ Super Question! Press [→] Next to reveal the question.');
+			showToastNotification('⚡ Lights Down for the Super Question! Press [→] Next to reveal the question.');
 		}
 		window.updateSuperpowerHud();
 	};
@@ -714,11 +737,16 @@
 		if (!window.GameVariables || !window.GameVariables.IsSuperQuestionOpen || superQuestionStage !== 'lights_down') return;
 		superQuestionStage = 'question';
 
-		if (typeof startLongPassiveSound === 'function') {
-			startLongPassiveSound('/public/assets/aistudio/q10_bed_ccd7eaa8.mp3', true);
-		}
+		ensureQ15SuperAudioPlaying(true);
 		if (typeof stopLongActiveSound === 'function') {
-			setTimeout(stopLongActiveSound, 200);
+			setTimeout(function () {
+				if (superQuestionStage === 'question' || superQuestionStage === 'typing') {
+					stopLongActiveSound();
+				}
+			}, 150);
+		}
+		if (typeof window.triggerStudioLedCue === 'function') {
+			window.triggerStudioLedCue('reveal');
 		}
 
 		var catLabel = (activeSuperQuestion && activeSuperQuestion.category ? activeSuperQuestion.category : 'GENERAL').toUpperCase();
@@ -787,15 +815,25 @@
 			.html('<span>' + escapeHtmlSafe(rawVal) + '</span>')
 			.css('display', 'flex');
 
-		// Play Q6 Final Answer cue when locking in
+		// Play Final Answer music on lock-in, cross-fading cleanly out of the Q15-Clean bed
 		if (typeof startLongActiveSound === 'function') {
-			startLongActiveSound('final_answer_1.mp3');
+			startLongActiveSound('final_answer_5.mp3');
+		}
+		if (typeof stopLongPassiveSound === 'function') {
+			setTimeout(function () {
+				if (superQuestionStage === 'locked') {
+					stopLongPassiveSound();
+				}
+			}, 200);
+		}
+		if (typeof window.triggerStudioLedCue === 'function') {
+			window.triggerStudioLedCue('lock-in');
+		}
+		if (typeof window.updateStudioLighting === 'function') {
+			window.updateStudioLighting({ locked: true });
 		}
 		if (window.AudienceAudio && typeof window.AudienceAudio.playMurmur === 'function') {
 			window.AudienceAudio.playMurmur({ durationMs: 1900, intensity: 0.7, tension: 0.6 });
-		}
-		if (typeof stopLongPassiveSound === 'function') {
-			setTimeout(stopLongPassiveSound, 200);
 		}
 		if (typeof showToastNotification === 'function') {
 			showToastNotification('🔒 Answer locked in! Press [→] Right Arrow to reveal.');
@@ -960,6 +998,12 @@
 		clearTimeout(superQuestionBlinkTimeout);
 		clearTimeout(superQuestionBedTimeout);
 		stopSqTpmSparkleBurst();
+		if (typeof stopLongPassiveSound === 'function' && window.GameVariables && window.GameVariables.LongPassiveSound && window.GameVariables.LongPassiveSound.src && window.GameVariables.LongPassiveSound.src.indexOf('Q15-Clean_0e553ba0.ogg') !== -1) {
+			stopLongPassiveSound();
+		}
+		if (typeof stopLongActiveSound === 'function' && window.GameVariables && window.GameVariables.LongActiveSound && window.GameVariables.LongActiveSound.src && /lights_down_classic\.mp3|final_answer_5\.mp3/.test(window.GameVariables.LongActiveSound.src)) {
+			stopLongActiveSound();
+		}
 		if (typeof window.clearWrongAnswerLighting === 'function') {
 			window.clearWrongAnswerLighting();
 		}
@@ -1030,8 +1074,7 @@
 			!gv.IsTotalPrizeMoneyShowing &&
 			(!gv.pafLifeLineSequenceCounter || gv.pafLifeLineSequenceCounter === 0) &&
 			(!gv.ataLifeLineSequenceCounter || gv.ataLifeLineSequenceCounter === 0) &&
-			(!gv.stqLifeLineSequenceCounter || gv.stqLifeLineSequenceCounter === 0) &&
-			!window.__athLifelineActive
+			(!gv.stqLifeLineSequenceCounter || gv.stqLifeLineSequenceCounter === 0)
 		);
 	};
 
@@ -1077,8 +1120,7 @@
 			gv.IsMoneyTreeShowing || gv.IsExplainingRules || gv.IsNameStrapShowing || gv.IsTotalPrizeMoneyShowing ||
 			(gv.pafLifeLineSequenceCounter && gv.pafLifeLineSequenceCounter > 0) ||
 			(gv.ataLifeLineSequenceCounter && gv.ataLifeLineSequenceCounter > 0) ||
-			(gv.stqLifeLineSequenceCounter && gv.stqLifeLineSequenceCounter > 0) ||
-			window.__athLifelineActive) {
+			(gv.stqLifeLineSequenceCounter && gv.stqLifeLineSequenceCounter > 0)) {
 			if (typeof showToastNotification === 'function') {
 				showToastNotification('⏳ Close overlays or finish current break first.');
 			}
@@ -1100,9 +1142,10 @@
 		if (typeof pauseTimer === 'function') pauseTimer();
 		if (typeof hideTimer === 'function') hideTimer();
 
-		if (typeof startLifelineActiveSound === 'function') {
-			startLifelineActiveSound('lifeline_1_on.mp3');
+		if (typeof stopLongActiveSound === 'function') {
+			stopLongActiveSound();
 		}
+		ensureQ15SuperAudioPlaying(true);
 		if (window.AudienceAudio && typeof window.AudienceAudio.playApplause === 'function') {
 			window.AudienceAudio.playApplause({ durationMs: 2200, intensity: 0.84 });
 		}
@@ -1173,6 +1216,9 @@
 			gv.SuperpowerPendingBonus = 0;
 			gv.IsSuperpowerUnlocked = false;
 			gv.IsSuperpowerConsumed = true;
+			if (typeof stopLongPassiveSound === 'function' && gv.LongPassiveSound && gv.LongPassiveSound.src && gv.LongPassiveSound.src.indexOf('Q15-Clean_0e553ba0.ogg') !== -1) {
+				stopLongPassiveSound();
+			}
 		}
 		clearTimeout(superpowerPromptActiveTimeout);
 		superpowerPromptActiveTimeout = null;
@@ -1191,7 +1237,7 @@
 		var activeNow = isSolo && gv.IsSuperpowerActiveOnQuestion;
 
 		$('.stageContainerDiv').toggleClass('superpower-gold-glint', !!activeNow);
-		$('#btn5050, #btnPAF, #btnATH, #btnATA, #btnSTQ').toggleClass('btn-sp-locked', !!activeNow);
+		$('#btn5050, #btnPAF, #btnATA, #btnSTQ').toggleClass('btn-sp-locked', !!activeNow);
 
 		// Hide on commercial break, welcome screen, money tree, or outside Q6-Q10
 		if (!inWindow || (!unlockedAndAvailable && !activeNow) || gv.IsInCommercial || gv.commericalSequenceCounter > 0 || gv.IsSuperQuestionOpen || gv.IsMoneyTreeShowing || gv.QuestionSequenceCounter === 99) {
