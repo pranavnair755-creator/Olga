@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-seasonal-theme="default">
+<html lang="en" data-seasonal-theme="christmas">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -4664,9 +4664,24 @@
 				}
 			}
 			@media (max-width: 540px) {
-				.topbar-mobile-quick button {
-					padding: 0 9px !important;
+				.topbar-brand-title {
 					font-size: 12px !important;
+					letter-spacing: 0.4px !important;
+				}
+				.topbar-mobile-quick {
+					gap: 4px !important;
+				}
+				.topbar-mobile-quick button {
+					min-height: 40px !important;
+					padding: 0 8px !important;
+					font-size: 11.5px !important;
+				}
+				#btnMobileDrawerToggle {
+					min-width: 38px !important;
+					padding: 0 9px !important;
+				}
+				.topbar-next-arrow {
+					display: none !important;
 				}
 				.welcome-setup-inputs {
 					grid-template-columns: 1fr !important;
@@ -5147,18 +5162,24 @@
 				</button>
 			</div>
 
+			<!-- Tournament Cut-Line Drama Reveal Banner (Q5 Cut #1 & Q10 Final Cut) -->
+			<div id="tourneyCutRevealBanner" class="tourney-cut-reveal-banner" style="display:none;" aria-live="assertive"></div>
+
 			<!-- Tournament Stage Coronation: Post-Q10 Victory / Elimination Menu -->
 			<div id="tournamentStageCoronation" class="tourney-coronation-overlay" style="display:none;">
 				<div id="stageCoronationIcon" style="font-size:56px;margin-bottom:12px;filter:drop-shadow(0 0 20px rgba(251,191,36,0.6));">👑</div>
 				<h2 id="stageCoronationTitle" style="font-size:26px;font-weight:800;color:#fbbf24;margin-bottom:12px;letter-spacing:0.5px;"></h2>
 				<p id="stageCoronationDesc" style="font-size:14.5px;color:#cbd5e1;max-width:720px;margin:0 auto 16px;line-height:1.55;"></p>
 				<div id="tourneyRoundRecap" class="tourney-round-recap"></div>
-				<div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
-					<button id="btnStageEnterHotSeat" onclick="TournamentEngine.launchFinaleHotSeat();" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;border:none;padding:14px 30px;border-radius:8px;cursor:pointer;font-weight:800;font-size:14.5px;box-shadow:0 0 25px rgba(245,158,11,0.6);">
+				<div class="tourney-coronation-actions" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+					<button id="btnStageEnterHotSeat" onclick="TournamentEngine.launchFinaleHotSeat();" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;border:none;padding:14px 28px;border-radius:8px;cursor:pointer;font-weight:800;font-size:14.5px;box-shadow:0 0 25px rgba(245,158,11,0.6);">
 						Enter $1 Million Hot Seat Grand Finale (10 Questions) →
 					</button>
-					<button id="btnStageReplayTournament" onclick="TournamentEngine.startTournamentGame();" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.25);color:#fff;padding:14px 24px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">
-						Replay Tournament
+					<button id="btnStageRematchSame" onclick="TournamentEngine.rematchSameRoster();" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.48);color:#bae6fd;padding:14px 22px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">
+						⚔ Rematch Roster
+					</button>
+					<button id="btnStageReplayTournament" onclick="TournamentEngine.startTournamentGame();" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.25);color:#fff;padding:14px 22px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">
+						↻ New Opponents
 					</button>
 					<button id="btnStageMainMenu" onclick="TournamentEngine.returnToMainMenu();" style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;padding:14px 20px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">
 						Main Menu
@@ -5172,11 +5193,14 @@
 					<div style="display:flex;align-items:center;gap:8px;">
 						<span style="font-size:18px;">🔥</span>
 						<div>
-							<div style="font-size:12px;font-weight:800;color:#fda4af;letter-spacing:0.8px;text-transform:uppercase;">RAPID FIRE MODE</div>
+							<div style="font-size:12px;font-weight:800;color:#fda4af;letter-spacing:0.8px;text-transform:uppercase;">RAPID FIRE <span id="rapidFireHudTier" style="color:#38bdf8;font-size:10px;margin-left:4px;">· WARM-UP</span></div>
 							<div style="font-size:10px;color:#94a3b8;">Sudden Death • Max 100 Questions</div>
 						</div>
 					</div>
-					<button onclick="RapidFireEngine.exitToSoloMode();" style="background:rgba(239,68,68,0.2);border:1px solid rgba(239,68,68,0.45);color:#fca5a5;padding:4px 10px;border-radius:5px;font-size:10.5px;font-weight:700;cursor:pointer;" title="Exit Rapid Fire to Solo Mode">✕ Exit</button>
+					<div style="display:flex;align-items:center;gap:6px;">
+						<button onclick="RapidFireEngine.returnToMainMenu();" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:#e2e8f0;padding:4px 8px;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;" title="Return to Main Menu">Menu</button>
+						<button onclick="RapidFireEngine.exitToSoloMode();" style="background:rgba(239,68,68,0.2);border:1px solid rgba(239,68,68,0.45);color:#fca5a5;padding:4px 10px;border-radius:5px;font-size:10.5px;font-weight:700;cursor:pointer;" title="Exit Rapid Fire to Solo Mode">✕ Exit</button>
+					</div>
 				</div>
 
 				<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
@@ -5228,29 +5252,36 @@
 				<h2 id="rfSummaryTitle" style="font-size:25px;font-weight:800;color:#fda4af;margin:0 0 8px;">RAPID FIRE STREAK ENDED</h2>
 				<p id="rfSummarySubtitle" style="font-size:14.5px;color:#cbd5e1;max-width:640px;margin:0 auto 22px;line-height:1.55;text-align:center;"></p>
 
-				<div style="display:flex;justify-content:center;align-items:stretch;gap:14px;width:100%;max-width:640px;margin:0 auto 20px;">
-					<div style="flex:1;background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.45);border-radius:10px;padding:12px 16px;text-align:center;">
-						<div style="font-size:10.5px;font-weight:800;color:#fda4af;text-transform:uppercase;">FINAL STREAK</div>
-						<div id="rfSummaryStreak" style="font-size:24px;font-weight:900;color:#fff;margin-top:4px;font-variant-numeric:tabular-nums;">0 / 100</div>
+				<div class="rf-summary-kpis" style="display:flex;justify-content:center;align-items:stretch;gap:12px;width:100%;max-width:660px;margin:0 auto 20px;flex-wrap:wrap;">
+					<div style="flex:1;min-width:120px;background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.45);border-radius:10px;padding:12px 14px;text-align:center;">
+						<div style="font-size:10px;font-weight:800;color:#fda4af;text-transform:uppercase;">FINAL STREAK</div>
+						<div id="rfSummaryStreak" style="font-size:22px;font-weight:900;color:#fff;margin-top:4px;font-variant-numeric:tabular-nums;">0 / 100</div>
 					</div>
-					<div style="flex:1;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.4);border-radius:10px;padding:12px 16px;text-align:center;">
-						<div style="font-size:10.5px;font-weight:800;color:#7dd3fc;text-transform:uppercase;">BEST STREAK</div>
-						<div id="rfSummaryBest" style="font-size:24px;font-weight:900;color:#38bdf8;margin-top:4px;font-variant-numeric:tabular-nums;">0 / 100</div>
+					<div style="flex:1;min-width:120px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.4);border-radius:10px;padding:12px 14px;text-align:center;">
+						<div style="font-size:10px;font-weight:800;color:#7dd3fc;text-transform:uppercase;">BEST STREAK</div>
+						<div id="rfSummaryBest" style="font-size:22px;font-weight:900;color:#38bdf8;margin-top:4px;font-variant-numeric:tabular-nums;">0 / 100</div>
 					</div>
-					<div style="flex:1;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.4);border-radius:10px;padding:12px 16px;text-align:center;">
-						<div style="font-size:10.5px;font-weight:800;color:#fde68a;text-transform:uppercase;">ROUND TIME</div>
-						<div id="rfSummaryTime" style="font-size:24px;font-weight:900;color:#fbbf24;margin-top:4px;font-variant-numeric:tabular-nums;">0s</div>
+					<div style="flex:1;min-width:120px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.4);border-radius:10px;padding:12px 14px;text-align:center;">
+						<div style="font-size:10px;font-weight:800;color:#6ee7b7;text-transform:uppercase;">DIFFICULTY TIER</div>
+						<div id="rfSummaryTier" style="font-size:18px;font-weight:900;color:#34d399;margin-top:6px;">WARM-UP</div>
+					</div>
+					<div style="flex:1;min-width:120px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.4);border-radius:10px;padding:12px 14px;text-align:center;">
+						<div style="font-size:10px;font-weight:800;color:#fde68a;text-transform:uppercase;">ROUND TIME</div>
+						<div id="rfSummaryTime" style="font-size:22px;font-weight:900;color:#fbbf24;margin-top:4px;font-variant-numeric:tabular-nums;">0s</div>
 					</div>
 				</div>
 
-				<div id="rfSummaryRecap" style="display:none;background:rgba(15,23,42,0.85);border:1px solid rgba(239,68,68,0.35);border-radius:10px;padding:14px 18px;margin:0 auto 22px;width:100%;max-width:640px;text-align:center;"></div>
+				<div id="rfSummaryRecap" style="display:none;background:rgba(15,23,42,0.85);border:1px solid rgba(239,68,68,0.35);border-radius:10px;padding:14px 18px;margin:0 auto 22px;width:100%;max-width:660px;text-align:center;"></div>
 
-				<div style="display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;">
-					<button onclick="RapidFireEngine.startRapidFireGame();" style="background:linear-gradient(135deg,#e11d48,#f97316);color:#fff;border:none;padding:13px 28px;border-radius:8px;cursor:pointer;font-weight:800;font-size:14.5px;box-shadow:0 0 24px rgba(225,29,72,0.55);">
-						🔥 Play Rapid Fire Again
+				<div class="rf-summary-actions" style="display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;">
+					<button onclick="RapidFireEngine.startRapidFireGame();" style="background:linear-gradient(135deg,#e11d48,#f97316);color:#fff;border:none;padding:13px 26px;border-radius:8px;cursor:pointer;font-weight:800;font-size:14.5px;box-shadow:0 0 24px rgba(225,29,72,0.55);">
+						🔥 Play Again
 					</button>
-					<button onclick="RapidFireEngine.exitToSoloMode();" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.25);color:#fff;padding:13px 24px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">
-						Exit to Solo Mode
+					<button onclick="RapidFireEngine.exitToSoloMode();" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.25);color:#fff;padding:13px 22px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">
+						Solo Mode
+					</button>
+					<button onclick="RapidFireEngine.returnToMainMenu();" style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.32);color:#fca5a5;padding:13px 22px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">
+						Main Menu
 					</button>
 				</div>
 			</div>
@@ -6405,7 +6436,7 @@
 			<div class="topbar-mobile-quick">
 				<button type="button" id="btnMobileMenu" class="topbar-action-btn" onclick="if(typeof window.showMainMenu==='function')window.showMainMenu();" title="Main Menu">Menu</button>
 				<button type="button" id="btnMobileLights" class="topbar-action-btn" onclick="if(typeof window.openStudioLightPickerModal==='function')window.openStudioLightPickerModal();" title="100 Studio Lights"><span id="mobileLightSwatch" class="topbar-light-swatch"></span><span id="mobileLightLabel">Lights</span></button>
-				<button type="button" id="btnMobileNext" class="topbar-action-btn" title="Advance / Reveal Options">Next →</button>
+				<button type="button" id="btnMobileNext" class="topbar-action-btn" title="Advance / Reveal Options">Next<span class="topbar-next-arrow"> →</span></button>
 				<button type="button" id="btnMobileDeck" class="topbar-action-btn" aria-expanded="false" title="Open Broadcast Control Deck">Deck</button>
 				<button type="button" id="btnMobileDrawerToggle" class="topbar-action-btn" aria-expanded="false" aria-controls="topbarCollapsibleMenu" title="Modes & Studio Tools">☰</button>
 			</div>
@@ -6424,7 +6455,6 @@
 				<!-- Zone 3: Streamlined Primary Actions, Audio & Compact Tools Popover -->
 				<div class="topbar-zone topbar-actions-zone">
 					<button id="btnTopMenu" class="topbar-action-btn" onclick="if(typeof window.showMainMenu==='function')window.showMainMenu();" title="Return to Main Menu / Mode Selector">Menu</button>
-					<button id="btnTopTree" class="topbar-action-btn" onclick="if(typeof toggleMoneyTreeDisplay==='function')toggleMoneyTreeDisplay();else pressKey(37);" title="Toggle Money Tree (Left Arrow)">Tree</button>
 					<button id="btnTopNext" class="topbar-action-btn" title="Next step / Reveal options (Right Arrow / Enter)">Next →</button>
 					<button id="btnToggleDeckTop" class="topbar-action-btn" aria-expanded="false" title="Open Broadcast Control Deck &amp; Difficulty Settings">Deck</button>
 					<div class="topbar-lights-wrap" id="topbarLightsWrap" role="group" aria-label="Studio Lights">
@@ -6461,7 +6491,8 @@
 						<div class="topbar-tools-popover" id="topbarToolsPopover" role="menu" aria-label="Studio &amp; Game Tools">
 							<div class="topbar-tools-group">
 								<span class="topbar-tools-heading">Studio &amp; Audio</span>
-								<button id="btnTopRemixStudio" class="topbar-action-btn" title="Soundtrack Remix Studio">Audio</button>
+								<button id="btnTopTree" class="topbar-action-btn" onclick="if(typeof toggleMoneyTreeDisplay==='function')toggleMoneyTreeDisplay();else pressKey(37);" title="Toggle Money Tree (Left Arrow)">Money Tree</button>
+								<button id="btnTopRemixStudio" class="topbar-action-btn" title="Soundtrack Remix Studio">Audio Remix</button>
 							</div>
 							<div class="topbar-tools-group">
 								<span class="topbar-tools-heading">Game &amp; Help</span>

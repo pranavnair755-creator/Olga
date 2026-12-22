@@ -20,6 +20,18 @@ let _lastTimerBarSec = -1;
 let _lastBottomScale = '';
 
 let _lastTimerDigitsText = '';
+let _lastTimerPressureTier = 0;
+
+function syncTimerPressureLighting(tier) {
+	if (tier === _lastTimerPressureTier) return;
+	_lastTimerPressureTier = tier;
+	if (typeof window.updateStudioLighting === 'function') {
+		window.updateStudioLighting({
+			timerUrgent: tier === 2,
+			timerPressure: tier === 2 ? 1 : (tier === 1 ? 0.55 : 0)
+		});
+	}
+}
 
 function getTimerDom() {
 	if (_timerDomCache && _timerDomCache.barImgs && _timerDomCache.barImgs.length === 60 && _timerDomCache.secondsSpans && _timerDomCache.secondsSpans.length >= 2) {
@@ -210,6 +222,7 @@ function startTimer(){
 		initBackdrop.classList.toggle('is-timer-warning', seconds > 5 && seconds <= 10);
 		initBackdrop.classList.toggle('is-timer-critical', seconds > 0 && seconds <= 5);
 	}
+	syncTimerPressureLighting(seconds > 0 && seconds <= 5 ? 2 : (seconds > 5 && seconds <= 10 ? 1 : 0));
 
 	function tickSoloTimer(ts){
 		if (window.GameVariables && window.GameVariables.TimerPaused) {
@@ -243,6 +256,7 @@ function startTimer(){
 				tickBackdrop.classList.toggle('is-timer-warning', isWarn);
 				tickBackdrop.classList.toggle('is-timer-critical', isCrit);
 			}
+			syncTimerPressureLighting(isCrit ? 2 : (isWarn ? 1 : 0));
 			if(!document.hidden && window.StudioSFX){
 				if(isCrit && typeof window.StudioSFX.timerCriticalTick === 'function'){
 					window.StudioSFX.timerCriticalTick(seconds);
@@ -306,6 +320,7 @@ window.restoreTimerSeconds = function(targetSeconds){
 	renderTimerDigits(seconds);
 	var dom = getTimerDom();
 	if (dom.secondsDiv) dom.secondsDiv.classList.remove('timer-countdown-active', 'timer-warning', 'timer-critical');
+	syncTimerPressureLighting(0);
 	window.GameVariables.TimerPaused = true;
 };
 
@@ -314,6 +329,7 @@ function pauseTimer(){
 	stopLifelineActiveSound();
 	var dom = getTimerDom();
 	if (dom.secondsDiv) dom.secondsDiv.classList.remove('timer-countdown-active', 'timer-warning', 'timer-critical');
+	syncTimerPressureLighting(0);
 	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 	if(window.GameVariables) window.GameVariables.TimerPaused = true;
 }
@@ -321,6 +337,7 @@ function pauseTimer(){
 function hideTimer(){
 	var dom = getTimerDom();
 	if (dom.secondsDiv) dom.secondsDiv.classList.remove('timer-countdown-active', 'timer-warning', 'timer-critical');
+	syncTimerPressureLighting(0);
 	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 	$('.timerStrapDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
 }
@@ -340,6 +357,7 @@ function slideTimerUp(){
 function resetTimer(){
 	var dom = getTimerDom();
 	if (dom.secondsDiv) dom.secondsDiv.classList.remove('timer-countdown-active', 'timer-warning', 'timer-critical');
+	syncTimerPressureLighting(0);
 	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 	milliseconds = 99.5;
 	timerBarSeconds = 60;

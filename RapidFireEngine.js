@@ -414,14 +414,30 @@
       $('#rapidFireStageFeedback').html('<span style="color:#cbd5e1;">Click A–D or press 1–4!</span>');
     },
 
+    getDifficultyTier: function(streakVal) {
+      var s = Number(streakVal) || 0;
+      if (s >= 75) return { key: 'legend', label: 'LEGEND', color: '#fde047' };
+      if (s >= 50) return { key: 'master', label: 'MASTER', color: '#fb923c' };
+      if (s >= 25) return { key: 'expert', label: 'EXPERT', color: '#c084fc' };
+      if (s >= 10) return { key: 'pro', label: 'PRO', color: '#34d399' };
+      return { key: 'warmup', label: 'WARM-UP', color: '#38bdf8' };
+    },
+
     updateStreakUI: function(animatePop) {
+      var tier = this.getDifficultyTier(this.streak);
       $('#rapidFireStreakDisplay').text(this.streak);
       $('#rapidFireBestDisplay').text(this.bestStreak);
       $('#rapidFireQuestionCounter').text((this.currentIndex + 1) + ' / ' + this.maxQuestions);
       $('#rapidFireBannerStreak').text('🔥 STREAK: ' + this.streak);
+      $('#rapidFireHudTier').text('· ' + tier.label).css('color', tier.color);
 
       var pct = Math.min(100, Math.round((this.streak / this.maxQuestions) * 100));
       $('#rapidFireProgressFill').css('width', pct + '%');
+
+      if (this._lastTierKey && this._lastTierKey !== tier.key && typeof window.updateStudioLighting === 'function') {
+        window.updateStudioLighting({ energyLift: true });
+      }
+      this._lastTierKey = tier.key;
 
       if (animatePop) {
         var $badge = $('#rapidFireStreakDisplay');
@@ -565,11 +581,13 @@
         ? "Unbelievable! You answered all 100 Rapid Fire questions in a row without a single mistake in " + elapsedSec + "s!"
         : "You answered <strong>" + this.streak + "</strong> question" + (this.streak === 1 ? "" : "s") + " in a row in " + elapsedSec + "s before missing Question #" + (this.currentIndex + 1) + ".";
 
+      var tier = this.getDifficultyTier(this.streak);
       $('#rfSummaryIcon').text(isPerfect100 ? '👑' : (this.streak >= 25 ? '🔥' : '⚡'));
       $('#rfSummaryTitle').text(title);
       $('#rfSummarySubtitle').html(subtitle);
       $('#rfSummaryStreak').text(this.streak + ' / ' + this.maxQuestions);
       $('#rfSummaryBest').text(this.bestStreak + ' / ' + this.maxQuestions);
+      $('#rfSummaryTier').text(tier.label).css('color', tier.color);
       $('#rfSummaryTime').text(elapsedSec + 's');
 
       if (!isPerfect100 && lastQuestion) {
@@ -601,6 +619,7 @@
       this.roundOver = false;
       this.isAnsweringLocked = false;
       this._waitingForBatchIndex = null;
+      this._lastTierKey = 'warmup';
 
       try { if (typeof stopLongPassiveSound === 'function') stopLongPassiveSound(); } catch (e) {}
       if (window.AudienceAudio && typeof window.AudienceAudio.stopAll === 'function') {
@@ -622,6 +641,13 @@
         if (typeof showToastNotification === 'function') {
           showToastNotification("🎮 Returned to Classic Solo Hot Seat Mode.");
         }
+      }
+    },
+
+    returnToMainMenu: function() {
+      this.exitToSoloMode(false);
+      if (typeof window.showMainMenu === 'function') {
+        window.showMainMenu();
       }
     }
   };

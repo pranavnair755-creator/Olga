@@ -1198,6 +1198,25 @@
 			rayOp = Math.max(rayOp, 0.72);
 		}
 
+		// Smooth timer-pressure color shift (warning -> warm amber, critical -> urgent crimson)
+		var tp = (!isOutcomePhase && !activeLifelineKey && typeof ctx.timerPressure === 'number')
+			? Math.max(0, Math.min(1, ctx.timerPressure))
+			: (!isOutcomePhase && !activeLifelineKey && ctx.timerUrgent ? 1 : 0);
+		if (tp > 0.05) {
+			var warnTarget = tp >= 0.85 ? '#ef4444' : '#f59e0b';
+			var warnAccent = tp >= 0.85 ? '#f87171' : '#fbbf24';
+			var blendAmt = tp >= 0.85 ? 0.56 : 0.34;
+			working.rimSecondary = mixHex(working.rimSecondary, warnTarget, blendAmt);
+			working.archEdge = mixHex(working.archEdge, warnAccent, blendAmt * 0.9);
+			working.podTrim = mixHex(working.podTrim, warnAccent, blendAmt);
+			working.trussGlow = mixHex(working.trussGlow || working.archEdge, warnAccent, blendAmt * 0.85);
+			working.beamColorRight = mixHex(working.beamColorRight, warnTarget, blendAmt);
+			working.floorAccent = mixHex(working.floorAccent, warnTarget, blendAmt * 0.65);
+			vigOp = Math.min(0.86, vigOp + (tp >= 0.85 ? 0.18 : 0.09));
+			beamInt = Math.min(1.0, beamInt + (tp >= 0.85 ? 0.12 : 0.06));
+			working.pulseDuration = tp >= 0.85 ? '3.4s' : '5.2s';
+		}
+
 		working.beamIntensity = beamInt;
 		var derived = buildDerivedFromColors(working);
 
@@ -1270,7 +1289,7 @@
 			} else {
 				var fadeDuration = (typeof ctx.crossfadeMs === 'number')
 					? ctx.crossfadeMs
-					: (ctx.customPair ? 1400 : (activeLifelineKey ? 1550 : (isOutcomePhase ? 1900 : 1850)));
+					: (ctx.customPair ? 1400 : (activeLifelineKey ? 1550 : (isOutcomePhase ? 1900 : (tp >= 0.85 ? 520 : (tp > 0.05 ? 760 : 1850)))));
 				crossfadePaletteTo(backdrop, targetPalette, fadeDuration, {
 					easing: 'inOut',
 					scalars: targetScalars,
@@ -1376,6 +1395,7 @@
 
 		if (typeof meta.locked === 'boolean') state.locked = meta.locked;
 		if (typeof meta.timerUrgent === 'boolean') state.timerUrgent = meta.timerUrgent;
+		if (typeof meta.timerPressure === 'number') state.timerPressure = Math.max(0, Math.min(1, meta.timerPressure));
 		if (typeof meta.lifelineActive === 'boolean') state.lifelineActive = meta.lifelineActive;
 		if (typeof meta.superpower === 'boolean') state.superpower = meta.superpower;
 
@@ -1393,16 +1413,18 @@
 				: Math.max(1, Math.min(15, Number(meta.questionLevel || gvNow.QuestionLevel || 1)));
 			soloOverride = SOLO_QUESTION_THEMES[qLevelSolo] || SOLO_QUESTION_THEMES[1];
 		}
-		var modeOverride = (!meta.isPreview && !soloOverride && MODE_LED_SCHEMES[modeKeyNow] && isRoundPhaseNow)
-			? MODE_LED_SCHEMES[modeKeyNow]
+		var diffOverride = (!meta.isPreview && !soloOverride && isRoundPhaseNow && DIFFICULTY_LED_THEMES[effectivePhase])
+			? DIFFICULTY_LED_THEMES[effectivePhase]
 			: null;
 		var theme = soloOverride
 			? Object.assign({}, baseTheme, soloOverride)
-			: (modeOverride ? Object.assign({}, baseTheme, modeOverride) : baseTheme);
+			: (diffOverride ? Object.assign({}, baseTheme, diffOverride) : baseTheme);
 		applyThemeToDOM(effectivePhase, theme, Object.assign({}, meta, {
 			locked: (state.previewPhase && typeof meta.locked !== 'boolean') ? state.locked : !!meta.locked,
 			lifelineActive: !!state.lifelineActive,
-			superpower: !!state.superpower
+			superpower: !!state.superpower,
+			timerPressure: (typeof meta.timerPressure === 'number') ? meta.timerPressure : (state.timerPressure || 0),
+			timerUrgent: (typeof meta.timerUrgent === 'boolean') ? meta.timerUrgent : !!state.timerUrgent
 		}));
 
 		// Brief celebration surge that smoothly settles into live current round's phase
@@ -1450,96 +1472,45 @@
 	};
 
 	/**
-	 * Distinct studio LED color scheme per non-Solo game mode.
+	 * Difficulty-driven studio LED palettes shared across non-Solo modes
+	 * (Tournament, Shuffle, Gauntlet, Rapid Fire, 10Q Finale) so lights visibly
+	 * escalate with answer difficulty in every mode.
 	 */
-	var MODE_LED_SCHEMES = {
-		tournament: {
-			rimPrimary: '#f59e0b',
-			rimSecondary: '#e11d48',
-			archEdge: '#fde047',
-			wallBand: '#fbbf24',
-			tierGlow: '#fef08a',
-			ribGlow: '#fcd34d',
-			rampGlow: '#d97706',
-			trussGlow: '#fffbeb',
-			pillarFace: '#f59e0b',
-			floorAccent: '#fbbf24',
-			floorGold: '#facc15',
-			floorGoldHighlight: '#ffffff',
-			podTrim: '#fef08a',
-			screenRay: '#f59e0b',
-			screenCore: '#b45309',
-			beamColorLeft: '#facc15',
-			beamColorRight: '#f43f5e',
-			beamIntensity: 0.94,
-			rayOpacity: 0.84,
-			floorGlow: 1.0
+	var DIFFICULTY_LED_THEMES = {
+		round_1: {
+			rimPrimary: '#2563eb', rimSecondary: '#22d3ee', archEdge: '#60a5fa', wallBand: '#0ea5e9',
+			tierGlow: '#a5f3fc', ribGlow: '#7dd3fc', rampGlow: '#1d4ed8', trussGlow: '#e0f2fe',
+			pillarFace: '#2563eb', floorAccent: '#38bdf8', floorGold: '#38bdf8', floorGoldHighlight: '#f0f9ff',
+			podTrim: '#bae6fd', screenRay: '#38bdf8', screenCore: '#1e40af',
+			beamColorLeft: '#3b82f6', beamColorRight: '#22d3ee', beamIntensity: 0.89, rayOpacity: 0.78, floorGlow: 0.96, vignetteOpacity: 0.36, pulseDuration: '8.6s'
 		},
-		rapidfire: {
-			rimPrimary: '#f43f5e',
-			rimSecondary: '#f97316',
-			archEdge: '#fda4af',
-			wallBand: '#fb7185',
-			tierGlow: '#fdba74',
-			ribGlow: '#fb7185',
-			rampGlow: '#e11d48',
-			trussGlow: '#fef08a',
-			pillarFace: '#f43f5e',
-			floorAccent: '#fb7185',
-			floorGold: '#fb923c',
-			floorGoldHighlight: '#fff7ed',
-			podTrim: '#fecdd3',
-			screenRay: '#f43f5e',
-			screenCore: '#9f1239',
-			beamColorLeft: '#fb7185',
-			beamColorRight: '#fb923c',
-			beamIntensity: 0.96,
-			rayOpacity: 0.86,
-			floorGlow: 1.0
+		round_2: {
+			rimPrimary: '#059669', rimSecondary: '#2dd4bf', archEdge: '#34d399', wallBand: '#10b981',
+			tierGlow: '#6ee7b7', ribGlow: '#5eead4', rampGlow: '#047857', trussGlow: '#ecfdf5',
+			pillarFace: '#0d9488', floorAccent: '#34d399', floorGold: '#2dd4bf', floorGoldHighlight: '#f0fdfa',
+			podTrim: '#a7f3d0', screenRay: '#10b981', screenCore: '#065f46',
+			beamColorLeft: '#10b981', beamColorRight: '#2dd4bf', beamIntensity: 0.92, rayOpacity: 0.81, floorGlow: 0.98, vignetteOpacity: 0.35, pulseDuration: '7.8s'
 		},
-		gauntlet: {
-			rimPrimary: '#9333ea',
-			rimSecondary: '#e879f9',
-			archEdge: '#c084fc',
-			wallBand: '#a855f7',
-			tierGlow: '#f0abfc',
-			ribGlow: '#d8b4fe',
-			rampGlow: '#7c3aed',
-			trussGlow: '#fae8ff',
-			pillarFace: '#8b5cf6',
-			floorAccent: '#d946ef',
-			floorGold: '#818cf8',
-			floorGoldHighlight: '#fdf4ff',
-			podTrim: '#f0abfc',
-			screenRay: '#a855f7',
-			screenCore: '#581c87',
-			beamColorLeft: '#a855f7',
-			beamColorRight: '#ec4899',
-			beamIntensity: 0.94,
-			rayOpacity: 0.82,
-			floorGlow: 0.98
+		round_3: {
+			rimPrimary: '#6366f1', rimSecondary: '#c084fc', archEdge: '#818cf8', wallBand: '#8b5cf6',
+			tierGlow: '#d8b4fe', ribGlow: '#a78bfa', rampGlow: '#4f46e5', trussGlow: '#f5f3ff',
+			pillarFace: '#7c3aed', floorAccent: '#a855f7', floorGold: '#c084fc', floorGoldHighlight: '#faf5ff',
+			podTrim: '#ddd6fe', screenRay: '#8b5cf6', screenCore: '#4c1d95',
+			beamColorLeft: '#6366f1', beamColorRight: '#c084fc', beamIntensity: 0.94, rayOpacity: 0.84, floorGlow: 1.0, vignetteOpacity: 0.38, pulseDuration: '7.0s'
 		},
-		shuffle: {
-			rimPrimary: '#10b981',
-			rimSecondary: '#06b6d4',
-			archEdge: '#34d399',
-			wallBand: '#10b981',
-			tierGlow: '#fde047',
-			ribGlow: '#6ee7b7',
-			rampGlow: '#059669',
-			trussGlow: '#ccfbf1',
-			pillarFace: '#14b8a6',
-			floorAccent: '#2dd4bf',
-			floorGold: '#facc15',
-			floorGoldHighlight: '#ecfdf5',
-			podTrim: '#a7f3d0',
-			screenRay: '#10b981',
-			screenCore: '#047857',
-			beamColorLeft: '#34d399',
-			beamColorRight: '#22d3ee',
-			beamIntensity: 0.92,
-			rayOpacity: 0.80,
-			floorGlow: 0.98
+		round_4: {
+			rimPrimary: '#ea580c', rimSecondary: '#fbbf24', archEdge: '#fb923c', wallBand: '#f97316',
+			tierGlow: '#fde68a', ribGlow: '#fdba74', rampGlow: '#c2410c', trussGlow: '#fff7ed',
+			pillarFace: '#ea580c', floorAccent: '#fb923c', floorGold: '#fbbf24', floorGoldHighlight: '#fffbeb',
+			podTrim: '#fed7aa', screenRay: '#f97316', screenCore: '#7c2d12',
+			beamColorLeft: '#f97316', beamColorRight: '#fbbf24', beamIntensity: 0.97, rayOpacity: 0.87, floorGlow: 1.0, vignetteOpacity: 0.39, pulseDuration: '6.0s'
+		},
+		round_finale: {
+			rimPrimary: '#e11d48', rimSecondary: '#fde047', archEdge: '#fb7185', wallBand: '#f43f5e',
+			tierGlow: '#fef08a', ribGlow: '#fde68a', rampGlow: '#be123c', trussGlow: '#fffbeb',
+			pillarFace: '#e11d48', floorAccent: '#facc15', floorGold: '#fde047', floorGoldHighlight: '#ffffff',
+			podTrim: '#fef08a', screenRay: '#f59e0b', screenCore: '#9f1239',
+			beamColorLeft: '#f43f5e', beamColorRight: '#fde047', beamIntensity: 1.0, rayOpacity: 0.92, floorGlow: 1.0, vignetteOpacity: 0.34, pulseDuration: '5.0s'
 		}
 	};
 
@@ -1697,13 +1668,29 @@
 		var welcomeElNow = document.getElementById('stageWelcomeOverlay');
 		var isWelcomeNow = !!(welcomeElNow && welcomeElNow.style.display !== 'none' && typeof global.getComputedStyle === 'function' && global.getComputedStyle(welcomeElNow).display !== 'none');
 		var topDownPulse = !isOutcomeActive && !isWelcomeNow && (isMilestoneQuestion || !!gv.IsSuperQuestionOpen || superpower);
+		var backdropElNow = document.getElementById('studioStageBackdrop');
+		var timerPressure = 0;
+		if (typeof opts.timerPressure === 'number') {
+			timerPressure = Math.max(0, Math.min(1, opts.timerPressure));
+		} else if (opts.timerUrgent === true) {
+			timerPressure = 1;
+		} else if (backdropElNow && backdropElNow.classList.contains('is-timer-critical')) {
+			timerPressure = 1;
+		} else if (backdropElNow && backdropElNow.classList.contains('is-timer-warning')) {
+			timerPressure = 0.55;
+		} else if (typeof opts.timerUrgent !== 'boolean' && typeof opts.timerPressure !== 'number') {
+			timerPressure = 0;
+		}
+		var timerUrgent = (timerPressure >= 0.85) || !!opts.timerUrgent;
 		return {
 			locked: locked,
 			lifelineActive: lifelineActive,
 			activeLifeline: activeLifeline,
 			superpower: superpower,
 			topDownPulse: topDownPulse,
-			energyLift: !!opts.energyLift
+			energyLift: !!opts.energyLift,
+			timerPressure: timerPressure,
+			timerUrgent: timerUrgent
 		};
 	}
 
@@ -1749,10 +1736,12 @@
 			liveCtx.customPair = customPair;
 			liveCtx.themeAttribute = 'custom-h-' + customPair.id;
 		} else if (!liveCtx.themeAttribute) {
+			var tpTag = liveCtx.timerPressure >= 0.85 ? '-tp2' : (liveCtx.timerPressure > 0.05 ? '-tp1' : '');
 			if (isSoloLive && /^(round_1|round_2|round_3|round_4|round_finale)$/.test(phase)) {
-				liveCtx.themeAttribute = options.themeAttribute || (gv.IsSuperQuestionOpen ? 'solo-super' : ('solo-q' + Math.max(1, Math.min(15, qLevelCtx))));
+				liveCtx.themeAttribute = (options.themeAttribute || (gv.IsSuperQuestionOpen ? 'solo-super' : ('solo-q' + Math.max(1, Math.min(15, qLevelCtx))))) + tpTag;
 			} else {
-				liveCtx.themeAttribute = options.themeAttribute || phase;
+				var activeModeTag = detectActiveGameMode();
+				liveCtx.themeAttribute = (options.themeAttribute || (activeModeTag + '-' + phase)) + tpTag;
 			}
 		}
 

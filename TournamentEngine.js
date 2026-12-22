@@ -144,7 +144,7 @@
       this.startTournamentGame();
     },
 
-    startTournamentGame: function() {
+    startTournamentGame: function(customRoster) {
       if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
         window.RapidFireEngine.exitToSoloMode(false);
       }
@@ -240,8 +240,12 @@
         { id: 'user', name: userName, location: userLoc, isUser: true, score: 0, totalTime: 0, lastTime: 0, isEliminated: false, lastAnswerCorrect: null }
       ];
 
-      for (var i = 0; i < AI_CONTESTANTS.length; i++) {
-        var c = AI_CONTESTANTS[i];
+      var rosterSource = (Array.isArray(customRoster) && customRoster.length > 0) ? customRoster : AI_CONTESTANTS;
+      this.lastRoster = rosterSource.map(function(c) {
+        return { id: c.id, name: c.name, location: c.location, baseSkill: c.baseSkill, speedMin: c.speedMin, speedMax: c.speedMax };
+      });
+      for (var i = 0; i < this.lastRoster.length; i++) {
+        var c = this.lastRoster[i];
         this.players.push({
           id: c.id,
           name: c.name,
@@ -258,6 +262,8 @@
         });
       }
 
+      this._lastTourneyTpTier = 0;
+      $('#tourneyCutRevealBanner').stop(true, true).hide();
       this.currentQuestionIndex = 0;
       this.isActive = true;
       this.waitingForNext = false;
@@ -351,6 +357,9 @@
       this.stageStep = 'question';
       this.clearOptTimeouts();
       clearInterval(this.timerInterval);
+      clearTimeout(this._cutBannerTimer);
+      this._lastTourneyTpTier = 0;
+      $('#tourneyCutRevealBanner').stop(true, true).hide();
       if (typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
       if (typeof window.setStudioLightsMilestonePulse === 'function') window.setStudioLightsMilestonePulse(false);
       var q = qList[index];
@@ -459,6 +468,7 @@
 
       // Start reaction timer once options are revealed
       this.questionStartTime = Date.now();
+      this._lastTourneyTpTier = 0;
       var $t1 = $('#tourneyStageTimerDisplay');
       var $t2 = $('#tourneyStageBannerTimer');
       var tickMs = (typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode()) ? 100 : 50;
@@ -466,9 +476,20 @@
       if (typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(true);
       this.timerInterval = setInterval(function() {
         if (document.hidden) return;
-        var elapsed = ((Date.now() - self.questionStartTime) / 1000).toFixed(2) + 's';
+        var elapsedSec = (Date.now() - self.questionStartTime) / 1000;
+        var elapsed = elapsedSec.toFixed(2) + 's';
         $t1.text(elapsed);
         $t2.text(elapsed);
+        var tpTier = elapsedSec >= 10 ? 2 : (elapsedSec >= 6 ? 1 : 0);
+        if (tpTier !== self._lastTourneyTpTier) {
+          self._lastTourneyTpTier = tpTier;
+          if (typeof window.updateStudioLighting === 'function') {
+            window.updateStudioLighting({
+              timerUrgent: tpTier === 2,
+              timerPressure: tpTier === 2 ? 1 : (tpTier === 1 ? 0.55 : 0)
+            });
+          }
+        }
       }, tickMs);
     },
 
@@ -483,7 +504,11 @@
       this.userAnswered = true;
       this.stageStep = 'answered';
       clearInterval(this.timerInterval);
+      this._lastTourneyTpTier = 0;
       if (typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
+      if (typeof window.updateStudioLighting === 'function') {
+        window.updateStudioLighting({ timerUrgent: false, timerPressure: 0 });
+      }
 
       var opt = (optLetter || '').toLowerCase();
       var optUpper = opt.toUpperCase();
@@ -605,11 +630,13 @@
       var cutNotice = '';
       var cutLabel = null;
       if (this.currentQuestionIndex === 4) { // End of Q5 (First cut)
-        this.performEliminationCut(3, "KNOCKOUT CUT #1 (After Question 5): Bottom 3 contestants are eliminated!");
+        var cut1Names = this.performEliminationCut(3, "KNOCKOUT CUT #1 (After Question 5): Bottom 3 contestants are eliminated!");
+        this.showCutRevealBanner(1, cut1Names);
         cutNotice = ' <span style="color:#f87171;font-weight:700;">• 🚨 CUT 1: Bottom 3 out!</span>';
         cutLabel = 'CUT #1';
       } else if (this.currentQuestionIndex === (TOURNAMENT_TOTAL_QUESTIONS - 1)) { // End of Q10 (Second cut)
-        this.performEliminationCut(3, "KNOCKOUT CUT #2 (After Question 10): Another 3 contestants eliminated!");
+        var cut2Names = this.performEliminationCut(3, "KNOCKOUT CUT #2 (After Question 10): Another 3 contestants eliminated!");
+        this.showCutRevealBanner(2, cut2Names);
         cutNotice = ' <span style="color:#facc15;font-weight:700;">• ⚡ FINAL CUT: Top 4 qualify!</span>';
         cutLabel = 'FINAL CUT';
       }
@@ -680,6 +707,28 @@
       if (!$chart.length) return;
       var activeCount = this.players.filter(function(p) { return !p.isEliminated; }).length;
       var nextCut = (this.currentQuestionIndex < 5) ? 'Cut #1 after Q5 (-3)' : 'Final Cut after Q10 (Top 4)';
+      var sortedNow = this.getSortedPlayers();
+      var cutTargetRank = (this.currentQuestionIndex < 5 && activeCount > 7) ? 7 : 4;
+      var userIdx = -1;
+      var userPlayer = null;
+      for (var ui = 0; ui < sortedNow.length; ui++) {
+        if (sortedNow[ui].isUser) { userIdx = ui; userPlayer = sortedNow[ui]; break; }
+      }
+      var gapBadgeHtml = '';
+      if (userPlayer && sortedNow.length >= cutTargetRank) {
+        if (userPlayer.isEliminated) {
+          gapBadgeHtml = '<div class="tourney-cut-gap is-out">ELIMINATED — PLAYING FOR FINAL RANK</div>';
+        } else {
+          var isSafe = (userIdx + 1) <= cutTargetRank;
+          var refPlayer = isSafe ? sortedNow[cutTargetRank] : sortedNow[cutTargetRank - 1];
+          if (refPlayer) {
+            var diff = Math.abs((userPlayer.score || 0) - (refPlayer.score || 0));
+            gapBadgeHtml = isSafe
+              ? '<div class="tourney-cut-gap is-safe">SAFE #' + (userIdx + 1) + ' · +' + diff + ' pts above Top ' + cutTargetRank + ' cut</div>'
+              : '<div class="tourney-cut-gap is-risk">AT RISK #' + (userIdx + 1) + ' · Need +' + (diff === 0 ? 'faster time' : (diff + ' pts')) + ' for Top ' + cutTargetRank + '</div>';
+          }
+        }
+      }
       var nodesHtml = '';
       for (var qi = 1; qi <= TOURNAMENT_TOTAL_QUESTIONS; qi++) {
         var hist = this.questionHistory[qi - 1];
@@ -703,6 +752,7 @@
           '<span><strong>' + activeCount + '</strong>/10 IN</span>' +
           '<span style="color:#fda4af;">' + escHtml(nextCut) + '</span>' +
         '</div>' +
+        gapBadgeHtml +
         '<div class="tourney-qtrack">' + nodesHtml + '</div>'
       );
     },
@@ -784,6 +834,51 @@
       if (typeof showToastNotification === 'function') {
         showToastNotification(message);
       }
+      return eliminatedList;
+    },
+
+    showCutRevealBanner: function(cutNum, eliminatedList) {
+      var $banner = $('#tourneyCutRevealBanner');
+      if (!$banner.length) return;
+      var userEliminated = eliminatedList.some(function(p) { return p.isUser; });
+      var userPlayer = this.players.find(function(p) { return p.isUser; });
+      var isUserOutOverall = !!(userPlayer && userPlayer.isEliminated);
+      var title = cutNum === 1 ? 'KNOCKOUT CUT #1 — AFTER Q5' : 'FINAL CUT — TOP 4 LOCKED IN';
+      var statusText = cutNum === 1
+        ? (userEliminated ? 'YOU WERE ELIMINATED AT CUT #1' : 'YOU SURVIVED CUT #1! (7 REMAIN)')
+        : (isUserOutOverall ? 'MISSED THE TOP 4 FINALE' : 'QUALIFIED FOR THE 10-QUESTION FINALE!');
+      var namesHtml = (eliminatedList || []).map(function(p) {
+        return '<span class="cut-out-name' + (p.isUser ? ' is-user' : '') + '">' + escHtml(p.name) + ' (' + (p.score || 0) + ' pts)</span>';
+      }).join('');
+      $banner.removeClass('is-safe is-out').addClass(isUserOutOverall ? 'is-out' : 'is-safe').html(
+        '<div class="cut-banner-kicker">' + escHtml(title) + '</div>' +
+        '<div class="cut-banner-status">' + escHtml(statusText) + '</div>' +
+        '<div class="cut-banner-out-label">ELIMINATED THIS CUT:</div>' +
+        '<div class="cut-banner-names">' + namesHtml + '</div>' +
+        '<button type="button" class="cut-banner-dismiss" onclick="$(\'#tourneyCutRevealBanner\').fadeOut(180);">Continue →</button>'
+      ).stop(true, true).fadeIn(240);
+
+      if (userEliminated && cutNum === 1) {
+        if (typeof window.triggerWrongAnswerLighting === 'function') window.triggerWrongAnswerLighting();
+        if (window.AudienceAudio && typeof window.AudienceAudio.playGasp === 'function') {
+          window.AudienceAudio.playGasp({ intensity: 0.8 });
+        }
+      } else if (!isUserOutOverall && typeof window.triggerCorrectAnswerLighting === 'function') {
+        window.triggerCorrectAnswerLighting({ isMilestone: true, durationMs: 2600 });
+      }
+      clearTimeout(this._cutBannerTimer);
+      var self = this;
+      this._cutBannerTimer = setTimeout(function() {
+        if (self.isActive) $('#tourneyCutRevealBanner').fadeOut(280);
+      }, 6500);
+    },
+
+    rematchSameRoster: function() {
+      var roster = (this.lastRoster && this.lastRoster.length > 0) ? this.lastRoster.slice() : null;
+      this.startTournamentGame(roster);
+      if (typeof showToastNotification === 'function') {
+        showToastNotification('⚔ REMATCH! Same 9 rivals, brand new questions!');
+      }
     },
 
     updateLeaderboardUI: function() {
@@ -842,6 +937,9 @@
 
     finishTournament: function() {
       clearInterval(this.timerInterval);
+      clearTimeout(this._cutBannerTimer);
+      this._lastTourneyTpTier = 0;
+      $('#tourneyCutRevealBanner').stop(true, true).hide();
       if (typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 
       var allSorted = this.getSortedPlayers();
@@ -884,7 +982,7 @@
           window.AudienceAudio.playApplause({ durationMs: 3600, intensity: 0.94 });
         }
         $title.css('color', '#fbbf24');
-        $replayBtn.css({ background: 'rgba(255,255,255,0.08)', color: '#fff', border: '1px solid rgba(255,255,255,0.25)', boxShadow: 'none' }).text('Replay Tournament');
+        $replayBtn.css({ background: 'rgba(255,255,255,0.08)', color: '#fff', border: '1px solid rgba(255,255,255,0.25)', boxShadow: 'none' }).text('↻ New Opponents');
         $menuBtn.css({ background: 'rgba(239,68,68,0.15)', color: '#fca5a5', border: '1px solid rgba(239,68,68,0.3)' }).text('Main Menu');
         if (isUserWinner) {
           $icon.text('👑').css('filter', 'drop-shadow(0 0 20px rgba(251,191,36,0.6))');
@@ -918,7 +1016,7 @@
         $desc.html(
           'You finished <strong>#' + userRank + ' of ' + allSorted.length + '</strong> with <strong>' + uScore + ' pts</strong> (' + uTime + 's). Leader: <strong>' + topName + '</strong> (' + topScore + ' pts).<br/>' +
           'Only the <strong>Top 4 contestants</strong> advance to the 10-Question $1 Million format.<br/>' +
-          '<span style="color:#fde68a;font-weight:700;">Would you like to replay the tournament or return to the Main Menu?</span>'
+          '<span style="color:#fde68a;font-weight:700;">Rematch the same roster, face new opponents, or return to the Main Menu.</span>'
         );
         $hotSeatBtn.hide();
         $replayBtn.css({
@@ -926,7 +1024,7 @@
           color: '#0f172a',
           border: 'none',
           boxShadow: '0 0 22px rgba(245,158,11,0.5)'
-        }).text('↻ Replay Tournament');
+        }).text('↻ New Opponents');
         $menuBtn.css({
           background: 'rgba(255,255,255,0.1)',
           color: '#f8fafc',
@@ -1015,6 +1113,9 @@
     exitToSoloMode: function(resetGame) {
       this.clearOptTimeouts();
       clearInterval(this.timerInterval);
+      clearTimeout(this._cutBannerTimer);
+      this._lastTourneyTpTier = 0;
+      $('#tourneyCutRevealBanner').stop(true, true).hide();
       if (typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
       if (typeof window.setStudioLightsMilestonePulse === 'function') window.setStudioLightsMilestonePulse(false);
       if (typeof window.setStudioLightsDownBright === 'function') window.setStudioLightsDownBright(false);
