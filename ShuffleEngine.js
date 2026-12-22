@@ -849,6 +849,7 @@
         lockInFinalAnswer(upper);
       } else {
         $('#answer' + upper + ' .finalImg').css('opacity', 1);
+        $('#answer' + upper + ' .letterP, #answer' + upper + ' .answerP').css({ 'color': '#000000', 'text-shadow': 'none' });
       }
       if (typeof window.refreshStudioLightingFromState === 'function') {
         window.refreshStudioLightingFromState({ source: 'shuffle-lock', locked: true, shuffleRound: this.round, shuffleQ: this.qIndex + 1 });
@@ -939,6 +940,7 @@
           showFinalToCorrectAnswerStep1(correctUpper);
         } else {
           $('#answer' + correctUpper + ' .correctImg').css('opacity', 1);
+          $('#answer' + correctUpper + ' .letterP, #answer' + correctUpper + ' .answerP').css({ 'color': '#000000', 'text-shadow': 'none' });
         }
 
         if (this.round === 1) {

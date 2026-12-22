@@ -182,7 +182,8 @@ function startTimer(){
 	if((window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive)){
 		return;
 	}
-	if(window.GameVariables && window.GameVariables.IsSuperpowerActiveOnQuestion){
+	if(window.GameVariables && (window.GameVariables.IsSuperpowerActiveOnQuestion || window.GameVariables.IsNoTimerMode)){
+		hideTimer();
 		return;
 	}
 	var level = (window.GameVariables && window.GameVariables.QuestionLevel) ? window.GameVariables.QuestionLevel : 1;

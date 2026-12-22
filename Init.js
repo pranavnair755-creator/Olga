@@ -272,8 +272,15 @@ function getAllQuestionsFromXmlFallback(doneCb){
 	});
 }
 
-function resetAndStartNewGame(onComplete){
-	showToastNotification("🔄 Generating brand new questions & resetting game...");
+function resetAndStartNewGame(onComplete, opts){
+	var explicitNoTimer = !!(opts && opts.noTimerMode === true);
+	var preserveTenQ = (opts && typeof opts.tenQFinale === 'boolean')
+		? opts.tenQFinale
+		: (!explicitNoTimer && !!(window.GameVariables && (window.GameVariables._launchingTenQFinale || window.GameVariables.IsTenQuestionFormat || window.GameVariables._isTournamentFinaleMode || (window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length === 10))));
+	var preserveNoTimer = !preserveTenQ && ((opts && typeof opts.noTimerMode === 'boolean')
+		? opts.noTimerMode
+		: !!(window.GameVariables && window.GameVariables.IsNoTimerMode));
+	showToastNotification(preserveTenQ ? "🔄 Generating 10-Question Grand Finale ($1,000–$1M)..." : (preserveNoTimer ? "🔄 Generating new questions for No Timer Mode ($100–$1M)..." : "🔄 Generating brand new questions & resetting game..."));
 	window.__soloGameLaunched = false;
 	window.__soloLaunchInFlight = false;
 	
@@ -344,6 +351,7 @@ function resetAndStartNewGame(onComplete){
 	$('.logoContainerDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
 	
 	// Reset question levels & game state counters
+	window.GameVariables.IsNoTimerMode = preserveNoTimer;
 	window.GameVariables.QuestionLevel = 1;
 	window.GameVariables.StartingQuestionLevel = 1;
 	window.GameVariables.QuestionSequenceCounter = -1;
@@ -413,11 +421,24 @@ function resetAndStartNewGame(onComplete){
 	$('.pafClockDiv').removeClass('is-open is-running is-warning is-critical is-paused').css('right', '');
 	$('#pafCallerCard').removeClass('is-open is-talking is-thinking is-warning is-critical is-paused');
 
-	// Reset money tree & winnings
+	// Apply mode-specific prize ladder & reset money tree + winnings
 	window.GameVariables.LastWonQuestionLevel = 0;
 	if(typeof slideOutMoneyTree === 'function') slideOutMoneyTree();
 	if(typeof stqLifeLineSlideOut === 'function') stqLifeLineSlideOut();
-	renderMoneyTreeTable();
+	if(preserveTenQ){
+		if(window.GameVariables){
+			window.GameVariables.IsTenQuestionFormat = true;
+			window.GameVariables._isTournamentFinaleMode = true;
+			window.GameVariables.IsNoTimerMode = false;
+		}
+		renderMoneyTreeTable();
+	} else if(preserveNoTimer && typeof window.applyNoTimerModeVariables === 'function'){
+		window.applyNoTimerModeVariables();
+	} else if(!preserveNoTimer && typeof window.restoreClassicSoloVariables === 'function'){
+		window.restoreClassicSoloVariables();
+	} else {
+		renderMoneyTreeTable();
+	}
 	setLevelOnMoneyTree(1);
 	$('.totalPrizeMoneyWonDiv').html("$0");
 	$('.winningsP').html("$0");
@@ -442,10 +463,10 @@ function resetAndStartNewGame(onComplete){
 			return;
 		}
 		if(typeof window.launchSoloGame === 'function'){
-			window.launchSoloGame({ fromReset: true });
+			window.launchSoloGame({ fromReset: true, noTimerMode: preserveNoTimer, tenQFinale: preserveTenQ });
 		} else {
 			setQuestion(false);
-			showToastNotification("✨ New game loaded with fresh questions! Ready for Question 1 ($500)");
+			showToastNotification(preserveTenQ ? "🌟 10-Question Finale loaded! Ready for Question 1 ($1,000)" : (preserveNoTimer ? "✨ No Timer Mode loaded! Ready for Question 1 ($100)" : "✨ New game loaded with fresh questions! Ready for Question 1 ($500)"));
 		}
 		if(typeof onComplete === 'function') onComplete();
 	}, { forceNew: true });

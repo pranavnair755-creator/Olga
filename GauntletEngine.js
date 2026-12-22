@@ -15,7 +15,7 @@
       points: 100,
       eliminationLimit: null,
       isContinuousTier: true,
-      lightsDown: ['q1_to_q5_lights_down.mp3', '', '', '', ''],
+      lightsDown: ['/public/assets/aistudio/14_Before_Q1_c92931d4.mp3', '', '', '', ''],
       beds: [
         'q1_to_q5_bed.mp3',
         'q1_to_q5_bed.mp3',
@@ -38,7 +38,13 @@
       points: 200,
       eliminationLimit: null,
       isContinuousTier: false,
-      lightsDown: ['lights_down_1.mp3', 'lights_down_2.mp3', 'lights_down_3.mp3', 'lights_down_4.mp3', 'lights_down_5.mp3'],
+      lightsDown: [
+        '/public/assets/aistudio/17_Before_Q6_c92931d4.mp3',
+        '/public/assets/aistudio/22_Before_Q7_35b5579d.mp3',
+        '/public/assets/aistudio/26_Before_Q8_c640911f.mp3',
+        '/public/assets/aistudio/31_Before_Q9_96f2aa45.mp3',
+        '/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3'
+      ],
       beds: [
         '/public/assets/aistudio/Q6_Music_007bfb29.mp3',
         '/public/assets/aistudio/Q7_Music_923af5c6.mp3',
@@ -61,7 +67,13 @@
       points: 300,
       eliminationLimit: null,
       isContinuousTier: false,
-      lightsDown: ['lights_down_1.mp3', 'lights_down_2.mp3', 'lights_down_3.mp3', 'lights_down_4.mp3', 'lights_down_5.mp3'],
+      lightsDown: [
+        '/public/assets/aistudio/17_Before_Q6_c92931d4.mp3',
+        '/public/assets/aistudio/22_Before_Q7_35b5579d.mp3',
+        '/public/assets/aistudio/26_Before_Q8_c640911f.mp3',
+        '/public/assets/aistudio/31_Before_Q9_96f2aa45.mp3',
+        '/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3'
+      ],
       beds: [
         '/public/assets/aistudio/Q1_Music_75d010d1.mp3',
         '/public/assets/aistudio/Q2_Music_447f289a.mp3',
@@ -84,7 +96,13 @@
       points: 500,
       eliminationLimit: 3,
       isContinuousTier: false,
-      lightsDown: ['lights_down_1.mp3', 'lights_down_2.mp3', 'lights_down_3.mp3', 'lights_down_4.mp3', 'lights_down_5.mp3'],
+      lightsDown: [
+        '/public/assets/aistudio/17_Before_Q6_c92931d4.mp3',
+        '/public/assets/aistudio/22_Before_Q7_35b5579d.mp3',
+        '/public/assets/aistudio/26_Before_Q8_c640911f.mp3',
+        '/public/assets/aistudio/31_Before_Q9_96f2aa45.mp3',
+        '/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3'
+      ],
       beds: [
         '/public/assets/aistudio/Q6_Music_007bfb29.mp3',
         '/public/assets/aistudio/Q7_Music_923af5c6.mp3',
@@ -107,7 +125,7 @@
       points: 1000,
       eliminationLimit: null,
       isContinuousTier: false,
-      lightsDown: ['lights_down_5.mp3'],
+      lightsDown: ['/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3'],
       beds: ['/public/assets/aistudio/ShuffleFinal_066d91ce.ogg'],
       finalSfx: ['final_answer_5.mp3'],
       correctSfx: ['q15_correct.mp3'],
@@ -821,7 +839,7 @@
         if (typeof stopGeneralSound === 'function') stopGeneralSound();
         if (cues.lightsDown && typeof startLongActiveSound === 'function') {
           startLongActiveSound(cues.lightsDown);
-          var cutDelay = (qIdxInRound === 0) ? 1000 : 200;
+          var cutDelay = (qIdxInRound === 0) ? 1000 : 420;
           this._lightsDownCutTimeout = setTimeout(function() {
             if (typeof stopLongPassiveSound === 'function') stopLongPassiveSound();
           }, cutDelay);
@@ -893,7 +911,7 @@
           }
           this._bgCutTimeout = setTimeout(function() {
             if (typeof stopLongActiveSound === 'function') stopLongActiveSound();
-          }, 200);
+          }, 420);
         }
       }
 

@@ -645,7 +645,7 @@ $(document).ready(function(){
 					if(typeof window.triggerOneTimeStrapGlint === 'function'){
 						window.triggerOneTimeStrapGlint('.questionStrapDiv, .answerStrapDiv');
 					}
-					if(window.GameVariables.QuestionLevel < 11 && !window.GameVariables.IsSuperpowerActiveOnQuestion){
+					if(window.GameVariables.QuestionLevel < 11 && !window.GameVariables.IsSuperpowerActiveOnQuestion && !window.GameVariables.IsNoTimerMode){
 						$('.timerStrapDiv').stop(true, true).show().css('opacity', 1).transition({perspective:0, 'bottom':'408px'}, 250, 'linear', function(){
 							$('.timerStrapDiv').transition({perspective:4096, 'bottom':'399px'}, 375, 'linear');
 						});
@@ -655,10 +655,10 @@ $(document).ready(function(){
 					}
 					if(window.GameVariables.RevealAllAnswersBeforeStartingTimer == true || isFastSolo){
 						revealAllAnswersAtOnce();
-						if(window.GameVariables.QuestionLevel < 11 && !window.GameVariables.IsSuperpowerActiveOnQuestion){
+						if(window.GameVariables.QuestionLevel < 11 && !window.GameVariables.IsSuperpowerActiveOnQuestion && !window.GameVariables.IsNoTimerMode){
 							startTimer();
 						}
-						window.GameVariables.TimerReady = !window.GameVariables.IsSuperpowerActiveOnQuestion;
+						window.GameVariables.TimerReady = !window.GameVariables.IsSuperpowerActiveOnQuestion && !window.GameVariables.IsNoTimerMode;
 						window.GameVariables.QuestionSequenceCounter = -1;
 						if(typeof window.updateSuperpowerHud === 'function') window.updateSuperpowerHud();
 						if(typeof window.syncLifelineAvailabilityPulse === 'function') window.syncLifelineAvailabilityPulse();
@@ -669,10 +669,10 @@ $(document).ready(function(){
 					revealAnswersOneByOne();
 
 					if(window.GameVariables.QuestionSequenceCounter == 6){
-						if(window.GameVariables.QuestionLevel < 11 && !window.GameVariables.IsSuperpowerActiveOnQuestion){
+						if(window.GameVariables.QuestionLevel < 11 && !window.GameVariables.IsSuperpowerActiveOnQuestion && !window.GameVariables.IsNoTimerMode){
 							startTimer();
 						}
-						window.GameVariables.TimerReady = !window.GameVariables.IsSuperpowerActiveOnQuestion;
+						window.GameVariables.TimerReady = !window.GameVariables.IsSuperpowerActiveOnQuestion && !window.GameVariables.IsNoTimerMode;
 						window.GameVariables.QuestionSequenceCounter = -1;
 						if(typeof window.updateSuperpowerHud === 'function') window.updateSuperpowerHud();
 						if(typeof window.syncLifelineAvailabilityPulse === 'function') window.syncLifelineAvailabilityPulse();
@@ -1178,7 +1178,7 @@ $(document).ready(function(){
 					$('.currentLevelStrapDiv, .currentCategoryStrapDiv').css('opacity', 1);
 					window.GameVariables.CannotLockInFinalAnswer = false;
 					playBackgroundSound();
-					if(window.GameVariables.QuestionLevel < 11 && !window.GameVariables.IsSuperpowerActiveOnQuestion && typeof startTimer === 'function'){
+					if(window.GameVariables.QuestionLevel < 11 && !window.GameVariables.IsSuperpowerActiveOnQuestion && !window.GameVariables.IsNoTimerMode && typeof startTimer === 'function'){
 						startTimer();
 					}
 					window.GameVariables.commericalSequenceCounter = 0;
@@ -1358,7 +1358,7 @@ $(document).ready(function(){
 					if(typeof window.syncLifelineBorderGlint === 'function'){
 						window.syncLifelineBorderGlint();
 					}
-					if(window.GameVariables.QuestionInProgress && window.GameVariables.QuestionLevel < 11 && typeof startTimer === 'function'){
+					if(window.GameVariables.QuestionInProgress && window.GameVariables.QuestionLevel < 11 && !window.GameVariables.IsNoTimerMode && typeof startTimer === 'function'){
 						startTimer();
 					}
 					if(typeof showToastNotification === 'function'){
@@ -1483,7 +1483,7 @@ $(document).ready(function(){
 						if(!window.GameVariables || window.GameVariables.SoloRunId !== stqRunId || !window.GameVariables.QuestionInProgress) return;
 						$('.answerGroupBDiv').transition({perspective:4096, 'bottom':'0px'}, 500, 'cubic-bezier(0.5, 1.25, 0.5, 1)');
 					}, 50);
-					if(window.GameVariables.QuestionLevel < 11){
+					if(window.GameVariables.QuestionLevel < 11 && !window.GameVariables.IsNoTimerMode){
 						$('.timerStrapDiv').show().transition({perspective:0, opacity: 1, 'bottom':'408px'}, 250, 'linear', function(){
 							$('.timerStrapDiv').transition({perspective:4096, 'bottom':'399px'}, 375, 'linear');
 						});
@@ -1493,13 +1493,13 @@ $(document).ready(function(){
 
 					if(window.GameVariables.RevealAllAnswersBeforeStartingTimer == true){
 						revealAllAnswersAtOnce();
-						if(window.GameVariables.QuestionLevel < 11 && typeof startTimer === 'function'){
+						if(window.GameVariables.QuestionLevel < 11 && !window.GameVariables.IsNoTimerMode && typeof startTimer === 'function'){
 							startTimer();
 						}
 						window.GameVariables.CannotLockInFinalAnswer = false;
 						window.GameVariables.CurrentTargetAnswer = "";
 						window.GameVariables.QuestionSequenceCounter = -1;
-						window.GameVariables.TimerReady = (window.GameVariables.QuestionLevel < 11);
+						window.GameVariables.TimerReady = (window.GameVariables.QuestionLevel < 11 && !window.GameVariables.IsNoTimerMode);
 						window.GameVariables.stqLifeLineSequenceCounter = 0;
 						if(typeof window.syncLifelineBorderGlint === 'function') window.syncLifelineBorderGlint();
 						if(typeof showToastNotification === 'function'){
@@ -1514,13 +1514,13 @@ $(document).ready(function(){
 					revealAnswersOneByOne();
 
 					if(window.GameVariables.stqLifeLineSequenceCounter == 8){
-						if(window.GameVariables.QuestionLevel < 11 && typeof startTimer === 'function'){
+						if(window.GameVariables.QuestionLevel < 11 && !window.GameVariables.IsNoTimerMode && typeof startTimer === 'function'){
 							startTimer();
 						}
 						window.GameVariables.CannotLockInFinalAnswer = false;
 						window.GameVariables.CurrentTargetAnswer = "";
 						window.GameVariables.QuestionSequenceCounter = -1;
-						window.GameVariables.TimerReady = (window.GameVariables.QuestionLevel < 11);
+						window.GameVariables.TimerReady = (window.GameVariables.QuestionLevel < 11 && !window.GameVariables.IsNoTimerMode);
 						window.GameVariables.stqLifeLineSequenceCounter = 0;
 						if(typeof window.syncLifelineBorderGlint === 'function') window.syncLifelineBorderGlint();
 						if(typeof showToastNotification === 'function'){

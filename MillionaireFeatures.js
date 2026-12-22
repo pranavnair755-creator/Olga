@@ -324,12 +324,13 @@
   window.playSoundboardCue = function(filename, label, loop) {
     var fname = String(filename || '').toLowerCase();
     var lbl = String(label || '').toLowerCase();
-    if (fname.indexOf('lights_down') !== -1 || lbl.indexOf('lights down') !== -1) {
+    var isLightsDownCue = (fname.indexOf('lights_down') !== -1 || fname.indexOf('before_q') !== -1 || lbl.indexOf('lights down') !== -1);
+    if (isLightsDownCue) {
       if (typeof window.triggerLightsDownLighting === 'function') {
         var preset = 'lights-down-1';
-        if (fname.indexOf('lights_down_5') !== -1 || lbl.indexOf('q10') !== -1) {
+        if (fname.indexOf('lights_down_5') !== -1 || fname.indexOf('before_q10') !== -1 || lbl.indexOf('q10') !== -1) {
           preset = 'lights-down-3';
-        } else if (fname.indexOf('lights_down_') !== -1 || lbl.indexOf('q6') !== -1) {
+        } else if (fname.indexOf('lights_down_') !== -1 || fname.indexOf('before_q6') !== -1 || fname.indexOf('before_q7') !== -1 || fname.indexOf('before_q8') !== -1 || fname.indexOf('before_q9') !== -1 || lbl.indexOf('q6') !== -1) {
           preset = 'lights-down-2';
         }
         window.triggerLightsDownLighting({ preset: preset, cycleIfSame: true });
@@ -343,7 +344,7 @@
       audio.loop = !!loop;
       audio.muted = !!window.isGameMuted;
       audio.volume = window.isGameMuted ? 0 : (window.MillionaireFeatures.masterVolume || 0.85);
-      if ((fname.indexOf('lights_down') !== -1 || lbl.indexOf('lights down') !== -1) && typeof window.trackLightsDownAudioBrightness === 'function') {
+      if (isLightsDownCue && typeof window.trackLightsDownAudioBrightness === 'function') {
         window.trackLightsDownAudioBrightness(audio);
       }
       var cuePromise = audio.play();

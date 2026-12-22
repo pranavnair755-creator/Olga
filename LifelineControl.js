@@ -860,11 +860,11 @@ function switchOutToNewQuestion(){
 	$('.answerGroupADiv').transition({perspective:4096, 'bottom':'-256px'}, 0);
 	$('.questionStrapDiv').transition({perspective:4096, 'bottom':'-192px', 'rotateX':'0deg'}, 0);
 	$('.timerStrapDiv').transition({perspective:0, opacity: 0, 'bottom':'241px'}, 0);
-	if(window.GameVariables.QuestionLevel >= 11 && typeof hideTimer === 'function'){
+	if((window.GameVariables.QuestionLevel >= 11 || window.GameVariables.IsNoTimerMode) && typeof hideTimer === 'function'){
 		hideTimer();
 	}
 	$('.questionStrapDiv').transition({perspective:4096, 'bottom':'62px'}, 700, 'cubic-bezier(0.5, 2, 0.5, 1)', function(){
-		if(window.GameVariables && window.GameVariables.IsSuperpowerActiveOnQuestion) return;
+		if(window.GameVariables && (window.GameVariables.IsSuperpowerActiveOnQuestion || window.GameVariables.IsNoTimerMode)) return;
 		if(window.GameVariables.QuestionLevel < 6){
 			if(window.GameVariables.FirstTierTimer == 1) tier1Timer();
 			else if(window.GameVariables.FirstTierTimer == 2) tier2Timer();

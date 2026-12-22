@@ -53,6 +53,7 @@ div {
 .leftAnswerDiv .finalImg,
 .rightAnswerDiv .finalImg {
 	z-index:1;
+	animation:none !important;
 }
 
 .leftAnswerDiv .correctImg,
@@ -63,44 +64,16 @@ div {
 .leftAnswerDiv.answer-lock-animating .finalImg,
 .rightAnswerDiv.answer-lock-animating .finalImg {
 	opacity:1;
-	will-change:clip-path;
-	animation:answerOrangeSwoopFill 1s cubic-bezier(0.22, 0.78, 0.25, 1) forwards;
+	will-change:auto;
+	animation:none !important;
 }
 
 .leftAnswerDiv.answer-lock-animating::before,
 .rightAnswerDiv.answer-lock-animating::before {
-	content:"";
-	position:absolute;
-	top:0px;
-	left:0px;
-	margin:0;
-	width:859px;
-	height:96px;
-	pointer-events:none;
-	z-index:2;
-	-webkit-mask-size:859px 96px;
-	mask-size:859px 96px;
-	-webkit-mask-repeat:no-repeat;
-	mask-repeat:no-repeat;
-	background-image:linear-gradient(
-		70deg,
-		transparent 0%,
-		transparent 20%,
-		rgba(249, 115, 22, 0.52) 34%,
-		rgba(254, 215, 170, 0.94) 46%,
-		rgba(255, 255, 255, 1) 50%,
-		rgba(251, 191, 36, 0.94) 55%,
-		rgba(234, 88, 12, 0.42) 68%,
-		transparent 82%,
-		transparent 100%
-	);
-	background-size:260px 96px;
-	background-repeat:no-repeat;
-	background-position:-200px 0px;
-	mix-blend-mode:screen;
-	filter:drop-shadow(0 0 10px rgba(251, 146, 60, 0.92));
-	opacity:0;
-	animation:answerOrangeSwoopSheen 1s cubic-bezier(0.22, 0.78, 0.25, 1) forwards;
+	content:none !important;
+	display:none !important;
+	opacity:0 !important;
+	animation:none !important;
 }
 
 .leftAnswerDiv.answer-lock-animating::before {
@@ -145,13 +118,10 @@ div {
 }
 
 .leftAnswerDiv.answer-lock-animating .letterP,
-.rightAnswerDiv.answer-lock-animating .letterP {
-	animation:answerLockLetterContrast 1s ease forwards;
-}
-
+.rightAnswerDiv.answer-lock-animating .letterP,
 .leftAnswerDiv.answer-lock-animating .answerP,
 .rightAnswerDiv.answer-lock-animating .answerP {
-	animation:answerLockTextContrast 1s ease forwards;
+	animation:none !important;
 }
 
 @keyframes answerDiamondFlash {
@@ -5349,6 +5319,17 @@ html[data-seasonal-theme="christmas"] .welcome-btn-classic {
 	border-color: rgba(253, 224, 71, 0.58) !important;
 }
 
+html[data-seasonal-theme="christmas"] .welcome-btn-notimer {
+	background: linear-gradient(135deg, rgba(14, 116, 144, 0.28) 0%, rgba(15, 23, 42, 0.62) 100%) !important;
+	border-color: rgba(125, 211, 252, 0.52) !important;
+	color: #e0f2fe !important;
+}
+
+html[data-seasonal-theme="christmas"] .welcome-btn-notimer:hover {
+	background: linear-gradient(135deg, rgba(14, 116, 144, 0.44) 0%, rgba(15, 118, 110, 0.5) 100%) !important;
+	border-color: rgba(253, 224, 71, 0.68) !important;
+}
+
 html[data-seasonal-theme="christmas"] .welcome-btn-gauntlet {
 	background: linear-gradient(135deg, #9f1239 0%, #be123c 55%, #b45309 100%) !important;
 	border-color: rgba(253, 224, 71, 0.52) !important;
@@ -6491,6 +6472,42 @@ html[data-perf-mode="lite"] .studio-backdrop-base::after {
 		width: 12px !important;
 		height: 12px !important;
 	}
+}
+
+/* ===== Thermal & Smoothness Optimizations (Low-End Friendly) ===== */
+#studioStageBackdrop,
+.stageContainerDiv {
+	contain: layout style;
+}
+
+html[data-tab-hidden="true"] *,
+html[data-tab-hidden="true"] *::before,
+html[data-tab-hidden="true"] *::after {
+	animation-play-state: paused !important;
+}
+
+html[data-perf-mode="lite"] #studioStageBackdrop,
+html[data-perf-mode="lite"] .studio-lighting-rig,
+html[data-perf-mode="lite"] .studio-backdrop-base,
+html[data-perf-mode="lite"] .studio-spot-beam,
+html[data-perf-mode="lite"] .studio-floor-light,
+html[data-perf-mode="lite"] .studio-bw-beam,
+html[data-perf-mode="lite"] .studio-horizon-glow,
+html[data-perf-mode="lite"] .studio-floor-pool {
+	will-change: auto !important;
+}
+
+html[data-perf-mode="lite"] .stage-fact-card,
+html[data-perf-mode="lite"] #stageExplanationCard,
+html[data-perf-mode="lite"] #randomQuestionModal {
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+}
+
+html[data-perf-mode="lite"] .questionStrapDiv,
+html[data-perf-mode="lite"] #superQuestionStageOverlay .sq-question-strap,
+html[data-perf-mode="lite"] .answerStrapDiv {
+	filter: none !important;
 }
 
 

@@ -100,6 +100,8 @@
 	gameVariables.IsSuperpowerActiveOnQuestion = false;
 	gameVariables.IsSuperpowerConsumed = false;
 	gameVariables.IsSuperpowerExpired = false;
+	gameVariables.IsNoTimerMode = false;
+	gameVariables.NoTimerPrizeAmounts = [100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000];
 
 	/* Number Variables */
 	gameVariables.AnswerAPercent = 0;
@@ -150,7 +152,23 @@
 	gameVariables.FastestFingerContestantWinners = [false,false,true,false,false,false,true,false,false,false];
 	gameVariables.FastestFingerContestantTimes = [2.541,4.541,5.541,6.541,9.541,13.541,15.541,16.541,7.541,19.541];
 	gameVariables.FastestFingerContestants = []
-	gameVariables.LightsDownSounds = ["q1_to_q5_lights_down.mp3","","","","","lights_down_1.mp3","lights_down_2.mp3","lights_down_3.mp3","lights_down_4.mp3","lights_down_5.mp3","lights_down_1.mp3","lights_down_2.mp3","lights_down_3.mp3","lights_down_4.mp3","lights_down_5.mp3"];
+	gameVariables.LightsDownSounds = [
+		"/public/assets/aistudio/14_Before_Q1_c92931d4.mp3",
+		"",
+		"",
+		"",
+		"",
+		"/public/assets/aistudio/17_Before_Q6_c92931d4.mp3",
+		"/public/assets/aistudio/22_Before_Q7_35b5579d.mp3",
+		"/public/assets/aistudio/26_Before_Q8_c640911f.mp3",
+		"/public/assets/aistudio/31_Before_Q9_96f2aa45.mp3",
+		"/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3",
+		"/public/assets/aistudio/17_Before_Q6_c92931d4.mp3",
+		"/public/assets/aistudio/22_Before_Q7_35b5579d.mp3",
+		"/public/assets/aistudio/26_Before_Q8_c640911f.mp3",
+		"/public/assets/aistudio/31_Before_Q9_96f2aa45.mp3",
+		"/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3"
+	];
 	gameVariables.RoundBackgroundSounds = [
 		"q1_to_q5_bed.mp3",
 		"q1_to_q5_bed.mp3",
@@ -220,7 +238,7 @@
 			var cores = Number(nav.hardwareConcurrency || 0);
 			var mem = Number(nav.deviceMemory || 0);
 			if ((cores > 0 && cores <= 4) || (mem > 0 && mem <= 4)) return 'lite';
-			var isTouchNarrow = (window.innerWidth > 0 && window.innerWidth <= 900) && ('ontouchstart' in window || (nav.maxTouchPoints || 0) > 0);
+			var isTouchNarrow = (window.innerWidth > 0 && window.innerWidth <= 1024) && ('ontouchstart' in window || (nav.maxTouchPoints || 0) > 0);
 			if (isTouchNarrow) return 'lite';
 		} catch (e) {}
 		return 'high';

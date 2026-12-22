@@ -40,7 +40,7 @@ function startWinStrapSparkleBurst(isSuperpowerGold){
 	var isLite = typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode();
 	var isGold = !!isSuperpowerGold;
 	var TOTAL_DURATION = 2000;
-	var PARTICLE_COUNT = isLite ? (isGold ? 60 : 48) : (isGold ? 210 : 180);
+	var PARTICLE_COUNT = isLite ? (isGold ? 28 : 22) : (isGold ? 180 : 150);
 	var COLORS = [
 		{ r: 255, g: 255, b: 255 }, // Brilliant white-gold core
 		{ r: 255, g: 251, b: 235 }, // Luminous cream gold
@@ -522,7 +522,7 @@ function startTpmGoldParticles(){
 
 	var isLite = typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode();
 	var TOTAL_DURATION = 4200;
-	var PARTICLE_COUNT = isLite ? 32 : 88;
+	var PARTICLE_COUNT = isLite ? 18 : 76;
 	var COLORS = [
 		{ r: 255, g: 253, b: 235 },
 		{ r: 254, g: 249, b: 195 },

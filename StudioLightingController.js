@@ -908,11 +908,23 @@
 			? function(cb) { return global.requestAnimationFrame(cb); }
 			: function(cb) { return setTimeout(function() { cb(Date.now()); }, 16); };
 
+		var lastTickTs = 0;
+		var minFrameMs = 33; // ~30fps keeps smooth 1.5s+ fades cool on low-end GPUs & 120Hz screens
+
 		function frame(nowTs) {
 			if (myId !== state.crossfadeId) return;
+			if (typeof document !== 'undefined' && document.hidden) {
+				state.crossfadeRaf = scheduleNext(frame);
+				return;
+			}
 			var now = (typeof nowTs === 'number') ? nowTs : Date.now();
 			var rawT = (now - startTime) / dur;
 			var clamped = rawT >= 1 ? 1 : (rawT <= 0 ? 0 : rawT);
+			if (clamped < 1 && lastTickTs && (now - lastTickTs) < minFrameMs) {
+				state.crossfadeRaf = scheduleNext(frame);
+				return;
+			}
+			lastTickTs = now;
 			var p = easeValue(clamped, easing);
 			var st = backdrop.style;
 
@@ -1083,6 +1095,7 @@
 		if (!name) return false;
 		if (
 			name.indexOf('lights_down') !== -1 ||
+			name.indexOf('before_q') !== -1 ||
 			name.indexOf('lets_play') !== -1 ||
 			name.indexOf('main_theme') !== -1 ||
 			name.indexOf('q6_') !== -1 ||
@@ -1196,6 +1209,28 @@
 			beamInt = Math.max(beamInt, 0.86);
 			floorGlow = Math.max(floorGlow, 0.96);
 			rayOp = Math.max(rayOp, 0.72);
+		}
+
+		// Subtle distinct per-mode accent tint during live gameplay (keeps beams calm, slow, and cohesive)
+		var modeAccentMap = {
+			notimer:    { left: '#0ea5e9', right: '#67e8f9', weight: 0.28 },
+			tournament: { left: '#d97706', right: '#fbbf24', weight: 0.28 },
+			shuffle:    { left: '#0f766e', right: '#34d399', weight: 0.30 },
+			gauntlet:   { left: '#6d28d9', right: '#f472b6', weight: 0.26 },
+			rapidfire:  { left: '#be123c', right: '#fb923c', weight: 0.28 }
+		};
+		var activeModeNow = detectActiveGameMode();
+		var modeAccent = (!isOutcomePhase && !activeLifelineKey && !ctx.customPair && !ctx.locked && phaseKey !== 'intro' && phaseKey !== 'jump_blackout')
+			? modeAccentMap[activeModeNow]
+			: null;
+		if (modeAccent) {
+			var w = modeAccent.weight;
+			working.rimSecondary = mixHex(working.rimSecondary, modeAccent.right, w);
+			working.archEdge = mixHex(working.archEdge, modeAccent.right, w * 0.85);
+			working.beamColorRight = mixHex(working.beamColorRight, modeAccent.right, w * 0.9);
+			working.floorAccent = mixHex(working.floorAccent, modeAccent.left, w * 0.72);
+			working.podTrim = mixHex(working.podTrim, modeAccent.right, w * 0.75);
+			working.trussGlow = mixHex(working.trussGlow || working.archEdge, modeAccent.right, w * 0.65);
 		}
 
 		// Smooth timer-pressure color shift (warning -> warm amber, critical -> urgent crimson)
@@ -1521,6 +1556,7 @@
 		if (global.RapidFireEngine && global.RapidFireEngine.isActive) return 'rapidfire';
 		if (global.TournamentEngine && global.TournamentEngine.isActive) return 'tournament';
 		if (gv.IsTenQuestionFormat || gv._isTournamentFinaleMode) return 'tournament';
+		if (gv.IsNoTimerMode) return 'notimer';
 		return 'solo';
 	}
 
@@ -1717,7 +1753,8 @@
 		) ? customPairs[customIdx] : null;
 
 		// Preserve special Lights Down button overrides on beams/arches when active
-		var isSoloLive = (detectActiveGameMode() === 'solo');
+		var activeModeKey = detectActiveGameMode();
+		var isSoloLive = (activeModeKey === 'solo' || activeModeKey === 'notimer');
 		var ldTheme = global.__lightsDownLightingTheme;
 		if (!state.previewPhase && !customPair && ldTheme && (!isSoloLive || global.__lightsDownManual) && !global.__wrongAnswerLightingActive && !global.__millionaireWinLightingActive && !global.__walkAwayLightingActive) {
 			var ldMap = {

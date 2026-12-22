@@ -416,103 +416,11 @@
   };
 
   /* =========================================================================
-   * 3. HOT-SEAT LIVE BROADCAST HUD & SAFE WALK-AWAY BUTTON
+   * 3. HOT-SEAT SAFE WALK-AWAY HELPER (floating HUD bar removed)
    * ========================================================================= */
-  var _hudCache = null;
-  function getHudNodes() {
-    if (_hudCache && _hudCache.hud && document.body && document.body.contains(_hudCache.hud)) {
-      return _hudCache;
-    }
-    _hudCache = {
-      hud: document.getElementById('soloHotSeatHud'),
-      level: document.getElementById('hudSoloLevel'),
-      playingFor: document.getElementById('hudSoloPlayingFor'),
-      safetyNet: document.getElementById('hudSoloSafetyNet'),
-      topic: document.getElementById('hudSoloTopic'),
-      streak: document.getElementById('hudSoloStreak'),
-      progressFill: document.getElementById('hudSoloProgressFill'),
-      walkBtn: document.getElementById('btnHudWalkAway'),
-      welcome: document.getElementById('stageWelcomeOverlay')
-    };
-    return _hudCache;
-  }
-
   window.updateSoloHotSeatHud = function() {
-    if (document.hidden) return;
-    var nodes = getHudNodes();
-    var hud = nodes.hud;
-    if (!hud) return;
-
-    var gv = window.GameVariables || {};
-    var isSpecialMode = !!(
-      (window.TournamentEngine && window.TournamentEngine.isActive) ||
-      (window.RapidFireEngine && window.RapidFireEngine.isActive) ||
-      (window.GauntletEngine && window.GauntletEngine.isActive) ||
-      (window.ShuffleEngine && window.ShuffleEngine.isActive) ||
-      gv.IsPlayingFasestFinger ||
-      gv.IsSuperQuestionOpen
-    );
-    var welcomeVisible = !!(nodes.welcome && nodes.welcome.style.display !== 'none');
-    var shouldShow = !isSpecialMode && !welcomeVisible && !gv.IsInCommercial && gv.QuestionSequenceCounter !== 99;
-
-    if (!shouldShow) {
-      if (_state.lastHudKey !== 'hidden') {
-        _state.lastHudKey = 'hidden';
-        hud.style.display = 'none';
-      }
-      return;
-    }
-
-    var level = Math.max(1, Number(gv.QuestionLevel) || 1);
-    var amounts = Array.isArray(gv.PrizeAmounts) && gv.PrizeAmounts.length ? gv.PrizeAmounts : [500,1000,1500,2000,2500,5000,10000,20000,30000,50000,75000,125000,250000,500000,1000000];
-    var totalQ = amounts.length;
-    var playingFor = amounts[Math.min(level - 1, totalQ - 1)] || 500;
-    var earnedBonus = (!gv.IsTenQuestionFormat && gv.SuperpowerEarnedBonus) ? gv.SuperpowerEarnedBonus : 0;
-    var bankedNow = level > 1 ? ((amounts[level - 2] || 0) + earnedBonus) : 0;
-    var safeNet = level > 10 ? (amounts[9] || 50000) : (level > 5 ? (amounts[4] || 2500) : 0);
-
-    var qText = 'Q' + level + ' / ' + totalQ;
-    var forText = formatMoneyShort(playingFor);
-    var safeText = formatMoneyShort(safeNet);
-    var topicLabel = (gv.QuestionTopicFilter && gv.QuestionTopicFilter !== 'all') ? gv.QuestionTopicFilter : 'Mixed Trivia';
-    var canWalk = !!(gv.QuestionInProgress && level >= 2 && gv.QuestionSequenceCounter === -1 && !gv.IsWalkingAway);
-    var curStreak = (window.StudioStats && typeof window.StudioStats.getStreak === 'function') ? window.StudioStats.getStreak() : 0;
-    var pct = Math.max(4, Math.min(100, (level / totalQ) * 100));
-    var hudKey = [shouldShow, qText, forText, safeText, topicLabel, canWalk, _state.walkAwayConfirmArmed, bankedNow, curStreak, pct.toFixed(1)].join('|');
-
-    if (_state.lastHudKey === hudKey) return;
-    _state.lastHudKey = hudKey;
-
-    if (hud.style.display !== 'flex') hud.style.display = 'flex';
-    if (nodes.level) nodes.level.textContent = qText;
-    if (nodes.playingFor) nodes.playingFor.textContent = forText;
-    if (nodes.safetyNet) nodes.safetyNet.textContent = safeText;
-    if (nodes.streak) nodes.streak.textContent = String(curStreak);
-    if (nodes.progressFill) nodes.progressFill.style.width = pct.toFixed(2) + '%';
-    if (nodes.topic) {
-      nodes.topic.textContent = topicLabel;
-      var showTopic = !!(gv.QuestionTopicFilter && gv.QuestionTopicFilter !== 'all');
-      var topicWrap = hud.querySelector('.hud-topic-wrap');
-      var topicSep = hud.querySelector('.hud-topic-sep');
-      if (topicWrap) topicWrap.style.display = showTopic ? '' : 'none';
-      if (topicSep) topicSep.style.display = showTopic ? '' : 'none';
-    }
-
-    var walkBtn = nodes.walkBtn;
-    if (walkBtn) {
-      walkBtn.disabled = !canWalk;
-      if (!canWalk) {
-        _state.walkAwayConfirmArmed = false;
-        walkBtn.classList.remove('is-armed');
-        walkBtn.textContent = level < 2 ? 'Walk Away (Q2+)' : 'Walk Away (W)';
-      } else if (_state.walkAwayConfirmArmed) {
-        walkBtn.classList.add('is-armed');
-        walkBtn.textContent = 'Confirm Walk (' + formatMoneyShort(bankedNow) + ')';
-      } else {
-        walkBtn.classList.remove('is-armed');
-        walkBtn.textContent = 'Walk Away (' + formatMoneyShort(bankedNow) + ')';
-      }
-    }
+    // Floating Hot-Seat HUD bar removed.
+    return;
   };
 
   window.triggerHudWalkAway = function() {
@@ -842,11 +750,6 @@
         window.StudioSFX.uiTick();
       }
     });
-
-    // Periodic lightweight sync for Hot-Seat HUD without touching game loops
-    setInterval(function() {
-      window.updateSoloHotSeatHud();
-    }, 900);
 
     window.refreshLocalCareerDisplay();
   });

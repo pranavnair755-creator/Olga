@@ -243,45 +243,12 @@ window.triggerAnswerLockAnimation = function(answer){
 	var $opt = $('#answer' + opt);
 	if(!$opt.length) return;
 
-	var prefersReduced = false;
-	try {
-		prefersReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-	} catch (e) {}
-
+	// Instant solid orange fill with no sweep animation.
 	$opt.find('.finalImg').css('opacity', 1);
-
-	if(prefersReduced){
-		$opt.find('.letterP, .answerP').css({
-			'color': '#000000',
-			'text-shadow': '0px 0px 0px transparent'
-		});
-		return;
-	}
-
-	__answerLockAnimState.activeOpt = opt;
-	// Only force layout reflow if re-triggering on an already-animated element
-	if($opt.hasClass('answer-lock-animating') && $opt[0]){
-		$opt.removeClass('answer-lock-animating');
-		void $opt[0].offsetWidth;
-	}
-	$opt.addClass('answer-lock-animating');
-
-	__answerLockAnimState.textTimer = setTimeout(function(){
-		__answerLockAnimState.textTimer = null;
-		if(__answerLockAnimState.activeOpt !== opt) return;
-		$('#answer' + opt + ' .letterP, #answer' + opt + ' .answerP').css({
-			'color': '#000000',
-			'text-shadow': '0px 0px 0px transparent'
-		});
-	}, 440);
-
-	__answerLockAnimState.endTimer = setTimeout(function(){
-		__answerLockAnimState.endTimer = null;
-		if(__answerLockAnimState.activeOpt === opt){
-			__answerLockAnimState.activeOpt = '';
-		}
-		$('#answer' + opt).removeClass('answer-lock-animating');
-	}, 1040);
+	$opt.find('.letterP, .answerP').css({
+		'color': '#000000',
+		'text-shadow': '0px 0px 0px transparent'
+	});
 };
 
 function lockInFinalAnswer(answer){
@@ -306,6 +273,10 @@ function showFinalToCorrectAnswerStep1(answer){
 		window.clearStudioLedCue('lock-in');
 	}
 	$('#answer' + answer + ' .correctImg').css('opacity', 1);
+	$('#answer' + answer + ' .letterP, #answer' + answer + ' .answerP').css({
+		'color': '#000000',
+		'text-shadow': '0px 0px 0px transparent'
+	});
 	window.GameVariables.ShowAnswerTimeout = setTimeout(function(){
 		showFinalToCorrectAnswerStep2(answer);
 	}, 200);
@@ -320,6 +291,10 @@ function showFinalToCorrectAnswerStep2(answer){
 
 function showFinalToCorrectAnswerStep3(answer){
 	$('#answer' + answer + ' .correctImg').css('opacity', 1);
+	$('#answer' + answer + ' .letterP, #answer' + answer + ' .answerP').css({
+		'color': '#000000',
+		'text-shadow': '0px 0px 0px transparent'
+	});
 	window.GameVariables.ShowAnswerTimeout = setTimeout(function(){
 		showFinalToCorrectAnswerStep4(answer);
 	}, 200);
@@ -334,6 +309,10 @@ function showFinalToCorrectAnswerStep4(answer){
 
 function showFinalToCorrectAnswerStep5(answer){
 	$('#answer' + answer + ' .correctImg').css('opacity', 1);
+	$('#answer' + answer + ' .letterP, #answer' + answer + ' .answerP').css({
+		'color': '#000000',
+		'text-shadow': '0px 0px 0px transparent'
+	});
 }
 
 function revealNormalToCorrectAnswerStep1(answer){

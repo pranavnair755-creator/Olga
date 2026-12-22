@@ -30,7 +30,7 @@
 						var saveData = !!(conn && conn.saveData);
 						var cores = Number(nav.hardwareConcurrency || 0);
 						var mem = Number(nav.deviceMemory || 0);
-						var narrowTouch = (window.innerWidth > 0 && window.innerWidth <= 900) && ('ontouchstart' in window || (nav.maxTouchPoints || 0) > 0);
+						var narrowTouch = (window.innerWidth > 0 && window.innerWidth <= 1024) && ('ontouchstart' in window || (nav.maxTouchPoints || 0) > 0);
 						mode = (reduced || saveData || (cores > 0 && cores <= 4) || (mem > 0 && mem <= 4) || narrowTouch) ? 'lite' : 'high';
 					}
 					document.documentElement.setAttribute('data-perf-mode', mode);
@@ -765,105 +765,6 @@
 				-webkit-background-clip: text !important;
 				filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.85)) !important;
 			}
-			/* Slim Top-Left Solo Hot-Seat Broadcast HUD */
-			#soloHotSeatHud {
-				display: none;
-				position: fixed !important;
-				top: 56px !important;
-				left: 16px !important;
-				z-index: 90 !important;
-				align-items: center !important;
-				gap: 10px !important;
-				padding: 7px 14px 9px !important;
-				border-radius: 10px !important;
-				background: rgba(4, 11, 26, 0.88) !important;
-				backdrop-filter: blur(12px) !important;
-				-webkit-backdrop-filter: blur(12px) !important;
-				border: 1px solid rgba(251, 191, 36, 0.28) !important;
-				box-shadow: 0 12px 28px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
-				font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
-				font-variant-numeric: tabular-nums !important;
-				color: #e2e8f0 !important;
-				max-width: calc(100vw - 32px) !important;
-				flex-wrap: wrap !important;
-				overflow: hidden !important;
-			}
-			#soloHotSeatHud > .hud-progress-track {
-				position: absolute !important;
-				left: 0 !important;
-				right: 0 !important;
-				bottom: 0 !important;
-				top: auto !important;
-				height: 2px !important;
-			}
-			#soloHotSeatHud * {
-				position: relative !important;
-				top: auto !important;
-				bottom: auto !important;
-				left: auto !important;
-				right: auto !important;
-				margin: 0 !important;
-				box-sizing: border-box !important;
-				letter-spacing: normal !important;
-			}
-			.hud-stat-group {
-				display: inline-flex !important;
-				align-items: baseline !important;
-				gap: 5px !important;
-				font-size: 12px !important;
-				white-space: nowrap !important;
-			}
-			.hud-stat-label {
-				font-size: 10px !important;
-				font-weight: 700 !important;
-				letter-spacing: 0.6px !important;
-				text-transform: uppercase !important;
-				color: #94a3b8 !important;
-			}
-			.hud-stat-val {
-				font-size: 12.5px !important;
-				font-weight: 800 !important;
-				color: #f8fafc !important;
-			}
-			.hud-stat-val--gold {
-				color: #fde047 !important;
-			}
-			.hud-stat-val--safe {
-				color: #4ade80 !important;
-			}
-			.hud-divider {
-				width: 1px !important;
-				height: 16px !important;
-				background: rgba(148, 163, 184, 0.24) !important;
-				flex-shrink: 0 !important;
-			}
-			#btnHudWalkAway {
-				background: rgba(30, 41, 59, 0.85) !important;
-				border: 1px solid rgba(251, 191, 36, 0.38) !important;
-				color: #fef08a !important;
-				border-radius: 7px !important;
-				padding: 4px 10px !important;
-				font-size: 11.5px !important;
-				font-weight: 700 !important;
-				cursor: pointer !important;
-				white-space: nowrap !important;
-				transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease !important;
-			}
-			#btnHudWalkAway:hover:not(:disabled) {
-				background: rgba(180, 83, 9, 0.42) !important;
-				border-color: #fbbf24 !important;
-			}
-			#btnHudWalkAway.is-armed {
-				background: linear-gradient(135deg, #d97706, #b45309) !important;
-				border-color: #fef08a !important;
-				color: #ffffff !important;
-			}
-			#btnHudWalkAway:disabled {
-				opacity: 0.42 !important;
-				cursor: default !important;
-				border-color: rgba(148, 163, 184, 0.25) !important;
-				color: #94a3b8 !important;
-			}
 			/* Phone-A-Friend Stage Caller Card (sits directly below PAF Clock inside .stageContainerDiv) */
 			#pafCallerCard {
 				display: flex;
@@ -1222,16 +1123,6 @@
 				margin: 14px 0 !important;
 			}
 			@media (max-width: 900px) {
-				#soloHotSeatHud {
-					top: 60px !important;
-					left: 10px !important;
-					padding: 5px 10px !important;
-					gap: 8px !important;
-				}
-				.hud-topic-wrap,
-				.hud-topic-sep {
-					display: none !important;
-				}
 				.career-stats-strip,
 				.summary-stats-grid {
 					grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -3370,13 +3261,13 @@
 				right: 0px !important;
 				width: 100% !important;
 				height: 48px !important;
-				padding: 0 18px !important;
+				padding: 0 14px !important;
 				z-index: 99999 !important;
 				display: flex !important;
 				flex-wrap: nowrap !important;
 				align-items: center !important;
 				justify-content: space-between !important;
-				gap: 14px !important;
+				gap: 10px !important;
 				background: linear-gradient(180deg, rgba(4, 11, 25, 0.92) 0%, rgba(3, 8, 19, 0.86) 100%) !important;
 				backdrop-filter: blur(14px) !important;
 				-webkit-backdrop-filter: blur(14px) !important;
@@ -3391,12 +3282,8 @@
 				justify-content: space-between !important;
 				flex: 1 1 auto !important;
 				min-width: 0 !important;
-				gap: 14px !important;
-				overflow-x: auto !important;
-				scrollbar-width: none !important;
-			}
-			.topbar-collapsible-menu::-webkit-scrollbar {
-				display: none !important;
+				gap: 10px !important;
+				overflow: visible !important;
 			}
 			.topbar-mobile-quick {
 				display: none !important;
@@ -3466,7 +3353,7 @@
 				background: transparent !important;
 				border: 1px solid transparent !important;
 				color: #94a3b8 !important;
-				padding: 5px 12px !important;
+				padding: 5px 9px !important;
 				border-radius: 6px !important;
 				cursor: pointer !important;
 				font-weight: 600 !important;
@@ -3491,7 +3378,7 @@
 				opacity: 1 !important;
 			}
 			.topbar-actions-zone {
-				gap: 5px !important;
+				gap: 4px !important;
 			}
 			#btnTopNext {
 				background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
@@ -3514,7 +3401,7 @@
 				border: 1px solid rgba(148, 163, 184, 0.2) !important;
 				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
 				color: #cbd5e1 !important;
-				padding: 5px 9px !important;
+				padding: 5px 8px !important;
 				border-radius: 6px !important;
 				cursor: pointer !important;
 				font-weight: 600 !important;
@@ -3582,6 +3469,13 @@
 				border: 1px solid rgba(255, 255, 255, 0.5) !important;
 				background: linear-gradient(135deg, #00e5ff, #3b82f6) !important;
 				flex-shrink: 0 !important;
+			}
+			#topLightBtnLabel {
+				display: inline-block !important;
+				max-width: 118px !important;
+				overflow: hidden !important;
+				text-overflow: ellipsis !important;
+				vertical-align: middle !important;
 			}
 			/* Compact Topbar Tools Popover (declutters desktop gameplay bar while keeping mobile drawer flat) */
 			#topAppBar {
@@ -3720,34 +3614,6 @@
 				background: rgba(30, 64, 175, 0.4) !important;
 				border-color: rgba(96, 165, 250, 0.45) !important;
 				color: #dbeafe !important;
-			}
-			#btnHudFastMode,
-			#btnHudAutoPlay {
-				padding: 3px 9px !important;
-				border-radius: 6px !important;
-				font-size: 10.5px !important;
-				font-weight: 700 !important;
-				letter-spacing: 0.4px !important;
-				border: 1px solid rgba(148, 163, 184, 0.34) !important;
-				background: rgba(15, 23, 42, 0.85) !important;
-				color: #cbd5e1 !important;
-				cursor: pointer !important;
-				transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
-			}
-			#btnHudFastMode:hover,
-			#btnHudAutoPlay:hover {
-				border-color: rgba(56, 189, 248, 0.7) !important;
-				color: #ffffff !important;
-			}
-			#btnHudFastMode.is-active {
-				background: rgba(180, 83, 9, 0.65) !important;
-				border-color: rgba(251, 191, 36, 0.8) !important;
-				color: #fef3c7 !important;
-			}
-			#btnHudAutoPlay.is-active {
-				background: rgba(4, 120, 87, 0.65) !important;
-				border-color: rgba(52, 211, 153, 0.8) !important;
-				color: #d1fae5 !important;
 			}
 			.topbar-primary-btn {
 				background: linear-gradient(135deg, #0f766e 0%, #047857 100%) !important;
@@ -4108,6 +3974,28 @@
 			.welcome-btn-rapid:hover {
 				background: rgba(225, 29, 72, 0.28) !important;
 			}
+			.welcome-btn-notimer {
+				width: 100% !important;
+				flex: none !important;
+				background: rgba(14, 116, 144, 0.24) !important;
+				color: #e0f2fe !important;
+				border: 1px solid rgba(125, 211, 252, 0.48) !important;
+			}
+			.welcome-btn-notimer:hover {
+				background: rgba(14, 116, 144, 0.4) !important;
+				border-color: rgba(186, 230, 253, 0.72) !important;
+			}
+			/* Low-end / Lite mode: eliminate heavy GPU backdrop-filter blurs */
+			html[data-perf-mode="lite"] #topAppBar,
+			html[data-perf-mode="lite"] #hostControlPanel,
+			html[data-perf-mode="lite"] .welcome-setup-bar,
+			html[data-perf-mode="lite"] .welcome-mode-pane,
+			html[data-perf-mode="lite"] #stageExplanationCard,
+			html[data-perf-mode="lite"] #randomQuestionModal,
+			html[data-perf-mode="lite"] .studio-modal-overlay {
+				backdrop-filter: none !important;
+				-webkit-backdrop-filter: none !important;
+			}
 			.welcome-setup-bar {
 				display: flex !important;
 				flex-wrap: wrap !important;
@@ -4270,25 +4158,66 @@
 					transition: none !important;
 				}
 			}
-			@media (min-width: 1360px) {
+			@media (min-width: 1481px) {
+				.topbar-mode-segment {
+					margin-left: auto !important;
+					margin-right: auto !important;
+				}
+			}
+			@media (max-width: 1480px) {
+				.topbar-status-text,
+				.topbar-meta-sep,
+				.topbar-brand-full {
+					display: none !important;
+				}
+				.topbar-brand-short {
+					display: inline !important;
+				}
 				.topbar-mode-segment {
 					margin-left: auto !important;
 					margin-right: auto !important;
 				}
 			}
 			@media (max-width: 1280px) {
-				.topbar-status-text, .topbar-meta-sep {
-					display: none !important;
-				}
 				#topAppBar {
-					padding: 0 12px !important;
-					gap: 10px !important;
+					padding: 0 10px !important;
+					gap: 8px !important;
+				}
+				.topbar-collapsible-menu {
+					gap: 8px !important;
 				}
 				.welcome-studio-shell {
 					padding: 22px 26px 20px !important;
 				}
 				.welcome-main-title {
 					font-size: 32px !important;
+				}
+			}
+			@media (max-width: 1180px) and (min-width: 901px) {
+				.topbar-mode-segment {
+					gap: 2px !important;
+					padding: 2px !important;
+				}
+				.topbar-mode-btn {
+					padding: 4px 6px !important;
+					font-size: 11px !important;
+				}
+				.topbar-actions-zone {
+					gap: 3px !important;
+				}
+				.topbar-action-btn,
+				.topbar-primary-btn {
+					padding: 4px 6px !important;
+					font-size: 10.5px !important;
+				}
+				#btnTopNext {
+					padding: 4px 9px !important;
+				}
+				.topbar-light-step {
+					display: none !important;
+				}
+				#topLightBtnLabel {
+					max-width: 78px !important;
 				}
 			}
 			@media (max-height: 780px) and (min-width: 901px) {
@@ -4853,6 +4782,9 @@
 						<div class="welcome-cta-stack">
 							<button type="button" class="welcome-btn-primary welcome-btn-classic" onclick="window.dismissWelcomeOverlay(function(){ if(typeof window.switchToClassicSoloMode==='function'){window.switchToClassicSoloMode();}else{window.launchSoloGame();} });">
 								Play Classic Hot Seat
+							</button>
+							<button type="button" class="welcome-btn-secondary welcome-btn-notimer" onclick="window.dismissWelcomeOverlay(function(){ if(typeof window.switchToNoTimerMode==='function'){window.switchToNoTimerMode();} });">
+								No Timer Mode ($100&ndash;$1M)
 							</button>
 							<div class="welcome-secondary-row">
 								<button type="button" class="welcome-btn-secondary welcome-btn-tournament" onclick="window.dismissWelcomeOverlay(function(){ if(window.TournamentEngine){TournamentEngine.startTournamentGame();} });">
@@ -6446,6 +6378,7 @@
 				<!-- Zone 2: Clean Mode Segmented Switcher -->
 				<nav class="topbar-zone topbar-mode-segment" aria-label="Game modes">
 					<button id="btnTopSolo" class="topbar-mode-btn mode-active">Solo</button>
+					<button id="btnTopNoTimer" class="topbar-mode-btn mode-inactive" title="Hot Seat — No Timer Mode ($100–$1M, no timer, no Super Question)">No Timer</button>
 					<button id="btnTopTournament" class="topbar-mode-btn mode-inactive">Tournament</button>
 					<button id="btnTopRapidFire" class="topbar-mode-btn mode-inactive">Rapid Fire</button>
 					<button id="btnTopGauntlet" class="topbar-mode-btn mode-inactive">Gauntlet</button>
@@ -6509,40 +6442,6 @@
 			</div>
 		</header>
 		<div id="mobileTopDrawerBackdrop" class="mobile-topbar-backdrop" aria-hidden="true"></div>
-
-		<!-- Slim Solo Hot-Seat Broadcast Status HUD -->
-		<div id="soloHotSeatHud" aria-live="polite">
-			<div class="hud-stat-group">
-				<span class="hud-stat-label">Level</span>
-				<span id="hudSoloLevel" class="hud-stat-val">Q1 / 15</span>
-			</div>
-			<span class="hud-divider" aria-hidden="true"></span>
-			<div class="hud-stat-group">
-				<span class="hud-stat-label">Playing For</span>
-				<span id="hudSoloPlayingFor" class="hud-stat-val hud-stat-val--gold">$500</span>
-			</div>
-			<span class="hud-divider" aria-hidden="true"></span>
-			<div class="hud-stat-group">
-				<span class="hud-stat-label">Safety Net</span>
-				<span id="hudSoloSafetyNet" class="hud-stat-val hud-stat-val--safe">$0</span>
-			</div>
-			<span class="hud-divider" aria-hidden="true"></span>
-			<div class="hud-stat-group">
-				<span class="hud-stat-label">Streak</span>
-				<span id="hudSoloStreak" class="hud-stat-val hud-stat-val--streak">0</span>
-			</div>
-			<span class="hud-divider hud-topic-sep" aria-hidden="true"></span>
-			<div class="hud-stat-group hud-topic-wrap">
-				<span class="hud-stat-label">Topic</span>
-				<span id="hudSoloTopic" class="hud-stat-val">Mixed Trivia</span>
-			</div>
-			<span class="hud-divider" aria-hidden="true"></span>
-			<button type="button" id="btnHudFastMode" aria-pressed="false" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('classicFastMode', !(window.GameVariables && window.GameVariables.ClassicFastMode));" title="Fast Mode: brisk strap transitions and instant option reveal">Fast</button>
-			<button type="button" id="btnHudAutoPlay" aria-pressed="false" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('classicAutoPlay', !(window.GameVariables && window.GameVariables.ClassicAutoPlay));" title="Auto-Play: smoothly advance through options and win straps">Auto</button>
-			<span class="hud-divider" aria-hidden="true"></span>
-			<button type="button" id="btnHudWalkAway" disabled onclick="if(typeof window.triggerHudWalkAway==='function')window.triggerHudWalkAway();" title="Take your banked winnings safely (press W or click twice to confirm)">Walk Away (Q2+)</button>
-			<div class="hud-progress-track" aria-hidden="true"><div id="hudSoloProgressFill" class="hud-progress-fill"></div></div>
-		</div>
 
 		<!-- Host Control Panel (hidden off-screen until toggled from Host Deck button) -->
 		<div id="hostControlPanel" class="minimized">
@@ -6616,6 +6515,7 @@
 										</select>
 									</div>
 									<button id="btnNewGame" class="btn-gold" title="Start a fresh game with the selected Difficulty pool"><span class="btn-icon">🔄</span><span class="btn-text">New Game</span></button>
+									<button id="btnHostNoTimer" class="btn-primary" title="Launch Hot Seat No Timer Mode ($100–$1M, no timer, no Super Question)"><span class="btn-icon">∞</span><span class="btn-text">No Timer</span></button>
 									<button id="btnHostTournament" class="btn-gold" title="Launch 10-Player Knockout Tournament"><span class="btn-icon">⚡</span><span class="btn-text">Tournament</span></button>
 									<button id="btnHostRapidFire" class="btn-gold" title="Launch Rapid Fire Streak Mode (Max 100 Questions)"><span class="btn-icon">🔥</span><span class="btn-text">Rapid Fire</span></button>
 									<button id="btnHostGauntlet" class="btn-primary" title="Launch The Gauntlet (5 Progressive Rounds)"><span class="btn-icon">⚔️</span><span class="btn-text">Gauntlet</span></button>
@@ -7040,9 +6940,9 @@
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('/public/assets/aistudio/15sec_UK_7897513c.wav', 'Tournament 10Q Q1–Q5 Cue', true);">🎵 10Q Q1–Q5 Cue</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('/public/assets/aistudio/45sec_UK_1eea5d72.wav', 'Tournament 10Q Q6–Q10 Cue', true);">🔥 10Q Q6–Q10 Cue</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('main_theme.mp3', 'Main Theme', false);">🎺 Main Theme</button>
-					<button class="bed-play-btn" onclick="window.playSoundboardCue('q1_to_q5_lights_down.mp3', 'Q1 Lights Down', false);">💡 Q1 Lights Down</button>
-					<button class="bed-play-btn" onclick="window.playSoundboardCue('lights_down_1.mp3', 'Q6 Lights Down', false);">💡 Q6 Lights Down</button>
-					<button class="bed-play-btn" onclick="window.playSoundboardCue('lights_down_5.mp3', 'Q10 Finale Lights Down', false);">💡 Q10 Lights Down</button>
+					<button class="bed-play-btn" onclick="window.playSoundboardCue('/public/assets/aistudio/14_Before_Q1_c92931d4.mp3', 'Q1 Lights Down', false);">💡 Q1 Lights Down</button>
+					<button class="bed-play-btn" onclick="window.playSoundboardCue('/public/assets/aistudio/17_Before_Q6_c92931d4.mp3', 'Q6 Lights Down', false);">💡 Q6 Lights Down</button>
+					<button class="bed-play-btn" onclick="window.playSoundboardCue('/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3', 'Q10 Finale Lights Down', false);">💡 Q10 Lights Down</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('final_answer_1.mp3', 'Final Answer (Q6)', false);">🔒 Final Answer 1</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('final_answer_5.mp3', 'Final Answer (Q10)', false);">🔒 Final Answer 5</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('q5_correct.mp3', 'Q5 Safe Haven Win', false);">✅ Q5 Win</button>
@@ -7693,14 +7593,14 @@
 					window.syncStudioLightUI();
 				}
 				var cueMap = {
-					'lights-down-1': 'q1_to_q5_lights_down.mp3',
-					'lights-down-2': 'lights_down_1.mp3',
-					'lights-down-3': 'lights_down_5.mp3'
+					'lights-down-1': '/public/assets/aistudio/14_Before_Q1_c92931d4.mp3',
+					'lights-down-2': '/public/assets/aistudio/17_Before_Q6_c92931d4.mp3',
+					'lights-down-3': '/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3'
 				};
 				var gv = window.GameVariables || {};
 				var lvl = Number(gv.QuestionLevel) || 1;
 				var lvlCue = (gv.LightsDownSounds && gv.LightsDownSounds[lvl - 1]) ? gv.LightsDownSounds[lvl - 1] : '';
-				var cue = lvlCue || cueMap[theme] || 'lights_down_1.mp3';
+				var cue = lvlCue || cueMap[theme] || '/public/assets/aistudio/17_Before_Q6_c92931d4.mp3';
 				if (typeof unlockAudioEngine === 'function') {
 					try { unlockAudioEngine(); } catch (e) {}
 				}
@@ -8529,48 +8429,66 @@
 			// Active game-mode chrome synchronization across Top Bar & Host Deck
 			window.setActiveModeIndicator = function(mode) {
 				var $solo = $('#btnTopSolo');
+				var $noTimer = $('#btnTopNoTimer');
+				var $hostNoTimer = $('#btnHostNoTimer');
 				var $tourney = $('#btnTopTournament');
 				var $rf = $('#btnTopRapidFire');
 				var $gauntlet = $('#btnTopGauntlet');
 				var $shuffle = $('#btnTopShuffle');
 				$solo.removeClass('mode-active mode-inactive');
+				$noTimer.removeClass('mode-active mode-inactive');
 				$tourney.removeClass('mode-active mode-inactive');
 				$rf.removeClass('mode-active mode-inactive');
 				$gauntlet.removeClass('mode-active mode-inactive');
 				$shuffle.removeClass('mode-active mode-inactive');
+				$hostNoTimer.toggleClass('active', mode === 'notimer');
+				var visualMode = (mode === 'notimer') ? 'solo' : mode;
+				var lightingModeAttr = mode || visualMode;
 				var backdropModeEl = document.getElementById('studioStageBackdrop');
-				if (backdropModeEl && mode) {
-					backdropModeEl.setAttribute('data-game-mode', mode);
+				if (backdropModeEl && lightingModeAttr) {
+					backdropModeEl.setAttribute('data-game-mode', lightingModeAttr);
 					var rigModeEl = backdropModeEl.querySelector('.studio-lighting-rig');
-					if (rigModeEl) rigModeEl.setAttribute('data-game-mode', mode);
+					if (rigModeEl) rigModeEl.setAttribute('data-game-mode', lightingModeAttr);
 				}
 
 				if (mode === 'tournament') {
 					$tourney.addClass('mode-active');
 					$solo.addClass('mode-inactive');
+					$noTimer.addClass('mode-inactive');
 					$rf.addClass('mode-inactive');
 					$gauntlet.addClass('mode-inactive');
 					$shuffle.addClass('mode-inactive');
 				} else if (mode === 'rapidfire') {
 					$rf.addClass('mode-active');
 					$solo.addClass('mode-inactive');
+					$noTimer.addClass('mode-inactive');
 					$tourney.addClass('mode-inactive');
 					$gauntlet.addClass('mode-inactive');
 					$shuffle.addClass('mode-inactive');
 				} else if (mode === 'gauntlet') {
 					$gauntlet.addClass('mode-active');
 					$solo.addClass('mode-inactive');
+					$noTimer.addClass('mode-inactive');
 					$tourney.addClass('mode-inactive');
 					$rf.addClass('mode-inactive');
 					$shuffle.addClass('mode-inactive');
 				} else if (mode === 'shuffle') {
 					$shuffle.addClass('mode-active');
 					$solo.addClass('mode-inactive');
+					$noTimer.addClass('mode-inactive');
 					$tourney.addClass('mode-inactive');
 					$rf.addClass('mode-inactive');
 					$gauntlet.addClass('mode-inactive');
+				} else if (mode === 'notimer') {
+					$noTimer.addClass('mode-active');
+					$solo.addClass('mode-inactive');
+					$tourney.addClass('mode-inactive');
+					$rf.addClass('mode-inactive');
+					$gauntlet.addClass('mode-inactive');
+					$shuffle.addClass('mode-inactive');
 				} else {
 					$solo.addClass('mode-active');
+					$noTimer.addClass('mode-inactive');
 					$tourney.addClass('mode-inactive');
 					$rf.addClass('mode-inactive');
 					$gauntlet.addClass('mode-inactive');
@@ -8578,7 +8496,7 @@
 				}
 
 				if (typeof window.updateBorderGlintByMode === 'function') {
-					window.updateBorderGlintByMode(mode);
+					window.updateBorderGlintByMode(visualMode);
 				}
 			};
 
@@ -8599,6 +8517,7 @@
 				if (window.GameVariables) {
 					var hadActiveOrModifiedSolo = !!(
 						window.GameVariables.IsTenQuestionFormat ||
+						window.GameVariables.IsNoTimerMode ||
 						window.GameVariables._isTournamentFinaleMode ||
 						(window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length !== 15) ||
 						window.GameVariables.QuestionInProgress ||
@@ -9097,8 +9016,10 @@
 			document.addEventListener('webkitfullscreenchange', handleFullscreenLayoutSync);
 			document.addEventListener('visibilitychange', function() {
 				if (document.hidden) {
+					document.documentElement.setAttribute('data-tab-hidden', 'true');
 					if (typeof window.pauseMoneyTreeBgVideo === 'function') window.pauseMoneyTreeBgVideo();
 				} else {
+					document.documentElement.removeAttribute('data-tab-hidden');
 					var mt = document.querySelector('.moneyTreeDiv');
 					if (mt && parseFloat(window.getComputedStyle(mt).opacity) > 0.2 && typeof window.playMoneyTreeBgVideo === 'function') {
 						window.playMoneyTreeBgVideo();
@@ -9331,6 +9252,17 @@
 				});
 			}
 
+			// No Timer Mode Listeners (under Hot Seat)
+			function openNoTimerMode() {
+				if (typeof window.switchToNoTimerMode === 'function') {
+					window.switchToNoTimerMode();
+				}
+			}
+			var btnTopNoTimer = document.getElementById('btnTopNoTimer');
+			if (btnTopNoTimer) btnTopNoTimer.addEventListener('click', openNoTimerMode);
+			var btnHostNoTimer = document.getElementById('btnHostNoTimer');
+			if (btnHostNoTimer) btnHostNoTimer.addEventListener('click', openNoTimerMode);
+
 			// Shortcuts Guide Listener
 			var btnShortcuts = document.getElementById('btnOpenShortcuts');
 			if (btnShortcuts) {
@@ -9424,7 +9356,7 @@
 			});
 
 			function initTierTimerForLevel(level) {
-				if (!window.GameVariables || level >= 11) return;
+				if (!window.GameVariables || level >= 11 || window.GameVariables.IsNoTimerMode) return;
 				var setting = level < 6 ? window.GameVariables.FirstTierTimer : window.GameVariables.SecondTierTimer;
 				if (setting == 1 && typeof tier1Timer === 'function') tier1Timer();
 				else if (setting == 2 && typeof tier2Timer === 'function') tier2Timer();
@@ -9573,7 +9505,7 @@
 				}
 
 				var runIdRevealSolo = window.GameVariables.SoloRunId;
-				window.GameVariables.TimerReady = !window.GameVariables.IsSuperpowerActiveOnQuestion;
+				window.GameVariables.TimerReady = !window.GameVariables.IsSuperpowerActiveOnQuestion && !window.GameVariables.IsNoTimerMode;
 				if (typeof window.resetSuperpowerPromptForNewQuestion === 'function') {
 					window.resetSuperpowerPromptForNewQuestion();
 				}
@@ -9584,7 +9516,7 @@
 				var isFastSolo = !!(window.GameVariables && window.GameVariables.ClassicFastMode);
 				$('.questionStrapDiv').transition({ perspective: 4096, bottom: '62px' }, 700, 'cubic-bezier(0.5, 2, 0.5, 1)', function() {
 					if (window.GameVariables.SoloRunId !== runIdRevealSolo || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive)) return;
-					if (level < 11 && !window.GameVariables.IsSuperpowerActiveOnQuestion) {
+					if (level < 11 && !window.GameVariables.IsSuperpowerActiveOnQuestion && !window.GameVariables.IsNoTimerMode) {
 						initTierTimerForLevel(level);
 						$('.timerStrapDiv').show().transition({ perspective: 0, opacity: 1, bottom: '241px' }, 500, 'linear');
 					} else if (typeof hideTimer === 'function') {
@@ -9615,6 +9547,7 @@
 				window.GameVariables._launchingTenQFinale = false;
 				window.GameVariables._isTournamentFinaleMode = false;
 				window.GameVariables.IsTenQuestionFormat = false;
+				window.GameVariables.IsNoTimerMode = false;
 				window.GameVariables.PrizeAmounts = [500,1000,1500,2000,2500,5000,10000,20000,30000,50000,75000,125000,250000,500000,1000000];
 				window.GameVariables.NumberPrefix = "$";
 				window.GameVariables.UseTopPrizeText = true;
@@ -9625,7 +9558,23 @@
 				window.GameVariables.SecondTierTimer = Number(window.GameVariables._userSecondTierTimer || 4);
 				window.GameVariables.TopPrizeText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","$1 MILLION"];
 				window.GameVariables.TopPrizeLevelStrapText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","$1 MILLION"];
-				window.GameVariables.LightsDownSounds = ["q1_to_q5_lights_down.mp3","","","","","lights_down_1.mp3","lights_down_2.mp3","lights_down_3.mp3","lights_down_4.mp3","lights_down_5.mp3","lights_down_1.mp3","lights_down_2.mp3","lights_down_3.mp3","lights_down_4.mp3","lights_down_5.mp3"];
+				window.GameVariables.LightsDownSounds = [
+					"/public/assets/aistudio/14_Before_Q1_c92931d4.mp3",
+					"",
+					"",
+					"",
+					"",
+					"/public/assets/aistudio/17_Before_Q6_c92931d4.mp3",
+					"/public/assets/aistudio/22_Before_Q7_35b5579d.mp3",
+					"/public/assets/aistudio/26_Before_Q8_c640911f.mp3",
+					"/public/assets/aistudio/31_Before_Q9_96f2aa45.mp3",
+					"/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3",
+					"/public/assets/aistudio/17_Before_Q6_c92931d4.mp3",
+					"/public/assets/aistudio/22_Before_Q7_35b5579d.mp3",
+					"/public/assets/aistudio/26_Before_Q8_c640911f.mp3",
+					"/public/assets/aistudio/31_Before_Q9_96f2aa45.mp3",
+					"/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3"
+				];
 				window.GameVariables.RoundBackgroundSounds = [
 					"q1_to_q5_bed.mp3",
 					"q1_to_q5_bed.mp3",
@@ -9669,6 +9618,165 @@
 			}
 			window.restoreClassicSoloVariables = restoreClassicSoloVariables;
 
+			function applyNoTimerModeVariables() {
+				if (!window.GameVariables) return;
+				window.GameVariables._launchingTenQFinale = false;
+				window.GameVariables._isTournamentFinaleMode = false;
+				window.GameVariables.IsTenQuestionFormat = false;
+				window.GameVariables.IsNoTimerMode = true;
+				window.GameVariables.PrizeAmounts = Array.isArray(window.GameVariables.NoTimerPrizeAmounts) && window.GameVariables.NoTimerPrizeAmounts.length === 15
+					? window.GameVariables.NoTimerPrizeAmounts.slice()
+					: [100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000];
+				window.GameVariables.NumberPrefix = "$";
+				window.GameVariables.UseTopPrizeText = true;
+				window.GameVariables.TopPrizeQuestionNumber = 15;
+				window.GameVariables.TopPrizeLevelStrapQuestionNumber = 15;
+				window.GameVariables.STQUnlockedLevel = 11;
+				window.GameVariables.TopPrizeText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","$1 MILLION"];
+				window.GameVariables.TopPrizeLevelStrapText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","$1 MILLION"];
+				window.GameVariables.LightsDownSounds = [
+					"/public/assets/aistudio/14_Before_Q1_c92931d4.mp3",
+					"",
+					"",
+					"",
+					"",
+					"/public/assets/aistudio/17_Before_Q6_c92931d4.mp3",
+					"/public/assets/aistudio/22_Before_Q7_35b5579d.mp3",
+					"/public/assets/aistudio/26_Before_Q8_c640911f.mp3",
+					"/public/assets/aistudio/31_Before_Q9_96f2aa45.mp3",
+					"/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3",
+					"/public/assets/aistudio/17_Before_Q6_c92931d4.mp3",
+					"/public/assets/aistudio/22_Before_Q7_35b5579d.mp3",
+					"/public/assets/aistudio/26_Before_Q8_c640911f.mp3",
+					"/public/assets/aistudio/31_Before_Q9_96f2aa45.mp3",
+					"/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3"
+				];
+				window.GameVariables.RoundBackgroundSounds = [
+					"q1_to_q5_bed.mp3",
+					"q1_to_q5_bed.mp3",
+					"q1_to_q5_bed.mp3",
+					"q1_to_q5_bed.mp3",
+					"q1_to_q5_bed.mp3",
+					"/public/assets/aistudio/Q1_Music_75d010d1.mp3",
+					"/public/assets/aistudio/Q2_Music_447f289a.mp3",
+					"/public/assets/aistudio/Q3_Music_03cbdac5.mp3",
+					"/public/assets/aistudio/Q4_Music_06a04c09.mp3",
+					"/public/assets/aistudio/Q5_Music_784ec1d0.mp3",
+					"/public/assets/aistudio/Q6_Music_007bfb29.mp3",
+					"/public/assets/aistudio/Q7_Music_923af5c6.mp3",
+					"/public/assets/aistudio/Q8_Music_f1ad6f80.mp3",
+					"/public/assets/aistudio/Q9_Music_7038375c.mp3",
+					"/public/assets/aistudio/Q10_Music_07b54de2.mp3"
+				];
+				window.GameVariables.FinalAnswerSounds = ["","","","","","final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3","final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3"];
+				window.GameVariables.CorrectAnswerSounds = ["q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q5_correct.mp3","q6_correct.mp3","q7_correct.mp3","q8_correct.mp3","q9_correct.mp3","q10_correct.mp3","q11_correct.mp3","q12_correct.mp3","q13_correct.mp3","q14_correct.mp3","q15_correct.mp3"];
+				window.GameVariables.WrongAnswerSounds = ["q1_to_q5_lose.mp3","q1_to_q5_lose.mp3","q1_to_q5_lose.mp3","q1_to_q5_lose.mp3","q1_to_q5_lose.mp3","q6_lose.mp3","q7_lose.mp3","q8_lose.mp3","q9_lose.mp3","q10_lose.mp3","q11_lose.mp3","q12_lose.mp3","q13_lose.mp3","q14_lose.mp3","q15_lose.mp3"];
+				if (typeof pauseTimer === 'function') {
+					try { pauseTimer(); } catch (e) {}
+				}
+				if (typeof hideTimer === 'function') {
+					try { hideTimer(); } catch (e) {}
+				}
+				if (typeof window.resetSuperQuestionAndSuperpowerState === 'function') {
+					window.resetSuperQuestionAndSuperpowerState();
+				}
+				if (typeof stqLifeLineSlideOut === 'function') {
+					stqLifeLineSlideOut();
+				}
+				if (typeof renderMoneyTreeTable === 'function') {
+					renderMoneyTreeTable();
+				}
+				if (typeof window.updateBorderGlintByMode === 'function') {
+					window.updateBorderGlintByMode('solo', { isTenQuestionFormat: false });
+				} else {
+					$('.currentLevelStrapDiv, .currentCategoryStrapDiv').removeClass('ten-question-format');
+					$('.sideStrapGoldImg').css('opacity', 0);
+				}
+				window.__wrongAnswerLightingActive = false;
+				window.__lightsDownLightingTheme = null;
+				if (typeof window.updateStudioLighting === 'function') {
+					window.updateStudioLighting({ isTenQuestionFormat: false });
+				}
+			}
+			window.applyNoTimerModeVariables = applyNoTimerModeVariables;
+
+			window.switchToNoTimerMode = function(options) {
+				var opts = options || {};
+				var ov = document.getElementById('stageWelcomeOverlay');
+				if (ov) {
+					$(ov).data('dismissed', true).stop(true, true).hide();
+					ov.classList.remove('is-dismissing');
+				}
+				window.__welcomeDismissing = false;
+				var gv = window.GameVariables || {};
+				var inSpecialEngine = !!(
+					(window.TournamentEngine && window.TournamentEngine.isActive) ||
+					(window.RapidFireEngine && window.RapidFireEngine.isActive) ||
+					(window.GauntletEngine && window.GauntletEngine.isActive) ||
+					(window.ShuffleEngine && window.ShuffleEngine.isActive)
+				);
+				var isAlreadyFreshNoTimer = !inSpecialEngine &&
+					!!window.__soloGameLaunched &&
+					!gv.IsInCommercial &&
+					!gv.IsExplainingRules &&
+					!gv.IsTenQuestionFormat &&
+					!!gv.IsNoTimerMode &&
+					!gv._isTournamentFinaleMode &&
+					!gv._needsClassicSoloReset &&
+					!gv.QuestionInProgress &&
+					(Number(gv.QuestionLevel) || 1) === 1 &&
+					Number(gv.QuestionSequenceCounter) === 0 &&
+					Array.isArray(gv.QuestionsAndAnswers) && gv.QuestionsAndAnswers.length > 0;
+				if (isAlreadyFreshNoTimer && !opts.forceRestart) {
+					return;
+				}
+				if (typeof stopGeneralSound === 'function') stopGeneralSound();
+				if (window.GameVariables) {
+					window.GameVariables.IsInCommercial = false;
+					window.GameVariables.IsExplainingRules = false;
+					window.GameVariables._launchingTenQFinale = false;
+				}
+				var needsFullReset = !!(
+					inSpecialEngine ||
+					(window.GameVariables && (
+						!window.GameVariables.IsNoTimerMode ||
+						window.GameVariables.IsTenQuestionFormat ||
+						window.GameVariables._isTournamentFinaleMode ||
+						window.GameVariables._needsClassicSoloReset ||
+						(window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts[0] !== 100) ||
+						window.GameVariables.TopPrizeQuestionNumber !== 15 ||
+						window.GameVariables.STQUnlockedLevel !== 11 ||
+						window.GameVariables.QuestionSequenceCounter === 99 ||
+						(window.GameVariables.QuestionLevel && window.GameVariables.QuestionLevel > 1) ||
+						window.GameVariables.IsPAFLifeLineUsed ||
+						window.GameVariables.IsFFLifeLineUsed ||
+						window.GameVariables.IsATALifeLineUsed ||
+						window.GameVariables.IsSTQLifeLineUsed
+					))
+				);
+				if (window.TournamentEngine && window.TournamentEngine.isActive) {
+					window.TournamentEngine.exitToSoloMode(false);
+				}
+				if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
+					window.RapidFireEngine.exitToSoloMode(false);
+				}
+				if (window.GauntletEngine && window.GauntletEngine.isActive) {
+					window.GauntletEngine.exitToSoloMode(false);
+				}
+				if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
+					window.ShuffleEngine.exitToSoloMode(false);
+				}
+				if (typeof window.setActiveModeIndicator === 'function') {
+					window.setActiveModeIndicator('notimer');
+				}
+				applyNoTimerModeVariables();
+				if (needsFullReset && typeof resetAndStartNewGame === 'function') {
+					resetAndStartNewGame(undefined, { noTimerMode: true, tenQFinale: false });
+				} else {
+					window.launchSoloGame({ noTimerMode: true, tenQFinale: false });
+				}
+			};
+
 			window.switchToClassicSoloMode = function(options) {
 				var opts = options || {};
 				var ov = document.getElementById('stageWelcomeOverlay');
@@ -9689,6 +9797,7 @@
 					!gv.IsInCommercial &&
 					!gv.IsExplainingRules &&
 					!gv.IsTenQuestionFormat &&
+					!gv.IsNoTimerMode &&
 					!gv._isTournamentFinaleMode &&
 					!gv._needsClassicSoloReset &&
 					!gv.QuestionInProgress &&
@@ -9707,6 +9816,7 @@
 				var needsFullReset = !!(
 					inSpecialEngine ||
 					(window.GameVariables && (
+						window.GameVariables.IsNoTimerMode ||
 						window.GameVariables.IsTenQuestionFormat ||
 						window.GameVariables._isTournamentFinaleMode ||
 						window.GameVariables._needsClassicSoloReset ||
@@ -9738,9 +9848,9 @@
 				}
 				restoreClassicSoloVariables();
 				if (needsFullReset && typeof resetAndStartNewGame === 'function') {
-					resetAndStartNewGame();
+					resetAndStartNewGame(undefined, { noTimerMode: false, tenQFinale: false });
 				} else {
-					window.launchSoloGame();
+					window.launchSoloGame({ noTimerMode: false, tenQFinale: false });
 				}
 			};
 
@@ -9761,12 +9871,17 @@
 					ov.classList.remove('is-dismissing');
 				}
 				window.__welcomeDismissing = false;
-				var isLaunchingFinale = !!(window.GameVariables && window.GameVariables._launchingTenQFinale);
+				var isLaunchingFinale = (typeof opts.tenQFinale === 'boolean')
+					? opts.tenQFinale
+					: !!(window.GameVariables && (window.GameVariables._launchingTenQFinale || (opts.fromReset && window.GameVariables.IsTenQuestionFormat)));
+				var isLaunchingNoTimer = !isLaunchingFinale && ((typeof opts.noTimerMode === 'boolean')
+					? opts.noTimerMode
+					: !!(window.GameVariables && window.GameVariables.IsNoTimerMode && opts.fromReset));
 				if (window.GameVariables) {
 					window.GameVariables._launchingTenQFinale = false;
 				}
 				if (typeof window.setActiveModeIndicator === 'function') {
-					window.setActiveModeIndicator('solo');
+					window.setActiveModeIndicator(isLaunchingFinale ? 'tournament' : (isLaunchingNoTimer ? 'notimer' : 'solo'));
 				}
 				if (!opts.fromReset && typeof stopGeneralSound === 'function') {
 					stopGeneralSound();
@@ -9787,7 +9902,11 @@
 					window.ShuffleEngine.exitToSoloMode(false);
 				}
 				if (!isLaunchingFinale && !opts.fromReset) {
-					restoreClassicSoloVariables();
+					if (isLaunchingNoTimer) {
+						applyNoTimerModeVariables();
+					} else {
+						restoreClassicSoloVariables();
+					}
 					if (window.GameVariables && window.GameVariables._needsClassicSoloReset) {
 						window.GameVariables._needsClassicSoloReset = false;
 						window.GameVariables.IsPAFLifeLineUsed = false;
@@ -9839,7 +9958,7 @@
 							if (isLaunchingFinale && window.GameVariables) {
 								window.GameVariables._launchingTenQFinale = true;
 							}
-							window.launchSoloGame({ skipFetchRetry: true, fromReset: true });
+							window.launchSoloGame({ skipFetchRetry: true, fromReset: true, noTimerMode: isLaunchingNoTimer, tenQFinale: isLaunchingFinale });
 						});
 						return;
 					}
@@ -9895,6 +10014,8 @@
 				} else if (typeof showToastNotification === 'function') {
 					if (isLaunchingFinale) {
 						showToastNotification("🌟 10-Question Finale Ready! Press [→] or [Next →] for Lights Down & Question 1.");
+					} else if (isLaunchingNoTimer) {
+						showToastNotification("∞ No Timer Mode Ready ($100–$1M, no Super Question)! Press [→] or [Next →] for Question 1.");
 					} else {
 						showToastNotification("✨ Solo Mode Ready (15 Questions + Super Sandook)! Press [→] or [Next →] for Question 1.");
 					}
@@ -10045,7 +10166,9 @@
 				toggleBtn.addEventListener('click', function(e) {
 					e.stopPropagation();
 					var audioWrap = document.getElementById('topbarAudioWrap');
+					var audioBtn = document.getElementById('btnQuickAudioMenu');
 					if (audioWrap) audioWrap.classList.remove('is-open');
+					if (audioBtn) audioBtn.setAttribute('aria-expanded', 'false');
 					setOpen(!wrap.classList.contains('is-open'));
 				});
 				popover.addEventListener('click', function(e) {
@@ -10080,7 +10203,9 @@
 				toggleBtn.addEventListener('click', function(e) {
 					e.stopPropagation();
 					var toolsWrap = document.getElementById('topbarToolsWrap');
+					var toolsBtn = document.getElementById('btnTopToolsMenu');
 					if (toolsWrap) toolsWrap.classList.remove('is-open');
+					if (toolsBtn) toolsBtn.setAttribute('aria-expanded', 'false');
 					setOpen(!wrap.classList.contains('is-open'));
 					if (typeof window.syncQuickAudioUI === 'function') window.syncQuickAudioUI();
 				});
@@ -10629,7 +10754,7 @@
 						showLevelStrap();
 					}
 
-					if (level < 11 && !window.GameVariables.IsSuperpowerActiveOnQuestion) {
+					if (level < 11 && !window.GameVariables.IsSuperpowerActiveOnQuestion && !window.GameVariables.IsNoTimerMode) {
 						if (typeof initTierTimerForLevel === 'function') initTierTimerForLevel(level);
 						$('.timerStrapDiv').stop(true, true).show().css({ opacity: 1, bottom: '399px' });
 						if (typeof startTimer === 'function') startTimer();
@@ -10637,7 +10762,7 @@
 						hideTimer();
 					}
 
-					window.GameVariables.TimerReady = !window.GameVariables.IsSuperpowerActiveOnQuestion;
+					window.GameVariables.TimerReady = !window.GameVariables.IsSuperpowerActiveOnQuestion && !window.GameVariables.IsNoTimerMode;
 					window.GameVariables.QuestionSequenceCounter = -1;
 
 					if (typeof window.updateSuperpowerHud === 'function') {
