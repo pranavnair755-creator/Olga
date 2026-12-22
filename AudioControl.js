@@ -71,6 +71,28 @@ function getEffectiveMusicVolume(){
 	return getEffectiveMasterVolume();
 }
 
+window.TRACK_VOLUME_SCALE = {
+	'Q1-5_18fc82cd.mpeg': 0.42,
+	'Super_Question__2x_super_power_b7099e2a.mpeg': 0.45
+};
+
+window.getTrackVolumeScale = function(audioOrSrc){
+	var src = '';
+	if(typeof audioOrSrc === 'string'){
+		src = audioOrSrc;
+	} else if(audioOrSrc && audioOrSrc.src){
+		src = audioOrSrc.src;
+	}
+	if(!src) return 1.0;
+	var map = window.TRACK_VOLUME_SCALE || {};
+	for(var key in map){
+		if(Object.prototype.hasOwnProperty.call(map, key) && src.indexOf(key) !== -1){
+			return map[key];
+		}
+	}
+	return 1.0;
+};
+
 window.applyMuteToAllAudio = function(muted){
 	window.isGameMuted = !!muted;
 	var sfxVol = getEffectiveMasterVolume();
@@ -83,18 +105,18 @@ window.applyMuteToAllAudio = function(muted){
 				var a = window.GameVariables[sfxKeys[i]];
 				if(a){
 					a.muted = window.isGameMuted;
-					a.volume = sfxVol;
+					a.volume = Math.max(0, Math.min(1, sfxVol * window.getTrackVolumeScale(a)));
 				}
 			}
 			var lps = window.GameVariables.LongPassiveSound;
 			if(lps){
 				lps.muted = musicMuted;
-				lps.volume = musicVol;
+				lps.volume = Math.max(0, Math.min(1, musicVol * window.getTrackVolumeScale(lps)));
 			}
 		}
 		if(window.MillionaireFeatures && window.MillionaireFeatures.currentRemixAudio){
 			window.MillionaireFeatures.currentRemixAudio.muted = musicMuted;
-			window.MillionaireFeatures.currentRemixAudio.volume = musicVol;
+			window.MillionaireFeatures.currentRemixAudio.volume = Math.max(0, Math.min(1, musicVol * window.getTrackVolumeScale(window.MillionaireFeatures.currentRemixAudio)));
 		}
 		if(window.AudienceAudio && typeof window.AudienceAudio.syncMuteAndVolume === 'function'){
 			window.AudienceAudio.syncMuteAndVolume();
@@ -105,7 +127,7 @@ window.applyMuteToAllAudio = function(muted){
 				if(!ba) continue;
 				var isMusicEl = !!(window.GameVariables && ba === window.GameVariables.LongPassiveSound) || !!(window.MillionaireFeatures && ba === window.MillionaireFeatures.currentRemixAudio);
 				ba.muted = isMusicEl ? musicMuted : window.isGameMuted;
-				ba.volume = isMusicEl ? musicVol : sfxVol;
+				ba.volume = Math.max(0, Math.min(1, (isMusicEl ? musicVol : sfxVol) * window.getTrackVolumeScale(ba)));
 			}
 		}
 	} catch(e){}
@@ -179,7 +201,7 @@ window.toggleMusicMute = function(forceMuted){
 
 window.QUICK_AUDIO_TRACKS = [
 	{ id: 'auto', label: 'Auto', file: null },
-	{ id: 'q1_q5', label: 'Q1–5 Bed', file: 'q1_to_q5_bed.mp3' },
+	{ id: 'q1_q5', label: 'Q1–5 Bed', file: '/public/assets/aistudio/Q1-5_18fc82cd.mpeg' },
 	{ id: 'q6', label: 'Q6 Bed', file: '/public/assets/aistudio/Q1_Music_75d010d1.mp3' },
 	{ id: 'q10', label: 'Q10 Bed', file: '/public/assets/aistudio/Q5_Music_784ec1d0.mp3' },
 	{ id: 'q15', label: 'Finale', file: '/public/assets/aistudio/Q10_Music_07b54de2.mp3' },
@@ -235,7 +257,8 @@ function safePlay(audio, isMusicChannel){
 	try{
 		var shouldMute = isMusicChannel ? !!(window.isGameMuted || window.isMusicMuted) : !!window.isGameMuted;
 		audio.muted = shouldMute;
-		audio.volume = isMusicChannel ? getEffectiveMusicVolume() : getEffectiveMasterVolume();
+		var baseVol = isMusicChannel ? getEffectiveMusicVolume() : getEffectiveMasterVolume();
+		audio.volume = Math.max(0, Math.min(1, baseVol * window.getTrackVolumeScale(audio)));
 		var p = audio.play();
 		if(p && typeof p.catch === 'function'){
 			p.catch(function(e){
@@ -305,12 +328,13 @@ function fadeInAudio(audio, isMusicChannel, durationMs){
 	if(!audio) return;
 	clearAudioFadeTimer(audio);
 	var targetFn = isMusicChannel ? getEffectiveMusicVolume : getEffectiveMasterVolume;
-	var targetVol = targetFn();
+	var trackScale = window.getTrackVolumeScale(audio);
+	var targetVol = Math.max(0, Math.min(1, targetFn() * trackScale));
 	if(!durationMs || durationMs <= 0 || targetVol <= 0){
 		try { audio.volume = targetVol; } catch(e){}
 		return;
 	}
-	try { audio.volume = 0.01; } catch(e){}
+	try { audio.volume = Math.min(0.01, targetVol); } catch(e){}
 	var stepMs = 28;
 	var steps = Math.max(1, Math.round(durationMs / stepMs));
 	var count = 0;
@@ -320,7 +344,7 @@ function fadeInAudio(audio, isMusicChannel, durationMs){
 			return;
 		}
 		count++;
-		var curTarget = targetFn();
+		var curTarget = Math.max(0, Math.min(1, targetFn() * trackScale));
 		if(curTarget <= 0 || (isMusicChannel && window.isMusicMuted) || window.isGameMuted){
 			clearAudioFadeTimer(audio);
 			try { audio.volume = 0; audio.muted = true; } catch(e){}

@@ -466,7 +466,7 @@ function resetAndStartNewGame(onComplete, opts){
 			window.launchSoloGame({ fromReset: true, noTimerMode: preserveNoTimer, tenQFinale: preserveTenQ });
 		} else {
 			setQuestion(false);
-			showToastNotification(preserveTenQ ? "🌟 10-Question Finale loaded! Ready for Question 1 ($1,000)" : (preserveNoTimer ? "✨ No Timer Mode loaded! Ready for Question 1 ($100)" : "✨ New game loaded with fresh questions! Ready for Question 1 ($500)"));
+			showToastNotification(preserveTenQ ? "🌟 10-Question Finale loaded! Press [→] for Lights Down, then Question 1 ($1,000)" : (preserveNoTimer ? "✨ No Timer Mode loaded! Press [→] for Lights Down, then Question 1 ($100)" : "✨ New game loaded! Press [→] for Lights Down, then Question 1 ($500)"));
 		}
 		if(typeof onComplete === 'function') onComplete();
 	}, { forceNew: true });

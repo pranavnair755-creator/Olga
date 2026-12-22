@@ -613,7 +613,7 @@ $(document).ready(function(){
 					}
 					var ldLevel = window.GameVariables.QuestionLevel || 1;
 					var ldCue = (window.GameVariables.LightsDownSounds && window.GameVariables.LightsDownSounds[ldLevel - 1]) ? window.GameVariables.LightsDownSounds[ldLevel - 1] : "";
-					if(ldCue && !isFastSolo){
+					if(ldCue){
 						playLightsDownSound();
 						if(typeof showToastNotification === 'function'){
 							showToastNotification("✨ Lights Down for Question " + ldLevel + "! Press [→] or [Next →] to reveal the question.");

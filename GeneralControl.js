@@ -15,6 +15,14 @@ function showMillionaireLogo(){
 	}
 	window.GameVariables.IsLogoShowing = true;
 	$('.logoContainerDiv').stop(true, true).show().transition({perspective:0,opacity:1}, 600, 'linear');
+	$('.logoDiv video.wwtbam-logo-video').each(function(){
+		try {
+			this.loop = true;
+			this.muted = true;
+			var p = this.play();
+			if(p && typeof p.catch === 'function') p.catch(function(){});
+		} catch(e){}
+	});
 	animateLogoBeams();
 }
 
@@ -78,15 +86,15 @@ function playBackgroundSound(){
 	clearTimeout(window._bgStopActiveTimeout);
 
 	var targetTrack = isSuperpowerActive
-		? '/public/assets/aistudio/Q15-Clean_0e553ba0.ogg'
+		? '/public/assets/aistudio/Super_Question__2x_super_power_b7099e2a.mpeg'
 		: ((window.GameVariables && window.GameVariables.RoundBackgroundSounds && window.GameVariables.RoundBackgroundSounds[level - 1])
 			? window.GameVariables.RoundBackgroundSounds[level - 1]
-			: ((level < 6 && !isTenQ) ? "q1_to_q5_bed.mp3" : "timer_bed.mp3"));
+			: ((level < 6 && !isTenQ) ? "/public/assets/aistudio/Q1-5_18fc82cd.mpeg" : "timer_bed.mp3"));
 
 	if(!isSuperpowerActive && level < 6 && !isTenQ){
 		if(window.GameVariables.FirstTierBackgroundSoundPlaying == false || !window.GameVariables.LongPassiveSound || window.GameVariables.LongPassiveSound.paused){
 			window.GameVariables.FirstTierBackgroundSoundPlaying = true;
-			startLongPassiveSound(window.GameVariables.RoundBackgroundSounds[level - 1] || "q1_to_q5_bed.mp3", true);
+			startLongPassiveSound(window.GameVariables.RoundBackgroundSounds[level - 1] || "/public/assets/aistudio/Q1-5_18fc82cd.mpeg", true);
 		}
 	}
 	else {

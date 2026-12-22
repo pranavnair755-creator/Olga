@@ -39,8 +39,8 @@ function startWinStrapSparkleBurst(isSuperpowerGold){
 
 	var isLite = typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode();
 	var isGold = !!isSuperpowerGold;
-	var TOTAL_DURATION = 2000;
-	var PARTICLE_COUNT = isLite ? (isGold ? 28 : 22) : (isGold ? 180 : 150);
+	var TOTAL_DURATION = 2400;
+	var PARTICLE_COUNT = isLite ? (isGold ? 28 : 22) : (isGold ? 170 : 144);
 	var COLORS = [
 		{ r: 255, g: 255, b: 255 }, // Brilliant white-gold core
 		{ r: 255, g: 251, b: 235 }, // Luminous cream gold
@@ -50,26 +50,41 @@ function startWinStrapSparkleBurst(isSuperpowerGold){
 		{ r: 250, g: 204, b: 21 }   // Radiant pure gold
 	];
 
+	function smoothEdge(val, minEdge, maxEdge, feather){
+		if(val <= minEdge || val >= maxEdge) return 0;
+		var left = Math.min(1, (val - minEdge) / feather);
+		var right = Math.min(1, (maxEdge - val) / feather);
+		var t = Math.min(left, right);
+		return t * t * (3 - 2 * t);
+	}
+
 	var particles = [];
 	for(var i = 0; i < PARTICLE_COUNT; i++){
 		var dir = (i % 2 === 0) ? -1 : 1; // Equal symmetric outward flow left & right from center
-		var spawnDelay = Math.random() * 200;
-		var maxLife = Math.max(700, TOTAL_DURATION - spawnDelay);
-		var life = Math.min(maxLife, 1150 + Math.random() * 650);
+		var spread = i / PARTICLE_COUNT;
+		var spawnDelay = spread * 340 + (Math.random() - 0.5) * 45;
+		if(spawnDelay < 0) spawnDelay = 0;
+		var maxLife = Math.max(950, TOTAL_DURATION - spawnDelay);
+		var life = Math.min(maxLife, 1380 + Math.random() * 680);
 		var color = COLORS[Math.floor(Math.random() * COLORS.length)];
 		var isStar = (i % 5 < 2);
+		var baseY = 96 + (Math.random() - 0.5) * 76;
 
 		particles.push({
 			dir: dir,
-			x: 960 + dir * (3 + Math.random() * 34),
-			y: 96 + (Math.random() - 0.5) * 86,
-			vx: dir * (480 + Math.pow(Math.random(), 0.78) * (isGold ? 680 : 620)),
-			vy: (Math.random() - 0.5) * 32,
+			x: 960 + dir * (6 + Math.random() * 44),
+			y: baseY,
+			baseY: baseY,
+			vx: dir * (400 + Math.pow(Math.random(), 0.85) * (isGold ? 560 : 500)),
+			vy: (Math.random() - 0.5) * 18,
+			driftAmp: 3 + Math.random() * 7.5,
+			driftFreq: 1.2 + Math.random() * 1.4,
+			driftPhase: Math.random() * Math.PI * 2,
 			isStar: isStar,
-			arm: (isGold ? 5.2 : 4.8) + Math.random() * 5.0,
-			size: 1.2 + Math.random() * 1.3,
-			streakLen: 7 + Math.random() * 12,
-			twinkleFreq: 4 + Math.random() * 5,
+			arm: (isGold ? 5.2 : 4.6) + Math.random() * 4.6,
+			size: 1.15 + Math.random() * 1.25,
+			streakLen: 9 + Math.random() * 14,
+			twinkleFreq: 1.8 + Math.random() * 1.4,
 			phase: Math.random() * Math.PI * 2,
 			delay: spawnDelay,
 			life: life,
@@ -102,13 +117,13 @@ function startWinStrapSparkleBurst(isSuperpowerGold){
 			return;
 		}
 		lastDrawTs = ts;
-		var dt = Math.min(0.05, (ts - lastTime) / 1000);
+		var dt = Math.min(0.033, Math.max(0.001, (ts - lastTime) / 1000));
 		lastTime = ts;
 
 		ctx.clearRect(0, 0, 1920, 192);
 		ctx.globalCompositeOperation = 'lighter';
 
-		var drag = Math.exp(-0.92 * dt);
+		var drag = Math.exp(-0.82 * dt);
 		var anyAlive = false;
 
 		for(var i = 0; i < particles.length; i++){
@@ -121,51 +136,76 @@ function startWinStrapSparkleBurst(isSuperpowerGold){
 			if(age >= p.life) continue;
 
 			anyAlive = true;
+			var ageSec = age / 1000;
 			p.x += p.vx * dt;
-			p.y += p.vy * dt;
+			p.baseY += p.vy * dt;
 			p.vx *= drag;
 			p.vy *= drag;
+			p.y = p.baseY + Math.sin(ageSec * p.driftFreq + p.driftPhase) * p.driftAmp;
 
-			if(p.y < 36){ p.y = 36; p.vy = Math.abs(p.vy) * 0.35; }
-			if(p.y > 156){ p.y = 156; p.vy = -Math.abs(p.vy) * 0.35; }
-			if(p.x < 130 || p.x > 1790) continue;
+			var edgeAlpha = smoothEdge(p.x, 80, 1840, 260) * smoothEdge(p.y, 10, 182, 34);
+			if(edgeAlpha <= 0.005) continue;
 
 			var u = age / p.life;
-			var env = (u < 0.1) ? (u / 0.1) : Math.pow(1 - (u - 0.1) / 0.9, 1.2);
-			var shimmer = 0.8 + 0.2 * Math.sin((age / 1000) * p.twinkleFreq + p.phase);
-			var alpha = Math.max(0, Math.min(1, env * shimmer));
-			if(alpha <= 0.02) continue;
+			var fadeIn = (u < 0.14) ? (0.5 - 0.5 * Math.cos((u / 0.14) * Math.PI)) : 1;
+			var fadeOut = (u < 0.14) ? 1 : Math.pow(Math.max(0, 1 - (u - 0.14) / 0.86), 1.85);
+			var shimmer = 0.84 + 0.16 * Math.sin(ageSec * p.twinkleFreq + p.phase);
+			var alpha = Math.max(0, Math.min(1, fadeIn * fadeOut * shimmer * edgeAlpha));
+			if(alpha <= 0.01) continue;
 
 			if(p.isStar){
-				var armNow = p.arm * (0.82 + 0.18 * shimmer);
-				drawWinStarFlare(ctx, p.x, p.y, armNow, p.color.r, p.color.g, p.color.b, alpha);
+				var armNow = p.arm * (0.86 + 0.14 * shimmer) * (1 - u * 0.18);
 				if(!isLite){
-					drawWinStarFlare(ctx, p.x, p.y, armNow * 0.56, 255, 255, 240, Math.min(1, alpha * 0.96));
+					var haloR = armNow * 1.45;
+					var haloGrad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);
+					haloGrad.addColorStop(0, 'rgba(255,252,230,' + (alpha * 0.42).toFixed(3) + ')');
+					haloGrad.addColorStop(0.45, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.14).toFixed(3) + ')');
+					haloGrad.addColorStop(1, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',0)');
+					ctx.fillStyle = haloGrad;
+					ctx.beginPath();
+					ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
+					ctx.fill();
+				}
+				drawWinStarFlare(ctx, p.x, p.y, armNow, p.color.r, p.color.g, p.color.b, alpha * 0.92);
+				if(!isLite){
+					drawWinStarFlare(ctx, p.x, p.y, armNow * 0.54, 255, 255, 245, Math.min(1, alpha * 0.96));
 				}
 				ctx.fillStyle = 'rgba(255,255,255,' + Math.min(1, alpha).toFixed(3) + ')';
 				ctx.beginPath();
-				ctx.arc(p.x, p.y, 1.25, 0, Math.PI * 2);
+				ctx.arc(p.x, p.y, 1.15, 0, Math.PI * 2);
 				ctx.fill();
 			} else {
-				var tailX = p.x - p.dir * p.streakLen * Math.min(1.15, Math.abs(p.vx) / 340);
-				var midX = (tailX + p.x) * 0.5;
+				var speedRatio = Math.min(1.25, Math.abs(p.vx) / 300);
+				var tailLen = p.streakLen * (0.4 + 0.7 * speedRatio);
+				var tailX = p.x - p.dir * tailLen;
+				var vySlope = p.vy + Math.cos(ageSec * p.driftFreq + p.driftPhase) * p.driftAmp * p.driftFreq;
+				var tailY = p.y - (vySlope / Math.max(120, Math.abs(p.vx))) * tailLen;
+
 				ctx.lineWidth = p.size * 1.25;
 				ctx.lineCap = 'round';
-				ctx.strokeStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.52).toFixed(3) + ')';
+				if(isLite){
+					ctx.strokeStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.72).toFixed(3) + ')';
+				} else {
+					var grad = ctx.createLinearGradient(tailX, tailY, p.x, p.y);
+					grad.addColorStop(0, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',0)');
+					grad.addColorStop(0.55, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.48).toFixed(3) + ')');
+					grad.addColorStop(1, 'rgba(255,253,238,' + (alpha * 0.94).toFixed(3) + ')');
+					ctx.strokeStyle = grad;
+				}
 				ctx.beginPath();
-				ctx.moveTo(tailX, p.y);
-				ctx.lineTo(midX, p.y);
-				ctx.stroke();
-
-				ctx.strokeStyle = 'rgba(255,252,230,' + (alpha * 0.94).toFixed(3) + ')';
-				ctx.beginPath();
-				ctx.moveTo(midX, p.y);
+				ctx.moveTo(tailX, tailY);
 				ctx.lineTo(p.x, p.y);
 				ctx.stroke();
 
-				ctx.fillStyle = 'rgba(255,255,255,' + Math.min(1, alpha * 0.98).toFixed(3) + ')';
+				if(!isLite){
+					ctx.fillStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.22).toFixed(3) + ')';
+					ctx.beginPath();
+					ctx.arc(p.x, p.y, p.size * 2.4, 0, Math.PI * 2);
+					ctx.fill();
+				}
+				ctx.fillStyle = 'rgba(255,255,255,' + Math.min(1, alpha * 0.96).toFixed(3) + ')';
 				ctx.beginPath();
-				ctx.arc(p.x, p.y, p.size * 0.95, 0, Math.PI * 2);
+				ctx.arc(p.x, p.y, p.size * 0.9, 0, Math.PI * 2);
 				ctx.fill();
 			}
 		}
@@ -209,8 +249,8 @@ function startShuffleLozengeParticleBurst(revealedAmount){
 	var isLite = typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode();
 	var amount = Number(revealedAmount) || 0;
 	var isHighValue = amount >= 10000;
-	var TOTAL_DURATION = 2250;
-	var PARTICLE_COUNT = isLite ? (isHighValue ? 64 : 48) : (isHighValue ? 210 : 165);
+	var TOTAL_DURATION = 2500;
+	var PARTICLE_COUNT = isLite ? (isHighValue ? 64 : 48) : (isHighValue ? 196 : 156);
 	var CX = 960;
 	var CY = 192;
 
@@ -223,31 +263,37 @@ function startShuffleLozengeParticleBurst(revealedAmount){
 		{ r: 52,  g: 211, b: 153 }
 	];
 
+	function smoothEdge(val, minEdge, maxEdge, feather){
+		if(val <= minEdge || val >= maxEdge) return 0;
+		var left = Math.min(1, (val - minEdge) / feather);
+		var right = Math.min(1, (maxEdge - val) / feather);
+		var t = Math.min(left, right);
+		return t * t * (3 - 2 * t);
+	}
+
 	var particles = [];
 	for(var i = 0; i < PARTICLE_COUNT; i++){
-		var angle = Math.random() * Math.PI * 2;
-		var originX = CX + (Math.random() - 0.5) * 320;
-		var originY = CY + (Math.random() - 0.5) * 44;
-		var isWaveTwo = i >= Math.floor(PARTICLE_COUNT * 0.68);
-		var speedBase = isWaveTwo ? (160 + Math.random() * 320) : (260 + Math.pow(Math.random(), 0.72) * (isHighValue ? 640 : 540));
-		var vx = Math.cos(angle) * speedBase * 1.45;
-		var vy = Math.sin(angle) * speedBase * 0.72;
+		var isWaveTwo = i >= Math.floor(PARTICLE_COUNT * 0.65);
+		var angle = (i / PARTICLE_COUNT) * Math.PI * 2 + (Math.random() - 0.5) * 0.38;
+		var originX = CX + (Math.random() - 0.5) * 290;
+		var originY = CY + (Math.random() - 0.5) * 40;
+		var speedBase = isWaveTwo ? (145 + Math.random() * 290) : (230 + Math.pow(Math.random(), 0.8) * (isHighValue ? 560 : 480));
+		var vx = Math.cos(angle) * speedBase * 1.42;
+		var vy = Math.sin(angle) * speedBase * 0.68;
 		var color = PALETTE[Math.floor(Math.random() * PALETTE.length)];
 		var kind = (i % 6 === 0) ? 'star' : ((i % 4 === 0) ? 'orb' : 'spark');
 
 		particles.push({
 			x: originX,
 			y: originY,
-			px: originX,
-			py: originY,
 			vx: vx,
 			vy: vy,
 			kind: kind,
-			radius: kind === 'orb' ? (2.4 + Math.random() * 3.8) : (1.4 + Math.random() * 2.2),
-			arm: (isHighValue ? 6.5 : 5.2) + Math.random() * 7.5,
-			delay: isWaveTwo ? (120 + Math.random() * 260) : (Math.random() * 75),
-			life: isWaveTwo ? (1100 + Math.random() * 850) : (950 + Math.random() * 850),
-			twinkleFreq: 6 + Math.random() * 9,
+			radius: kind === 'orb' ? (2.2 + Math.random() * 3.4) : (1.35 + Math.random() * 2.0),
+			arm: (isHighValue ? 6.2 : 5.0) + Math.random() * 6.8,
+			delay: isWaveTwo ? (140 + Math.random() * 300) : (Math.random() * 140),
+			life: isWaveTwo ? (1250 + Math.random() * 780) : (1150 + Math.random() * 820),
+			twinkleFreq: 2.0 + Math.random() * 1.6,
 			phase: Math.random() * Math.PI * 2,
 			color: color
 		});
@@ -278,28 +324,29 @@ function startShuffleLozengeParticleBurst(revealedAmount){
 			return;
 		}
 		lastDrawTs = ts;
-		var dt = Math.min(0.05, (ts - lastTime) / 1000);
+		var dt = Math.min(0.033, Math.max(0.001, (ts - lastTime) / 1000));
 		lastTime = ts;
 
 		ctx.clearRect(0, 0, 1920, 384);
 		ctx.globalCompositeOperation = 'lighter';
 
-		if(elapsed < 680){
-			var uFlash = elapsed / 680;
-			var flashAlpha = Math.pow(1 - uFlash, 2.1);
-			var haloRx = 260 + uFlash * 520;
-			var haloRy = 64 + uFlash * 105;
+		if(elapsed < 760){
+			var uFlash = elapsed / 760;
+			var easedFlash = 1 - Math.pow(1 - uFlash, 2.4);
+			var flashAlpha = Math.pow(1 - uFlash, 2.35);
+			var haloRx = 240 + easedFlash * 540;
+			var haloRy = 60 + easedFlash * 108;
 
 			ctx.save();
 			ctx.translate(CX, CY);
 			ctx.scale(1, haloRy / haloRx);
 			if(isLite){
-				ctx.fillStyle = 'rgba(253, 224, 71, ' + (flashAlpha * 0.28).toFixed(3) + ')';
+				ctx.fillStyle = 'rgba(253, 224, 71, ' + (flashAlpha * 0.25).toFixed(3) + ')';
 			} else {
 				var radial = ctx.createRadialGradient(0, 0, 8, 0, 0, haloRx);
-				radial.addColorStop(0, 'rgba(255, 255, 255, ' + (flashAlpha * 0.58).toFixed(3) + ')');
-				radial.addColorStop(0.28, 'rgba(253, 224, 71, ' + (flashAlpha * 0.42).toFixed(3) + ')');
-				radial.addColorStop(0.62, 'rgba(52, 211, 153, ' + (flashAlpha * 0.24).toFixed(3) + ')');
+				radial.addColorStop(0, 'rgba(255, 255, 255, ' + (flashAlpha * 0.52).toFixed(3) + ')');
+				radial.addColorStop(0.28, 'rgba(253, 224, 71, ' + (flashAlpha * 0.36).toFixed(3) + ')');
+				radial.addColorStop(0.62, 'rgba(52, 211, 153, ' + (flashAlpha * 0.20).toFixed(3) + ')');
 				radial.addColorStop(1, 'rgba(16, 185, 129, 0)');
 				ctx.fillStyle = radial;
 			}
@@ -307,19 +354,20 @@ function startShuffleLozengeParticleBurst(revealedAmount){
 			ctx.arc(0, 0, haloRx, 0, Math.PI * 2);
 			ctx.fill();
 
-			if(uFlash < 0.85){
-				var ringAlpha = Math.pow(1 - uFlash / 0.85, 1.5) * 0.72;
+			if(uFlash < 0.88){
+				var ringU = uFlash / 0.88;
+				var ringAlpha = Math.pow(1 - ringU, 1.9) * 0.62;
 				ctx.strokeStyle = 'rgba(254, 240, 138, ' + ringAlpha.toFixed(3) + ')';
-				ctx.lineWidth = Math.max(1.5, 5.5 * (1 - uFlash));
+				ctx.lineWidth = Math.max(1.2, 5.0 * (1 - ringU));
 				ctx.beginPath();
-				ctx.arc(0, 0, 90 + uFlash * 560, 0, Math.PI * 2);
+				ctx.arc(0, 0, 86 + easedFlash * 560, 0, Math.PI * 2);
 				ctx.stroke();
 			}
 			ctx.restore();
 		}
 
-		var drag = Math.exp(-2.15 * dt);
-		var anyAlive = elapsed < 680;
+		var drag = Math.exp(-1.75 * dt);
+		var anyAlive = elapsed < 760;
 
 		for(var i = 0; i < particles.length; i++){
 			var p = particles[i];
@@ -331,58 +379,79 @@ function startShuffleLozengeParticleBurst(revealedAmount){
 			if(age >= p.life) continue;
 
 			anyAlive = true;
-			p.px = p.x;
-			p.py = p.y;
 			p.x += p.vx * dt;
 			p.y += p.vy * dt;
 			p.vx *= drag;
 			p.vy *= drag;
-			p.vy -= 18 * dt;
+			p.vy -= 12 * dt;
+
+			var edgeAlpha = smoothEdge(p.x, 30, 1890, 220) * smoothEdge(p.y, 12, 372, 62);
+			if(edgeAlpha <= 0.005) continue;
 
 			var u = age / p.life;
-			var env = u < 0.08 ? (u / 0.08) : Math.pow(1 - (u - 0.08) / 0.92, 1.35);
-			var twinkle = 0.68 + 0.32 * Math.sin((age / 1000) * p.twinkleFreq + p.phase);
-			var alpha = Math.max(0, Math.min(1, env * twinkle));
-			if(alpha <= 0.02) continue;
+			var fadeIn = (u < 0.14) ? (0.5 - 0.5 * Math.cos((u / 0.14) * Math.PI)) : 1;
+			var fadeOut = (u < 0.14) ? 1 : Math.pow(Math.max(0, 1 - (u - 0.14) / 0.86), 1.85);
+			var twinkle = 0.82 + 0.18 * Math.sin((age / 1000) * p.twinkleFreq + p.phase);
+			var alpha = Math.max(0, Math.min(1, fadeIn * fadeOut * twinkle * edgeAlpha));
+			if(alpha <= 0.01) continue;
 
 			if(p.kind === 'star'){
-				var armNow = p.arm * (0.72 + 0.28 * twinkle) * (1 - u * 0.35);
-				drawWinStarFlare(ctx, p.x, p.y, armNow * 1.4, p.color.r, p.color.g, p.color.b, alpha * 0.82);
+				var armNow = p.arm * (0.84 + 0.16 * twinkle) * (1 - u * 0.28);
 				if(!isLite){
-					drawWinStarFlare(ctx, p.x, p.y, armNow * 0.65, 255, 255, 255, Math.min(1, alpha));
+					var haloR = armNow * 1.5;
+					var sg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);
+					sg.addColorStop(0, 'rgba(255,255,255,' + (alpha * 0.36).toFixed(3) + ')');
+					sg.addColorStop(0.5, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.12).toFixed(3) + ')');
+					sg.addColorStop(1, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',0)');
+					ctx.fillStyle = sg;
+					ctx.beginPath();
+					ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
+					ctx.fill();
+				}
+				drawWinStarFlare(ctx, p.x, p.y, armNow * 1.32, p.color.r, p.color.g, p.color.b, alpha * 0.84);
+				if(!isLite){
+					drawWinStarFlare(ctx, p.x, p.y, armNow * 0.62, 255, 255, 255, Math.min(1, alpha));
 				}
 			} else if(p.kind === 'orb'){
-				var glowR = p.radius * (2.6 + (1 - u) * 0.9);
-				ctx.fillStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.34).toFixed(3) + ')';
+				var glowR = p.radius * (2.5 + (1 - u) * 0.8);
+				if(isLite){
+					ctx.fillStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.32).toFixed(3) + ')';
+				} else {
+					var og = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowR);
+					og.addColorStop(0, 'rgba(255,255,255,' + (alpha * 0.55).toFixed(3) + ')');
+					og.addColorStop(0.42, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.28).toFixed(3) + ')');
+					og.addColorStop(1, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',0)');
+					ctx.fillStyle = og;
+				}
 				ctx.beginPath();
 				ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2);
 				ctx.fill();
 
 				ctx.fillStyle = 'rgba(255, 255, 255, ' + (alpha * 0.92).toFixed(3) + ')';
 				ctx.beginPath();
-				ctx.arc(p.x, p.y, p.radius * 0.72, 0, Math.PI * 2);
+				ctx.arc(p.x, p.y, p.radius * 0.68, 0, Math.PI * 2);
 				ctx.fill();
 			} else {
-				var tailX = p.x - p.vx * 0.042;
-				var tailY = p.y - p.vy * 0.042;
-				var midX = (tailX + p.x) * 0.5;
-				var midY = (tailY + p.y) * 0.5;
-				ctx.lineWidth = p.radius * 1.35;
+				var tailX = p.x - p.vx * 0.048;
+				var tailY = p.y - p.vy * 0.048;
+				ctx.lineWidth = p.radius * 1.3;
 				ctx.lineCap = 'round';
-				ctx.strokeStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.58).toFixed(3) + ')';
+				if(isLite){
+					ctx.strokeStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.72).toFixed(3) + ')';
+				} else {
+					var sGrad = ctx.createLinearGradient(tailX, tailY, p.x, p.y);
+					sGrad.addColorStop(0, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',0)');
+					sGrad.addColorStop(0.58, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.54).toFixed(3) + ')');
+					sGrad.addColorStop(1, 'rgba(255, 255, 255, ' + Math.min(1, alpha * 0.96).toFixed(3) + ')');
+					ctx.strokeStyle = sGrad;
+				}
 				ctx.beginPath();
 				ctx.moveTo(tailX, tailY);
-				ctx.lineTo(midX, midY);
-				ctx.stroke();
-
-				ctx.strokeStyle = 'rgba(255, 255, 255, ' + Math.min(1, alpha * 0.96).toFixed(3) + ')';
-				ctx.beginPath();
-				ctx.moveTo(midX, midY);
 				ctx.lineTo(p.x, p.y);
 				ctx.stroke();
 
 				if(!isLite){
-					ctx.fillStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.36).toFixed(3) + ')';
+					ctx.fillStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.24).toFixed(3) + ')';
 					ctx.beginPath();
 					ctx.arc(p.x, p.y, p.radius * 2.2, 0, Math.PI * 2);
 					ctx.fill();
@@ -521,7 +590,7 @@ function startTpmGoldParticles(){
 	if(!ctx) return;
 
 	var isLite = typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode();
-	var TOTAL_DURATION = 4200;
+	var TOTAL_DURATION = 4400;
 	var PARTICLE_COUNT = isLite ? 18 : 76;
 	var COLORS = [
 		{ r: 255, g: 253, b: 235 },
@@ -532,21 +601,34 @@ function startTpmGoldParticles(){
 		{ r: 245, g: 158, b: 11 }
 	];
 
+	function smoothEdge(val, minEdge, maxEdge, feather){
+		if(val <= minEdge || val >= maxEdge) return 0;
+		var left = Math.min(1, (val - minEdge) / feather);
+		var right = Math.min(1, (maxEdge - val) / feather);
+		var t = Math.min(left, right);
+		return t * t * (3 - 2 * t);
+	}
+
 	var particles = [];
 	for(var i = 0; i < PARTICLE_COUNT; i++){
 		var isBurst = i < (isLite ? 14 : 36);
 		var dir = (i % 2 === 0) ? -1 : 1;
-		var delay = isBurst ? (Math.random() * 220) : (180 + Math.random() * 1900);
-		var life = isBurst ? (1600 + Math.random() * 1200) : (1300 + Math.random() * 1100);
+		var delay = isBurst ? (Math.random() * 280) : (160 + Math.random() * 1950);
+		var life = isBurst ? (1850 + Math.random() * 1150) : (1450 + Math.random() * 1150);
 		var color = COLORS[Math.floor(Math.random() * COLORS.length)];
+		var startX = isBurst ? (960 + dir * (24 + Math.random() * 200)) : (360 + Math.random() * 1200);
 
 		particles.push({
-			x: isBurst ? (960 + dir * (24 + Math.random() * 210)) : (360 + Math.random() * 1200),
-			y: isBurst ? (256 + (Math.random() - 0.5) * 86) : (150 + Math.random() * 200),
-			vx: isBurst ? (dir * (75 + Math.random() * 220)) : ((Math.random() - 0.5) * 32),
-			vy: isBurst ? (-26 - Math.random() * 52) : (-16 - Math.random() * 30),
-			size: 1.2 + Math.pow(Math.random(), 1.6) * 2.7,
-			twinkleFreq: 5 + Math.random() * 9,
+			x: startX,
+			baseX: startX,
+			y: isBurst ? (256 + (Math.random() - 0.5) * 84) : (155 + Math.random() * 195),
+			vx: isBurst ? (dir * (68 + Math.random() * 195)) : ((Math.random() - 0.5) * 26),
+			vy: isBurst ? (-22 - Math.random() * 46) : (-14 - Math.random() * 26),
+			swayAmp: isBurst ? (4 + Math.random() * 8) : (6 + Math.random() * 12),
+			swayFreq: 0.9 + Math.random() * 1.1,
+			swayPhase: Math.random() * Math.PI * 2,
+			size: 1.2 + Math.pow(Math.random(), 1.6) * 2.6,
+			twinkleFreq: 1.8 + Math.random() * 1.4,
 			phase: Math.random() * Math.PI * 2,
 			delay: delay,
 			life: life,
@@ -579,13 +661,13 @@ function startTpmGoldParticles(){
 			return;
 		}
 		lastDrawTs = ts;
-		var dt = Math.min(0.05, (ts - lastTime) / 1000);
+		var dt = Math.min(0.033, Math.max(0.001, (ts - lastTime) / 1000));
 		lastTime = ts;
 
 		ctx.clearRect(0, 0, 1920, 387);
 		ctx.globalCompositeOperation = 'lighter';
 
-		var drag = Math.exp(-1.15 * dt);
+		var drag = Math.exp(-0.98 * dt);
 		var anyAlive = false;
 
 		for(var i = 0; i < particles.length; i++){
@@ -598,21 +680,32 @@ function startTpmGoldParticles(){
 			if(age >= p.life) continue;
 
 			anyAlive = true;
-			p.x += p.vx * dt;
+			var ageSec = age / 1000;
+			p.baseX += p.vx * dt;
 			p.y += p.vy * dt;
 			p.vx *= drag;
 			p.vy *= drag;
+			p.x = p.baseX + Math.sin(ageSec * p.swayFreq + p.swayPhase) * p.swayAmp;
+
+			var edgeAlpha = smoothEdge(p.x, 40, 1880, 180) * smoothEdge(p.y, 16, 375, 54);
+			if(edgeAlpha <= 0.005) continue;
 
 			var u = age / p.life;
-			var env = (u < 0.18) ? (u / 0.18) : (u > 0.6 ? Math.pow(1 - (u - 0.6) / 0.4, 1.5) : 1);
-			var twinkle = 0.45 + 0.55 * Math.abs(Math.sin((age / 1000) * p.twinkleFreq + p.phase));
-			var alpha = Math.max(0, Math.min(0.85, env * twinkle * 0.78));
-			if(alpha <= 0.02) continue;
+			var fadeIn = (u < 0.2) ? (0.5 - 0.5 * Math.cos((u / 0.2) * Math.PI)) : 1;
+			var fadeOut = (u < 0.55) ? 1 : Math.pow(Math.max(0, 1 - (u - 0.55) / 0.45), 1.85);
+			var twinkle = 0.78 + 0.22 * Math.sin(ageSec * p.twinkleFreq + p.phase);
+			var alpha = Math.max(0, Math.min(0.84, fadeIn * fadeOut * twinkle * edgeAlpha * 0.8));
+			if(alpha <= 0.01) continue;
 
 			if(!isLite){
-				ctx.fillStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.34).toFixed(3) + ')';
+				var haloR = p.size * 2.8;
+				var tg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);
+				tg.addColorStop(0, 'rgba(255,253,235,' + (alpha * 0.42).toFixed(3) + ')');
+				tg.addColorStop(0.45, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.16).toFixed(3) + ')');
+				tg.addColorStop(1, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',0)');
+				ctx.fillStyle = tg;
 				ctx.beginPath();
-				ctx.arc(p.x, p.y, p.size * 2.4, 0, Math.PI * 2);
+				ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
 				ctx.fill();
 			}
 

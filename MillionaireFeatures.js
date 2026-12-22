@@ -264,13 +264,13 @@
    * 2b. QUESTION SUSPENSE BEDS & LIVE CUES SOUNDBOARD (Q1 – Q10 / FINALE)
    * ========================================================================= */
   var questionBeds = [
-    { level: 1, file: 'q1_to_q5_bed.mp3', prize: '$500 – $2,500', tier: 'Q1–Q5 Continuous Flow (60s)', desc: 'Uninterrupted Tier 1 flow bed across Q1 to Q5 — no lights down breaks.' },
+    { level: 1, file: '/public/assets/aistudio/Q1-5_18fc82cd.mpeg', prize: '$500 – $2,500', tier: 'Q1–Q5 Continuous Flow (60s)', desc: 'Uninterrupted Tier 1 flow bed across Q1 to Q5 — no lights down breaks.' },
     { level: 6, file: '/public/assets/aistudio/Q1_Music_75d010d1.mp3', prize: '$5,000', tier: 'Q6 • Tier 2 Entry (90s)', desc: 'Authentic Q6 suspense bed as Tier 2 begins.' },
     { level: 7, file: '/public/assets/aistudio/Q2_Music_447f289a.mp3', prize: '$10,000', tier: 'Q7 • Tier 2 (90s)', desc: 'Authentic Q7 suspense bed with deepening tension.' },
     { level: 8, file: '/public/assets/aistudio/Q3_Music_03cbdac5.mp3', prize: '$20,000', tier: 'Q8 • Tier 2 (90s)', desc: 'Authentic Q8 rising suspense bed.' },
     { level: 9, file: '/public/assets/aistudio/Q4_Music_06a04c09.mp3', prize: '$30,000', tier: 'Q9 • Pre-Milestone (90s)', desc: 'One step from the $50,000 safe haven.' },
     { level: 10, file: '/public/assets/aistudio/Q5_Music_784ec1d0.mp3', prize: '$50,000', tier: 'Q10 • Safety Net 2 (90s)', desc: 'Authentic Q10 milestone suspense bed.' },
-    { level: 11, file: '/public/assets/aistudio/Q6_Music_007bfb29.mp3', prize: '$75,000', tier: 'Q11 • Tier 3 High Stakes', desc: 'Authentic Q11 high-stakes suspense bed.' },
+    { level: 11, file: '/public/assets/aistudio/Q6_Music_a62b7bf8.mpeg', prize: '$75,000', tier: 'Q11 • Tier 3 High Stakes', desc: 'Authentic Q11 high-stakes suspense bed.' },
     { level: 12, file: '/public/assets/aistudio/Q7_Music_923af5c6.mp3', prize: '$125,000', tier: 'Q12 • Tier 3', desc: 'Authentic Q12 intense suspense bed.' },
     { level: 13, file: '/public/assets/aistudio/Q8_Music_f1ad6f80.mp3', prize: '$250,000', tier: 'Q13 • Quarter-Million', desc: 'Authentic Q13 quarter-million tension bed.' },
     { level: 14, file: '/public/assets/aistudio/Q9_Music_7038375c.mp3', prize: '$500,000', tier: 'Q14 • Penultimate Climax', desc: 'Authentic Q14 $500,000 climax bed.' },
@@ -297,7 +297,8 @@
       window.MillionaireFeatures.currentRemixAudio = new Audio(bedSrc);
       window.MillionaireFeatures.currentRemixAudio.loop = true;
       window.MillionaireFeatures.currentRemixAudio.muted = !!window.isGameMuted;
-      window.MillionaireFeatures.currentRemixAudio.volume = window.isGameMuted ? 0 : (window.MillionaireFeatures.masterVolume || 0.85);
+      var bedScale = (typeof window.getTrackVolumeScale === 'function') ? window.getTrackVolumeScale(bedSrc) : 1.0;
+      window.MillionaireFeatures.currentRemixAudio.volume = window.isGameMuted ? 0 : Math.max(0, Math.min(1, (window.MillionaireFeatures.masterVolume || 0.85) * bedScale));
       var bedPromise = window.MillionaireFeatures.currentRemixAudio.play();
       if (bedPromise && typeof bedPromise.catch === 'function') bedPromise.catch(function() {});
     }
@@ -343,7 +344,8 @@
       var audio = new Audio(cueSrc);
       audio.loop = !!loop;
       audio.muted = !!window.isGameMuted;
-      audio.volume = window.isGameMuted ? 0 : (window.MillionaireFeatures.masterVolume || 0.85);
+      var cueScale = (typeof window.getTrackVolumeScale === 'function') ? window.getTrackVolumeScale(cueSrc) : 1.0;
+      audio.volume = window.isGameMuted ? 0 : Math.max(0, Math.min(1, (window.MillionaireFeatures.masterVolume || 0.85) * cueScale));
       if (isLightsDownCue && typeof window.trackLightsDownAudioBrightness === 'function') {
         window.trackLightsDownAudioBrightness(audio);
       }
@@ -414,20 +416,19 @@
     if (isNaN(volume)) volume = 0.85;
     window.MillionaireFeatures.masterVolume = volume;
     var effectiveVolume = window.isGameMuted ? 0 : volume;
+    var scaleFn = (typeof window.getTrackVolumeScale === 'function') ? window.getTrackVolumeScale : function() { return 1.0; };
     if (window.MillionaireFeatures.currentRemixAudio) {
-      window.MillionaireFeatures.currentRemixAudio.volume = effectiveVolume;
+      window.MillionaireFeatures.currentRemixAudio.volume = Math.max(0, Math.min(1, effectiveVolume * scaleFn(window.MillionaireFeatures.currentRemixAudio)));
     }
     if (window.AudienceAudio && typeof window.AudienceAudio.syncMuteAndVolume === 'function') {
       window.AudienceAudio.syncMuteAndVolume();
     }
     if (window.GameVariables) {
-      if (window.GameVariables.GeneralSound) window.GameVariables.GeneralSound.volume = effectiveVolume;
-      if (window.GameVariables.LongPassiveSound) window.GameVariables.LongPassiveSound.volume = effectiveVolume;
-      if (window.GameVariables.ShortPassiveSound) window.GameVariables.ShortPassiveSound.volume = effectiveVolume;
-      if (window.GameVariables.LongActiveSound) window.GameVariables.LongActiveSound.volume = effectiveVolume;
-      if (window.GameVariables.ShortActiveSound) window.GameVariables.ShortActiveSound.volume = effectiveVolume;
-      if (window.GameVariables.LifelineActiveSound) window.GameVariables.LifelineActiveSound.volume = effectiveVolume;
-      if (window.GameVariables.LifelinePassiveSound) window.GameVariables.LifelinePassiveSound.volume = effectiveVolume;
+      var gvKeys = ['GeneralSound', 'LongPassiveSound', 'ShortPassiveSound', 'LongActiveSound', 'ShortActiveSound', 'LifelineActiveSound', 'LifelinePassiveSound'];
+      for (var gvi = 0; gvi < gvKeys.length; gvi++) {
+        var gva = window.GameVariables[gvKeys[gvi]];
+        if (gva) gva.volume = Math.max(0, Math.min(1, effectiveVolume * scaleFn(gva)));
+      }
     }
     var pctText = Math.round(volume * 100) + '%';
     $('#volumeDisplayVal, #hostVolumeVal, #hcpLiveVolumeVal, #introVolumeVal').text(pctText);

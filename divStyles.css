@@ -703,6 +703,65 @@ div {
 	left:0px;
 }
 
+.logo-video-clip {
+	position:absolute;
+	inset:0;
+	width:100%;
+	height:100%;
+	display:block;
+	border-radius:50%;
+	overflow:hidden;
+	background:#000;
+	box-shadow:0 12px 36px rgba(0, 0, 0, 0.72);
+	pointer-events:none;
+}
+
+.welcome-crest-video-clip {
+	display:block;
+	border-radius:50%;
+	overflow:hidden;
+	background:#000;
+	flex-shrink:0;
+	pointer-events:none;
+}
+
+.topbar-logo-video-clip {
+	position:relative;
+	display:block;
+	width:24px;
+	height:24px;
+	border-radius:50%;
+	overflow:hidden;
+	background:#000;
+	flex-shrink:0;
+	box-shadow:0 0 8px rgba(251, 191, 36, 0.35);
+	pointer-events:none;
+}
+
+.wwtbam-logo-video,
+#stageWelcomeOverlay video.wwtbam-logo-video,
+#topAppBar video.wwtbam-logo-video,
+.logoDiv video.wwtbam-logo-video {
+	position:absolute !important;
+	top:50% !important;
+	left:50% !important;
+	right:auto !important;
+	bottom:auto !important;
+	width:240% !important;
+	height:135% !important;
+	max-width:none !important;
+	max-height:none !important;
+	min-width:0 !important;
+	min-height:0 !important;
+	margin:0 !important;
+	padding:0 !important;
+	border:0 !important;
+	transform:translate(-50%, -49.72%) !important;
+	object-fit:fill !important;
+	pointer-events:none !important;
+	display:block !important;
+}
+
 .stageContainerDiv {
 	width:1920px;
 	height:1080px;
@@ -5158,7 +5217,6 @@ html[data-perf-mode="lite"] .studio-floor-wave {
 /* Keep full-arena holiday overlays hidden when default studio theme is active (Money Tree & all lozenges stay Christmas-themed) */
 html:not([data-seasonal-theme="christmas"]) .xmas-ambient-glow,
 html:not([data-seasonal-theme="christmas"]) .xmas-garland-svg,
-html:not([data-seasonal-theme="christmas"]) .xmas-snow-layer,
 html:not([data-seasonal-theme="christmas"]) .xmas-welcome-wreath,
 html:not([data-seasonal-theme="christmas"]) .xmas-welcome-kicker {
 	display:none !important;
@@ -5199,37 +5257,6 @@ html[data-seasonal-theme="christmas"] .xmas-fairy-bulb {
 	0%, 100% { opacity: 0.56; }
 	45% { opacity: 1; }
 	70% { opacity: 0.78; }
-}
-
-/* 3. Soft Falling Snow Layer */
-html[data-seasonal-theme="christmas"] .xmas-snow-layer {
-	position: absolute;
-	inset: 0;
-	pointer-events: none;
-	overflow: hidden;
-	z-index: 4;
-}
-
-html[data-seasonal-theme="christmas"] .xmas-snowflake {
-	position: absolute;
-	top: -14px;
-	border-radius: 50%;
-	background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(224, 242, 254, 0.72) 55%, rgba(224, 242, 254, 0) 100%);
-	animation: xmasSnowFall 14s linear infinite;
-	will-change: transform;
-	pointer-events: none;
-}
-
-html[data-seasonal-theme="christmas"] .xmas-snowflake--gold {
-	background: radial-gradient(circle, rgba(255, 251, 235, 0.96) 0%, rgba(253, 224, 71, 0.72) 55%, rgba(251, 191, 36, 0) 100%);
-}
-
-@keyframes xmasSnowFall {
-	0%   { transform: translate3d(0, -4vh, 0); }
-	25%  { transform: translate3d(18px, 26vh, 0); }
-	50%  { transform: translate3d(-14px, 56vh, 0); }
-	75%  { transform: translate3d(16px, 84vh, 0); }
-	100% { transform: translate3d(-8px, 112vh, 0); }
 }
 
 /* 4. Top App Bar Festive Polish */
@@ -5548,17 +5575,9 @@ html[data-seasonal-theme="christmas"] .rightAnswerDiv:hover {
 /* 9. Reduced Motion & Lite Performance Guards for Christmas FX */
 @media (prefers-reduced-motion: reduce) {
 	.xmas-mt-bulb,
-	html[data-seasonal-theme="christmas"] .xmas-fairy-bulb,
-	html[data-seasonal-theme="christmas"] .xmas-snowflake {
+	html[data-seasonal-theme="christmas"] .xmas-fairy-bulb {
 		animation: none !important;
 	}
-	html[data-seasonal-theme="christmas"] .xmas-snow-layer {
-		display: none !important;
-	}
-}
-
-html[data-perf-mode="lite"] .xmas-snow-layer {
-	display: none !important;
 }
 
 html[data-perf-mode="lite"] .xmas-fairy-bulb,
@@ -6509,5 +6528,6 @@ html[data-perf-mode="lite"] #superQuestionStageOverlay .sq-question-strap,
 html[data-perf-mode="lite"] .answerStrapDiv {
 	filter: none !important;
 }
+
 
 

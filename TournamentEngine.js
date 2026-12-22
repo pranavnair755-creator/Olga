@@ -1086,16 +1086,16 @@
         ];
         window.GameVariables.TopPrizeLevelStrapText = window.GameVariables.TopPrizeText.slice();
         window.GameVariables.LightsDownSounds = [
-          "/public/assets/aistudio/17_Before_Q6_c92931d4.mp3",
-          "/public/assets/aistudio/22_Before_Q7_35b5579d.mp3",
-          "/public/assets/aistudio/26_Before_Q8_c640911f.mp3",
-          "/public/assets/aistudio/31_Before_Q9_96f2aa45.mp3",
-          "/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3",
-          "/public/assets/aistudio/17_Before_Q6_c92931d4.mp3",
-          "/public/assets/aistudio/22_Before_Q7_35b5579d.mp3",
-          "/public/assets/aistudio/26_Before_Q8_c640911f.mp3",
-          "/public/assets/aistudio/31_Before_Q9_96f2aa45.mp3",
-          "/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3"
+          "lights_down_1.mp3",
+          "lights_down_2.mp3",
+          "lights_down_3.mp3",
+          "lights_down_4.mp3",
+          "lights_down_5.mp3",
+          "lights_down_1.mp3",
+          "lights_down_2.mp3",
+          "lights_down_3.mp3",
+          "lights_down_4.mp3",
+          "lights_down_5.mp3"
         ];
         window.GameVariables.RoundBackgroundSounds = [
           FINALE_10Q_Q1_TO_Q5_BEDS[0], FINALE_10Q_Q1_TO_Q5_BEDS[1], FINALE_10Q_Q1_TO_Q5_BEDS[2], FINALE_10Q_Q1_TO_Q5_BEDS[3], FINALE_10Q_Q1_TO_Q5_BEDS[4],

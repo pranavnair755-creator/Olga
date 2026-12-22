@@ -9,13 +9,13 @@
 (function () {
 	'use strict';
 
-	var Q15_SUPER_AUDIO_URL = '/public/assets/aistudio/Q15-Clean_0e553ba0.ogg';
+	var Q15_SUPER_AUDIO_URL = '/public/assets/aistudio/Super_Question__2x_super_power_b7099e2a.mpeg';
 
 	function ensureQ15SuperAudioPlaying(forceRestart) {
 		if (typeof startLongPassiveSound !== 'function') return;
 		var gv = window.GameVariables;
 		var lp = gv && gv.LongPassiveSound;
-		var alreadyPlaying = !!(lp && !lp.paused && lp.src && lp.src.indexOf('Q15-Clean_0e553ba0.ogg') !== -1);
+		var alreadyPlaying = !!(lp && !lp.paused && lp.src && lp.src.indexOf('Super_Question__2x_super_power_b7099e2a.mpeg') !== -1);
 		if (forceRestart || !alreadyPlaying) {
 			startLongPassiveSound(Q15_SUPER_AUDIO_URL, true);
 		}
@@ -380,8 +380,8 @@
 		if (!ctx) return;
 
 		var isLite = typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode();
-		var TOTAL_DURATION = 2150;
-		var PARTICLE_COUNT = isLite ? 48 : 180;
+		var TOTAL_DURATION = 2500;
+		var PARTICLE_COUNT = isLite ? 48 : 168;
 		var COLORS = [
 			{ r: 255, g: 255, b: 255 },
 			{ r: 254, g: 249, b: 195 },
@@ -390,24 +390,40 @@
 			{ r: 250, g: 204, b: 21 }
 		];
 
+		function smoothEdge(val, minEdge, maxEdge, feather) {
+			if (val <= minEdge || val >= maxEdge) return 0;
+			var left = Math.min(1, (val - minEdge) / feather);
+			var right = Math.min(1, (maxEdge - val) / feather);
+			var t = Math.min(left, right);
+			return t * t * (3 - 2 * t);
+		}
+
 		var particles = [];
 		for (var i = 0; i < PARTICLE_COUNT; i++) {
 			var dir = (i % 2 === 0) ? -1 : 1;
-			var spawnDelay = Math.random() * 200;
-			var life = 1350 + Math.random() * (TOTAL_DURATION - 1350 - spawnDelay);
+			var spread = i / PARTICLE_COUNT;
+			var spawnDelay = spread * 340 + (Math.random() - 0.5) * 45;
+			if (spawnDelay < 0) spawnDelay = 0;
+			var maxLife = Math.max(950, TOTAL_DURATION - spawnDelay);
+			var life = Math.min(maxLife, 1450 + Math.random() * 680);
 			var color = COLORS[Math.floor(Math.random() * COLORS.length)];
+			var baseY = 72.5 + (Math.random() - 0.5) * 66;
 
 			particles.push({
 				dir: dir,
-				x: 960 + dir * (4 + Math.random() * 38),
-				y: 72.5 + (Math.random() - 0.5) * 78,
-				vx: dir * (420 + Math.pow(Math.random(), 0.78) * 720),
-				vy: (Math.random() - 0.5) * 40,
+				x: 960 + dir * (6 + Math.random() * 44),
+				y: baseY,
+				baseY: baseY,
+				vx: dir * (380 + Math.pow(Math.random(), 0.85) * 580),
+				vy: (Math.random() - 0.5) * 20,
+				driftAmp: 2.5 + Math.random() * 6.5,
+				driftFreq: 1.2 + Math.random() * 1.4,
+				driftPhase: Math.random() * Math.PI * 2,
 				isStar: (i % 5 < 2),
-				arm: 4.5 + Math.random() * 4.5,
-				size: 1.15 + Math.random() * 1.25,
-				streakLen: 6 + Math.random() * 11,
-				twinkleFreq: 4 + Math.random() * 5,
+				arm: 4.4 + Math.random() * 4.4,
+				size: 1.15 + Math.random() * 1.2,
+				streakLen: 8 + Math.random() * 13,
+				twinkleFreq: 1.8 + Math.random() * 1.4,
 				phase: Math.random() * Math.PI * 2,
 				delay: spawnDelay,
 				life: life,
@@ -440,13 +456,13 @@
 				return;
 			}
 			lastDrawTs = ts;
-			var dt = Math.min(0.05, (ts - lastTime) / 1000);
+			var dt = Math.min(0.033, Math.max(0.001, (ts - lastTime) / 1000));
 			lastTime = ts;
 
 			ctx.clearRect(0, 0, 1920, 145);
 			ctx.globalCompositeOperation = 'lighter';
 
-			var drag = Math.exp(-0.95 * dt);
+			var drag = Math.exp(-0.84 * dt);
 			var anyAlive = false;
 
 			for (var i = 0; i < particles.length; i++) {
@@ -459,25 +475,38 @@
 				if (age >= p.life) continue;
 
 				anyAlive = true;
+				var ageSec = age / 1000;
 				p.x += p.vx * dt;
-				p.y += p.vy * dt;
+				p.baseY += p.vy * dt;
 				p.vx *= drag;
 				p.vy *= drag;
+				p.y = p.baseY + Math.sin(ageSec * p.driftFreq + p.driftPhase) * p.driftAmp;
 
-				if (p.y < 18) { p.y = 18; p.vy = Math.abs(p.vy) * 0.4; }
-				if (p.y > 127) { p.y = 127; p.vy = -Math.abs(p.vy) * 0.4; }
-				if (p.x < 130 || p.x > 1790) continue;
+				var edgeAlpha = smoothEdge(p.x, 80, 1840, 260) * smoothEdge(p.y, 6, 139, 28);
+				if (edgeAlpha <= 0.005) continue;
 
 				var u = age / p.life;
-				var env = (u < 0.1) ? (u / 0.1) : Math.pow(1 - (u - 0.1) / 0.9, 1.25);
-				var shimmer = 0.8 + 0.2 * Math.sin((age / 1000) * p.twinkleFreq + p.phase);
-				var alpha = Math.max(0, Math.min(1, env * shimmer));
-				if (alpha <= 0.02) continue;
+				var fadeIn = (u < 0.14) ? (0.5 - 0.5 * Math.cos((u / 0.14) * Math.PI)) : 1;
+				var fadeOut = (u < 0.14) ? 1 : Math.pow(Math.max(0, 1 - (u - 0.14) / 0.86), 1.85);
+				var shimmer = 0.84 + 0.16 * Math.sin(ageSec * p.twinkleFreq + p.phase);
+				var alpha = Math.max(0, Math.min(1, fadeIn * fadeOut * shimmer * edgeAlpha));
+				if (alpha <= 0.01) continue;
 
 				if (p.isStar) {
-					var armNow = p.arm * (0.82 + 0.18 * shimmer);
+					var armNow = p.arm * (0.86 + 0.14 * shimmer) * (1 - u * 0.18);
+					if (!isLite) {
+						var haloR = armNow * 1.45;
+						var hg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);
+						hg.addColorStop(0, 'rgba(255,252,230,' + (alpha * 0.42).toFixed(3) + ')');
+						hg.addColorStop(0.45, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.14).toFixed(3) + ')');
+						hg.addColorStop(1, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',0)');
+						ctx.fillStyle = hg;
+						ctx.beginPath();
+						ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
+						ctx.fill();
+					}
 					var k = armNow * 0.14;
-					ctx.fillStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + alpha.toFixed(3) + ')';
+					ctx.fillStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.92).toFixed(3) + ')';
 					ctx.beginPath();
 					ctx.moveTo(p.x, p.y - armNow);
 					ctx.quadraticCurveTo(p.x + k, p.y - k, p.x + armNow, p.y);
@@ -492,22 +521,34 @@
 					ctx.arc(p.x, p.y, 1.15, 0, Math.PI * 2);
 					ctx.fill();
 				} else {
-					var tailX = p.x - p.dir * p.streakLen * Math.min(1.15, Math.abs(p.vx) / 340);
+					var speedRatio = Math.min(1.25, Math.abs(p.vx) / 300);
+					var tailLen = p.streakLen * (0.4 + 0.7 * speedRatio);
+					var tailX = p.x - p.dir * tailLen;
+					var vySlope = p.vy + Math.cos(ageSec * p.driftFreq + p.driftPhase) * p.driftAmp * p.driftFreq;
+					var tailY = p.y - (vySlope / Math.max(120, Math.abs(p.vx))) * tailLen;
+
 					if (isLite) {
-						ctx.strokeStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.82).toFixed(3) + ')';
+						ctx.strokeStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.72).toFixed(3) + ')';
 					} else {
-						var grad = ctx.createLinearGradient(tailX, p.y, p.x, p.y);
+						var grad = ctx.createLinearGradient(tailX, tailY, p.x, p.y);
 						grad.addColorStop(0, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',0)');
-						grad.addColorStop(1, 'rgba(255,252,230,' + (alpha * 0.92).toFixed(3) + ')');
+						grad.addColorStop(0.55, 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.48).toFixed(3) + ')');
+						grad.addColorStop(1, 'rgba(255,253,238,' + (alpha * 0.94).toFixed(3) + ')');
 						ctx.strokeStyle = grad;
 					}
 					ctx.lineWidth = p.size * 1.2;
 					ctx.lineCap = 'round';
 					ctx.beginPath();
-					ctx.moveTo(tailX, p.y);
+					ctx.moveTo(tailX, tailY);
 					ctx.lineTo(p.x, p.y);
 					ctx.stroke();
 
+					if (!isLite) {
+						ctx.fillStyle = 'rgba(' + p.color.r + ',' + p.color.g + ',' + p.color.b + ',' + (alpha * 0.22).toFixed(3) + ')';
+						ctx.beginPath();
+						ctx.arc(p.x, p.y, p.size * 2.3, 0, Math.PI * 2);
+						ctx.fill();
+					}
 					ctx.fillStyle = 'rgba(255,255,255,' + Math.min(1, alpha * 0.96).toFixed(3) + ')';
 					ctx.beginPath();
 					ctx.arc(p.x, p.y, p.size * 0.9, 0, Math.PI * 2);
@@ -600,7 +641,7 @@
 		clearTimeout(superpowerPromptActiveTimeout);
 		superpowerPromptActiveTimeout = null;
 		stopSqTpmSparkleBurst();
-		if (typeof stopLongPassiveSound === 'function' && window.GameVariables && window.GameVariables.LongPassiveSound && window.GameVariables.LongPassiveSound.src && window.GameVariables.LongPassiveSound.src.indexOf('Q15-Clean_0e553ba0.ogg') !== -1) {
+		if (typeof stopLongPassiveSound === 'function' && window.GameVariables && window.GameVariables.LongPassiveSound && window.GameVariables.LongPassiveSound.src && window.GameVariables.LongPassiveSound.src.indexOf('Super_Question__2x_super_power_b7099e2a.mpeg') !== -1) {
 			stopLongPassiveSound();
 		}
 		if (typeof stopLongActiveSound === 'function' && window.GameVariables && window.GameVariables.LongActiveSound && window.GameVariables.LongActiveSound.src && /lights_down_classic\.mp3|final_answer_5\.mp3/.test(window.GameVariables.LongActiveSound.src)) {
@@ -999,7 +1040,7 @@
 		clearTimeout(superQuestionBlinkTimeout);
 		clearTimeout(superQuestionBedTimeout);
 		stopSqTpmSparkleBurst();
-		if (typeof stopLongPassiveSound === 'function' && window.GameVariables && window.GameVariables.LongPassiveSound && window.GameVariables.LongPassiveSound.src && window.GameVariables.LongPassiveSound.src.indexOf('Q15-Clean_0e553ba0.ogg') !== -1) {
+		if (typeof stopLongPassiveSound === 'function' && window.GameVariables && window.GameVariables.LongPassiveSound && window.GameVariables.LongPassiveSound.src && window.GameVariables.LongPassiveSound.src.indexOf('Super_Question__2x_super_power_b7099e2a.mpeg') !== -1) {
 			stopLongPassiveSound();
 		}
 		if (typeof stopLongActiveSound === 'function' && window.GameVariables && window.GameVariables.LongActiveSound && window.GameVariables.LongActiveSound.src && /lights_down_classic\.mp3|final_answer_5\.mp3/.test(window.GameVariables.LongActiveSound.src)) {
@@ -1217,7 +1258,7 @@
 			gv.SuperpowerPendingBonus = 0;
 			gv.IsSuperpowerUnlocked = false;
 			gv.IsSuperpowerConsumed = true;
-			if (typeof stopLongPassiveSound === 'function' && gv.LongPassiveSound && gv.LongPassiveSound.src && gv.LongPassiveSound.src.indexOf('Q15-Clean_0e553ba0.ogg') !== -1) {
+			if (typeof stopLongPassiveSound === 'function' && gv.LongPassiveSound && gv.LongPassiveSound.src && gv.LongPassiveSound.src.indexOf('Super_Question__2x_super_power_b7099e2a.mpeg') !== -1) {
 				stopLongPassiveSound();
 			}
 		}

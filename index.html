@@ -4689,7 +4689,6 @@
 			<div class="studio-vignette-layer"></div>
 			<!-- Christmas Gala Ambient Layers (GPU-only, pointer-events: none) -->
 			<div id="christmasAmbientGlow" class="xmas-ambient-glow" aria-hidden="true"></div>
-			<div id="christmasSnowLayer" class="xmas-snow-layer" aria-hidden="true"></div>
 			<svg id="christmasGarland" class="xmas-garland-svg" viewBox="0 0 1920 96" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
 				<defs>
 					<radialGradient id="xmasBulbGold" cx="50%" cy="45%" r="55%">
@@ -4756,7 +4755,9 @@
 							<circle cx="101" cy="49" r="2.6" fill="#f43f5e"/><circle cx="89" cy="31" r="2.5" fill="#fbbf24"/>
 							<circle cx="60" cy="102" r="3" fill="#e11d48"/><circle cx="55" cy="103" r="2.2" fill="#fbbf24"/><circle cx="65" cy="103" r="2.2" fill="#fbbf24"/>
 						</svg>
-						<img src="Images/logo.png" alt="Who Wants To Be A Millionaire Crest" class="welcome-crest-img" />
+						<span class="welcome-crest-img welcome-crest-video-clip" role="img" aria-label="Who Wants To Be A Millionaire Crest">
+							<video class="wwtbam-logo-video" src="/public/assets/aistudio/Win_Soundtrack_f321d79d.webm" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+						</span>
 					</div>
 					<div class="xmas-welcome-kicker" aria-label="Christmas Holiday Special">Holiday Special</div>
 					<h1 class="welcome-main-title">WHO WANTS TO BE A MILLIONAIRE</h1>
@@ -6266,7 +6267,9 @@
 				<div class="logoDiv">
 					<img src="Images/logo_beam_blue.png" style="top:-400px;bottom:-400px;left:-400px;right:-400px;" id="logoBeam1Img"/>
 					<img src="Images/logo_beam_blue.png" style="top:-400px;bottom:-400px;left:-400px;right:-400px;" id="logoBeam2Img"/>
-					<img src="Images/logo.png" />
+					<span class="logo-video-clip" role="img" aria-label="Who Wants To Be A Millionaire Logo">
+						<video class="wwtbam-logo-video" src="/public/assets/aistudio/Win_Soundtrack_f321d79d.webm" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+					</span>
 				</div>
 			</div>
 		</div>
@@ -6353,10 +6356,9 @@
 			<!-- Zone 1: Brand & Quiet Inline Status -->
 			<div class="topbar-zone topbar-brand-zone">
 				<span class="topbar-brand-title">
-					<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="display:block;flex-shrink:0;">
-						<polygon points="8,1 15,8 8,15 1,8" fill="none" stroke="#fbbf24" stroke-width="1.5"/>
-						<polygon points="8,4 12,8 8,12 4,8" fill="#fde68a"/>
-					</svg>
+					<span class="topbar-logo-video-clip" role="img" aria-label="Who Wants To Be A Millionaire Logo">
+						<video class="wwtbam-logo-video" src="/public/assets/aistudio/Win_Soundtrack_f321d79d.webm" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+					</span>
 					<span class="topbar-brand-full">Who Wants To Be A Millionaire</span>
 					<span class="topbar-brand-short">WWTBAM</span>
 				</span>
@@ -6940,9 +6942,9 @@
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('/public/assets/aistudio/15sec_UK_7897513c.wav', 'Tournament 10Q Q1–Q5 Cue', true);">🎵 10Q Q1–Q5 Cue</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('/public/assets/aistudio/45sec_UK_1eea5d72.wav', 'Tournament 10Q Q6–Q10 Cue', true);">🔥 10Q Q6–Q10 Cue</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('main_theme.mp3', 'Main Theme', false);">🎺 Main Theme</button>
-					<button class="bed-play-btn" onclick="window.playSoundboardCue('/public/assets/aistudio/14_Before_Q1_c92931d4.mp3', 'Q1 Lights Down', false);">💡 Q1 Lights Down</button>
-					<button class="bed-play-btn" onclick="window.playSoundboardCue('/public/assets/aistudio/17_Before_Q6_c92931d4.mp3', 'Q6 Lights Down', false);">💡 Q6 Lights Down</button>
-					<button class="bed-play-btn" onclick="window.playSoundboardCue('/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3', 'Q10 Finale Lights Down', false);">💡 Q10 Lights Down</button>
+					<button class="bed-play-btn" onclick="window.playSoundboardCue('q1_to_q5_lights_down.mp3', 'Q1 Lights Down', false);">💡 Q1 Lights Down</button>
+					<button class="bed-play-btn" onclick="window.playSoundboardCue('lights_down_1.mp3', 'Q6 Lights Down', false);">💡 Q6 Lights Down</button>
+					<button class="bed-play-btn" onclick="window.playSoundboardCue('lights_down_5.mp3', 'Q10 Finale Lights Down', false);">💡 Q10 Lights Down</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('final_answer_1.mp3', 'Final Answer (Q6)', false);">🔒 Final Answer 1</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('final_answer_5.mp3', 'Final Answer (Q10)', false);">🔒 Final Answer 5</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('q5_correct.mp3', 'Q5 Safe Haven Win', false);">✅ Q5 Win</button>
@@ -7593,14 +7595,14 @@
 					window.syncStudioLightUI();
 				}
 				var cueMap = {
-					'lights-down-1': '/public/assets/aistudio/14_Before_Q1_c92931d4.mp3',
-					'lights-down-2': '/public/assets/aistudio/17_Before_Q6_c92931d4.mp3',
-					'lights-down-3': '/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3'
+					'lights-down-1': 'q1_to_q5_lights_down.mp3',
+					'lights-down-2': 'lights_down_1.mp3',
+					'lights-down-3': 'lights_down_5.mp3'
 				};
 				var gv = window.GameVariables || {};
 				var lvl = Number(gv.QuestionLevel) || 1;
 				var lvlCue = (gv.LightsDownSounds && gv.LightsDownSounds[lvl - 1]) ? gv.LightsDownSounds[lvl - 1] : '';
-				var cue = lvlCue || cueMap[theme] || '/public/assets/aistudio/17_Before_Q6_c92931d4.mp3';
+				var cue = lvlCue || cueMap[theme] || 'lights_down_1.mp3';
 				if (typeof unlockAudioEngine === 'function') {
 					try { unlockAudioEngine(); } catch (e) {}
 				}
@@ -9559,34 +9561,34 @@
 				window.GameVariables.TopPrizeText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","$1 MILLION"];
 				window.GameVariables.TopPrizeLevelStrapText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","$1 MILLION"];
 				window.GameVariables.LightsDownSounds = [
-					"/public/assets/aistudio/14_Before_Q1_c92931d4.mp3",
+					"q1_to_q5_lights_down.mp3",
 					"",
 					"",
 					"",
 					"",
-					"/public/assets/aistudio/17_Before_Q6_c92931d4.mp3",
-					"/public/assets/aistudio/22_Before_Q7_35b5579d.mp3",
-					"/public/assets/aistudio/26_Before_Q8_c640911f.mp3",
-					"/public/assets/aistudio/31_Before_Q9_96f2aa45.mp3",
-					"/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3",
-					"/public/assets/aistudio/17_Before_Q6_c92931d4.mp3",
-					"/public/assets/aistudio/22_Before_Q7_35b5579d.mp3",
-					"/public/assets/aistudio/26_Before_Q8_c640911f.mp3",
-					"/public/assets/aistudio/31_Before_Q9_96f2aa45.mp3",
-					"/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3"
+					"lights_down_1.mp3",
+					"lights_down_2.mp3",
+					"lights_down_3.mp3",
+					"lights_down_4.mp3",
+					"lights_down_5.mp3",
+					"lights_down_1.mp3",
+					"lights_down_2.mp3",
+					"lights_down_3.mp3",
+					"lights_down_4.mp3",
+					"lights_down_5.mp3"
 				];
 				window.GameVariables.RoundBackgroundSounds = [
-					"q1_to_q5_bed.mp3",
-					"q1_to_q5_bed.mp3",
-					"q1_to_q5_bed.mp3",
-					"q1_to_q5_bed.mp3",
-					"q1_to_q5_bed.mp3",
+					"/public/assets/aistudio/Q1-5_18fc82cd.mpeg",
+					"/public/assets/aistudio/Q1-5_18fc82cd.mpeg",
+					"/public/assets/aistudio/Q1-5_18fc82cd.mpeg",
+					"/public/assets/aistudio/Q1-5_18fc82cd.mpeg",
+					"/public/assets/aistudio/Q1-5_18fc82cd.mpeg",
 					"/public/assets/aistudio/Q1_Music_75d010d1.mp3",
 					"/public/assets/aistudio/Q2_Music_447f289a.mp3",
 					"/public/assets/aistudio/Q3_Music_03cbdac5.mp3",
 					"/public/assets/aistudio/Q4_Music_06a04c09.mp3",
 					"/public/assets/aistudio/Q5_Music_784ec1d0.mp3",
-					"/public/assets/aistudio/Q6_Music_007bfb29.mp3",
+					"/public/assets/aistudio/Q6_Music_a62b7bf8.mpeg",
 					"/public/assets/aistudio/Q7_Music_923af5c6.mp3",
 					"/public/assets/aistudio/Q8_Music_f1ad6f80.mp3",
 					"/public/assets/aistudio/Q9_Music_7038375c.mp3",
@@ -9635,34 +9637,34 @@
 				window.GameVariables.TopPrizeText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","$1 MILLION"];
 				window.GameVariables.TopPrizeLevelStrapText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","$1 MILLION"];
 				window.GameVariables.LightsDownSounds = [
-					"/public/assets/aistudio/14_Before_Q1_c92931d4.mp3",
+					"q1_to_q5_lights_down.mp3",
 					"",
 					"",
 					"",
 					"",
-					"/public/assets/aistudio/17_Before_Q6_c92931d4.mp3",
-					"/public/assets/aistudio/22_Before_Q7_35b5579d.mp3",
-					"/public/assets/aistudio/26_Before_Q8_c640911f.mp3",
-					"/public/assets/aistudio/31_Before_Q9_96f2aa45.mp3",
-					"/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3",
-					"/public/assets/aistudio/17_Before_Q6_c92931d4.mp3",
-					"/public/assets/aistudio/22_Before_Q7_35b5579d.mp3",
-					"/public/assets/aistudio/26_Before_Q8_c640911f.mp3",
-					"/public/assets/aistudio/31_Before_Q9_96f2aa45.mp3",
-					"/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3"
+					"lights_down_1.mp3",
+					"lights_down_2.mp3",
+					"lights_down_3.mp3",
+					"lights_down_4.mp3",
+					"lights_down_5.mp3",
+					"lights_down_1.mp3",
+					"lights_down_2.mp3",
+					"lights_down_3.mp3",
+					"lights_down_4.mp3",
+					"lights_down_5.mp3"
 				];
 				window.GameVariables.RoundBackgroundSounds = [
-					"q1_to_q5_bed.mp3",
-					"q1_to_q5_bed.mp3",
-					"q1_to_q5_bed.mp3",
-					"q1_to_q5_bed.mp3",
-					"q1_to_q5_bed.mp3",
+					"/public/assets/aistudio/Q1-5_18fc82cd.mpeg",
+					"/public/assets/aistudio/Q1-5_18fc82cd.mpeg",
+					"/public/assets/aistudio/Q1-5_18fc82cd.mpeg",
+					"/public/assets/aistudio/Q1-5_18fc82cd.mpeg",
+					"/public/assets/aistudio/Q1-5_18fc82cd.mpeg",
 					"/public/assets/aistudio/Q1_Music_75d010d1.mp3",
 					"/public/assets/aistudio/Q2_Music_447f289a.mp3",
 					"/public/assets/aistudio/Q3_Music_03cbdac5.mp3",
 					"/public/assets/aistudio/Q4_Music_06a04c09.mp3",
 					"/public/assets/aistudio/Q5_Music_784ec1d0.mp3",
-					"/public/assets/aistudio/Q6_Music_007bfb29.mp3",
+					"/public/assets/aistudio/Q6_Music_a62b7bf8.mpeg",
 					"/public/assets/aistudio/Q7_Music_923af5c6.mp3",
 					"/public/assets/aistudio/Q8_Music_f1ad6f80.mp3",
 					"/public/assets/aistudio/Q9_Music_7038375c.mp3",
@@ -9972,6 +9974,7 @@
 				}
 				window.GameVariables.LastWonQuestionLevel = 0;
 				window.GameVariables.QuestionLevel = 1;
+				window.GameVariables.IsFirstQuestionOfGame = true;
 				window.GameVariables.QuestionInProgress = false;
 				window.GameVariables.QuestionSequenceCounter = 0;
 				window.GameVariables.CurrentTargetAnswer = "";
@@ -10009,15 +10012,15 @@
 				}
 				window.__soloGameLaunched = true;
 				window.__soloLaunchInFlight = false;
-				if (!opts.skipPresent && typeof window.presentNextSoloQuestion === 'function' && window.GameVariables.QuestionsAndAnswers.length > 0) {
+				if (opts.autoPresent && typeof window.presentNextSoloQuestion === 'function' && window.GameVariables.QuestionsAndAnswers.length > 0) {
 					window.presentNextSoloQuestion();
 				} else if (typeof showToastNotification === 'function') {
 					if (isLaunchingFinale) {
-						showToastNotification("🌟 10-Question Finale Ready! Press [→] or [Next →] for Lights Down & Question 1.");
+						showToastNotification("🌟 10-Question Finale Ready! Press [→] or [Next →] for Lights Down, then press again for Question 1.");
 					} else if (isLaunchingNoTimer) {
-						showToastNotification("∞ No Timer Mode Ready ($100–$1M, no Super Question)! Press [→] or [Next →] for Question 1.");
+						showToastNotification("∞ No Timer Mode Ready ($100–$1M, no Super Question)! Press [→] or [Next →] for Lights Down, then press again for Question 1.");
 					} else {
-						showToastNotification("✨ Solo Mode Ready (15 Questions + Super Sandook)! Press [→] or [Next →] for Question 1.");
+						showToastNotification("✨ Solo Mode Ready (15 Questions + Super Sandook)! Press [→] or [Next →] for Lights Down, then press again for Question 1.");
 					}
 				}
 				} finally {
@@ -10331,7 +10334,7 @@
 			});
 		</script>
 		<script>
-			// Christmas Gala Lightweight Procedural Snowflakes & Twinkling Fairy Bulbs
+			// Christmas Gala Twinkling Fairy Bulbs
 			(function initChristmasDecor() {
 				// Always populate the Christmas-themed Money Tree vertical twinkling lights
 				var mtGarland = document.getElementById('christmasMtGarland');
@@ -10397,29 +10400,6 @@
 						g.appendChild(cap);
 
 						bulbGroup.appendChild(g);
-					}
-				}
-
-				// 3. Soft Falling Snowflakes Layer (GPU transform-only, 30 lightweight spans)
-				var snowLayer = document.getElementById('christmasSnowLayer');
-				if (snowLayer && !snowLayer.childNodes.length) {
-					var flakeCount = 30;
-					for (var s = 0; s < flakeCount; s++) {
-						var fl = document.createElement('span');
-						fl.className = 'xmas-snowflake';
-						var size = (2.2 + (s % 5) * 1.15).toFixed(1);
-						var leftPct = ((s * 3.37 + (s % 3) * 1.9) % 100).toFixed(2);
-						var dur = (11 + (s % 7) * 2.1).toFixed(2);
-						var delay = (-((s * 1.47) % 18)).toFixed(2);
-						var op = (0.34 + (s % 4) * 0.14).toFixed(2);
-						fl.style.width = size + 'px';
-						fl.style.height = size + 'px';
-						fl.style.left = leftPct + '%';
-						fl.style.opacity = op;
-						fl.style.animationDuration = dur + 's';
-						fl.style.animationDelay = delay + 's';
-						if (s % 6 === 0) fl.classList.add('xmas-snowflake--gold');
-						snowLayer.appendChild(fl);
 					}
 				}
 			})();

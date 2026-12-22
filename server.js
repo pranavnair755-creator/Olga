@@ -27,6 +27,7 @@ const mimeTypes = {
   '.mp3': 'audio/mpeg',
   '.mpeg': 'audio/mpeg',
   '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
   '.ogg': 'audio/ogg',
   '.wav': 'audio/wav',
   '.ttf': 'font/ttf',
@@ -50,7 +51,7 @@ function serveFileWithMime(reqOrRes, filePathOrReq, maybeFilePath) {
   if (mimeTypes[ext]) {
     res.setHeader('Content-Type', mimeTypes[ext]);
   }
-  if (ext === '.mp4' && req) {
+  if ((ext === '.mp4' || ext === '.webm') && req) {
     const stat = fs.statSync(filePath);
     const fileSize = stat.size;
     const range = req.headers && req.headers.range;

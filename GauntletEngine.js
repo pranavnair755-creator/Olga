@@ -15,13 +15,13 @@
       points: 100,
       eliminationLimit: null,
       isContinuousTier: true,
-      lightsDown: ['/public/assets/aistudio/14_Before_Q1_c92931d4.mp3', '', '', '', ''],
+      lightsDown: ['q1_to_q5_lights_down.mp3', '', '', '', ''],
       beds: [
-        'q1_to_q5_bed.mp3',
-        'q1_to_q5_bed.mp3',
-        'q1_to_q5_bed.mp3',
-        'q1_to_q5_bed.mp3',
-        'q1_to_q5_bed.mp3'
+        '/public/assets/aistudio/Q1-5_18fc82cd.mpeg',
+        '/public/assets/aistudio/Q1-5_18fc82cd.mpeg',
+        '/public/assets/aistudio/Q1-5_18fc82cd.mpeg',
+        '/public/assets/aistudio/Q1-5_18fc82cd.mpeg',
+        '/public/assets/aistudio/Q1-5_18fc82cd.mpeg'
       ],
       finalSfx: ['', '', '', '', ''],
       correctSfx: ['q1_to_q4_correct.mp3', 'q1_to_q4_correct.mp3', 'q1_to_q4_correct.mp3', 'q1_to_q4_correct.mp3', 'q5_correct.mp3'],
@@ -39,11 +39,11 @@
       eliminationLimit: null,
       isContinuousTier: false,
       lightsDown: [
-        '/public/assets/aistudio/17_Before_Q6_c92931d4.mp3',
-        '/public/assets/aistudio/22_Before_Q7_35b5579d.mp3',
-        '/public/assets/aistudio/26_Before_Q8_c640911f.mp3',
-        '/public/assets/aistudio/31_Before_Q9_96f2aa45.mp3',
-        '/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3'
+        'lights_down_1.mp3',
+        'lights_down_2.mp3',
+        'lights_down_3.mp3',
+        'lights_down_4.mp3',
+        'lights_down_5.mp3'
       ],
       beds: [
         '/public/assets/aistudio/Q6_Music_007bfb29.mp3',
@@ -68,11 +68,11 @@
       eliminationLimit: null,
       isContinuousTier: false,
       lightsDown: [
-        '/public/assets/aistudio/17_Before_Q6_c92931d4.mp3',
-        '/public/assets/aistudio/22_Before_Q7_35b5579d.mp3',
-        '/public/assets/aistudio/26_Before_Q8_c640911f.mp3',
-        '/public/assets/aistudio/31_Before_Q9_96f2aa45.mp3',
-        '/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3'
+        'lights_down_1.mp3',
+        'lights_down_2.mp3',
+        'lights_down_3.mp3',
+        'lights_down_4.mp3',
+        'lights_down_5.mp3'
       ],
       beds: [
         '/public/assets/aistudio/Q1_Music_75d010d1.mp3',
@@ -97,11 +97,11 @@
       eliminationLimit: 3,
       isContinuousTier: false,
       lightsDown: [
-        '/public/assets/aistudio/17_Before_Q6_c92931d4.mp3',
-        '/public/assets/aistudio/22_Before_Q7_35b5579d.mp3',
-        '/public/assets/aistudio/26_Before_Q8_c640911f.mp3',
-        '/public/assets/aistudio/31_Before_Q9_96f2aa45.mp3',
-        '/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3'
+        'lights_down_1.mp3',
+        'lights_down_2.mp3',
+        'lights_down_3.mp3',
+        'lights_down_4.mp3',
+        'lights_down_5.mp3'
       ],
       beds: [
         '/public/assets/aistudio/Q6_Music_007bfb29.mp3',
@@ -125,7 +125,7 @@
       points: 1000,
       eliminationLimit: null,
       isContinuousTier: false,
-      lightsDown: ['/public/assets/aistudio/36_Before_Q10_a171e9a2.mp3'],
+      lightsDown: ['lights_down_5.mp3'],
       beds: ['/public/assets/aistudio/ShuffleFinal_066d91ce.ogg'],
       finalSfx: ['final_answer_5.mp3'],
       correctSfx: ['q15_correct.mp3'],
@@ -342,7 +342,7 @@
       return {
         isContinuousTier: !!r.isContinuousTier,
         lightsDown: pick(r.lightsDown, ''),
-        bed: pick(r.beds, 'q1_to_q5_bed.mp3'),
+        bed: pick(r.beds, '/public/assets/aistudio/Q1-5_18fc82cd.mpeg'),
         finalSfx: pick(r.finalSfx, ''),
         correctSfx: pick(r.correctSfx, 'q1_to_q4_correct.mp3'),
         loseSfx: pick(r.loseSfx, 'q1_to_q5_lose.mp3')
