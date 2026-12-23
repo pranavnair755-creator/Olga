@@ -2181,9 +2181,10 @@ app.use((req, res, next) => {
     return res.status(403).end();
   }
 
-  // 1. Direct path from root
-  const directPath = path.join(__dirname, decodedPath);
-  if (fs.existsSync(directPath)) {
+  // 1. Direct path from root (strictly confined to app root)
+  const resolvedRoot = path.resolve(__dirname);
+  const directPath = path.resolve(resolvedRoot, '.' + (decodedPath.startsWith('/') ? decodedPath : '/' + decodedPath));
+  if (directPath.startsWith(resolvedRoot + path.sep) && fs.existsSync(directPath)) {
     try {
       const stat = fs.statSync(directPath);
       if (stat.isFile()) {

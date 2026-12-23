@@ -85,7 +85,7 @@
     }
   ];
 
-  var TOURNAMENT_ELIMINATION_CUE = "/public/assets/aistudio/30sec_UK_41885c7f.wav";
+  var TOURNAMENT_ELIMINATION_CUE = "/public/assets/aistudio/30sec_UK_41885c7f.mp3";
   var FINALE_10Q_Q1_TO_Q5_BEDS = [
     "/public/assets/aistudio/Q1_Music_75d010d1.mp3",
     "/public/assets/aistudio/Q2_Music_447f289a.mp3",
@@ -417,7 +417,7 @@
 
       if (typeof startLongPassiveSound === 'function') {
         var curSrc = (window.GameVariables && window.GameVariables.LongPassiveSound && window.GameVariables.LongPassiveSound.src) || '';
-        var isPlayingCue = curSrc.indexOf('30sec_UK_41885c7f.wav') !== -1 && window.GameVariables.LongPassiveSound && !window.GameVariables.LongPassiveSound.paused;
+        var isPlayingCue = curSrc.indexOf('30sec_UK_41885c7f.mp3') !== -1 && window.GameVariables.LongPassiveSound && !window.GameVariables.LongPassiveSound.paused;
         if (!isPlayingCue) {
           startLongPassiveSound(TOURNAMENT_ELIMINATION_CUE, true);
         }
