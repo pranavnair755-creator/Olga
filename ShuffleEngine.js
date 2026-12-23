@@ -2299,16 +2299,16 @@
         var jumpQ = this.questions[this.qIndex];
         var jumpCorrUp = (jumpQ && jumpQ.correct) ? String(jumpQ.correct).toUpperCase() : '';
         if (this._jumpStep === 1) {
-          $('#shuffleHudSafetyNote').text('JUMP STEP 1/5 · Jump Activated · Reveal Answer');
+          $('#shuffleHudSafetyNote').text('JUMP 1/5 · Reveal Answer');
         } else if (this._jumpStep === 2) {
-          $('#shuffleHudSafetyNote').text('JUMP STEP 2/5 · Answer Was (' + jumpCorrUp + ') · Hide Question');
+          $('#shuffleHudSafetyNote').text('JUMP 2/5 · (' + jumpCorrUp + ') · Hide Q');
         } else if (this._jumpStep === 3) {
-          $('#shuffleHudSafetyNote').text('JUMP STEP 3/5 · Question Hidden · Reveal Money Value');
+          $('#shuffleHudSafetyNote').text('JUMP 3/5 · Reveal Value');
         } else if (this._jumpStep === 4) {
           var lostStr = this.round === 1
             ? formatDollars(this.round1AssignedValues[this.qIndex])
             : formatDollars(ROUND2_MILESTONES[this.qIndex - 10]);
-          $('#shuffleHudSafetyNote').text('JUMP STEP 4/5 · ' + lostStr + ' Out of Play · Bank: ' + formatDollars(this.bank));
+          $('#shuffleHudSafetyNote').text('JUMP 4/5 · ' + lostStr + ' Lost · Bank: ' + formatDollars(this.bank));
         }
       } else if (this.round === 1) {
         var revealedCount = 0;
@@ -2316,10 +2316,9 @@
           if (this.round1Revealed[r] !== null) revealedCount++;
         }
         var leftCount = Math.max(0, 10 - revealedCount);
-        $('#shuffleHudSafetyNote').text('Q' + Math.min(qNum, 10) + '/10 · ' + leftCount + ' Values Left · Jumps: ' + this.jumpsRemaining + ' · Wrong: $1,000 · Walk: 50%');
+        $('#shuffleHudSafetyNote').text('Q' + Math.min(qNum, 10) + '/10 · ' + leftCount + ' Left · Wrong: $1K · Walk: 50%');
       } else {
-        var jumpNote = this.qIndex >= 13 ? 'Locked ($1M)' : String(this.jumpsRemaining);
-        $('#shuffleHudSafetyNote').text('Q' + qNum + '/14 · Jumps: ' + jumpNote + ' · Wrong: $25,000 · Walk: 100%');
+        $('#shuffleHudSafetyNote').text('Q' + qNum + '/14 · Wrong: $25K · Walk: 100%');
       }
 
       var isRound2 = (this.round === 2 || this.qIndex >= 10);
@@ -2797,21 +2796,21 @@
       $('.winStrapDiv').stop(true, true).removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst win-jumped-out win-value-low win-value-high win-value-mega').css({ opacity: 0, bottom: '30px', rotateX: '0deg' });
 
       var outcomeBadge = 'GAME COMPLETE';
-      var subtitle = 'Thank you for playing Who Wants To Be A Millionaire – Shuffle Format!';
+      var subtitle = '';
       if (this.outcome === 'millionaire') {
-        outcomeBadge = 'MILLION-DOLLAR CHAMPION';
-        subtitle = 'You conquered all 10 Shuffle questions and climbed all 4 Round 2 milestones to win $1,000,000!';
+        outcomeBadge = '$1,000,000 WINNER';
+        subtitle = 'All 14 questions cleared.';
       } else if (this.outcome === 'walked') {
         outcomeBadge = 'WALKED AWAY';
         subtitle = this.round === 1
-          ? 'You walked away in Round 1 and secured half of your accumulated Shuffle bank.'
-          : 'You walked away in Round 2 with 100% of your entire bank intact.';
+          ? 'Round 1 walk-away (50% bank).'
+          : 'Round 2 walk-away (100% bank).';
       } else if (this.outcome === 'wrong_r1') {
-        outcomeBadge = 'ELIMINATED IN ROUND 1';
-        subtitle = 'An incorrect answer in The Shuffle Round ends the run with the $1,000 consolation prize.';
+        outcomeBadge = 'ELIMINATED · R1';
+        subtitle = 'Consolation prize: $1,000.';
       } else if (this.outcome === 'wrong_r2') {
-        outcomeBadge = 'ELIMINATED IN ROUND 2';
-        subtitle = 'An incorrect answer in The Million-Dollar Round ends the run with the $25,000 consolation prize.';
+        outcomeBadge = 'ELIMINATED · R2';
+        subtitle = 'Consolation prize: $25,000.';
       }
 
       $('#shuffleSumBadge').text(outcomeBadge);

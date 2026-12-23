@@ -411,7 +411,7 @@
       $('#rapidFireBannerQText').html(
         'Q' + (index + 1) + '/' + this.maxQuestions + ' • ' + escHtml((q.category || 'TRIVIA').toUpperCase())
       );
-      $('#rapidFireStageFeedback').html('<span style="color:#cbd5e1;">Click A–D or press 1–4!</span>');
+      $('#rapidFireStageFeedback').html('<span style="color:#cbd5e1;">A–D (1–4)</span>');
     },
 
     getDifficultyTier: function(streakVal) {
@@ -575,11 +575,11 @@
 
       var elapsedSec = Math.max(1, Math.round((Date.now() - this.startTime) / 1000));
       var title = isPerfect100
-        ? "🏆 100 / 100 RAPID FIRE CHAMPION!"
-        : "🔥 RAPID FIRE STREAK ENDED";
+        ? "🏆 100 / 100 PERFECT"
+        : "RUN ENDED";
       var subtitle = isPerfect100
-        ? "Unbelievable! You answered all 100 Rapid Fire questions in a row without a single mistake in " + elapsedSec + "s!"
-        : "You answered <strong>" + this.streak + "</strong> question" + (this.streak === 1 ? "" : "s") + " in a row in " + elapsedSec + "s before missing Question #" + (this.currentIndex + 1) + ".";
+        ? "100 / 100 in " + elapsedSec + "s."
+        : "<strong>" + this.streak + "</strong> streak in " + elapsedSec + "s · Missed Q" + (this.currentIndex + 1);
 
       var tier = this.getDifficultyTier(this.streak);
       $('#rfSummaryIcon').text(isPerfect100 ? '👑' : (this.streak >= 25 ? '🔥' : '⚡'));

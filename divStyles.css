@@ -193,12 +193,33 @@ div {
 	padding:16px 18px 14px 18px;
 	box-sizing:border-box;
 	border-radius:14px;
-	background:linear-gradient(180deg, rgba(6, 16, 40, 0.92) 0%, rgba(2, 7, 22, 0.95) 100%);
-	border:1px solid rgba(56, 189, 248, 0.56);
-	box-shadow:0 0 0 1px rgba(251, 191, 36, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 24px 52px rgba(0, 0, 0, 0.88);
+	background:linear-gradient(180deg, rgba(6, 16, 42, 0.94) 0%, rgba(2, 7, 24, 0.97) 100%);
+	border:1.5px solid rgba(56, 189, 248, 0.68);
+	box-shadow:0 0 0 1px rgba(251, 191, 36, 0.28), 0 0 34px rgba(56, 189, 248, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 24px 52px rgba(0, 0, 0, 0.9);
 	font-family:'Verdana', 'Segoe UI', sans-serif;
 	pointer-events:auto;
 	backdrop-filter:blur(10px);
+	transition:border-color 280ms ease, box-shadow 280ms ease;
+}
+
+.ataGraphDiv.ata-voting {
+	border-color:rgba(192, 132, 252, 0.88);
+	box-shadow:0 0 0 1px rgba(168, 85, 247, 0.45), 0 0 42px rgba(139, 92, 246, 0.52), 0 0 76px rgba(56, 189, 248, 0.28), inset 0 1px 0 rgba(233, 213, 255, 0.25), 0 24px 56px rgba(0, 0, 0, 0.9);
+	animation:ataPanelVoteGlow 1.5s ease-in-out infinite;
+}
+
+.ataGraphDiv.ata-revealed {
+	border-color:rgba(251, 191, 36, 0.92);
+	box-shadow:0 0 0 1px rgba(254, 240, 138, 0.52), 0 0 44px rgba(245, 158, 11, 0.48), 0 0 80px rgba(251, 191, 36, 0.22), inset 0 1px 0 rgba(254, 249, 195, 0.3), 0 24px 56px rgba(0, 0, 0, 0.9);
+}
+
+@keyframes ataPanelVoteGlow {
+	0%, 100% {
+		box-shadow:0 0 0 1px rgba(168, 85, 247, 0.42), 0 0 36px rgba(139, 92, 246, 0.45), 0 0 68px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(233, 213, 255, 0.22), 0 24px 56px rgba(0, 0, 0, 0.9);
+	}
+	50% {
+		box-shadow:0 0 0 1px rgba(192, 132, 252, 0.72), 0 0 54px rgba(168, 85, 247, 0.72), 0 0 92px rgba(56, 189, 248, 0.38), inset 0 1px 0 rgba(233, 213, 255, 0.32), 0 24px 56px rgba(0, 0, 0, 0.9);
+	}
 }
 
 .ataGraphDiv div {
@@ -274,10 +295,10 @@ div {
 }
 
 .ata-close-btn {
-	width:24px;
-	height:24px;
-	border-radius:4px;
-	border:1px solid rgba(148, 163, 184, 0.4);
+	width:28px;
+	height:28px;
+	border-radius:6px;
+	border:1px solid rgba(148, 163, 184, 0.48);
 	background:rgba(15, 23, 42, 0.8);
 	color:#cbd5e1;
 	font-size:16px;
@@ -360,8 +381,9 @@ div {
 }
 
 .ata-svg-col.ata-is-leader .ata-svg-pct-label {
-	fill:#fde047;
-	font-size:17px;
+	fill:#fef08a;
+	font-size:17.5px;
+	filter:drop-shadow(0 0 8px rgba(251, 191, 36, 0.88));
 }
 
 .ata-svg-leader-crown {
@@ -439,17 +461,18 @@ div {
 
 .ata-overlay-action-btn {
 	flex-shrink:0;
-	padding:6px 13px;
-	border-radius:6px;
-	border:1px solid rgba(251, 191, 36, 0.75);
-	background:linear-gradient(135deg, #1e40af 0%, #0284c7 100%);
+	padding:8px 15px;
+	min-height:34px;
+	border-radius:7px;
+	border:1px solid rgba(251, 191, 36, 0.82);
+	background:linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
 	color:#ffffff;
-	font-size:11.5px;
+	font-size:12px;
 	font-weight:800;
-	letter-spacing:0.4px;
+	letter-spacing:0.45px;
 	cursor:pointer;
-	box-shadow:0 2px 10px rgba(2, 132, 199, 0.45);
-	transition:filter 0.15s ease, transform 0.1s ease;
+	box-shadow:0 2px 14px rgba(2, 132, 199, 0.56), 0 0 12px rgba(56, 189, 248, 0.3);
+	transition:filter 0.15s ease, transform 0.1s ease, box-shadow 0.2s ease;
 }
 
 .ata-overlay-action-btn:hover {
@@ -1083,15 +1106,27 @@ div {
 }
 
 .pafClockDiv.is-open.is-running {
-	filter:drop-shadow(0 0 18px rgba(56, 189, 248, 0.42));
+	filter:drop-shadow(0 0 22px rgba(56, 189, 248, 0.62)) drop-shadow(0 0 42px rgba(245, 158, 11, 0.26));
 }
 
 .pafClockDiv.is-open.is-warning {
-	filter:drop-shadow(0 0 22px rgba(245, 158, 11, 0.65));
+	filter:drop-shadow(0 0 26px rgba(245, 158, 11, 0.84)) drop-shadow(0 0 48px rgba(251, 191, 36, 0.45));
+	animation:pafClockWarnPulse 1.15s ease-in-out infinite;
 }
 
 .pafClockDiv.is-open.is-critical {
-	filter:drop-shadow(0 0 28px rgba(239, 68, 68, 0.78));
+	filter:drop-shadow(0 0 32px rgba(239, 68, 68, 0.94)) drop-shadow(0 0 58px rgba(248, 113, 113, 0.56));
+	animation:pafClockCritPulse 0.68s ease-in-out infinite;
+}
+
+@keyframes pafClockWarnPulse {
+	0%, 100% { filter:drop-shadow(0 0 22px rgba(245, 158, 11, 0.72)) drop-shadow(0 0 42px rgba(251, 191, 36, 0.36)); }
+	50% { filter:drop-shadow(0 0 32px rgba(251, 191, 36, 0.95)) drop-shadow(0 0 58px rgba(245, 158, 11, 0.58)); }
+}
+
+@keyframes pafClockCritPulse {
+	0%, 100% { filter:drop-shadow(0 0 24px rgba(239, 68, 68, 0.82)) drop-shadow(0 0 46px rgba(248, 113, 113, 0.45)); }
+	50% { filter:drop-shadow(0 0 38px rgba(248, 113, 113, 1)) drop-shadow(0 0 68px rgba(239, 68, 68, 0.74)); }
 }
 
 .pafClockDiv.is-open.is-paused {
@@ -1122,19 +1157,23 @@ div {
 	stroke-linecap:round;
 	stroke-dasharray:1156.1;
 	stroke-dashoffset:0;
-	transition:stroke-dashoffset 0.96s linear, stroke 0.28s ease;
+	filter:drop-shadow(0 0 8px rgba(56, 189, 248, 0.75));
+	transition:stroke-dashoffset 0.96s linear, stroke 0.28s ease, filter 0.28s ease;
 }
 
 .pafClockDiv.is-warning .paf-ring-progress {
 	stroke:#fbbf24;
+	filter:drop-shadow(0 0 12px rgba(251, 191, 36, 0.92));
 }
 
 .pafClockDiv.is-critical .paf-ring-progress {
 	stroke:#f87171;
+	filter:drop-shadow(0 0 14px rgba(248, 113, 113, 1));
 }
 
 .pafClockDiv.is-paused .paf-ring-progress {
 	stroke:#94a3b8;
+	filter:none;
 }
 
 .pafClockDiv.is-warning .pafClockTimeDiv > span:nth-child(1) {
@@ -1147,20 +1186,33 @@ div {
 	-webkit-background-clip:text;
 }
 
-/* Snappy 50:50 elimination broadcast flash & vanish */
+/* High-energy 50:50 elimination broadcast flash & dimmed ghost state */
+.leftAnswerDiv.is-ff-eliminating,
+.rightAnswerDiv.is-ff-eliminating {
+	filter:drop-shadow(0 0 22px rgba(56, 189, 248, 0.95));
+	transition:filter 220ms ease;
+}
+
 .leftAnswerDiv.is-ff-eliminating .letterP,
 .leftAnswerDiv.is-ff-eliminating .answerP,
 .leftAnswerDiv.is-ff-eliminating .diagonalImg,
 .rightAnswerDiv.is-ff-eliminating .letterP,
 .rightAnswerDiv.is-ff-eliminating .answerP,
 .rightAnswerDiv.is-ff-eliminating .diagonalImg {
-	animation:ffOptionEliminate 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+	animation:ffOptionEliminate 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.leftAnswerDiv.is-ff-eliminated,
+.rightAnswerDiv.is-ff-eliminated {
+	opacity:0.42 !important;
+	filter:saturate(0.35) brightness(0.72);
+	transition:opacity 320ms ease, filter 320ms ease;
 }
 
 @keyframes ffOptionEliminate {
-	0% { opacity:1; transform:scale(1); filter:brightness(1.85); }
-	45% { opacity:0.65; transform:scale(0.96); filter:brightness(2.2); }
-	100% { opacity:0; transform:scale(0.88); filter:brightness(1); }
+	0% { opacity:1; transform:scale(1); filter:brightness(2.2) drop-shadow(0 0 10px #67e8f9); }
+	40% { opacity:0.85; transform:scale(0.97); filter:brightness(2.8) drop-shadow(0 0 18px #38bdf8); }
+	100% { opacity:0; transform:scale(0.86); filter:brightness(1); }
 }
 
 .pafClockTimeDiv>span {
@@ -3009,6 +3061,147 @@ div {
 	transition:box-shadow 0.35s ease;
 }
 
+/* Fastest Finger First Studio Light Modes */
+#studioStageBackdrop.is-phase-fff-intro .studio-truss-flares,
+#studioStageBackdrop.is-phase-fff-intro .studio-center-curves {
+	opacity:0.96;
+	filter:drop-shadow(0 0 26px rgba(56, 189, 248, 0.38));
+	transition:opacity 0.65s ease, filter 0.65s ease;
+}
+
+#studioStageBackdrop.is-phase-fff-reading .studio-vignette {
+	opacity:0.62 !important;
+	transition:opacity 0.65s ease;
+}
+
+#studioStageBackdrop.is-phase-fff-countdown .studio-arches,
+#studioStageBackdrop.is-phase-fff-countdown .studio-center-curves,
+#studioStageBackdrop.is-phase-fff-countdown .studio-floor-spokes,
+#studioStageBackdrop.is-phase-fff-countdown .studio-light-rib-walls {
+	animation:studioFffCountdownPulse var(--studio-pulse-duration, 4.2s) ease-in-out infinite;
+}
+
+#studioStageBackdrop.is-phase-fff-countdown::after {
+	content:"";
+	position:absolute;
+	inset:0;
+	pointer-events:none;
+	z-index:3;
+	box-shadow:inset 0 0 190px rgba(34, 211, 238, 0.22), inset 0 0 110px rgba(139, 92, 246, 0.16);
+	transition:box-shadow 0.45s ease;
+}
+
+#studioStageBackdrop.is-phase-fff-locked .studio-vignette {
+	opacity:0.58 !important;
+	transition:opacity 0.5s ease;
+}
+
+#studioStageBackdrop.is-phase-fff-locked::after {
+	content:"";
+	position:absolute;
+	inset:0;
+	pointer-events:none;
+	z-index:3;
+	box-shadow:inset 0 0 170px rgba(245, 158, 11, 0.24);
+	transition:box-shadow 0.45s ease;
+}
+
+#studioStageBackdrop.is-phase-fff-reveal .studio-arches,
+#studioStageBackdrop.is-phase-fff-reveal .studio-balcony-wings,
+#studioStageBackdrop.is-phase-fff-reveal .studio-floor-facets,
+#studioStageBackdrop.is-phase-fff-reveal .studio-arena-ramps {
+	animation:studioLedCorrectPulse 2.4s ease-in-out infinite;
+}
+
+#studioStageBackdrop.is-phase-fff-winner .studio-floor-spokes,
+#studioStageBackdrop.is-phase-fff-winner .studio-floor-gold-arcs,
+#studioStageBackdrop.is-phase-fff-winner .studio-arena-ramps,
+#studioStageBackdrop.is-phase-fff-winner .studio-light-rib-walls,
+#studioStageBackdrop.is-phase-fff-winner .studio-center-curves,
+#studioStageBackdrop.is-phase-fff-winner .studio-truss-flares {
+	animation:studioLedTensionPulse var(--studio-pulse-duration, 3.8s) ease-in-out infinite;
+}
+
+#studioStageBackdrop.is-phase-fff-winner::after {
+	content:"";
+	position:absolute;
+	inset:0;
+	pointer-events:none;
+	z-index:3;
+	box-shadow:inset 0 0 210px rgba(250, 204, 21, 0.26);
+	transition:box-shadow 0.45s ease;
+}
+
+@keyframes studioFffCountdownPulse {
+	0%, 100% { opacity:0.86; }
+	50%      { opacity:1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#studioStageBackdrop.is-phase-fff-countdown .studio-arches,
+	#studioStageBackdrop.is-phase-fff-countdown .studio-center-curves,
+	#studioStageBackdrop.is-phase-fff-countdown .studio-floor-spokes,
+	#studioStageBackdrop.is-phase-fff-countdown .studio-light-rib-walls,
+	#studioStageBackdrop.is-phase-fff-reveal .studio-arches,
+	#studioStageBackdrop.is-phase-fff-reveal .studio-balcony-wings,
+	#studioStageBackdrop.is-phase-fff-reveal .studio-floor-facets,
+	#studioStageBackdrop.is-phase-fff-reveal .studio-arena-ramps,
+	#studioStageBackdrop.is-phase-fff-winner .studio-floor-spokes,
+	#studioStageBackdrop.is-phase-fff-winner .studio-floor-gold-arcs,
+	#studioStageBackdrop.is-phase-fff-winner .studio-arena-ramps,
+	#studioStageBackdrop.is-phase-fff-winner .studio-light-rib-walls,
+	#studioStageBackdrop.is-phase-fff-winner .studio-center-curves,
+	#studioStageBackdrop.is-phase-fff-winner .studio-truss-flares {
+		animation:none !important;
+	}
+}
+
+html[data-perf-mode="lite"] #studioStageBackdrop.is-phase-fff-countdown .studio-arches,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-phase-fff-countdown .studio-center-curves,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-phase-fff-countdown .studio-floor-spokes,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-phase-fff-countdown .studio-light-rib-walls,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-phase-fff-reveal .studio-arches,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-phase-fff-reveal .studio-balcony-wings,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-phase-fff-reveal .studio-floor-facets,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-phase-fff-reveal .studio-arena-ramps,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-phase-fff-winner .studio-floor-spokes,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-phase-fff-winner .studio-floor-gold-arcs,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-phase-fff-winner .studio-arena-ramps,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-phase-fff-winner .studio-light-rib-walls,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-phase-fff-winner .studio-center-curves,
+html[data-perf-mode="lite"] #studioStageBackdrop.is-phase-fff-winner .studio-truss-flares {
+	animation:none !important;
+}
+
+/* FFF 1st/2nd/3rd/4th order badge shown directly on picked A-D lozenges */
+.fff-order-badge {
+	position:absolute;
+	top:50%;
+	right:48px;
+	transform:translateY(-50%);
+	z-index:8;
+	min-width:44px;
+	padding:4px 9px;
+	border-radius:6px;
+	background:linear-gradient(180deg, #0f172a 0%, #020617 100%);
+	border:2px solid #fde047;
+	color:#fde047;
+	font-family:system-ui, -apple-system, sans-serif;
+	font-size:18px;
+	font-weight:900;
+	line-height:1;
+	text-align:center;
+	letter-spacing:0.4px;
+	box-shadow:0 3px 12px rgba(0, 0, 0, 0.72), 0 0 10px rgba(250, 204, 21, 0.45);
+	pointer-events:none;
+}
+.leftAnswerDiv .fff-order-badge {
+	right:54px;
+}
+.rightAnswerDiv .fff-order-badge {
+	right:66px;
+}
+
 /* Tiered Shuffle Round 1 money reveal lozenge glows */
 .stageContainerDiv[data-game-mode="shuffle"] .winStrapDiv.win-value-low .winningsP {
 	color:#cbd5e1;
@@ -3643,20 +3836,71 @@ html[data-perf-mode="lite"] #studioStageBackdrop[class*="is-cue-"] path {
 
 .studio-lighting-rig[data-lighting-theme^="lifeline-"] .studio-spot-beam,
 .studio-lighting-rig[data-lighting-theme^="lifeline-"] .studio-floor-light {
-	opacity:0.90;
+	opacity:0.96;
+	filter:saturate(1.24) brightness(1.08);
+	transition:opacity 650ms ease, filter 650ms ease;
 }
 
 .studio-lighting-rig[data-lighting-theme^="lifeline-"] .studio-bw-beam {
-	opacity:0.80;
+	opacity:0.9;
+	filter:saturate(1.22);
 }
 
 .studio-lighting-rig[data-lighting-theme^="lifeline-"] .studio-spot-beam--center {
-	opacity:0.64;
+	opacity:0.78;
 }
 
 .studio-lighting-rig[data-lighting-theme^="lifeline-"] .studio-horizon-glow,
 .studio-lighting-rig[data-lighting-theme^="lifeline-"] .studio-floor-pool {
-	opacity:0.98;
+	opacity:1;
+}
+
+/* Dramatic high-energy arena edge halos for active lifelines */
+#studioStageBackdrop[data-active-lifeline="ff"]::after,
+#studioStageBackdrop[data-active-lifeline="paf"]::after,
+#studioStageBackdrop[data-active-lifeline="ata"]::after,
+#studioStageBackdrop[data-active-lifeline="stq"]::after,
+#studioStageBackdrop.is-ff-flash::after {
+	content:"";
+	position:absolute;
+	inset:0;
+	pointer-events:none;
+	z-index:4;
+}
+
+#studioStageBackdrop[data-active-lifeline="ff"]::after,
+#studioStageBackdrop.is-ff-flash::after {
+	box-shadow:inset 0 0 130px rgba(34, 211, 238, 0.42), inset 0 0 42px rgba(103, 232, 249, 0.36);
+}
+
+#studioStageBackdrop.is-ff-flash::after {
+	animation:ffArenaFlash 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+#studioStageBackdrop[data-active-lifeline="paf"]::after {
+	box-shadow:inset 0 0 135px rgba(245, 158, 11, 0.44), inset 0 0 44px rgba(253, 224, 71, 0.3);
+	animation:lifelineArenaBreath 2.4s ease-in-out infinite;
+}
+
+#studioStageBackdrop[data-active-lifeline="ata"]::after {
+	box-shadow:inset 0 0 140px rgba(139, 92, 246, 0.48), inset 0 0 46px rgba(192, 132, 252, 0.32);
+	animation:lifelineArenaBreath 2.2s ease-in-out infinite;
+}
+
+#studioStageBackdrop[data-active-lifeline="stq"]::after {
+	box-shadow:inset 0 0 135px rgba(236, 72, 153, 0.42), inset 0 0 44px rgba(244, 114, 182, 0.28);
+	animation:lifelineArenaBreath 2.4s ease-in-out infinite;
+}
+
+@keyframes ffArenaFlash {
+	0% { opacity:0; }
+	16% { opacity:1; }
+	100% { opacity:0; }
+}
+
+@keyframes lifelineArenaBreath {
+	0%, 100% { opacity:0.68; }
+	50% { opacity:1; }
 }
 
 .studio-lighting-rig[data-lighting-theme^="lights-down"] .studio-spot-beam,
@@ -5176,7 +5420,9 @@ html[data-perf-mode="lite"] .moneyTreeTable tr.mt-row-current {
 }
 
 html[data-perf-mode="lite"] .pafClockDiv.is-open.is-warning,
-html[data-perf-mode="lite"] .pafClockDiv.is-open.is-critical {
+html[data-perf-mode="lite"] .pafClockDiv.is-open.is-critical,
+html[data-perf-mode="lite"] .ataGraphDiv.ata-voting,
+html[data-perf-mode="lite"] #studioStageBackdrop::after {
 	animation: none !important;
 	filter: none !important;
 }
@@ -5194,7 +5440,11 @@ html[data-perf-mode="lite"] .pafClockDiv.is-open.is-critical {
 	.studio-bw-beam,
 	.studio-horizon-glow,
 	.studio-floor-pool,
-	.studio-floor-wave {
+	.studio-floor-wave,
+	.ataGraphDiv.ata-voting,
+	.pafClockDiv.is-open.is-warning,
+	.pafClockDiv.is-open.is-critical,
+	#studioStageBackdrop::after {
 		animation: none !important;
 	}
 }

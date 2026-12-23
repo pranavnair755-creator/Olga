@@ -370,7 +370,7 @@ function revealNormalToCorrectAnswerStep5(answer){
 
 function resetAnswerStraps(){
 	window.clearAnswerLockAnimation(false);
-	$('#answerA, #answerB, #answerC, #answerD').css({'pointer-events': 'auto', 'opacity': 1});
+	$('#answerA, #answerB, #answerC, #answerD').removeClass('is-ff-eliminated is-ff-eliminating').css({'pointer-events': 'auto', 'opacity': 1, 'filter': ''});
 	$('#answerA .letterP, #answerA .answerP').css('opacity', 0);
 	$('#answerB .letterP, #answerB .answerP').css('opacity', 0);
 	$('#answerC .letterP, #answerC .answerP').css('opacity', 0);

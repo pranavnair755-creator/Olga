@@ -797,6 +797,8 @@
 			#pafCallerCard.is-open {
 				opacity: 1;
 				visibility: visible;
+				border-color: rgba(56, 189, 248, 0.78) !important;
+				box-shadow: 0 22px 48px rgba(0, 0, 0, 0.86), 0 0 36px rgba(56, 189, 248, 0.36), inset 0 1px 0 rgba(186, 230, 253, 0.2) !important;
 				transform: translate3d(0, 0, 0) scale(1);
 				transition:
 					transform 480ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -806,12 +808,12 @@
 					visibility 0s linear 0s;
 			}
 			#pafCallerCard.is-warning {
-				border-color: rgba(251, 191, 36, 0.78) !important;
-				box-shadow: 0 22px 48px rgba(0, 0, 0, 0.84), 0 0 34px rgba(245, 158, 11, 0.32), inset 0 1px 0 rgba(254, 240, 138, 0.18) !important;
+				border-color: rgba(251, 191, 36, 0.92) !important;
+				box-shadow: 0 22px 50px rgba(0, 0, 0, 0.88), 0 0 44px rgba(245, 158, 11, 0.52), 0 0 70px rgba(251, 191, 36, 0.22), inset 0 1px 0 rgba(254, 240, 138, 0.26) !important;
 			}
 			#pafCallerCard.is-critical {
-				border-color: rgba(248, 113, 113, 0.86) !important;
-				box-shadow: 0 22px 52px rgba(0, 0, 0, 0.88), 0 0 32px rgba(239, 68, 68, 0.36), inset 0 1px 0 rgba(254, 202, 202, 0.22) !important;
+				border-color: rgba(248, 113, 113, 0.96) !important;
+				box-shadow: 0 22px 54px rgba(0, 0, 0, 0.9), 0 0 48px rgba(239, 68, 68, 0.62), 0 0 76px rgba(248, 113, 113, 0.28), inset 0 1px 0 rgba(254, 202, 202, 0.28) !important;
 			}
 			#pafCallerCard.is-paused {
 				border-color: rgba(148, 163, 184, 0.42) !important;
@@ -1950,24 +1952,27 @@
 				box-shadow: 0 0 10px rgba(239, 68, 68, 0.85);
 			}
 
-			/* Fastest Finger First Contestant HUD & Visual Countdown Timer */
+			/* Fastest Finger First Contestant HUD — Slim Non-Blocking Top-Left Broadcast Bar */
 			.fff-contestant-hud {
 				position: absolute !important;
-				top: 132px;
-				right: 36px;
-				width: 428px;
+				top: 18px !important;
+				left: 24px !important;
+				right: auto !important;
+				bottom: auto !important;
+				width: auto !important;
+				max-width: 1120px !important;
 				z-index: 93;
-				background: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(56, 189, 248, 0.14) 0%, transparent 65%), linear-gradient(180deg, rgba(11, 19, 41, 0.96) 0%, rgba(3, 7, 18, 0.98) 100%) !important;
+				background: linear-gradient(180deg, rgba(11, 20, 44, 0.94) 0%, rgba(3, 8, 22, 0.97) 100%) !important;
 				border: 1px solid rgba(56, 189, 248, 0.56) !important;
-				border-radius: 14px !important;
-				padding: 15px 17px !important;
-				box-shadow: 0 16px 40px rgba(0, 0, 0, 0.92), 0 0 28px rgba(56, 189, 248, 0.2), inset 0 1px 0 rgba(186, 230, 253, 0.15) !important;
+				border-radius: 12px !important;
+				padding: 8px 12px !important;
+				box-shadow: 0 10px 28px rgba(0, 0, 0, 0.86), 0 0 22px rgba(56, 189, 248, 0.16), inset 0 1px 0 rgba(186, 230, 253, 0.14) !important;
 				font-family: system-ui, -apple-system, sans-serif !important;
 				color: #f8fafc !important;
 				font-variant-numeric: tabular-nums !important;
+				transition: border-color 220ms ease, box-shadow 220ms ease, opacity 180ms ease;
 			}
 			.fff-contestant-hud *,
-			.fff-contestant-hud svg,
 			.fff-contestant-hud circle {
 				position: relative !important;
 				box-sizing: border-box !important;
@@ -1978,105 +1983,54 @@
 				margin: 0;
 				letter-spacing: normal !important;
 			}
+			.fff-contestant-hud .fff-ring-svg {
+				position: absolute !important;
+				top: 0 !important;
+				left: 0 !important;
+				width: 54px !important;
+				height: 54px !important;
+				transform: rotate(-90deg) !important;
+				pointer-events: none !important;
+			}
 			.fff-contestant-hud.is-warning {
-				border-color: rgba(245, 158, 11, 0.85) !important;
-				box-shadow: 0 14px 38px rgba(0, 0, 0, 0.94), 0 0 28px rgba(245, 158, 11, 0.28) !important;
+				border-color: rgba(245, 158, 11, 0.88) !important;
+				box-shadow: 0 12px 30px rgba(0, 0, 0, 0.88), 0 0 24px rgba(245, 158, 11, 0.28) !important;
 			}
 			.fff-contestant-hud.is-critical {
-				border-color: rgba(239, 68, 68, 0.92) !important;
-				box-shadow: 0 14px 38px rgba(0, 0, 0, 0.94), 0 0 30px rgba(239, 68, 68, 0.34) !important;
+				border-color: rgba(239, 68, 68, 0.94) !important;
+				box-shadow: 0 12px 30px rgba(0, 0, 0, 0.88), 0 0 28px rgba(239, 68, 68, 0.34) !important;
 			}
-			.fff-hud-header {
+			.fff-contestant-hud.is-locked {
+				border-color: rgba(250, 204, 21, 0.82) !important;
+				box-shadow: 0 12px 30px rgba(0, 0, 0, 0.88), 0 0 22px rgba(250, 204, 21, 0.24) !important;
+			}
+			.fff-contestant-hud.is-winner {
+				border-color: rgba(253, 224, 71, 0.96) !important;
+				box-shadow: 0 12px 32px rgba(0, 0, 0, 0.9), 0 0 30px rgba(250, 204, 21, 0.38) !important;
+			}
+			.fff-hud-bar {
 				display: flex !important;
 				align-items: center !important;
-				justify-content: space-between !important;
-				gap: 8px;
-				border-bottom: 1px solid rgba(56, 189, 248, 0.28);
-				padding-bottom: 9px;
-				margin-bottom: 11px;
-			}
-			.fff-hud-title {
-				font-family: 'Copperplate31bc', 'Copperplate Gothic', sans-serif !important;
-				font-size: 13.5px;
-				font-weight: 900;
-				color: #fde68a;
-				letter-spacing: 0.7px !important;
-			}
-			.fff-hud-sub {
-				font-size: 10.5px;
-				font-weight: 700;
-				color: #7dd3fc;
-				margin-top: 2px;
-			}
-			.fff-hud-actions {
-				display: flex !important;
-				gap: 5px;
-				align-items: center;
-			}
-			.fff-hud-btn {
-				background: rgba(56, 189, 248, 0.16);
-				border: 1px solid rgba(56, 189, 248, 0.45);
-				color: #e0f2fe;
-				padding: 4px 8px;
-				border-radius: 5px;
-				font-size: 10.5px;
-				font-weight: 700;
-				cursor: pointer;
-				transition: background-color 150ms ease, border-color 150ms ease;
-			}
-			.fff-hud-btn:hover {
-				background: rgba(56, 189, 248, 0.28);
-			}
-			.fff-hud-btn--gold {
-				background: rgba(245, 158, 11, 0.2);
-				border-color: rgba(251, 191, 36, 0.55);
-				color: #fde68a;
-			}
-			.fff-hud-btn--gold:hover {
-				background: rgba(245, 158, 11, 0.32);
-			}
-			.fff-hud-btn--exit {
-				background: rgba(239, 68, 68, 0.16);
-				border-color: rgba(239, 68, 68, 0.45);
-				color: #fecaca;
-			}
-			.fff-hud-btn--exit:hover {
-				background: rgba(239, 68, 68, 0.28);
-			}
-			.fff-timer-panel {
-				display: flex !important;
-				align-items: center !important;
-				gap: 13px;
-				background: rgba(15, 23, 42, 0.78);
-				border: 1px solid rgba(148, 163, 184, 0.25);
-				border-radius: 10px;
-				padding: 10px 12px;
-				margin-bottom: 10px;
+				gap: 12px;
+				flex-wrap: nowrap;
 			}
 			.fff-ring-wrap {
-				width: 74px;
-				height: 74px;
+				width: 54px !important;
+				height: 54px !important;
 				flex-shrink: 0;
 				display: flex !important;
 				align-items: center !important;
 				justify-content: center !important;
 			}
-			.fff-ring-svg {
-				position: absolute !important;
-				inset: 0 !important;
-				width: 74px;
-				height: 74px;
-				transform: rotate(-90deg);
-			}
 			.fff-ring-bg {
 				fill: none;
-				stroke: rgba(148, 163, 184, 0.2);
-				stroke-width: 6;
+				stroke: rgba(148, 163, 184, 0.22);
+				stroke-width: 5.5;
 			}
 			.fff-ring-progress {
 				fill: none;
 				stroke: #38bdf8;
-				stroke-width: 6;
+				stroke-width: 5.5;
 				stroke-linecap: round;
 				transition: stroke 160ms ease;
 			}
@@ -2089,59 +2043,94 @@
 			.fff-contestant-hud.is-locked .fff-ring-progress {
 				stroke: #4ade80;
 			}
+			.fff-contestant-hud.is-winner .fff-ring-progress {
+				stroke: #fde047;
+			}
 			.fff-timer-sec {
-				font-size: 16.5px;
+				font-size: 13px;
 				font-weight: 900;
 				color: #f8fafc;
 				text-align: center;
 				line-height: 1;
 				font-variant-numeric: tabular-nums;
+				z-index: 2;
+				pointer-events: none;
 			}
-			.fff-timer-meta {
-				flex: 1;
-				min-width: 0;
+			.fff-hud-main {
+				display: flex !important;
+				flex-direction: column;
+				gap: 3px;
+				min-width: 240px;
+				max-width: 350px;
 			}
 			.fff-state-row {
 				display: flex !important;
 				align-items: center !important;
-				justify-content: space-between !important;
 				gap: 8px;
-				margin-bottom: 4px;
+				flex-wrap: nowrap;
+			}
+			.fff-hud-title {
+				font-family: 'Copperplate31bc', 'Copperplate Gothic', sans-serif !important;
+				font-size: 12px;
+				font-weight: 900;
+				color: #fde68a;
+				letter-spacing: 0.7px !important;
+				white-space: nowrap;
 			}
 			.fff-state-label {
-				font-size: 11px;
+				font-size: 10px;
 				font-weight: 800;
 				text-transform: uppercase;
-				letter-spacing: 0.6px !important;
+				letter-spacing: 0.55px !important;
 				color: #38bdf8;
+				white-space: nowrap;
+				padding: 1px 6px;
+				border-radius: 4px;
+				background: rgba(56, 189, 248, 0.14);
+				border: 1px solid rgba(56, 189, 248, 0.35);
 			}
 			.fff-contestant-hud.is-warning .fff-state-label {
 				color: #fbbf24;
+				background: rgba(245, 158, 11, 0.16);
+				border-color: rgba(245, 158, 11, 0.45);
 			}
 			.fff-contestant-hud.is-critical .fff-state-label {
 				color: #fca5a5;
+				background: rgba(239, 68, 68, 0.18);
+				border-color: rgba(239, 68, 68, 0.5);
 			}
 			.fff-contestant-hud.is-locked .fff-state-label {
 				color: #4ade80;
+				background: rgba(34, 197, 94, 0.16);
+				border-color: rgba(74, 222, 128, 0.45);
+			}
+			.fff-contestant-hud.is-winner .fff-state-label {
+				color: #fef08a;
+				background: rgba(234, 179, 8, 0.22);
+				border-color: rgba(253, 224, 71, 0.65);
 			}
 			.fff-step-counter {
-				font-size: 10.5px;
+				font-size: 10px;
 				font-weight: 700;
 				color: #94a3b8;
+				margin-left: auto;
+				white-space: nowrap;
 			}
 			.fff-sub-hint {
-				font-size: 11.5px;
+				font-size: 11px;
 				color: #cbd5e1;
-				line-height: 1.35;
-				margin-bottom: 7px;
+				line-height: 1.25;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
 			}
 			.fff-progress-track {
 				width: 100%;
-				height: 7px;
-				border-radius: 4px;
+				height: 5px;
+				border-radius: 3px;
 				background: rgba(30, 41, 59, 0.95);
 				overflow: hidden;
-				border: 1px solid rgba(148, 163, 184, 0.2);
+				border: 1px solid rgba(148, 163, 184, 0.18);
 			}
 			.fff-progress-fill {
 				width: 100%;
@@ -2159,37 +2148,164 @@
 			.fff-contestant-hud.is-locked .fff-progress-fill {
 				background: linear-gradient(90deg, #059669, #4ade80);
 			}
+			.fff-contestant-hud.is-winner .fff-progress-fill {
+				background: linear-gradient(90deg, #eab308, #fef08a);
+			}
 			.fff-order-panel {
 				display: flex !important;
 				align-items: center !important;
-				justify-content: space-between !important;
-				gap: 6px;
-				background: rgba(15, 23, 42, 0.65);
-				border: 1px solid rgba(148, 163, 184, 0.2);
+				gap: 4px;
+				background: rgba(15, 23, 42, 0.72);
+				border: 1px solid rgba(148, 163, 184, 0.22);
 				border-radius: 8px;
-				padding: 7px 9px;
-				margin-bottom: 10px;
+				padding: 4px 6px;
+				flex-shrink: 0;
 			}
 			.fff-order-slots {
 				display: flex !important;
-				gap: 5px;
-				flex: 1;
+				gap: 4px;
 			}
 			.fff-order-slot {
-				flex: 1;
+				width: 44px;
 				text-align: center;
-				padding: 4px 2px;
+				padding: 5px 2px;
 				border-radius: 5px;
 				background: rgba(2, 6, 23, 0.85);
-				border: 1px solid rgba(148, 163, 184, 0.24);
+				border: 1px solid rgba(148, 163, 184, 0.26);
 				font-size: 11px;
 				font-weight: 800;
 				color: #94a3b8;
+				cursor: default;
+				white-space: nowrap;
+				transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 			}
 			.fff-order-slot.is-filled {
-				background: rgba(245, 158, 11, 0.2);
-				border-color: rgba(251, 191, 36, 0.7);
+				background: rgba(245, 158, 11, 0.22);
+				border-color: rgba(251, 191, 36, 0.75);
 				color: #fde68a;
+				cursor: pointer;
+			}
+			.fff-order-slot.is-correct {
+				background: rgba(16, 185, 129, 0.26);
+				border-color: rgba(52, 211, 153, 0.82);
+				color: #a7f3d0;
+			}
+			.fff-order-slot.is-wrong {
+				background: rgba(239, 68, 68, 0.24);
+				border-color: rgba(248, 113, 113, 0.78);
+				color: #fecaca;
+			}
+			.fff-hud-actions {
+				display: flex !important;
+				gap: 5px;
+				align-items: center;
+				flex-shrink: 0;
+			}
+			.fff-hud-btn {
+				background: rgba(56, 189, 248, 0.16);
+				border: 1px solid rgba(56, 189, 248, 0.45);
+				color: #e0f2fe;
+				padding: 5px 8px;
+				border-radius: 6px;
+				font-size: 10.5px;
+				font-weight: 700;
+				cursor: pointer;
+				white-space: nowrap;
+				transition: background-color 150ms ease, border-color 150ms ease;
+			}
+			.fff-hud-btn:hover:not(:disabled) {
+				background: rgba(56, 189, 248, 0.28);
+			}
+			.fff-hud-btn:disabled {
+				opacity: 0.45;
+				cursor: not-allowed;
+			}
+			.fff-hud-btn--gold {
+				background: rgba(245, 158, 11, 0.22);
+				border-color: rgba(251, 191, 36, 0.62);
+				color: #fde68a;
+			}
+			.fff-hud-btn--gold:hover:not(:disabled) {
+				background: rgba(245, 158, 11, 0.34);
+			}
+			.fff-hud-btn--exit {
+				background: rgba(239, 68, 68, 0.16);
+				border-color: rgba(239, 68, 68, 0.48);
+				color: #fecaca;
+			}
+			.fff-hud-btn--exit:hover:not(:disabled) {
+				background: rgba(239, 68, 68, 0.3);
+			}
+			.fff-hud-btn.is-active {
+				background: rgba(56, 189, 248, 0.34);
+				border-color: #7dd3fc;
+				color: #ffffff;
+			}
+			.fff-light-select {
+				background: rgba(15, 23, 42, 0.92);
+				border: 1px solid rgba(168, 85, 247, 0.55);
+				color: #e9d5ff;
+				padding: 4px 6px;
+				border-radius: 6px;
+				font-size: 10.5px;
+				font-weight: 700;
+				cursor: pointer;
+				outline: none;
+			}
+			.fff-light-select:hover,
+			.fff-light-select:focus {
+				border-color: #c084fc;
+			}
+			.fff-result-chip {
+				font-size: 10px;
+				font-weight: 900;
+				padding: 2px 7px;
+				border-radius: 4px;
+				letter-spacing: 0.4px;
+				white-space: nowrap;
+				display: none;
+			}
+			.fff-result-chip.is-correct {
+				display: inline-block !important;
+				background: rgba(16, 185, 129, 0.24);
+				border: 1px solid rgba(52, 211, 153, 0.7);
+				color: #a7f3d0;
+			}
+			.fff-result-chip.is-wrong {
+				display: inline-block !important;
+				background: rgba(239, 68, 68, 0.22);
+				border: 1px solid rgba(248, 113, 113, 0.65);
+				color: #fecaca;
+			}
+			.fff-roster-drawer {
+				display: none;
+				margin-top: 8px;
+				padding-top: 8px;
+				border-top: 1px solid rgba(56, 189, 248, 0.24);
+				max-width: 520px;
+			}
+			.fff-contestant-hud.is-roster-open .fff-roster-drawer {
+				display: block !important;
+			}
+			.fff-contestant-hud.is-minimized .fff-hud-main,
+			.fff-contestant-hud.is-minimized .fff-order-panel,
+			.fff-contestant-hud.is-minimized .fff-roster-drawer,
+			.fff-contestant-hud.is-minimized .fff-hide-when-min {
+				display: none !important;
+			}
+			.fff-contestant-hud.is-minimized {
+				padding: 5px 10px !important;
+			}
+			.fff-contestant-hud.is-minimized .fff-ring-wrap {
+				width: 40px !important;
+				height: 40px !important;
+			}
+			.fff-contestant-hud.is-minimized .fff-ring-svg {
+				width: 40px !important;
+				height: 40px !important;
+			}
+			.fff-contestant-hud.is-minimized .fff-timer-sec {
+				font-size: 11px;
 			}
 			.fff-roster-title {
 				font-size: 9.5px;
@@ -2197,31 +2313,31 @@
 				color: #94a3b8;
 				text-transform: uppercase;
 				letter-spacing: 0.7px !important;
-				margin-bottom: 6px;
+				margin-bottom: 5px;
 			}
 			.fff-roster-grid {
 				display: grid !important;
 				grid-template-columns: 1fr 1fr;
-				gap: 5px;
+				gap: 4px;
 			}
 			.fff-roster-row {
 				display: flex !important;
 				align-items: center !important;
 				justify-content: space-between !important;
 				gap: 4px;
-				padding: 4px 7px;
-				border-radius: 6px;
-				background: rgba(15, 23, 42, 0.72);
+				padding: 3px 7px;
+				border-radius: 5px;
+				background: rgba(15, 23, 42, 0.78);
 				border: 1px solid rgba(148, 163, 184, 0.18);
 				font-size: 10.5px;
 			}
 			.fff-roster-row.is-user {
-				border-color: rgba(56, 189, 248, 0.52);
-				background: rgba(14, 116, 144, 0.22);
+				border-color: rgba(56, 189, 248, 0.56);
+				background: rgba(14, 116, 144, 0.24);
 			}
 			.fff-roster-row.is-winner {
 				border-color: rgba(251, 191, 36, 0.85);
-				background: rgba(217, 119, 6, 0.25);
+				background: rgba(217, 119, 6, 0.28);
 			}
 			.fff-roster-name {
 				color: #e2e8f0;
@@ -2229,7 +2345,7 @@
 				white-space: nowrap;
 				overflow: hidden;
 				text-overflow: ellipsis;
-				max-width: 116px;
+				max-width: 165px;
 			}
 			.fff-roster-status {
 				font-size: 10px;
@@ -2243,6 +2359,40 @@
 			}
 			.fff-roster-row.is-winner .fff-roster-status {
 				color: #fde047;
+			}
+			.fff-roster-row.is-wrong .fff-roster-status {
+				color: #f87171;
+			}
+			@media (max-width: 900px) {
+				.fff-contestant-hud {
+					left: 12px !important;
+					top: 12px !important;
+					max-width: calc(100% - 24px) !important;
+				}
+				.fff-hud-bar {
+					flex-wrap: wrap;
+					gap: 8px;
+				}
+				.fff-order-panel,
+				.fff-hud-controls {
+					flex-wrap: wrap;
+					gap: 5px;
+				}
+				.fff-hud-btn,
+				.fff-light-select {
+					min-height: 30px;
+				}
+			}
+			@media (max-width: 540px) {
+				.fff-contestant-hud {
+					left: 8px !important;
+					top: 8px !important;
+					max-width: calc(100% - 16px) !important;
+					padding: 8px 10px !important;
+				}
+				.fff-roster-grid {
+					grid-template-columns: 1fr !important;
+				}
 			}
 			.gauntlet-summary-overlay {
 				position: absolute !important;
@@ -4656,6 +4806,15 @@
 				.tourney-options-grid {
 					grid-template-columns: 1fr !important;
 				}
+				.career-stats-strip {
+					grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+					gap: 8px !important;
+				}
+				#hostControlPanel {
+					width: calc(100vw - 12px) !important;
+					padding: 10px 10px 14px !important;
+					border-radius: 14px !important;
+				}
 			}
 			@media (prefers-reduced-motion: reduce) {
 				*, *::before, *::after {
@@ -4769,9 +4928,6 @@
 						<div>
 							<div class="welcome-mode-kicker">Classic</div>
 							<h2 class="welcome-mode-title">Hot Seat ($1M)</h2>
-							<p class="welcome-mode-desc">
-								Climb the 15-question Money Tree with lifelines, safety nets, and the 2&times; Superpower round.
-							</p>
 							<div class="welcome-spec-line">
 								<span>15 Questions</span>
 								<span class="welcome-spec-sep" aria-hidden="true">&middot;</span>
@@ -4803,9 +4959,6 @@
 						<div>
 							<div class="welcome-mode-kicker">5-Round Trial</div>
 							<h2 class="welcome-mode-title">The Gauntlet</h2>
-							<p class="welcome-mode-desc">
-								Five escalating timed rounds leading up to a 3-strike Eliminator and Final Showdown.
-							</p>
 							<div class="welcome-spec-line" style="border-top-color:rgba(56,189,248,0.2);color:#7dd3fc;">
 								<span>21 Questions</span>
 								<span class="welcome-spec-sep" aria-hidden="true">&middot;</span>
@@ -4826,9 +4979,6 @@
 						<div>
 							<div class="welcome-mode-kicker">2-Round Shuffle</div>
 							<h2 class="welcome-mode-title">Shuffle Format</h2>
-							<p class="welcome-mode-desc">
-								Ten unpredictable hidden-value questions followed by four high-stakes million-dollar tiers.
-							</p>
 							<div class="welcome-spec-line" style="border-top-color:rgba(125,211,252,0.2);color:#a7f3d0;">
 								<span>14 Questions</span>
 								<span class="welcome-spec-sep" aria-hidden="true">&middot;</span>
@@ -4905,16 +5055,6 @@
 								<button type="button" class="welcome-quick-btn" onclick="if(typeof window.toggleKeyboardHelpModal==='function')window.toggleKeyboardHelpModal();" title="View full keyboard shortcuts guide">Controls</button>
 							</div>
 						</div>
-					</div>
-					<div class="welcome-pack-row" role="group" aria-label="Quick Topic Packs">
-						<span class="welcome-pack-label">Packs</span>
-						<button type="button" class="welcome-pack-btn is-active" data-topic="all" aria-pressed="true" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', 'all');">All Mix</button>
-						<button type="button" class="welcome-pack-btn" data-topic="Science &amp; Space" aria-pressed="false" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', 'Science &amp; Space');">Science</button>
-						<button type="button" class="welcome-pack-btn" data-topic="History &amp; Myth" aria-pressed="false" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', 'History &amp; Myth');">History</button>
-						<button type="button" class="welcome-pack-btn" data-topic="World Geography" aria-pressed="false" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', 'World Geography');">Geography</button>
-						<button type="button" class="welcome-pack-btn" data-topic="Film, TV &amp; Music" aria-pressed="false" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', 'Film, TV &amp; Music');">Cinema &amp; Music</button>
-						<button type="button" class="welcome-pack-btn" data-topic="Sports &amp; Games" aria-pressed="false" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', 'Sports &amp; Games');">Sports</button>
-						<button type="button" class="welcome-pack-btn" data-topic="Technology &amp; AI" aria-pressed="false" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', 'Technology &amp; AI');">Tech &amp; AI</button>
 					</div>
 					<div id="welcomeBestSummary" class="welcome-best-line" aria-live="polite"></div>
 				</div>
@@ -5031,13 +5171,12 @@
 					<div style="display:flex;align-items:center;gap:8px;">
 						<span style="font-size:16px;">⚡</span>
 						<div>
-							<div style="font-size:12px;font-weight:800;color:#fde68a;letter-spacing:0.8px;text-transform:uppercase;">TOURNAMENT STANDINGS</div>
-							<div style="font-size:10px;color:#94a3b8;">10 Contestants • Knockout Speed</div>
+							<div style="font-size:12px;font-weight:800;color:#fde68a;letter-spacing:0.8px;text-transform:uppercase;">STANDINGS</div>
 						</div>
 					</div>
 					<div style="display:flex;align-items:center;gap:8px;">
 						<div style="background:rgba(245,158,11,0.18);border:1px solid rgba(245,158,11,0.4);border-radius:5px;padding:3px 8px;display:flex;align-items:center;gap:5px;">
-							<span style="font-size:10px;color:#fde68a;">⏱️ Timer:</span>
+							<span style="font-size:10px;color:#fde68a;">⏱</span>
 							<span id="tourneyStageTimerDisplay" style="font-family:monospace;font-size:12px;font-weight:800;color:#fbbf24;font-variant-numeric:tabular-nums;">0.00s</span>
 						</div>
 						<button onclick="TournamentEngine.exitToSoloMode();" style="background:rgba(239,68,68,0.2);border:1px solid rgba(239,68,68,0.4);color:#fca5a5;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:700;cursor:pointer;" title="Exit Tournament to Solo Hot Seat">✕ Exit</button>
@@ -5065,7 +5204,7 @@
 				</div>
 
 				<div style="margin-top:8px;font-size:10px;color:#94a3b8;line-height:1.3;border-top:1px solid rgba(148,163,184,0.2);padding-top:6px;">
-					<strong style="color:#ef4444;">Eliminations:</strong> Bottom 3 cut after Q5. Top 4 advance past Q10. #1 wins the Hot Seat!
+					Q5: Bottom 3 cut · Q10: Top 4 advance
 				</div>
 			</div>
 
@@ -5073,13 +5212,13 @@
 			<div id="tournamentStageBanner" class="tourney-stage-banner" style="display:none;">
 				<div class="tourney-template-strap">
 					<span id="tourneyStageBannerQText" style="display:block;width:100%;font-size:10px;font-weight:800;color:#fde68a;letter-spacing:0.3px;text-transform:uppercase;text-shadow:1.5px 1.5px 0 #000;line-height:1.2;">
-						Q1/10 • GENERAL KNOWLEDGE • SPEED BONUS
+						Q1/10 • GENERAL KNOWLEDGE
 					</span>
 				</div>
 
 				<div class="tourney-template-strap">
 					<div id="tourneyStageFeedback" style="display:block;width:100%;font-size:10.5px;font-weight:700;color:#ffffff;text-shadow:1.5px 1.5px 0 #000;line-height:1.2;">
-						<span style="color:#cbd5e1;">Choose A, B, C, or D (or press 1-4)!</span>
+						<span style="color:#cbd5e1;">Select A–D (1–4)</span>
 					</div>
 				</div>
 
@@ -5106,7 +5245,7 @@
 				<div id="tourneyRoundRecap" class="tourney-round-recap"></div>
 				<div class="tourney-coronation-actions" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
 					<button id="btnStageEnterHotSeat" onclick="TournamentEngine.launchFinaleHotSeat();" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;border:none;padding:14px 28px;border-radius:8px;cursor:pointer;font-weight:800;font-size:14.5px;box-shadow:0 0 25px rgba(245,158,11,0.6);">
-						Enter $1 Million Hot Seat Grand Finale (10 Questions) →
+						Enter $1M Finale →
 					</button>
 					<button id="btnStageRematchSame" onclick="TournamentEngine.rematchSameRoster();" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.48);color:#bae6fd;padding:14px 22px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">
 						⚔ Rematch Roster
@@ -5127,7 +5266,6 @@
 						<span style="font-size:18px;">🔥</span>
 						<div>
 							<div style="font-size:12px;font-weight:800;color:#fda4af;letter-spacing:0.8px;text-transform:uppercase;">RAPID FIRE <span id="rapidFireHudTier" style="color:#38bdf8;font-size:10px;margin-left:4px;">· WARM-UP</span></div>
-							<div style="font-size:10px;color:#94a3b8;">Sudden Death • Max 100 Questions</div>
 						</div>
 					</div>
 					<div style="display:flex;align-items:center;gap:6px;">
@@ -5138,16 +5276,16 @@
 
 				<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
 					<div style="flex:1;background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.4);border-radius:10px;padding:10px 14px;text-align:center;">
-						<div style="font-size:10px;font-weight:800;color:#fda4af;text-transform:uppercase;letter-spacing:0.8px;">CURRENT STREAK</div>
+						<div style="font-size:10px;font-weight:800;color:#fda4af;text-transform:uppercase;letter-spacing:0.8px;">STREAK</div>
 						<div id="rapidFireStreakDisplay" style="font-size:40px;font-weight:900;color:#fff;line-height:1.1;text-shadow:0 0 18px rgba(244,63,94,0.75);transition:transform 0.16s ease;font-variant-numeric:tabular-nums;">0</div>
 					</div>
 					<div style="display:flex;flex-direction:column;gap:8px;min-width:146px;">
 						<div style="background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.25);border-radius:8px;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;">
-							<span style="font-size:10.5px;color:#94a3b8;font-weight:700;">Question</span>
+							<span style="font-size:10.5px;color:#94a3b8;font-weight:700;">Q</span>
 							<span id="rapidFireQuestionCounter" style="font-size:13px;font-weight:800;color:#fde68a;font-variant-numeric:tabular-nums;">1 / 100</span>
 						</div>
 						<div style="background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.25);border-radius:8px;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;">
-							<span style="font-size:10.5px;color:#94a3b8;font-weight:700;">Best Streak</span>
+							<span style="font-size:10.5px;color:#94a3b8;font-weight:700;">Best</span>
 							<span id="rapidFireBestDisplay" style="font-size:13px;font-weight:800;color:#38bdf8;font-variant-numeric:tabular-nums;">0</span>
 						</div>
 					</div>
@@ -5168,7 +5306,7 @@
 
 				<div class="tourney-template-strap">
 					<div id="rapidFireStageFeedback" style="display:block;width:100%;font-size:10.5px;font-weight:700;color:#ffffff;text-shadow:1.5px 1.5px 0 #000;line-height:1.2;">
-						<span style="color:#cbd5e1;">Click A–D or press 1–4</span>
+						<span style="color:#cbd5e1;">A–D (1–4)</span>
 					</div>
 				</div>
 
@@ -5182,7 +5320,7 @@
 			<!-- Rapid Fire Summary Overlay -->
 			<div id="rapidFireSummaryOverlay" class="rapid-fire-summary-overlay" style="display:none;">
 				<div id="rfSummaryIcon" style="font-size:48px;line-height:1;margin:0 auto 10px;filter:drop-shadow(0 0 20px rgba(244,63,94,0.6));">🔥</div>
-				<h2 id="rfSummaryTitle" style="font-size:25px;font-weight:800;color:#fda4af;margin:0 0 8px;">RAPID FIRE STREAK ENDED</h2>
+				<h2 id="rfSummaryTitle" style="font-size:25px;font-weight:800;color:#fda4af;margin:0 0 8px;">RUN ENDED</h2>
 				<p id="rfSummarySubtitle" style="font-size:14.5px;color:#cbd5e1;max-width:640px;margin:0 auto 22px;line-height:1.55;text-align:center;"></p>
 
 				<div class="rf-summary-kpis" style="display:flex;justify-content:center;align-items:stretch;gap:12px;width:100%;max-width:660px;margin:0 auto 20px;flex-wrap:wrap;">
@@ -5219,21 +5357,9 @@
 				</div>
 			</div>
 
-			<!-- FASTEST FINGER FIRST Contestant HUD & Visual Countdown Timer -->
+			<!-- FASTEST FINGER FIRST Contestant HUD — Slim Non-Blocking Top-Left Broadcast Bar -->
 			<div id="fastestFingerContestantHUD" class="fff-contestant-hud" style="display:none;">
-				<div class="fff-hud-header">
-					<div>
-						<div class="fff-hud-title">FASTEST FINGER FIRST</div>
-						<div class="fff-hud-sub">Contestant HUD · 20s Order Challenge</div>
-					</div>
-					<div class="fff-hud-actions">
-						<button type="button" id="fffQuickStartBtn" class="fff-hud-btn fff-hud-btn--gold" onclick="if(typeof window.quickStartFffRound==='function')window.quickStartFffRound();" title="Jump straight to question & start 20s countdown">Play 20s</button>
-						<button type="button" id="fffStepBtn" class="fff-hud-btn" onclick="if(typeof stepFastestFinger==='function')stepFastestFinger();" title="Advance FFF broadcast step (Key: ←)">Step →</button>
-						<button type="button" id="fffExitBtn" class="fff-hud-btn fff-hud-btn--exit" onclick="if(typeof window.exitFastestFingerMode==='function')window.exitFastestFingerMode();" title="Exit Fastest Finger First">✕</button>
-					</div>
-				</div>
-
-				<div class="fff-timer-panel">
+				<div class="fff-hud-bar">
 					<div class="fff-ring-wrap">
 						<svg class="fff-ring-svg" viewBox="0 0 74 74" aria-hidden="true">
 							<circle class="fff-ring-bg" cx="37" cy="37" r="32"></circle>
@@ -5241,30 +5367,54 @@
 						</svg>
 						<div id="fffHudTimerSec" class="fff-timer-sec">20.0s</div>
 					</div>
-					<div class="fff-timer-meta">
+
+					<div class="fff-hud-main">
 						<div class="fff-state-row">
+							<span class="fff-hud-title">FFF</span>
 							<span id="fffHudStateLabel" class="fff-state-label">READY</span>
+							<span id="fffHudResultChip" class="fff-result-chip"></span>
 							<span id="fffHudStepCounter" class="fff-step-counter">Step 1/28</span>
 						</div>
-						<div id="fffHudSubHint" class="fff-sub-hint">Press Play 20s or Step → to begin the Fastest Finger countdown.</div>
+						<div id="fffHudSubHint" class="fff-sub-hint">Play 20s or Step →</div>
 						<div class="fff-progress-track">
 							<div id="fffHudProgressBar" class="fff-progress-fill" style="transform:scaleX(1);"></div>
 						</div>
 					</div>
-				</div>
 
-				<div class="fff-order-panel">
-					<div class="fff-order-slots">
-						<div id="fffOrderSlot0" class="fff-order-slot">1: _</div>
-						<div id="fffOrderSlot1" class="fff-order-slot">2: _</div>
-						<div id="fffOrderSlot2" class="fff-order-slot">3: _</div>
-						<div id="fffOrderSlot3" class="fff-order-slot">4: _</div>
+					<div class="fff-order-panel">
+						<div class="fff-order-slots">
+							<div id="fffOrderSlot0" class="fff-order-slot" onclick="if(typeof window.undoFffToSlot==='function')window.undoFffToSlot(0);" title="Click to undo from slot 1">1: _</div>
+							<div id="fffOrderSlot1" class="fff-order-slot" onclick="if(typeof window.undoFffToSlot==='function')window.undoFffToSlot(1);" title="Click to undo from slot 2">2: _</div>
+							<div id="fffOrderSlot2" class="fff-order-slot" onclick="if(typeof window.undoFffToSlot==='function')window.undoFffToSlot(2);" title="Click to undo from slot 3">3: _</div>
+							<div id="fffOrderSlot3" class="fff-order-slot" onclick="if(typeof window.undoFffToSlot==='function')window.undoFffToSlot(3);" title="Click to undo from slot 4">4: _</div>
+						</div>
+						<button type="button" id="fffUndoOrderBtn" class="fff-hud-btn" onclick="if(typeof window.undoFffLastPick==='function')window.undoFffLastPick();" title="Undo last picked letter">Undo</button>
+						<button type="button" id="fffClearOrderBtn" class="fff-hud-btn" onclick="if(typeof window.clearFffOrderSelection==='function')window.clearFffOrderSelection();" title="Clear selected order">Clear</button>
 					</div>
-					<button type="button" id="fffClearOrderBtn" class="fff-hud-btn" onclick="if(typeof window.clearFffOrderSelection==='function')window.clearFffOrderSelection();" title="Clear selected order">Clear</button>
+
+					<div class="fff-hud-actions">
+						<button type="button" id="fffQuickStartBtn" class="fff-hud-btn fff-hud-btn--gold" onclick="if(typeof window.quickStartFffRound==='function')window.quickStartFffRound();" title="Jump straight to question & start 20s countdown">Play 20s</button>
+						<button type="button" id="fffNewQBtn" class="fff-hud-btn fff-hide-when-min" onclick="if(typeof window.newFastestFingerQuestion==='function')window.newFastestFingerQuestion();" title="Load a fresh Fastest Finger question">New Q</button>
+						<select id="fffLightModeSelect" class="fff-light-select fff-hide-when-min" onchange="if(typeof window.setFffLightMode==='function')window.setFffLightMode(this.value);" title="Fastest Finger studio light mode" aria-label="Fastest Finger Light Mode">
+							<option value="auto">Lights: Auto</option>
+							<option value="fff_intro">Ice</option>
+							<option value="fff_reading">Cobalt</option>
+							<option value="fff_countdown">Pulse</option>
+							<option value="round_4">Crimson</option>
+							<option value="fff_reveal">Emerald</option>
+							<option value="fff_winner">Gold</option>
+						</select>
+						<button type="button" id="fffRosterToggleBtn" class="fff-hud-btn fff-hide-when-min" onclick="if(typeof window.toggleFffHudRoster==='function')window.toggleFffHudRoster();" title="Show or hide 10-contestant lock-in status">Roster</button>
+						<button type="button" id="fffStepBtn" class="fff-hud-btn" onclick="if(typeof stepFastestFinger==='function')stepFastestFinger();" title="Advance FFF broadcast step (Key: ←)">Step →</button>
+						<button type="button" id="fffMinBtn" class="fff-hud-btn" onclick="if(typeof window.toggleFffHudMinimize==='function')window.toggleFffHudMinimize();" title="Minimize or expand HUD">–</button>
+						<button type="button" id="fffExitBtn" class="fff-hud-btn fff-hud-btn--exit" onclick="if(typeof window.exitFastestFingerMode==='function')window.exitFastestFingerMode();" title="Exit Fastest Finger First">✕</button>
+					</div>
 				</div>
 
-				<div class="fff-roster-title">10 CONTESTANTS · LIVE LOCK-IN STATUS</div>
-				<div id="fffHudRosterGrid" class="fff-roster-grid"></div>
+				<div class="fff-roster-drawer">
+					<div class="fff-roster-title">CONTESTANTS</div>
+					<div id="fffHudRosterGrid" class="fff-roster-grid"></div>
+				</div>
 			</div>
 
 			<!-- THE GAUNTLET On-Stage Broadcast HUD (Right Side) -->
@@ -5275,14 +5425,14 @@
 						<div id="gauntletHudRoundName" style="font-size:11px;font-weight:700;color:#38bdf8;margin-top:2px;">R1/5 · WARM UP</div>
 					</div>
 					<div style="display:flex;gap:6px;">
-						<button onclick="GauntletEngine.returnToMainMenu();" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;padding:4px 9px;border-radius:5px;font-size:10.5px;font-weight:700;cursor:pointer;" title="Return to Main Menu">Main Menu</button>
+						<button onclick="GauntletEngine.returnToMainMenu();" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;padding:4px 9px;border-radius:5px;font-size:10.5px;font-weight:700;cursor:pointer;" title="Return to Main Menu">Menu</button>
 						<button onclick="GauntletEngine.exitToSoloMode();" style="background:rgba(239,68,68,0.18);border:1px solid rgba(239,68,68,0.45);color:#fca5a5;padding:4px 9px;border-radius:5px;font-size:10.5px;font-weight:700;cursor:pointer;" title="Exit to Classic WWTBAM">✕ Exit</button>
 					</div>
 				</div>
 
 				<div style="display:flex;align-items:stretch;gap:10px;margin-bottom:12px;">
 					<div style="flex:1;background:rgba(245,158,11,0.14);border:1px solid rgba(251,191,36,0.45);border-radius:10px;padding:10px 12px;text-align:center;">
-						<div style="font-size:10px;font-weight:800;color:#fde68a;text-transform:uppercase;">TOTAL SCORE</div>
+						<div style="font-size:10px;font-weight:800;color:#fde68a;text-transform:uppercase;">SCORE</div>
 						<div id="gauntletHudScore" style="font-size:26px;font-weight:900;color:#fff;margin-top:2px;">0 PTS</div>
 					</div>
 					<div style="flex:1;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.28);border-radius:10px;padding:10px 12px;text-align:center;">
@@ -5306,7 +5456,6 @@
 					</div>
 				</div>
 
-				<div style="font-size:9.5px;font-weight:800;color:#94a3b8;text-transform:uppercase;margin-bottom:6px;">5-ROUND PROGRESSION</div>
 				<div style="display:flex;gap:5px;margin-bottom:10px;">
 					<div id="gauntletStep1" class="gauntlet-step-box">R1<br/>100</div>
 					<div id="gauntletStep2" class="gauntlet-step-box">R2<br/>200</div>
@@ -5358,11 +5507,9 @@
 					WARM UP
 				</h2>
 				<div id="gauntletIntroMeta" style="font-size:15px;font-weight:700;color:#f8fafc;margin-bottom:10px;">
-					5 Questions · 15 Seconds Each · 100 Points Per Correct Answer
+					5 Qs · 15s · +100 pts
 				</div>
-				<p id="gauntletIntroDesc" style="font-size:13.5px;color:#cbd5e1;line-height:1.55;max-width:600px;margin:0 auto 24px !important;">
-					Build momentum with approachable trivia across multiple knowledge categories.
-				</p>
+				<p id="gauntletIntroDesc" style="font-size:13.5px;color:#cbd5e1;line-height:1.5;max-width:600px;margin:0 auto 20px !important;"></p>
 				<button id="gauntletIntroStartBtn" onclick="GauntletEngine.beginActiveRound();" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);color:#fff;border:1px solid rgba(125,211,252,0.6);padding:14px 32px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(2,132,199,0.45);">
 					Start Round 1 →
 				</button>
@@ -5378,7 +5525,7 @@
 				<div id="gauntletExpAnswerSummary" style="font-size:14px;color:#e2e8f0;margin-bottom:12px;"></div>
 				<div id="gauntletExpStrikeNotice" style="display:none;padding:7px 12px;border-radius:8px;border:1px solid rgba(251,191,36,0.55);font-size:12px;font-weight:800;margin-bottom:12px;"></div>
 				<div style="background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.28);border-radius:10px;padding:14px 18px;text-align:left;margin-bottom:16px;">
-					<div style="font-size:10.5px;font-weight:800;color:#38bdf8;text-transform:uppercase;margin-bottom:6px;">DETAILED EXPLANATION</div>
+					<div style="font-size:10.5px;font-weight:800;color:#38bdf8;text-transform:uppercase;margin-bottom:6px;">EXPLANATION</div>
 					<p id="gauntletExpText" style="font-size:14px;color:#f8fafc;line-height:1.55;"></p>
 				</div>
 				<button id="gauntletExpNextBtn" onclick="GauntletEngine.advanceStep();" style="background:linear-gradient(135deg,#d97706,#b45309);color:#fffbeb;border:1px solid rgba(254,240,138,0.55);padding:12px 28px;border-radius:8px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(217,119,6,0.4);">
@@ -5429,10 +5576,10 @@
 
 				<div style="display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;">
 					<button onclick="GauntletEngine.startGauntletGame();" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);color:#fff;border:1px solid rgba(125,211,252,0.55);padding:13px 28px;border-radius:8px;cursor:pointer;font-weight:800;font-size:14.5px;box-shadow:0 0 22px rgba(2,132,199,0.5);">
-						Replay The Gauntlet
+						Play Again
 					</button>
 					<button onclick="GauntletEngine.returnToMainMenu();" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.25);color:#fff;padding:13px 24px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">
-						Return to Main Menu
+						Main Menu
 					</button>
 				</div>
 			</div>
@@ -5441,7 +5588,7 @@
 			<div id="shuffleStageBanner" class="shuffle-banner" style="display:none;">
 				<div class="tourney-template-strap">
 					<span id="shuffleBannerRoundText" style="display:block;width:100%;font-size:10px;font-weight:800;color:#6ee7b7;text-transform:uppercase;text-shadow:1.5px 1.5px 0 #000;line-height:1.2;">
-						SHUFFLE ROUND · QUESTION 1 OF 10
+						SHUFFLE · Q1/10
 					</span>
 				</div>
 				<div class="tourney-template-strap">
@@ -5473,17 +5620,17 @@
 						<button type="button" class="shuffle-util-btn" onclick="ShuffleEngine.exitToSoloMode();" style="border-color:rgba(239,68,68,0.45);color:#fca5a5;">Exit</button>
 					</div>
 					<button type="button" id="shuffleBtnAiExpand" class="shuffle-ai-expand-btn" onclick="ShuffleEngine.openAiExpandModal();" title="Generate custom Shuffle Format questions using Gemini AI">
-						<span>✨ AI Question Expansion</span>
+						<span>AI Deck</span>
 						<span id="shuffleAiDeckCountBadge" class="shuffle-ai-count">+0 Pack</span>
 					</button>
 					<div id="shuffleRound1PoolWrap" class="shuffle-pool-wrap">
 						<div class="shuffle-pool-header">
-							<span>ROUND 1 VALUE POOL</span>
+							<span>VALUE POOL</span>
 							<span id="shufflePoolRemainingBadge" class="shuffle-pool-remaining">10 LEFT</span>
 						</div>
 						<div id="shuffleRound1PoolGrid" class="shuffle-pool-grid" role="group" aria-label="Shuffle Round 1 Value Pool"></div>
 					</div>
-					<div id="shuffleHudSafetyNote" class="shuffle-banner-meta-line">Wrong Answer: $1,000 · Walk Away: 50% of Bank</div>
+					<div id="shuffleHudSafetyNote" class="shuffle-banner-meta-line">Wrong: $1K · Walk: 50%</div>
 				</div>
 			</div>
 
@@ -5532,13 +5679,13 @@
 
 				<div style="display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;">
 					<button type="button" onclick="ShuffleEngine.startShuffleGame();" class="shuffle-cta-btn shuffle-cta-btn--primary">
-						Replay Shuffle Format
+						Play Again
 					</button>
 					<button type="button" onclick="ShuffleEngine.openAiExpandModal();" class="shuffle-cta-btn shuffle-cta-btn--gold">
-						✨ AI Question Expansion
+						AI Deck
 					</button>
 					<button type="button" onclick="ShuffleEngine.returnToMainMenu();" class="shuffle-cta-btn shuffle-cta-btn--ghost">
-						Return to Main Menu
+						Main Menu
 					</button>
 				</div>
 			</div>
@@ -6467,9 +6614,6 @@
 				<div class="hcp-live-grid">
 					<!-- Gameplay Actions Zone -->
 					<div class="hcp-section hcp-section-gameplay">
-						<div class="hcp-section-header">
-							<span class="hcp-section-title">Live Broadcast Controls</span>
-						</div>
 						<div class="hcp-gameplay-grid">
 							<!-- Top Priority Row: Next, Lock Answers, Core Stage Controls -->
 							<div class="hcp-group hcp-group-wide">
@@ -6542,7 +6686,7 @@
 					<!-- Audio Toggles & Soundtrack Zone -->
 					<div class="hcp-section hcp-section-audio">
 						<div class="hcp-section-header">
-							<span class="hcp-section-title">Audio Toggles</span>
+							<span class="hcp-section-title">Audio</span>
 						</div>
 						<div class="hcp-audio-grid">
 							<button type="button" id="hcpMuteToggleBtn" class="hcp-audio-toggle is-audio-on" onclick="if(typeof window.toggleGameMute==='function')window.toggleGameMute();" aria-pressed="false" title="Mute or unmute all studio audio">
@@ -6578,7 +6722,7 @@
 							<select id="hostTier1TimerSelect" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('firstTierTimer', this.value);">
 								<option value="1">15 Seconds</option>
 								<option value="2">30 Seconds</option>
-								<option value="3" selected>45 Seconds (Default)</option>
+								<option value="3" selected>45s</option>
 								<option value="4">60 Seconds</option>
 								<option value="5">90 Seconds</option>
 							</select>
@@ -6589,15 +6733,15 @@
 								<option value="1">15 Seconds</option>
 								<option value="2">30 Seconds</option>
 								<option value="3">45 Seconds</option>
-								<option value="4" selected>60 Seconds (Default)</option>
+								<option value="4" selected>60s</option>
 								<option value="5">90 Seconds</option>
 							</select>
 						</div>
 						<div class="hcp-setting-row">
 							<label class="hcp-setting-label" for="hostRevealModeSelect">Answer Reveal</label>
 							<select id="hostRevealModeSelect" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('revealAllBeforeTimer', this.value === 'all');">
-								<option value="all" selected>All 4 at Once + Start Timer</option>
-								<option value="sequential">One by One (A → D)</option>
+								<option value="all" selected>All 4 + Timer</option>
+								<option value="sequential">One by One</option>
 							</select>
 						</div>
 						<div class="hcp-setting-row">
@@ -6708,8 +6852,7 @@
 					<div style="display:flex;align-items:center;gap:10px;">
 						<div style="width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg, #0284c7, #6366f1);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 15px rgba(2,132,199,0.5);">🎧</div>
 						<div>
-							<h3 style="margin:0;font-size:18px;color:#f8fafc;font-weight:700;letter-spacing:0.5px;">Soundtrack Remix Studio & Jukebox</h3>
-							<p style="margin:2px 0 0;font-size:12px;color:#94a3b8;">Transform the Millionaire game show atmosphere with electronic, orchestral, or AI Lyria music</p>
+							<h3 style="margin:0;font-size:18px;color:#f8fafc;font-weight:700;letter-spacing:0.5px;">Remix Studio &amp; Jukebox</h3>
 						</div>
 					</div>
 					<button onclick="$('#remixStudioModal').fadeOut(200);" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);color:#cbd5e1;font-size:16px;width:32px;height:32px;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;" onmouseover="this.style.background='rgba(239,68,68,0.2)';this.style.borderColor='#ef4444';" onmouseout="this.style.background='rgba(255,255,255,0.06)';this.style.borderColor='rgba(255,255,255,0.15)';">✕</button>
@@ -6810,13 +6953,11 @@
 				</div>
 
 				<!-- Official Question Suspense Beds (10-Question Tournament & Finale) -->
-				<div style="display:flex;align-items:center;justify-content:space-between;margin:18px 0 6px;">
+				<div style="display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px;">
 					<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#38bdf8;display:flex;align-items:center;gap:6px;">
-						<span>🎵</span> Question Suspense Beds (10-Question Format)
+						<span>🎵</span> Question Beds
 					</div>
-					<span style="font-size:10.5px;color:#38bdf8;background:rgba(56,189,248,0.12);padding:2px 8px;border-radius:4px;border:1px solid rgba(56,189,248,0.25);">Q1–Q5 Flow (60s) • Q6–Q10 High Stakes (90s)</span>
 				</div>
-				<p style="font-size:11px;color:#94a3b8;margin:0 0 10px;">Click any question level to play its authentic suspense bed:</p>
 				
 				<div class="bed-grid">
 					<!-- Q1-Q5 Flow Bed -->
@@ -6985,18 +7126,14 @@
 					<div style="display:flex;align-items:center;gap:8px;">
 						<span style="font-size:22px;">🏆</span>
 						<div>
-							<h3 style="margin:0;font-size:17px;color:#f8fafc;font-weight:700;">Cloud Gameplay Records & History</h3>
-							<p style="margin:2px 0 0;font-size:11.5px;color:#94a3b8;">Stored sessions, prize milestones, and cloud sync via Firebase Firestore</p>
+							<h3 style="margin:0;font-size:17px;color:#f8fafc;font-weight:700;">Records &amp; History</h3>
 						</div>
 					</div>
 					<button onclick="$('#gameHistoryModal').fadeOut(200);" style="background:transparent;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
 				</div>
 
-				<div style="background:rgba(30,41,59,0.5);border:1px solid rgba(148,163,184,0.2);border-radius:8px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;">
-					<div>
-						<div style="font-size:13px;font-weight:700;color:#f8fafc;">Cloud Sync: <span style="color:#10b981;">Active</span></div>
-						<div style="font-size:11px;color:#94a3b8;">Every game session and score is automatically saved to your profile &amp; local career ledger.</div>
-					</div>
+				<div style="background:rgba(30,41,59,0.5);border:1px solid rgba(148,163,184,0.2);border-radius:8px;padding:10px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;">
+					<div style="font-size:13px;font-weight:700;color:#f8fafc;">Cloud Sync: <span style="color:#10b981;">Active</span></div>
 					<button onclick="MillionaireFeatures.loginWithGoogle();" style="background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-weight:600;font-size:11.5px;">Google Account</button>
 				</div>
 
@@ -7058,9 +7195,7 @@
 			<div class="custom-modal-card" style="max-width:680px;border-color:rgba(52,211,153,0.58) !important;" onclick="event.stopPropagation();">
 				<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(52,211,153,0.24);padding-bottom:12px;margin-bottom:16px;">
 					<div>
-						<div style="font-size:10.5px;font-weight:800;color:#34d399;text-transform:uppercase;letter-spacing:1.1px;margin-bottom:3px;">SHUFFLE FORMAT · GEMINI AI DECK STUDIO</div>
-						<h3 style="margin:0;font-size:18px;color:#fde68a;font-weight:800;font-family:'Copperplate31bc','Copperplate Gothic',sans-serif;">AI QUESTION EXPANSION</h3>
-						<p style="margin:3px 0 0;font-size:12px;color:#94a3b8;">Generate fresh Round 1 Shuffle challenges, Round 2 Million-Dollar questions, or extra Switch reserves.</p>
+						<h3 style="margin:0;font-size:18px;color:#fde68a;font-weight:800;font-family:'Copperplate31bc','Copperplate Gothic',sans-serif;">AI DECK EXPANSION</h3>
 					</div>
 					<button type="button" onclick="if(window.ShuffleEngine){ShuffleEngine.closeAiExpandModal();}else{$('#shuffleAiExpandModal').fadeOut(200);}" style="background:transparent;border:none;color:#94a3b8;font-size:20px;cursor:pointer;padding:4px 8px;">✕</button>
 				</div>
@@ -7129,8 +7264,7 @@
 					<div style="display:flex;align-items:center;gap:10px;">
 						<span style="font-size:22px;">⌨️</span>
 						<div>
-							<h3 style="margin:0;font-size:17px;color:#f8fafc;font-weight:700;">Broadcast &amp; Player Control Guide</h3>
-							<p style="margin:2px 0 0;font-size:11.5px;color:#94a3b8;">Keyboard shortcuts, on-stage click controls &amp; studio adjustment tips</p>
+							<h3 style="margin:0;font-size:17px;color:#f8fafc;font-weight:700;">Controls &amp; Shortcuts</h3>
 						</div>
 					</div>
 					<button onclick="$('#keyboardHelpModal').fadeOut(200);" style="background:transparent;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
@@ -7156,7 +7290,6 @@
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">B / V</kbd> 2x Superpower Buzzer (Q6–Q10, before options)</div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">X</kbd> Activate Fastest Finger First</div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">Esc</kbd> Close Host Deck / Modal / Exit Mode</div>
-							<div style="font-size:11.5px;color:#93c5fd;margin-top:2px;">Tip: Open <strong>Lights (H)</strong> or press <strong>H</strong> anywhere to switch between 100 studio light pairs.</div>
 						</div>
 					</div>
 				</div>
@@ -7185,7 +7318,7 @@
 					<button type="button" onclick="if(typeof window.pickRandomStudioLightPair==='function')window.pickRandomStudioLightPair();">🎲 Random</button>
 					<button type="button" onclick="if(typeof window.setCustomStudioLightPair==='function')window.setCustomStudioLightPair(-1);">↺ Auto Lights (Alt+H)</button>
 					<button type="button" onclick="$('#studioLightPickerModal').fadeOut(150);if(typeof window.toggleStudioPhasePreviewDrawer==='function')window.toggleStudioPhasePreviewDrawer(true);">Phase Preview &amp; Tuner</button>
-					<input id="studioLightSearchInput" type="text" placeholder="Filter 100 new lights by name, family, or #..." oninput="if(typeof window.renderStudioLightPickerGrid==='function')window.renderStudioLightPickerGrid(this.value);" />
+					<input id="studioLightSearchInput" type="text" placeholder="Filter lights..." oninput="if(typeof window.renderStudioLightPickerGrid==='function')window.renderStudioLightPickerGrid(this.value);" />
 				</div>
 				<div id="studioLightCategoryBar" class="studio-light-cat-bar" role="tablist" aria-label="Light families">
 					<button type="button" class="studio-light-cat-btn is-active" data-light-cat="all" onclick="window.setStudioLightCategoryFilter('all');">All (100)</button>
@@ -7201,8 +7334,7 @@
 					<button type="button" class="studio-light-cat-btn" data-light-cat="Contrast" onclick="window.setStudioLightCategoryFilter('Contrast');">Contrast</button>
 				</div>
 				<div id="studioLightPickerGrid" class="studio-light-grid"></div>
-				<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px;flex-wrap:wrap;">
-					<span style="font-size:11.5px;color:#94a3b8;">Tip: Press <kbd style="background:#0f172a;border:1px solid #475569;padding:1px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">H</kbd> anytime during play to switch lights instantly.</span>
+				<div style="display:flex;justify-content:flex-end;align-items:center;margin-top:14px;">
 					<button onclick="$('#studioLightPickerModal').fadeOut(200);" style="background:#0284c7;color:#fff;border:none;padding:8px 20px;border-radius:6px;cursor:pointer;font-weight:700;font-size:12px;">Done</button>
 				</div>
 			</div>
@@ -7230,6 +7362,12 @@
 				<button type="button" class="spp-phase-btn" data-phase="wrong_answer" onclick="window.previewStudioPhaseFromUI('wrong_answer');">Wrong Answer</button>
 				<button type="button" class="spp-phase-btn" data-phase="walk_away" onclick="window.previewStudioPhaseFromUI('walk_away');">Walk Away / Over</button>
 				<button type="button" class="spp-phase-btn" data-phase="grand_win" onclick="window.previewStudioPhaseFromUI('grand_win');">Top Prize / Grand Win</button>
+				<button type="button" class="spp-phase-btn" data-phase="fff_intro" onclick="window.previewStudioPhaseFromUI('fff_intro');">FFF · Ice</button>
+				<button type="button" class="spp-phase-btn" data-phase="fff_reading" onclick="window.previewStudioPhaseFromUI('fff_reading');">FFF · Cobalt</button>
+				<button type="button" class="spp-phase-btn" data-phase="fff_countdown" onclick="window.previewStudioPhaseFromUI('fff_countdown');">FFF · Pulse</button>
+				<button type="button" class="spp-phase-btn" data-phase="fff_locked" onclick="window.previewStudioPhaseFromUI('fff_locked');">FFF · Locked</button>
+				<button type="button" class="spp-phase-btn" data-phase="fff_reveal" onclick="window.previewStudioPhaseFromUI('fff_reveal');">FFF · Emerald</button>
+				<button type="button" class="spp-phase-btn" data-phase="fff_winner" onclick="window.previewStudioPhaseFromUI('fff_winner');">FFF · Gold</button>
 			</div>
 			<div class="spp-modifiers">
 				<label class="spp-check"><input type="checkbox" id="sppToggleLocked" onchange="window.setStudioPreviewModifier('locked', this.checked);" /> Final Answer Lock</label>

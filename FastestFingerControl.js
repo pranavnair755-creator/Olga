@@ -57,6 +57,7 @@ function hideFastestFingerContestants(){
 
 var _fffRevealWinnersTimeout = null;
 var _fffQuickTimeouts = [];
+window.__fffStepTimeouts = [];
 
 function clearFffAsyncTimeouts(){
 	clearTimeout(_fffRevealWinnersTimeout);
@@ -65,6 +66,12 @@ function clearFffAsyncTimeouts(){
 		clearTimeout(_fffQuickTimeouts[q]);
 	}
 	_fffQuickTimeouts = [];
+	if(Array.isArray(window.__fffStepTimeouts)){
+		for(var s = 0; s < window.__fffStepTimeouts.length; s++){
+			clearTimeout(window.__fffStepTimeouts[s]);
+		}
+		window.__fffStepTimeouts = [];
+	}
 }
 
 function revealFastestFingerWinnersAndTimes(){
@@ -110,6 +117,10 @@ function showTheFastestFingerWinner(){
 	$('.millionaireWinnerNameDiv').text(window.GameVariables.FastestFingerContestants[window.GameVariables.FastestFingerConstestantWinner - 1].FirstName + ' ' + window.GameVariables.FastestFingerContestants[window.GameVariables.FastestFingerConstestantWinner - 1].LastName);
 	$('.contestantNameP').text(window.GameVariables.FastestFingerContestants[window.GameVariables.FastestFingerConstestantWinner - 1].FirstName + ' ' + window.GameVariables.FastestFingerContestants[window.GameVariables.FastestFingerConstestantWinner - 1].LastName);
 	$('.contestantLocationP').text(window.GameVariables.FastestFingerContestants[window.GameVariables.FastestFingerConstestantWinner - 1].Location);
+	$('#fastestFingerContestantHUD').removeClass('is-warning is-critical is-locked').addClass('is-winner');
+	if(typeof window.setFffLightingPhase === 'function'){
+		window.setFffLightingPhase('fff_winner', { source: 'fff-winner', energyLift: true });
+	}
 }
 
 function hideTheFastestFingerWinner(){
@@ -359,9 +370,12 @@ function activateFastestFinger(){
 	if(typeof window.showFffContestantHud === 'function'){
 		window.showFffContestantHud();
 	}
+	if(typeof window.setFffLightingPhase === 'function'){
+		window.setFffLightingPhase('fff_intro', { source: 'fff-activate', crossfadeMs: 850 });
+	}
 
 	if(typeof showToastNotification === 'function'){
-		showToastNotification("⚡ Fastest Finger First Activated! Click [Play 20s] to jump straight to countdown or [Step →] to host.");
+		showToastNotification("⚡ Fastest Finger First ready");
 	}
 }
 
@@ -383,7 +397,93 @@ var _fffTimerRunning = false;
 var _fffUserOrder = [];
 var _fffUserLocked = false;
 var _fffUserElapsedSec = null;
+var _fffUserIsCorrect = null;
 var _fffRingCircumference = 201.06;
+
+function getExpectedFffOrderLetters(){
+	var q = window.GameVariables && window.GameVariables.CurrentFastestFingerQ;
+	if(!q || !Array.isArray(q.order)) return [];
+	return q.order.map(function(item){
+		return String(item.letter || '').replace(':', '').trim().toUpperCase();
+	});
+}
+
+function getFffStepMeta(seq){
+	var s = Number(seq) || 0;
+	if(s <= 9){
+		return { label: 'INTRO ' + (s + 1) + '/10', hint: 'Step → or Play 20s', light: 'fff_intro' };
+	}
+	if(s === 10){
+		return { label: 'READY', hint: 'Step → for Lights Down', light: 'fff_intro' };
+	}
+	if(s === 11){
+		return { label: 'LIGHTS DOWN', hint: 'Reading question', light: 'fff_reading' };
+	}
+	if(s === 12){
+		return { label: 'READING', hint: 'Step → for 3 stabs', light: 'fff_reading' };
+	}
+	if(s === 13){
+		return { label: 'SET', hint: 'Step → to start 20s', light: 'fff_reading' };
+	}
+	if(s === 14){
+		return { label: 'LIVE 20s', hint: 'Pick A–D (1–4) in order', light: 'fff_countdown' };
+	}
+	if(s === 15){
+		return { label: 'LOCKED', hint: 'Step → for answer order', light: 'fff_locked' };
+	}
+	if(s === 16){
+		return { label: 'ORDER READY', hint: 'Step → to open tree', light: 'fff_locked' };
+	}
+	if(s === 17){
+		return { label: 'REVEAL TREE', hint: 'Step → to reveal', light: 'fff_reveal' };
+	}
+	if(s >= 18 && s <= 21){
+		return { label: 'REVEAL ' + (s - 17) + '/4', hint: 'Slot ' + (s - 17) + ' of 4', light: 'fff_reveal' };
+	}
+	if(s === 22){
+		return { label: 'TIMES BOARD', hint: 'Step → for times', light: 'fff_reveal' };
+	}
+	if(s === 23){
+		return { label: 'TIMES REVEALED', hint: 'Step → for winner', light: 'fff_reveal' };
+	}
+	if(s === 24){
+		return { label: 'WINNER', hint: 'Fastest correct winner', light: 'fff_winner' };
+	}
+	if(s === 25){
+		return { label: 'SPOTLIGHT', hint: 'Winner spotlight', light: 'fff_winner' };
+	}
+	if(s === 26){
+		return { label: 'HOT SEAT', hint: 'Step → to enter Hot Seat', light: 'fff_winner' };
+	}
+	return { label: 'COMPLETE', hint: 'Entering Hot Seat', light: 'round_1' };
+}
+
+function clearFffOrderBadges(){
+	$('.fff-order-badge').remove();
+}
+
+function renderFffOrderBadges(){
+	clearFffOrderBadges();
+	var ordNames = ['1st', '2nd', '3rd', '4th'];
+	for(var i = 0; i < _fffUserOrder.length; i++){
+		var letter = _fffUserOrder[i];
+		var $ans = $('#answer' + letter);
+		if($ans.length){
+			$ans.append('<span class="fff-order-badge" aria-label="Order ' + (i + 1) + '">' + (ordNames[i] || (i + 1)) + '</span>');
+		}
+	}
+}
+
+function updateFffResultChip(state, text){
+	var $chip = $('#fffHudResultChip');
+	if(!$chip.length) return;
+	$chip.removeClass('is-correct is-wrong');
+	if(!state || !text){
+		$chip.text('').hide();
+		return;
+	}
+	$chip.addClass(state === 'correct' ? 'is-correct' : 'is-wrong').text(text).show();
+}
 
 function initFffSimulatedContestantResults(){
 	if(!window.GameVariables) return;
@@ -427,9 +527,69 @@ function recalculateFastestFingerWinnerIndex(){
 	return bestIdx + 1;
 }
 
+window.toggleFffHudRoster = function(forceOpen){
+	var $hud = $('#fastestFingerContestantHUD');
+	if(!$hud.length) return;
+	var shouldOpen = (typeof forceOpen === 'boolean') ? forceOpen : !$hud.hasClass('is-roster-open');
+	$hud.toggleClass('is-roster-open', shouldOpen);
+	if(shouldOpen){
+		$hud.removeClass('is-minimized');
+		$('#fffMinBtn').text('–');
+	}
+	$('#fffRosterToggleBtn').toggleClass('is-active', shouldOpen);
+	if(shouldOpen && typeof window.renderFffHudRoster === 'function'){
+		window.renderFffHudRoster();
+	}
+};
+
+window.toggleFffHudMinimize = function(forceMin){
+	var $hud = $('#fastestFingerContestantHUD');
+	if(!$hud.length) return;
+	var shouldMin = (typeof forceMin === 'boolean') ? forceMin : !$hud.hasClass('is-minimized');
+	$hud.toggleClass('is-minimized', shouldMin);
+	if(shouldMin){
+		$hud.removeClass('is-roster-open');
+		$('#fffRosterToggleBtn').removeClass('is-active');
+	}
+	$('#fffMinBtn').text(shouldMin ? '+' : '–');
+};
+
+window.setFffLightMode = function(mode){
+	var m = String(mode || 'auto').trim();
+	window.__fffLightingModeOverride = (m === 'auto') ? null : m;
+	var $sel = $('#fffLightModeSelect');
+	if($sel.length && $sel.val() !== m){
+		$sel.val(m);
+	}
+	if(typeof window.setFffLightingPhase === 'function'){
+		var meta = getFffStepMeta(window.GameVariables ? window.GameVariables.FastestFingerSequenceCounter : 0);
+		var phaseToApply = (m === 'auto') ? meta.light : m;
+		window.setFffLightingPhase(phaseToApply, {
+			source: 'fff-manual-light',
+			forcePhase: m !== 'auto',
+			crossfadeMs: 650
+		});
+	}
+};
+
+window.applyFffLightingForStep = function(seq, meta){
+	if(!window.GameVariables || !window.GameVariables.IsPlayingFasestFinger) return;
+	var info = getFffStepMeta(seq);
+	if(typeof window.setFffLightingPhase === 'function'){
+		window.setFffLightingPhase(info.light, Object.assign({ source: 'fff-step-' + seq }, meta || {}));
+	}
+};
+
 window.showFffContestantHud = function(){
 	var $hud = $('#fastestFingerContestantHUD');
 	if(!$hud.length) return;
+	$hud.removeClass('is-roster-open is-minimized');
+	$('#fffRosterToggleBtn').removeClass('is-active');
+	$('#fffMinBtn').text('–');
+	var $sel = $('#fffLightModeSelect');
+	if($sel.length){
+		$sel.val(window.__fffLightingModeOverride || 'auto');
+	}
 	window.renderFffHudRoster();
 	window.syncFffHudStepStatus();
 	$hud.stop(true, true).fadeIn(200);
@@ -437,9 +597,10 @@ window.showFffContestantHud = function(){
 
 window.hideFffContestantHud = function(){
 	window.stopFffCountdownTimer(false);
+	clearFffOrderBadges();
 	var $hud = $('#fastestFingerContestantHUD');
 	if($hud.length){
-		$hud.stop(true, true).hide();
+		$hud.stop(true, true).hide().removeClass('is-roster-open is-minimized is-warning is-critical is-locked is-winner');
 	}
 };
 
@@ -453,44 +614,65 @@ window.resetFffContestantHud = function(){
 	_fffUserOrder = [];
 	_fffUserLocked = false;
 	_fffUserElapsedSec = null;
+	_fffUserIsCorrect = null;
 	_fffTimerDurationSec = 20;
 	_lastFffRosterKey = '';
 
+	clearFffOrderBadges();
+	updateFffResultChip(null, '');
+
 	var $hud = $('#fastestFingerContestantHUD');
-	$hud.removeClass('is-warning is-critical is-locked');
+	$hud.removeClass('is-warning is-critical is-locked is-winner is-roster-open');
+	$('#fffRosterToggleBtn').removeClass('is-active');
 	$('#fffHudTimerSec').text('20.0s');
 	$('#fffHudRingProgress').attr('stroke-dashoffset', '0');
 	$('#fffHudProgressBar').css('transform', 'scaleX(1)');
 	$('#fffHudStateLabel').text('READY');
-	$('#fffHudSubHint').text('Press Play 20s or Step → to begin the Fastest Finger countdown.');
+	$('#fffHudSubHint').text('Click Play 20s or Step → to begin.');
 	$('#fffQuickStartBtn').show();
-	$('#fffClearOrderBtn').prop('disabled', false).css('opacity', 1);
+	$('#fffUndoOrderBtn').prop('disabled', true);
+	$('#fffClearOrderBtn').prop('disabled', true);
 	updateFffOrderSlotsUI();
 	window.syncFffHudStepStatus();
 	window.renderFffHudRoster();
 };
 
-function updateFffOrderSlotsUI(){
+function updateFffOrderSlotsUI(revealComparison){
+	var expected = revealComparison ? getExpectedFffOrderLetters() : [];
 	for(var i = 0; i < 4; i++){
 		var $slot = $('#fffOrderSlot' + i);
 		if(!$slot.length) continue;
+		$slot.removeClass('is-filled is-correct is-wrong');
 		var pick = _fffUserOrder[i];
 		if(pick){
 			$slot.addClass('is-filled').text((i + 1) + ': ' + pick);
+			if(revealComparison && expected.length === 4){
+				$slot.addClass(pick === expected[i] ? 'is-correct' : 'is-wrong');
+			}
 		} else {
-			$slot.removeClass('is-filled').text((i + 1) + ': _');
+			$slot.text((i + 1) + ': _');
 		}
 	}
+	var canEdit = _fffTimerRunning && !_fffUserLocked && _fffUserOrder.length > 0;
+	$('#fffUndoOrderBtn').prop('disabled', !canEdit);
+	$('#fffClearOrderBtn').prop('disabled', !canEdit);
 }
 
 window.syncFffHudStepStatus = function(){
 	if(!window.GameVariables) return;
-	var step = Math.min(28, Math.max(1, (window.GameVariables.FastestFingerSequenceCounter || 0) + 1));
+	var seq = Number(window.GameVariables.FastestFingerSequenceCounter) || 0;
+	var step = Math.min(28, Math.max(1, seq + 1));
 	$('#fffHudStepCounter').text('Step ' + step + '/28');
-	if((window.GameVariables.FastestFingerSequenceCounter || 0) >= 14){
+	if(seq >= 14){
 		$('#fffQuickStartBtn').hide();
 	} else {
 		$('#fffQuickStartBtn').show();
+	}
+	if(!_fffTimerRunning && seq >= 22){
+		if(_fffUserLocked && typeof _fffUserIsCorrect === 'boolean'){
+			updateFffOrderSlotsUI(true);
+			updateFffResultChip(_fffUserIsCorrect ? 'correct' : 'wrong', _fffUserIsCorrect ? 'MATCH!' : 'MISS');
+		}
 	}
 };
 
@@ -504,7 +686,7 @@ window.renderFffHudRoster = function(elapsedSec, revealFinalWinner){
 	var hasElapsed = typeof elapsedSec === 'number';
 	var expired = hasElapsed && elapsedSec >= _fffTimerDurationSec;
 
-	var stateKey = (_fffUserLocked ? 'L' : 'U') + '|' + (_fffUserOrder.length) + '|' + (_fffTimerRunning ? 1 : 0) + '|' + (revealFinalWinner ? 1 : 0) + '|' + winIdx + '|' + (expired ? 1 : 0);
+	var stateKey = (_fffUserLocked ? 'L' : 'U') + '|' + (_fffUserOrder.length) + '|' + (_fffTimerRunning ? 1 : 0) + '|' + (revealFinalWinner ? 1 : 0) + '|' + winIdx + '|' + (expired ? 1 : 0) + '|' + String(_fffUserIsCorrect);
 	var aiLocks = '';
 	var nameKey = '';
 	for(var k = 0; k < 10; k++){
@@ -534,12 +716,23 @@ window.renderFffHudRoster = function(elapsedSec, revealFinalWinner){
 
 		if(i === 0){
 			if(_fffUserLocked && _fffUserElapsedSec !== null){
-				statusText = _fffUserElapsedSec.toFixed(2) + 's';
-				rowClasses += ' is-locked';
+				if(revealFinalWinner){
+					if(_fffUserIsCorrect){
+						statusText = tVal.toFixed(2) + 's';
+						rowClasses += ' is-locked';
+					} else {
+						statusText = 'Wrong';
+						rowClasses += ' is-wrong';
+					}
+				} else {
+					statusText = _fffUserElapsedSec.toFixed(2) + 's';
+					rowClasses += ' is-locked';
+				}
 			} else if(_fffUserOrder.length > 0 && _fffTimerRunning){
 				statusText = _fffUserOrder.length + '/4';
 			} else if(expired){
 				statusText = 'No Lock';
+				rowClasses += ' is-wrong';
 			}
 		} else {
 			if(revealFinalWinner){
@@ -548,6 +741,7 @@ window.renderFffHudRoster = function(elapsedSec, revealFinalWinner){
 					rowClasses += ' is-locked';
 				} else {
 					statusText = 'Wrong';
+					rowClasses += ' is-wrong';
 				}
 			} else if(hasElapsed && elapsedSec >= tVal){
 				statusText = tVal.toFixed(2) + 's';
@@ -577,27 +771,34 @@ window.startFffCountdownTimer = function(durationSec){
 	_fffUserOrder = [];
 	_fffUserLocked = false;
 	_fffUserElapsedSec = null;
+	_fffUserIsCorrect = null;
 	_lastFffRosterKey = '';
 
-	// Clear any previous highlight on A-D lozenges
+	// Clear any previous highlight & badges on A-D lozenges
+	clearFffOrderBadges();
+	updateFffResultChip(null, '');
 	$('.finalImg, .correctImg').css('opacity', 0);
 	$('.answerP').css({ 'color': '#FFFFFF', 'text-shadow': '2px 2px 0px black' });
 	$('.letterP').css({ 'color': '#EA932C', 'text-shadow': '2px 2px 0px black' });
-	updateFffOrderSlotsUI();
-	$('#fffClearOrderBtn').prop('disabled', false).css('opacity', 1);
+	updateFffOrderSlotsUI(false);
 
 	var $hud = $('#fastestFingerContestantHUD');
 	var $timerSec = $('#fffHudTimerSec');
 	var $ring = $('#fffHudRingProgress');
 	var $bar = $('#fffHudProgressBar');
-	$hud.show().removeClass('is-warning is-critical is-locked');
+	$hud.show().removeClass('is-warning is-critical is-locked is-winner is-roster-open');
+	$('#fffRosterToggleBtn').removeClass('is-active');
 	$('#fffQuickStartBtn').hide();
-	$('#fffHudStateLabel').text('COUNTDOWN RUNNING');
-	$('#fffHudSubHint').text('Pick A–D in order (click lozenges or press 1–4) before 0.0s!');
+	$('#fffHudStateLabel').text('LIVE 20s');
+	$('#fffHudSubHint').text('Pick A–D in order (click or press 1–4)!');
 	$timerSec.text(_fffTimerDurationSec.toFixed(1) + 's');
 	$ring.attr('stroke-dashoffset', '0');
 	$bar.css('transform', 'scaleX(1)');
 	window.renderFffHudRoster(0, false);
+
+	if(typeof window.setFffLightingPhase === 'function'){
+		window.setFffLightingPhase('fff_countdown', { source: 'fff-countdown-start', timerPressure: 0, crossfadeMs: 650 });
+	}
 
 	var lastSecStr = '';
 	var lastTier = '';
@@ -636,36 +837,54 @@ window.startFffCountdownTimer = function(durationSec){
 		if(tier !== lastTier){
 			lastTier = tier;
 			$hud.removeClass('is-warning is-critical');
-			if(tier === 'crit') $hud.addClass('is-critical');
-			else if(tier === 'warn') $hud.addClass('is-warning');
+			if(tier === 'crit'){
+				$hud.addClass('is-critical');
+				$('#fffHudStateLabel').text('FINAL SECS');
+				if(typeof window.setFffLightingPhase === 'function'){
+					window.setFffLightingPhase('fff_countdown', { source: 'fff-critical', timerPressure: 1.0, crossfadeMs: 420 });
+				}
+			} else if(tier === 'warn'){
+				$hud.addClass('is-warning');
+				$('#fffHudStateLabel').text('HURRY');
+				if(typeof window.setFffLightingPhase === 'function'){
+					window.setFffLightingPhase('fff_countdown', { source: 'fff-warning', timerPressure: 0.55, crossfadeMs: 520 });
+				}
+			}
 		}
 
 		window.renderFffHudRoster(elapsedSec, false);
 	}, tickMs);
 };
 
-window.stopFffCountdownTimer = function(finalStateLabel){
+window.stopFffCountdownTimer = function(finalStateLabel, finalHint){
 	clearInterval(_fffTimerInterval);
 	_fffTimerInterval = null;
 	_fffTimerRunning = false;
+	$('#fffUndoOrderBtn').prop('disabled', true);
+	$('#fffClearOrderBtn').prop('disabled', true);
 	if(finalStateLabel){
 		$('#fffHudStateLabel').text(finalStateLabel);
+	}
+	if(finalHint){
+		$('#fffHudSubHint').text(finalHint);
 	}
 };
 
 window.handleFffCountdownExpired = function(){
-	window.stopFffCountdownTimer('TIME UP');
+	window.stopFffCountdownTimer('TIME UP', 'Time expired! Step → to reveal the correct order.');
 	var $hud = $('#fastestFingerContestantHUD');
 	$hud.removeClass('is-warning is-locked').addClass('is-critical');
 	$('#fffHudTimerSec').text('0.0s');
 	$('#fffHudRingProgress').attr('stroke-dashoffset', String(_fffRingCircumference));
 	$('#fffHudProgressBar').css('transform', 'scaleX(0)');
-	$('#fffClearOrderBtn').prop('disabled', true).css('opacity', 0.5);
 
 	if(!_fffUserLocked && window.GameVariables){
 		window.GameVariables.FastestFingerContestantWinners[0] = false;
 		window.GameVariables.FastestFingerContestantTimes[0] = 20.0;
 		recalculateFastestFingerWinnerIndex();
+		updateFffResultChip('wrong', 'TIME UP');
+	} else if(_fffUserLocked && typeof _fffUserIsCorrect === 'boolean'){
+		updateFffResultChip(_fffUserIsCorrect ? 'correct' : 'wrong', _fffUserIsCorrect ? 'MATCH!' : 'WRONG');
 	}
 	window.renderFffHudRoster(_fffTimerDurationSec, false);
 
@@ -673,14 +892,17 @@ window.handleFffCountdownExpired = function(){
 	if(typeof startGeneralSound === 'function'){
 		startGeneralSound('time_up.mp3', false);
 	}
+	if(typeof window.setFffLightingPhase === 'function'){
+		window.setFffLightingPhase('fff_locked', { source: 'fff-timeup', timerPressure: 0.9, crossfadeMs: 550 });
+	}
 	if(window.AudienceAudio && typeof window.AudienceAudio.playGasp === 'function'){
 		window.AudienceAudio.playGasp({ intensity: 0.6 });
 	}
 
-	$('#fffHudSubHint').text('Time expired! Press Step → to reveal the correct sequence.');
-
 	if(window.GameVariables && window.GameVariables.IsPlayingFasestFinger && window.GameVariables.FastestFingerSequenceCounter === 15){
+		clearFffAsyncTimeouts();
 		hideFastestFingerQuestionAndAnswers();
+		clearFffOrderBadges();
 		window.GameVariables.FastestFingerSequenceCounter = 16;
 		window.syncFffHudStepStatus();
 	}
@@ -695,25 +917,32 @@ window.handleFffOptionPick = function(letter){
 
 	var optUpper = String(letter || '').toUpperCase();
 	if(['A', 'B', 'C', 'D'].indexOf(optUpper) === -1) return false;
-	if(_fffUserOrder.indexOf(optUpper) !== -1) return true;
+	var existingIdx = _fffUserOrder.indexOf(optUpper);
+	if(existingIdx !== -1){
+		// Allow clicking the last picked lozenge to undo it quickly
+		if(existingIdx === _fffUserOrder.length - 1){
+			window.undoFffLastPick();
+		}
+		return true;
+	}
 
 	_fffUserOrder.push(optUpper);
 	$('#answer' + optUpper + ' .finalImg').css('opacity', 1);
 	$('#answer' + optUpper + ' .letterP, #answer' + optUpper + ' .answerP').css({ 'color': '#000000', 'text-shadow': 'none' });
-	updateFffOrderSlotsUI();
+	renderFffOrderBadges();
+	updateFffOrderSlotsUI(false);
 
 	if(_fffUserOrder.length === 4){
 		_fffUserLocked = true;
 		var elapsedSec = Math.max(0.25, Math.min(19.95, (Date.now() - _fffTimerStartMs) / 1000));
 		_fffUserElapsedSec = elapsedSec;
-		$('#fffClearOrderBtn').prop('disabled', true).css('opacity', 0.5);
+		$('#fffUndoOrderBtn').prop('disabled', true);
+		$('#fffClearOrderBtn').prop('disabled', true);
 
-		var q = window.GameVariables.CurrentFastestFingerQ;
-		var expected = (q && Array.isArray(q.order))
-			? q.order.map(function(item){ return String(item.letter || '').replace(':', '').trim().toUpperCase(); }).join('')
-			: '';
+		var expected = getExpectedFffOrderLetters().join('');
 		var pickedStr = _fffUserOrder.join('');
 		var isCorrect = (expected.length === 4 && pickedStr === expected);
+		_fffUserIsCorrect = isCorrect;
 
 		window.GameVariables.FastestFingerContestantWinners[0] = isCorrect;
 		window.GameVariables.FastestFingerContestantTimes[0] = Number(elapsedSec.toFixed(3));
@@ -721,9 +950,12 @@ window.handleFffOptionPick = function(letter){
 
 		$('#fastestFingerContestantHUD').removeClass('is-warning is-critical').addClass('is-locked');
 		$('#fffHudStateLabel').text('LOCKED IN');
-		$('#fffHudSubHint').text('Your order (' + _fffUserOrder.join('-') + ') locked in ' + elapsedSec.toFixed(2) + 's!');
+		$('#fffHudSubHint').text('Order ' + _fffUserOrder.join('-') + ' locked in ' + elapsedSec.toFixed(2) + 's.');
 		window.renderFffHudRoster(elapsedSec, false);
 
+		if(typeof window.setFffLightingPhase === 'function'){
+			window.setFffLightingPhase('fff_locked', { source: 'fff-user-locked', locked: true, timerPressure: 0, crossfadeMs: 650 });
+		}
 		if(window.AudienceAudio && typeof window.AudienceAudio.playMurmur === 'function'){
 			window.AudienceAudio.playMurmur({ durationMs: 1600, intensity: 0.65, tension: 0.45 });
 		}
@@ -734,23 +966,80 @@ window.handleFffOptionPick = function(letter){
 	return true;
 };
 
+function restoreFffLozengeVisual(optUpper){
+	$('#answer' + optUpper + ' .finalImg').css('opacity', 0);
+	$('#answer' + optUpper + ' .answerP').css({ 'color': '#FFFFFF', 'text-shadow': '2px 2px 0px black' });
+	$('#answer' + optUpper + ' .letterP').css({ 'color': '#EA932C', 'text-shadow': '2px 2px 0px black' });
+}
+
+window.undoFffLastPick = function(){
+	if(!_fffTimerRunning || _fffUserLocked || _fffUserOrder.length === 0) return;
+	var removed = _fffUserOrder.pop();
+	restoreFffLozengeVisual(removed);
+	renderFffOrderBadges();
+	updateFffOrderSlotsUI(false);
+};
+
+window.undoFffToSlot = function(slotIndex){
+	if(!_fffTimerRunning || _fffUserLocked) return;
+	if(slotIndex < 0 || slotIndex >= _fffUserOrder.length) return;
+	while(_fffUserOrder.length > slotIndex){
+		var removed = _fffUserOrder.pop();
+		restoreFffLozengeVisual(removed);
+	}
+	renderFffOrderBadges();
+	updateFffOrderSlotsUI(false);
+};
+
 window.clearFffOrderSelection = function(){
 	if(!_fffTimerRunning || _fffUserLocked) return;
 	_fffUserOrder = [];
+	clearFffOrderBadges();
 	$('.finalImg').css('opacity', 0);
 	$('.answerP').css({ 'color': '#FFFFFF', 'text-shadow': '2px 2px 0px black' });
 	$('.letterP').css({ 'color': '#EA932C', 'text-shadow': '2px 2px 0px black' });
-	updateFffOrderSlotsUI();
+	updateFffOrderSlotsUI(false);
+};
+
+window.newFastestFingerQuestion = function(){
+	if(!window.GameVariables || !window.GameVariables.IsPlayingFasestFinger) return;
+	clearFffAsyncTimeouts();
+	window.stopFffCountdownTimer(false);
+	try { stopGeneralSound(); } catch(e){}
+	try { stopShortActiveSound(); } catch(e){}
+	try { stopShortPassiveSound(); } catch(e){}
+
+	initFffSimulatedContestantResults();
+	prepareFastestFingerQuestion();
+	hideFastestFingerContestants();
+	hideFastestFingerAnswerTree();
+	hideTheFastestFingerWinner();
+	hideContestantNameAndLocation();
+	clearFffOrderBadges();
+	resetAnswerStraps();
+
+	window.GameVariables.FastestFingerSequenceCounter = 11;
+	window.GameVariables.FastestFingerRevealAnswerCounter = 0;
+	window.GameVariables.RevealFastestFingerWinnersCounter = 0;
+
+	window.resetFffContestantHud();
+	window.quickStartFffRound();
 };
 
 window.quickStartFffRound = function(){
 	if(!window.GameVariables || !window.GameVariables.IsPlayingFasestFinger) return;
-	if((window.GameVariables.FastestFingerSequenceCounter || 0) >= 14) return;
-
+	clearFffAsyncTimeouts();
 	hideContestantNameAndLocation();
+	hideFastestFingerContestants();
+	hideFastestFingerAnswerTree();
+	hideTheFastestFingerWinner();
 	try { stopGeneralSound(); } catch(e){}
 	try { stopLongPassiveSound(); } catch(e){}
 	try { stopShortPassiveSound(); } catch(e){}
+
+	// Restart cleanly if user clicks Play 20s before or during intro
+	window.GameVariables.FastestFingerRevealAnswerCounter = 0;
+	window.GameVariables.RevealFastestFingerWinnersCounter = 0;
 
 	$('.answerGroupBDiv').stop(true, true).transition({ perspective: 4096, bottom: '-331px' }, 0);
 	$('.answerGroupADiv').stop(true, true).transition({ perspective: 4096, bottom: '-256px' }, 0);
@@ -774,12 +1063,13 @@ window.quickStartFffRound = function(){
 		window.AudienceAudio.playMurmur({ durationMs: 2000, intensity: 0.52, tension: 0.5 });
 	}
 	if(typeof showToastNotification === 'function'){
-		showToastNotification("⏱️ Fastest Finger 20s Countdown Started! Click A–D or press 1–4 in order.");
+		showToastNotification("⏱️ 20s Countdown — pick A–D (1–4) in order");
 	}
 };
 
 window.exitFastestFingerMode = function(){
 	clearFffAsyncTimeouts();
+	clearFffOrderBadges();
 	if(typeof window.hideFffContestantHud === 'function'){
 		window.hideFffContestantHud();
 	}
@@ -789,6 +1079,8 @@ window.exitFastestFingerMode = function(){
 	if(window.AudienceAudio && typeof window.AudienceAudio.stopAll === 'function'){
 		window.AudienceAudio.stopAll();
 	}
+	window.__fffLightingModeOverride = null;
+	window.__fffLightingPhase = null;
 	if(window.GameVariables){
 		window.GameVariables.IsPlayingFasestFinger = false;
 		window.GameVariables.FastestFingerSequenceCounter = 0;
@@ -801,6 +1093,9 @@ window.exitFastestFingerMode = function(){
 	hideFastestFingerContestants();
 	hideFastestFingerAnswerTree();
 	hideTheFastestFingerWinner();
+	if(typeof window.refreshStudioLightingFromState === 'function'){
+		window.refreshStudioLightingFromState({ source: 'fff-exit' });
+	}
 	if(typeof setLevelOnMoneyTree === 'function'){
 		setLevelOnMoneyTree((window.GameVariables && window.GameVariables.QuestionLevel) || 1);
 	}

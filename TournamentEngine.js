@@ -406,8 +406,8 @@
       $('.questionStrapDiv').transition({ perspective: 4096, bottom: '62px' }, 700, 'cubic-bezier(0.5, 2, 0.5, 1)');
 
       // Update stage tournament banner & let user control when to reveal options
-      $('#tourneyStageBannerQText').html('Q' + (index + 1) + '/' + TOURNAMENT_TOTAL_QUESTIONS + ' • ' + escHtml(q.category.toUpperCase()) + ' • SPEED BONUS');
-      $('#tourneyStageFeedback').html('<span style="color:#7dd3fc;">Press <strong>→</strong> or click <strong>Reveal Options</strong>!</span>');
+      $('#tourneyStageBannerQText').html('Q' + (index + 1) + '/' + TOURNAMENT_TOTAL_QUESTIONS + ' • ' + escHtml(q.category.toUpperCase()));
+      $('#tourneyStageFeedback').html('<span style="color:#7dd3fc;">Press → for Options</span>');
       $('#tourneyStageNextBtn').show().text('Reveal Options →');
       $('#tourneyStageTimerDisplay').text('0.00s');
       $('#tourneyStageBannerTimer').text('0.00s');
@@ -463,7 +463,7 @@
         window.triggerOneTimeStrapGlint('.questionStrapDiv, .answerStrapDiv');
       }
 
-      $('#tourneyStageFeedback').html('<span style="color:#cbd5e1;">Choose A, B, C, or D (or press 1-4)!</span>');
+      $('#tourneyStageFeedback').html('<span style="color:#cbd5e1;">Select A–D (1–4)</span>');
       $('#tourneyStageNextBtn').hide();
 
       // Start reaction timer once options are revealed
@@ -561,7 +561,7 @@
       if (window.AudienceAudio && typeof window.AudienceAudio.playMurmur === 'function') {
         window.AudienceAudio.playMurmur({ durationMs: 1700, intensity: 0.62, tension: 0.45 });
       }
-      $('#tourneyStageFeedback').html('<span style="color:#fbbf24;font-weight:700;">🔒 Option (' + optUpper + ') locked! Press <strong>→</strong> or <strong>Reveal Answer</strong>.</span>');
+      $('#tourneyStageFeedback').html('<span style="color:#fbbf24;font-weight:700;">🔒 (' + optUpper + ') locked · → to reveal</span>');
       $('#tourneyStageNextBtn').show().text('Reveal Answer →');
     },
 
@@ -607,7 +607,7 @@
             durationMs: 2100
           });
         }
-        $('#tourneyStageFeedback').html('<span style="color:#10b981;font-weight:700;">✨ CORRECT! (' + elapsed.toFixed(2) + 's) Points awarded!</span>');
+        $('#tourneyStageFeedback').html('<span style="color:#10b981;font-weight:700;">✓ CORRECT (' + elapsed.toFixed(2) + 's)</span>');
       } else {
         // Flash correct answer green, keep user wrong answer highlighted
         if (typeof window.triggerWrongAnswerLighting === 'function') {
@@ -624,7 +624,7 @@
         if (window.AudienceAudio && typeof window.AudienceAudio.playGasp === 'function') {
           window.AudienceAudio.playGasp({ intensity: 0.76 });
         }
-        $('#tourneyStageFeedback').html('<span style="color:#ef4444;font-weight:700;">❌ INCORRECT! Answer was (' + correctUpper + ').</span>');
+        $('#tourneyStageFeedback').html('<span style="color:#ef4444;font-weight:700;">✕ WRONG · Answer: (' + correctUpper + ')</span>');
       }
 
       // Check Knockout Cuts

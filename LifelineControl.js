@@ -417,13 +417,24 @@ function ffRemoveTwoWrongAnswers(){
 	
 		var eliminateOption = function(letter) {
 			var $ans = $('#answer' + letter);
-			$ans.css('pointer-events', 'none').addClass('is-ff-eliminating');
+			$ans.css('pointer-events', 'none').removeClass('is-ff-eliminated').addClass('is-ff-eliminating');
 			window.GameVariables['Answer' + letter + 'IsOut'] = true;
 			setTimeout(function() {
 				$ans.find('.letterP, .answerP, .diagonalImg').css('opacity', 0);
-				$ans.removeClass('is-ff-eliminating');
-			}, 220);
+				$ans.removeClass('is-ff-eliminating').addClass('is-ff-eliminated');
+			}, 300);
 		};
+
+		var backdropEl = document.getElementById('studioStageBackdrop');
+		if(backdropEl){
+			backdropEl.classList.remove('is-ff-flash');
+			void backdropEl.offsetWidth;
+			backdropEl.classList.add('is-ff-flash');
+			clearTimeout(window.__ffFlashTimer);
+			window.__ffFlashTimer = setTimeout(function(){
+				backdropEl.classList.remove('is-ff-flash');
+			}, 1150);
+		}
 
 		while(counter < 2){
 			var randomAnswerValue = Math.ceil(Math.random() * 4);
@@ -955,7 +966,7 @@ function escapeHtml(string) {
 function showToastNotification(text){
 	var toast = $('#gameToast');
 	if(toast.length === 0){
-		$('body').append('<div id="gameToast" style="position:fixed !important;top:66px;left:50%;transform:translateX(-50%) translateY(-6px);margin:0 !important;background:rgba(10,18,38,0.95);border:1px solid rgba(56,189,248,0.65);box-shadow:0 8px 24px rgba(0,0,0,0.65),0 0 18px rgba(56,189,248,0.35);color:#f8fafc;padding:9px 20px;border-radius:10px;font-family:system-ui,-apple-system,sans-serif;font-size:13px;font-weight:600;z-index:999999;opacity:0;transition:opacity 0.25s ease,transform 0.25s cubic-bezier(0.16,1,0.3,1);pointer-events:none;white-space:nowrap;backdrop-filter:blur(8px);"></div>');
+		$('body').append('<div id="gameToast" style="position:fixed !important;top:66px;left:50%;transform:translateX(-50%) translateY(-6px);margin:0 !important;background:rgba(10,18,38,0.95);border:1px solid rgba(56,189,248,0.65);box-shadow:0 8px 24px rgba(0,0,0,0.65),0 0 18px rgba(56,189,248,0.35);color:#f8fafc;padding:9px 16px;border-radius:10px;font-family:system-ui,-apple-system,sans-serif;font-size:13px;font-weight:600;z-index:999999;opacity:0;transition:opacity 0.25s ease,transform 0.25s cubic-bezier(0.16,1,0.3,1);pointer-events:none;max-width:calc(100vw - 24px);white-space:normal;text-align:center;line-height:1.35;box-sizing:border-box;backdrop-filter:blur(8px);"></div>');
 		toast = $('#gameToast');
 	}
 	toast.text(text).css({ opacity: 1, transform: 'translateX(-50%) translateY(0px)' });

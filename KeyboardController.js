@@ -330,8 +330,13 @@ $(document).ready(function(){
 						if(window.GameVariables.FastestFingerSequenceCounter == 0)
 						{
 							startShortActiveSound("fastest_finger_contestants.mp3");
+							if(typeof window.applyFffLightingForStep === 'function'){
+								window.applyFffLightingForStep(0);
+							}
 						}
 						revealFastestFingerContestants();
+						$('#fffHudStateLabel').text('INTRO ' + (window.GameVariables.FastestFingerSequenceCounter + 1) + '/10');
+						$('#fffHudSubHint').text('Contestant ' + (window.GameVariables.FastestFingerSequenceCounter + 1) + ' of 10 introduced. Press Step → or Play 20s.');
 						if(typeof showToastNotification === 'function'){
 							showToastNotification("⚡ Contestant " + (window.GameVariables.FastestFingerSequenceCounter + 1) + "/10 revealed! [←] Next");
 						}
@@ -339,6 +344,8 @@ $(document).ready(function(){
 					else if(window.GameVariables.FastestFingerSequenceCounter == 10)
 					{
 						hideContestantNameAndLocation();
+						$('#fffHudStateLabel').text('READY');
+						$('#fffHudSubHint').text('All 10 introduced. Step → to dim lights & read question.');
 						if(typeof showToastNotification === 'function'){
 							showToastNotification("⚡ All 10 Contestants introduced. [←] Read Question");
 						}
@@ -346,21 +353,41 @@ $(document).ready(function(){
 					else if(window.GameVariables.FastestFingerSequenceCounter == 11)
 					{
 						startGeneralSound("game_resume_stop.mp3");
-						setTimeout(stopLongPassiveSound, 10);
-						setTimeout(function(){
-							startShortPassiveSound("fastest_finger_read_question.mp3");
-						}, 250);
+						if(typeof window.applyFffLightingForStep === 'function'){
+							window.applyFffLightingForStep(11);
+						}
+						$('#fffHudStateLabel').text('LIGHTS DOWN');
+						$('#fffHudSubHint').text('Lights down — preparing the Fastest Finger question.');
+						if(Array.isArray(window.__fffStepTimeouts)){
+							window.__fffStepTimeouts.push(setTimeout(stopLongPassiveSound, 10));
+							window.__fffStepTimeouts.push(setTimeout(function(){
+								if(window.GameVariables && window.GameVariables.IsPlayingFasestFinger){
+									startShortPassiveSound("fastest_finger_read_question.mp3");
+								}
+							}, 250));
+						} else {
+							setTimeout(stopLongPassiveSound, 10);
+							setTimeout(function(){
+								startShortPassiveSound("fastest_finger_read_question.mp3");
+							}, 250);
+						}
 						if(typeof showToastNotification === 'function'){
 							showToastNotification("⚡ Lights down & reading question... [←] Reveal Question");
 						}
 					}
 					else if(window.GameVariables.FastestFingerSequenceCounter == 12)
 					{
-						$('.answerGroupBDiv').transition({perspective:4096, 'bottom':'-331px'}, 0);
-						$('.answerGroupADiv').transition({perspective:4096, 'bottom':'-256px'}, 0);
-						$('.questionStrapDiv').transition({perspective:4096, 'bottom':'-192px', 'rotateX':'0deg'}, 0);
+						if(typeof clearFffAsyncTimeouts === 'function') clearFffAsyncTimeouts();
+						$('.answerGroupBDiv').stop(true, true).transition({perspective:4096, 'bottom':'-331px'}, 0);
+						$('.answerGroupADiv').stop(true, true).transition({perspective:4096, 'bottom':'-256px'}, 0);
+						$('.questionStrapDiv').stop(true, true).transition({perspective:4096, 'bottom':'-192px', 'rotateX':'0deg'}, 0);
 						revealFastestFingerQuestion();
 						$('.questionStrapDiv').transition({perspective:4096, 'bottom':'62px'}, 700, 'cubic-bezier(0.5, 2, 0.5, 1)');
+						if(typeof window.applyFffLightingForStep === 'function'){
+							window.applyFffLightingForStep(12);
+						}
+						$('#fffHudStateLabel').text('READING');
+						$('#fffHudSubHint').text('Question displayed. Step → for the 3 stabs.');
 						if(typeof showToastNotification === 'function'){
 							showToastNotification("⚡ Question displayed. [←] Reveal 3 Stabs");
 						}
@@ -368,22 +395,34 @@ $(document).ready(function(){
 					else if(window.GameVariables.FastestFingerSequenceCounter == 13)
 					{
 						startShortActiveSound("fastest_finger_3_stabs.mp3");
-						setTimeout(stopShortPassiveSound, 200);
+						if(Array.isArray(window.__fffStepTimeouts)){
+							window.__fffStepTimeouts.push(setTimeout(stopShortPassiveSound, 200));
+						} else {
+							setTimeout(stopShortPassiveSound, 200);
+						}
+						$('#fffHudStateLabel').text('SET');
+						$('#fffHudSubHint').text('Options ready! Step → to start the 20s countdown.');
 						if(typeof showToastNotification === 'function'){
 							showToastNotification("⚡ 3 Stabs! Options ready. [←] Start Think Countdown");
 						}
 					}
 					else if(window.GameVariables.FastestFingerSequenceCounter == 14)
 					{
-						$('.questionStrapDiv').transition({perspective:4096, 'bottom':'229px'}, 250, 'linear', function(){
+						if(typeof clearFffAsyncTimeouts === 'function') clearFffAsyncTimeouts();
+						$('.questionStrapDiv').stop(true, true).transition({perspective:4096, 'bottom':'229px'}, 250, 'linear', function(){
 							$('.questionStrapDiv').transition({perspective:4096, 'bottom':'220px'}, 375, 'linear');
 						});
-						setTimeout(function(){
+						var tA = setTimeout(function(){
+							if(!window.GameVariables || !window.GameVariables.IsPlayingFasestFinger || (window.GameVariables.FastestFingerSequenceCounter || 0) !== 15) return;
 							$('.answerGroupADiv').transition({perspective:4096, 'bottom':'0px'}, 500, 'cubic-bezier(0.5, 1.35, 0.5, 1)');
 						}, 0);
-						setTimeout(function(){
+						var tB = setTimeout(function(){
+							if(!window.GameVariables || !window.GameVariables.IsPlayingFasestFinger || (window.GameVariables.FastestFingerSequenceCounter || 0) !== 15) return;
 							$('.answerGroupBDiv').transition({perspective:4096, 'bottom':'0px'}, 500, 'cubic-bezier(0.5, 1.25, 0.5, 1)');
 						}, 50);
+						if(Array.isArray(window.__fffStepTimeouts)){
+							window.__fffStepTimeouts.push(tA, tB);
+						}
 						revealAllAnswersAtOnce();
 						startShortPassiveSound("fastest_finger_think.mp3");
 						if(typeof window.startFffCountdownTimer === 'function'){
@@ -398,10 +437,17 @@ $(document).ready(function(){
 					}
 					else if(window.GameVariables.FastestFingerSequenceCounter == 15)
 					{
+						if(typeof clearFffAsyncTimeouts === 'function') clearFffAsyncTimeouts();
+						$('.questionStrapDiv, .answerGroupADiv, .answerGroupBDiv').stop(true, true);
+						if(typeof clearFffOrderBadges === 'function') clearFffOrderBadges();
 						if(typeof window.stopFffCountdownTimer === 'function'){
-							window.stopFffCountdownTimer('LOCKED');
+							window.stopFffCountdownTimer('LOCKED', 'Picks locked! Step → to read the correct order.');
 						}
+						$('#fastestFingerContestantHUD').removeClass('is-warning is-critical').addClass('is-locked');
 						hideFastestFingerQuestionAndAnswers();
+						if(typeof window.applyFffLightingForStep === 'function'){
+							window.applyFffLightingForStep(15, { locked: true });
+						}
 						if(window.AudienceAudio && typeof window.AudienceAudio.playMurmur === 'function'){
 							window.AudienceAudio.playMurmur({ durationMs: 1400, intensity: 0.5, tension: 0.4 });
 						}
@@ -412,13 +458,24 @@ $(document).ready(function(){
 					else if(window.GameVariables.FastestFingerSequenceCounter == 16)
 					{
 						startShortPassiveSound("fastest_finger_read_answer_order.mp3");
+						if(typeof window.applyFffLightingForStep === 'function'){
+							window.applyFffLightingForStep(16, { locked: true });
+						}
+						$('#fffHudStateLabel').text('ORDER READY');
+						$('#fffHudSubHint').text('Step → to slide in the correct order tree.');
 						if(typeof showToastNotification === 'function'){
 							showToastNotification("⚡ Reading answer order... [←] Show answer tree");
 						}
 					}
 					else if(window.GameVariables.FastestFingerSequenceCounter == 17)
 					{
+						if(typeof window.toggleFffHudRoster === 'function') window.toggleFffHudRoster(false);
 						showFastestFingerAnswerTree();
+						if(typeof window.applyFffLightingForStep === 'function'){
+							window.applyFffLightingForStep(17);
+						}
+						$('#fffHudStateLabel').text('REVEAL TREE');
+						$('#fffHudSubHint').text('Correct order tree open on the right. Step → to reveal.');
 						if(typeof showToastNotification === 'function'){
 							showToastNotification("⚡ Correct order tree displayed. [←] Reveal 1st Answer");
 						}
@@ -442,14 +499,25 @@ $(document).ready(function(){
 						}
 
 						startGeneralSound(soundToPlay);
+						if(typeof window.applyFffLightingForStep === 'function'){
+							window.applyFffLightingForStep(window.GameVariables.FastestFingerSequenceCounter);
+						}
+						$('#fffHudStateLabel').text('REVEAL ' + (window.GameVariables.FastestFingerSequenceCounter - 17) + '/4');
+						$('#fffHudSubHint').text('Revealing correct order item ' + (window.GameVariables.FastestFingerSequenceCounter - 17) + ' of 4.');
 						if(typeof showToastNotification === 'function'){
 							showToastNotification("⚡ Correct order " + (window.GameVariables.FastestFingerSequenceCounter - 17) + "/4 revealed! [←] Next");
 						}
 					}
 					else if(window.GameVariables.FastestFingerSequenceCounter == 22)
 					{
+						if(typeof window.toggleFffHudRoster === 'function') window.toggleFffHudRoster(false);
 						hideFastestFingerAnswerTree();
 						showFastestFingerContestants();
+						if(typeof window.applyFffLightingForStep === 'function'){
+							window.applyFffLightingForStep(22);
+						}
+						$('#fffHudStateLabel').text('TIMES BOARD');
+						$('#fffHudSubHint').text('Contestants board open. Step → to reveal times.');
 						if(typeof showToastNotification === 'function'){
 							showToastNotification("⚡ Contestants board shown. [←] Reveal Times");
 						}
@@ -462,6 +530,11 @@ $(document).ready(function(){
 						if(typeof window.renderFffHudRoster === 'function'){
 							window.renderFffHudRoster(20, true);
 						}
+						if(typeof window.applyFffLightingForStep === 'function'){
+							window.applyFffLightingForStep(23);
+						}
+						$('#fffHudStateLabel').text('TIMES REVEALED');
+						$('#fffHudSubHint').text('Correct responses lit! Step → to highlight winner.');
 						if(typeof showToastNotification === 'function'){
 							showToastNotification("⚡ Response times revealed! [←] Highlight Winner");
 						}
@@ -473,7 +546,12 @@ $(document).ready(function(){
 						if(typeof window.renderFffHudRoster === 'function'){
 							window.renderFffHudRoster(20, true);
 						}
-						$('#fffHudStateLabel').text('WINNER CROWNED');
+						$('#fastestFingerContestantHUD').removeClass('is-warning is-critical is-locked').addClass('is-winner');
+						$('#fffHudStateLabel').text('WINNER');
+						$('#fffHudSubHint').text('Fastest correct contestant flashing in gold!');
+						if(typeof window.applyFffLightingForStep === 'function'){
+							window.applyFffLightingForStep(24, { energyLift: true });
+						}
 						if(window.AudienceAudio && typeof window.AudienceAudio.playApplause === 'function'){
 							window.AudienceAudio.playApplause({ durationMs: 2800, intensity: 0.88 });
 						}
@@ -484,6 +562,8 @@ $(document).ready(function(){
 					else if(window.GameVariables.FastestFingerSequenceCounter == 25)
 					{
 						showTheFastestFingerWinner();
+						$('#fffHudStateLabel').text('SPOTLIGHT');
+						$('#fffHudSubHint').text('Winner spotlight strap shown. Step → to continue.');
 						if(typeof showToastNotification === 'function'){
 							showToastNotification("🏆 Winner spotlight strap! [←] Clear strap");
 						}
@@ -491,6 +571,8 @@ $(document).ready(function(){
 					else if(window.GameVariables.FastestFingerSequenceCounter == 26)
 					{
 						hideTheFastestFingerWinner();
+						$('#fffHudStateLabel').text('HOT SEAT');
+						$('#fffHudSubHint').text('Step → to welcome the winner to the Hot Seat.');
 						if(typeof showToastNotification === 'function'){
 							showToastNotification("⚡ Welcome to the Hot Seat! [←] Invite to Hot Seat");
 						}
@@ -504,12 +586,17 @@ $(document).ready(function(){
 						if(typeof window.hideFffContestantHud === 'function'){
 							window.hideFffContestantHud();
 						}
+						window.__fffLightingModeOverride = null;
+						window.__fffLightingPhase = null;
 						window.GameVariables.IsPlayingFasestFinger = false;
 						window.GameVariables.QuestionLevel = 1;
 						window.GameVariables.QuestionSequenceCounter = -1;
 						window.GameVariables.IsInCommercial = false;
 						window.GameVariables.IsLogoShowing = false;
 						window.GameVariables.QuestionInProgress = false;
+						if(typeof window.refreshStudioLightingFromState === 'function'){
+							window.refreshStudioLightingFromState({ source: 'fff-complete' });
+						}
 						if(typeof setLevelOnMoneyTree === 'function'){
 							setLevelOnMoneyTree(1);
 						}

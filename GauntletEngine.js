@@ -26,8 +26,8 @@
       finalSfx: ['', '', '', '', ''],
       correctSfx: ['q1_to_q4_correct.mp3', 'q1_to_q4_correct.mp3', 'q1_to_q4_correct.mp3', 'q1_to_q4_correct.mp3', 'q5_correct.mp3'],
       loseSfx: ['q1_to_q5_lose.mp3', 'q1_to_q5_lose.mp3', 'q1_to_q5_lose.mp3', 'q1_to_q5_lose.mp3', 'q1_to_q5_lose.mp3'],
-      subtitle: '5 Questions · 15 Seconds Each · 100 Points Per Correct Answer',
-      rulesNote: 'Build momentum with approachable everyday trivia across diverse categories.'
+      subtitle: '5 Qs · 15s · +100 pts',
+      rulesNote: ''
     },
     {
       id: 2,
@@ -55,8 +55,8 @@
       finalSfx: ['final_answer_1.mp3', 'final_answer_2.mp3', 'final_answer_3.mp3', 'final_answer_4.mp3', 'final_answer_5.mp3'],
       correctSfx: ['q6_correct.mp3', 'q7_correct.mp3', 'q8_correct.mp3', 'q9_correct.mp3', 'q10_correct.mp3'],
       loseSfx: ['q6_lose.mp3', 'q7_lose.mp3', 'q8_lose.mp3', 'q9_lose.mp3', 'q10_lose.mp3'],
-      subtitle: '5 Questions · 10 Seconds Each · 200 Points Per Correct Answer',
-      rulesNote: 'Think fast! You have 10 seconds per question as the score doubles.'
+      subtitle: '5 Qs · 10s · +200 pts',
+      rulesNote: ''
     },
     {
       id: 3,
@@ -84,8 +84,8 @@
       finalSfx: ['final_answer_1.mp3', 'final_answer_2.mp3', 'final_answer_3.mp3', 'final_answer_4.mp3', 'final_answer_5.mp3'],
       correctSfx: ['q6_correct.mp3', 'q7_correct.mp3', 'q8_correct.mp3', 'q9_correct.mp3', 'q10_correct.mp3'],
       loseSfx: ['q1_to_q5_lose.mp3', 'q1_to_q5_lose.mp3', 'q1_to_q5_lose.mp3', 'q1_to_q5_lose.mp3', 'q1_to_q5_lose.mp3'],
-      subtitle: '5 Fair-Challenge Questions · 20 Seconds Each · 300 Points Per Correct Answer',
-      rulesNote: 'Step up to thoughtful general-knowledge challenges with 20 seconds on the clock.'
+      subtitle: '5 Qs · 20s · +300 pts',
+      rulesNote: ''
     },
     {
       id: 4,
@@ -113,8 +113,8 @@
       finalSfx: ['final_answer_1.mp3', 'final_answer_2.mp3', 'final_answer_3.mp3', 'final_answer_4.mp3', 'final_answer_5.mp3'],
       correctSfx: ['q11_correct.mp3', 'q12_correct.mp3', 'q13_correct.mp3', 'q14_correct.mp3', 'q10_correct.mp3'],
       loseSfx: ['q6_lose.mp3', 'q7_lose.mp3', 'q8_lose.mp3', 'q9_lose.mp3', 'q15_lose.mp3'],
-      subtitle: '5 Challenging Questions · 15 Seconds Each · 500 Points Per Correct Answer',
-      rulesNote: 'DANGER ZONE: Three incorrect answers (including timeouts) result in immediate elimination!'
+      subtitle: '5 Qs · 15s · +500 pts',
+      rulesNote: '3 wrong answers = elimination'
     },
     {
       id: 5,
@@ -130,8 +130,8 @@
       finalSfx: ['final_answer_5.mp3'],
       correctSfx: ['q15_correct.mp3'],
       loseSfx: ['q15_lose.mp3'],
-      subtitle: '1 Championship Question · 30 Seconds · 1,000 Bonus Points',
-      rulesNote: 'One final championship question stands between you and total victory!'
+      subtitle: '1 Q · 30s · +1,000 pts',
+      rulesNote: ''
     }
   ];
 

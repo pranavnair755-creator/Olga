@@ -353,6 +353,168 @@
 			floorGlow: 0.20,
 			vignetteOpacity: 0.86,
 			pulseDuration: '6s'
+		},
+		fff_intro: {
+			id: 'fff_intro',
+			label: 'FFF · Electric Ice',
+			description: 'Fastest Finger First arena welcome: glacial cyan & electric sapphire sweeps with crisp silver-gold dome accents.',
+			rimPrimary: '#0284c7',
+			rimSecondary: '#22d3ee',
+			archEdge: '#7dd3fc',
+			wallBand: '#0ea5e9',
+			tierGlow: '#e0f2fe',
+			ribGlow: '#38bdf8',
+			rampGlow: '#0369a1',
+			trussGlow: '#f0f9ff',
+			pillarFace: '#0ea5e9',
+			floorAccent: '#38bdf8',
+			floorGold: '#fde68a',
+			floorGoldHighlight: '#ffffff',
+			podTrim: '#bae6fd',
+			screenRay: '#22d3ee',
+			screenCore: '#0c4a6e',
+			beamColorLeft: '#38bdf8',
+			beamColorRight: '#818cf8',
+			beamIntensity: 0.88,
+			rayOpacity: 0.72,
+			floorGlow: 0.92,
+			vignetteOpacity: 0.30,
+			pulseDuration: '7.5s'
+		},
+		fff_reading: {
+			id: 'fff_reading',
+			label: 'FFF · Focused Cobalt',
+			description: 'Fastest Finger question reading: tight royal cobalt beams, hushed outer vignette, and warm amber lectern trim.',
+			rimPrimary: '#1e40af',
+			rimSecondary: '#0369a1',
+			archEdge: '#60a5fa',
+			wallBand: '#1d4ed8',
+			tierGlow: '#93c5fd',
+			ribGlow: '#f59e0b',
+			rampGlow: '#1e3a8a',
+			trussGlow: '#fef3c7',
+			pillarFace: '#2563eb',
+			floorAccent: '#60a5fa',
+			floorGold: '#f59e0b',
+			floorGoldHighlight: '#fef9c3',
+			podTrim: '#fde68a',
+			screenRay: '#3b82f6',
+			screenCore: '#172554',
+			beamColorLeft: '#3b82f6',
+			beamColorRight: '#0284c7',
+			beamIntensity: 0.74,
+			rayOpacity: 0.50,
+			floorGlow: 0.72,
+			vignetteOpacity: 0.50,
+			pulseDuration: '8.5s'
+		},
+		fff_countdown: {
+			id: 'fff_countdown',
+			label: 'FFF · Cyan-Violet Pulse',
+			description: 'Fastest Finger 20s race: energized electric cyan & ultraviolet beams pulsing across the arena floor.',
+			rimPrimary: '#0891b2',
+			rimSecondary: '#7c3aed',
+			archEdge: '#22d3ee',
+			wallBand: '#06b6d4',
+			tierGlow: '#c084fc',
+			ribGlow: '#67e8f9',
+			rampGlow: '#6d28d9',
+			trussGlow: '#e0f2fe',
+			pillarFace: '#06b6d4',
+			floorAccent: '#22d3ee',
+			floorGold: '#a855f7',
+			floorGoldHighlight: '#f5f3ff',
+			podTrim: '#67e8f9',
+			screenRay: '#8b5cf6',
+			screenCore: '#164e63',
+			beamColorLeft: '#22d3ee',
+			beamColorRight: '#a855f7',
+			beamIntensity: 0.94,
+			rayOpacity: 0.80,
+			floorGlow: 0.96,
+			vignetteOpacity: 0.34,
+			pulseDuration: '4.2s'
+		},
+		fff_locked: {
+			id: 'fff_locked',
+			label: 'FFF · Order Locked',
+			description: 'Fastest Finger locked hold: deep sapphire focus with warm champagne-gold horizon rims awaiting reveal.',
+			rimPrimary: '#1d4ed8',
+			rimSecondary: '#d97706',
+			archEdge: '#fbbf24',
+			wallBand: '#1e3a8a',
+			tierGlow: '#fde68a',
+			ribGlow: '#f59e0b',
+			rampGlow: '#1e40af',
+			trussGlow: '#fef08a',
+			pillarFace: '#1d4ed8',
+			floorAccent: '#fbbf24',
+			floorGold: '#facc15',
+			floorGoldHighlight: '#fffbeb',
+			podTrim: '#fde047',
+			screenRay: '#f59e0b',
+			screenCore: '#1e293b',
+			beamColorLeft: '#2563eb',
+			beamColorRight: '#f59e0b',
+			beamIntensity: 0.82,
+			rayOpacity: 0.58,
+			floorGlow: 0.84,
+			vignetteOpacity: 0.54,
+			pulseDuration: '6.0s'
+		},
+		fff_reveal: {
+			id: 'fff_reveal',
+			label: 'FFF · Emerald Cascade',
+			description: 'Fastest Finger correct-order reveal: crisp emerald-teal & aqua wash spotlighting each sequence step.',
+			rimPrimary: '#059669',
+			rimSecondary: '#0891b2',
+			archEdge: '#34d399',
+			wallBand: '#10b981',
+			tierGlow: '#67e8f9',
+			ribGlow: '#6ee7b7',
+			rampGlow: '#0d9488',
+			trussGlow: '#ecfeff',
+			pillarFace: '#10b981',
+			floorAccent: '#2dd4bf',
+			floorGold: '#34d399',
+			floorGoldHighlight: '#f0fdfa',
+			podTrim: '#a7f3d0',
+			screenRay: '#14b8a6',
+			screenCore: '#064e3b',
+			beamColorLeft: '#10b981',
+			beamColorRight: '#22d3ee',
+			beamIntensity: 0.90,
+			rayOpacity: 0.74,
+			floorGlow: 0.94,
+			vignetteOpacity: 0.30,
+			pulseDuration: '5.5s'
+		},
+		fff_winner: {
+			id: 'fff_winner',
+			label: 'FFF · Championship Gold',
+			description: 'Fastest Finger winner celebration: bright championship gold & sky-white beams sweeping the Hot Seat.',
+			rimPrimary: '#d97706',
+			rimSecondary: '#facc15',
+			archEdge: '#fef08a',
+			wallBand: '#f59e0b',
+			tierGlow: '#fde047',
+			ribGlow: '#fef9c3',
+			rampGlow: '#eab308',
+			trussGlow: '#ffffff',
+			pillarFace: '#f59e0b',
+			floorAccent: '#fde047',
+			floorGold: '#facc15',
+			floorGoldHighlight: '#ffffff',
+			podTrim: '#fef3c7',
+			screenRay: '#fde047',
+			screenCore: '#92400e',
+			beamColorLeft: '#facc15',
+			beamColorRight: '#38bdf8',
+			beamIntensity: 1.0,
+			rayOpacity: 0.92,
+			floorGlow: 1.0,
+			vignetteOpacity: 0.18,
+			pulseDuration: '3.8s'
 		}
 	};
 
@@ -388,7 +550,11 @@
 		wrong: 'wrong_answer',
 		game_over: 'walk_away',
 		millionaire_win: 'grand_win',
-		grand_finale: 'grand_win'
+		grand_finale: 'grand_win',
+		fff_ice: 'fff_intro',
+		fff_pulse: 'fff_countdown',
+		fff_emerald: 'fff_reveal',
+		fff_gold: 'fff_winner'
 	};
 
 	function normalizePhaseKey(raw) {
@@ -1376,6 +1542,15 @@
 		backdrop.classList.toggle('is-phase-millionaire', phaseKey === 'grand_win');
 		backdrop.classList.toggle('is-phase-jump-blackout', phaseKey === 'jump_blackout');
 		rig.classList.toggle('is-phase-jump-blackout', phaseKey === 'jump_blackout');
+		var isFffPhase = phaseKey.indexOf('fff_') === 0;
+		backdrop.classList.toggle('is-phase-fff', isFffPhase);
+		backdrop.classList.toggle('is-phase-fff-intro', phaseKey === 'fff_intro');
+		backdrop.classList.toggle('is-phase-fff-reading', phaseKey === 'fff_reading');
+		backdrop.classList.toggle('is-phase-fff-countdown', phaseKey === 'fff_countdown');
+		backdrop.classList.toggle('is-phase-fff-locked', phaseKey === 'fff_locked');
+		backdrop.classList.toggle('is-phase-fff-reveal', phaseKey === 'fff_reveal');
+		backdrop.classList.toggle('is-phase-fff-winner', phaseKey === 'fff_winner');
+		rig.classList.toggle('is-phase-fff', isFffPhase);
 		backdrop.classList.toggle('is-answer-locked', !!ctx.locked);
 		rig.classList.toggle('is-answer-locked', !!ctx.locked);
 		backdrop.classList.toggle('is-lifeline-lifted', !!ctx.lifelineActive);
@@ -1551,6 +1726,7 @@
 
 	function detectActiveGameMode() {
 		var gv = global.GameVariables || {};
+		if (gv.IsPlayingFasestFinger) return 'fff';
 		if (global.ShuffleEngine && global.ShuffleEngine.isActive) return 'shuffle';
 		if (global.GauntletEngine && global.GauntletEngine.isActive) return 'gauntlet';
 		if (global.RapidFireEngine && global.RapidFireEngine.isActive) return 'rapidfire';
@@ -1583,6 +1759,13 @@
 
 		if (welcomeVisible) {
 			return 'intro';
+		}
+
+		if (gv.IsPlayingFasestFinger) {
+			if (global.__fffLightingModeOverride && global.__fffLightingModeOverride !== 'auto') {
+				return normalizePhaseKey(global.__fffLightingModeOverride);
+			}
+			return normalizePhaseKey(global.__fffLightingPhase || 'fff_intro');
 		}
 
 		if (gv.IsSuperQuestionOpen) {
@@ -1998,6 +2181,20 @@
 	};
 	global.getStudioCurrentPalette = function() {
 		return state.currentPalette ? Object.assign({}, state.currentPalette) : null;
+	};
+	global.setFffLightingPhase = function(phase, meta) {
+		var m = Object.assign({}, meta || {});
+		var requested = normalizePhaseKey(phase || 'fff_intro');
+		global.__fffLightingPhase = requested;
+		var target = (global.__fffLightingModeOverride && global.__fffLightingModeOverride !== 'auto' && !m.forcePhase)
+			? normalizePhaseKey(global.__fffLightingModeOverride)
+			: requested;
+		if (typeof m.crossfadeMs !== 'number') {
+			m.crossfadeMs = (requested === 'fff_countdown' || (m.timerPressure && m.timerPressure >= 0.5)) ? 550 : 950;
+		}
+		m.source = m.source || 'fff-phase';
+		m.themeAttribute = m.themeAttribute || ('fff-' + target);
+		return setStudioPhase(target, m);
 	};
 
 	// Sync initial intro lighting as soon as DOM is ready
