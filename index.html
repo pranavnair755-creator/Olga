@@ -52,6 +52,7 @@
 		<script type="text/javascript" src="Scripts/jquery.3d.js"></script>
 		<script type="text/javascript" src="Scripts/accounting.js"></script>
 		<script type="text/javascript" src="Scripts/Variables.js"></script>
+		<script type="text/javascript" src="CustomQuestionImporter.js"></script>
 		<script type="text/javascript" src="Scripts/CameraControl.js"></script>
 		<script type="text/javascript" src="Scripts/AudioControl.js"></script>
 		<script type="text/javascript" src="Scripts/AudienceAudio.js"></script>
@@ -5028,6 +5029,7 @@
 					</div>
 					<div class="welcome-setup-actions">
 						<button type="button" class="welcome-quick-btn" onclick="if(typeof window.openRandomQuestionModal==='function')window.openRandomQuestionModal();" title="Generate a fresh random trivia question">Random Q</button>
+						<button type="button" class="welcome-quick-btn" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.openModal();" title="Paste or import a custom question list for any mode">Import Qs<span id="welcomeImportBadge" class="cqi-active-badge" style="display:none;">0</span></button>
 						<button type="button" id="btnWelcomeCustomize" class="welcome-quick-btn" aria-expanded="false" aria-controls="welcomeCustomizeDrawer" onclick="window.toggleWelcomeCustomize();">Customize</button>
 						<button type="button" class="welcome-quick-btn" onclick="if(typeof window.openStudioSettingsDeck==='function')window.openStudioSettingsDeck();" title="Adjust timers, reveal rules, stage scale, and host controls">Settings</button>
 					</div>
@@ -6678,6 +6680,7 @@
 									<button id="btnComm" title="Toggle commercial break (Key: C)"><span class="btn-key">C</span><span class="btn-text">Break</span></button>
 									<button id="btnVoiceAnswer" title="Speak to answer or command"><span class="btn-icon">🎙️</span><span class="btn-text">Voice</span></button>
 									<button id="btnAIPictureQ" class="btn-cyan" title="Generate Picture Question"><span class="btn-icon">🖼️</span><span class="btn-text">Picture Q</span></button>
+									<button id="btnHostImportQs" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.openModal();" title="Paste or import a custom question list"><span class="btn-icon">📋</span><span class="btn-text">Import Qs<span id="hostImportBadge" class="cqi-active-badge" style="display:none;">0</span></span></button>
 								</div>
 							</div>
 						</div>
@@ -7580,6 +7583,12 @@
 				if (typeof window.setStudioLightsDownBright === 'function') {
 					window.setStudioLightsDownBright(false);
 				}
+				var backdropWrong = document.getElementById('studioStageBackdrop');
+				if (backdropWrong) {
+					backdropWrong.classList.remove('is-outcome-hit-win', 'is-outcome-hit-grand', 'is-outcome-hit-wrong');
+					void backdropWrong.offsetWidth;
+					backdropWrong.classList.add('is-outcome-hit-wrong');
+				}
 				if (typeof window.setStudioPhase === 'function') {
 					window.setStudioPhase('wrong_answer', { source: 'wrong-trigger', locked: false });
 				} else if (typeof window.updateStudioLighting === 'function') {
@@ -7611,6 +7620,12 @@
 				window.__millionaireWinLightingActive = false;
 				window.__correctAnswerLightingActive = true;
 				var durationMs = (typeof options.durationMs === 'number') ? options.durationMs : 2600;
+				var backdropCorrect = document.getElementById('studioStageBackdrop');
+				if (backdropCorrect) {
+					backdropCorrect.classList.remove('is-outcome-hit-win', 'is-outcome-hit-grand', 'is-outcome-hit-wrong');
+					void backdropCorrect.offsetWidth;
+					backdropCorrect.classList.add(options.isMilestone ? 'is-outcome-hit-grand' : 'is-outcome-hit-win');
+				}
 				if (typeof window.setStudioPhase === 'function') {
 					window.setStudioPhase(options.isMilestone ? 'milestone_win' : 'correct_answer', {
 						source: 'correct-trigger',
@@ -7658,6 +7673,12 @@
 				}
 				if (typeof window.setStudioLightsMilestonePulse === 'function') {
 					window.setStudioLightsMilestonePulse(true);
+				}
+				var backdropGrand = document.getElementById('studioStageBackdrop');
+				if (backdropGrand) {
+					backdropGrand.classList.remove('is-outcome-hit-win', 'is-outcome-hit-wrong');
+					void backdropGrand.offsetWidth;
+					backdropGrand.classList.add('is-outcome-hit-grand');
 				}
 				if (typeof window.setStudioPhase === 'function') {
 					window.setStudioPhase('grand_win', { source: 'grand-finale', locked: false });
@@ -11053,5 +11074,39 @@
 				renderWelcomeBest();
 			})();
 		</script>
+
+		<!-- Custom Question List Importer Modal -->
+		<div id="customQuestionImporterModal" aria-hidden="true" role="dialog" aria-labelledby="cqiModalTitle" onclick="if(event.target===this && window.CustomQuestionDeck)window.CustomQuestionDeck.closeModal();">
+			<div class="cqi-card">
+				<div class="cqi-header">
+					<span id="cqiModalTitle" class="cqi-title">Import Custom Questions</span>
+					<button type="button" class="cqi-close-btn" aria-label="Close importer" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.closeModal();">×</button>
+				</div>
+				<div class="cqi-body">
+					<div class="cqi-row">
+						<input id="cqiDeckNameInput" type="text" class="cqi-input" maxlength="40" placeholder="Deck name (e.g. Friday Trivia Night)" />
+						<label class="cqi-btn cqi-btn--cyan" style="cursor:pointer;">
+							Upload File
+							<input type="file" accept=".json,.csv,.txt" style="display:none;" onchange="if(window.CustomQuestionDeck)window.CustomQuestionDeck.handleFileUpload(this);" />
+						</label>
+						<button type="button" class="cqi-btn" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.loadSample();">Sample</button>
+					</div>
+					<textarea id="cqiTextInput" class="cqi-textarea" placeholder="Paste JSON, CSV, pipe list (Question | A | B | C | D | C | Category | Note), or Q:/A)/B)/C)/D)/Answer: blocks..." oninput="if(window.CustomQuestionDeck)window.CustomQuestionDeck.previewCurrentInput();"></textarea>
+					<div id="cqiStatusText" class="cqi-status">Supports JSON, CSV, Pipe list, or Q:/A)–D)/Answer: blocks.</div>
+					<div id="cqiPreviewBox" class="cqi-preview" style="display:none;"></div>
+					<div style="display:flex;flex-direction:column;gap:6px;">
+						<span class="cqi-status" style="color:#fde68a;">Saved Decks (click to toggle active across all modes)</span>
+						<div id="cqiSavedDecks" class="cqi-deck-list"></div>
+					</div>
+				</div>
+				<div class="cqi-footer">
+					<button type="button" class="cqi-btn cqi-btn--danger" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.deactivateCurrent();">Use Standard Pool</button>
+					<div class="cqi-row">
+						<button type="button" class="cqi-btn" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.previewCurrentInput();">Preview</button>
+						<button type="button" class="cqi-btn cqi-btn--gold" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.saveAndActivate();">Save &amp; Activate</button>
+					</div>
+				</div>
+			</div>
+		</div>
 	</body>
 </html>

@@ -134,9 +134,34 @@ window.triggerOneTimeStrapGlint = function(target){
 	$els.removeClass('glint-reset');
 };
 
+var __revealStaggerTimers = [];
+
+function clearRevealStaggerTimers(){
+	for(var i = 0; i < __revealStaggerTimers.length; i++){
+		clearTimeout(__revealStaggerTimers[i]);
+	}
+	__revealStaggerTimers = [];
+}
+
+function revealSingleAnswerOption(opt, stepNum){
+	var $opt = $('#answer' + opt);
+	if(!$opt.length) return;
+	$opt.removeClass('is-opt-revealing');
+	void $opt[0].offsetWidth;
+	$opt.addClass('is-opt-revealing');
+	$opt.find('.letterP, .answerP, .diagonalImg').css('opacity', 1);
+	if(typeof window.triggerStudioLedCue === 'function'){
+		window.triggerStudioLedCue('reveal', { step: stepNum });
+	}
+}
+
 function revealQuestionAndAnswerStraps(){
-	$('.answerStrapDiv').css('opacity', 1);
-	$('.questionStrapDiv').css('opacity', 1);
+	clearRevealStaggerTimers();
+	var $straps = $('.questionStrapDiv, .answerStrapDiv');
+	$straps.removeClass('is-strap-entering');
+	$straps.css('opacity', 1);
+	$straps.each(function(){ void this.offsetWidth; });
+	$straps.addClass('is-strap-entering');
 	window.triggerOneTimeStrapGlint('.questionStrapDiv, .answerStrapDiv');
 	if(typeof window.updateStudioLighting === 'function'){
 		window.updateStudioLighting({ energyLift: true });
@@ -149,8 +174,10 @@ function revealQuestionAndAnswerStraps(){
 }
 
 function hideQuestionAndAnswerStraps(){
-	$('.answerStrapDiv').css('opacity', 0).removeClass('glint-once glint-reset');
-	$('.questionStrapDiv').css('opacity', 0).removeClass('glint-once glint-reset');
+	clearRevealStaggerTimers();
+	$('.answerStrapDiv').css('opacity', 0).removeClass('glint-once glint-reset is-strap-entering');
+	$('.questionStrapDiv').css('opacity', 0).removeClass('glint-once glint-reset is-strap-entering');
+	$('#answerA, #answerB, #answerC, #answerD').removeClass('is-opt-revealing is-answer-locked is-answer-dimmed is-answer-correct-pulse is-answer-wrong-flash');
 	clearTimeout(window.GameVariables.ShowAnswerTimeout);
 
 	if(typeof window.hideQuestionImage === 'function'){
@@ -168,29 +195,17 @@ function revealAnswersOneByOne(){
 	window.GameVariables.RevealAnswerCounter++;
 	
 	if(window.GameVariables.RevealAnswerCounter == 1){
-		$('#answerA .letterP').css('opacity', 1);
-		$('#answerA .answerP').css('opacity', 1);
-		$('#answerA .diagonalImg').css('opacity', 1);
-		if(typeof window.triggerStudioLedCue === 'function') window.triggerStudioLedCue('reveal', { step: 1 });
+		revealSingleAnswerOption('A', 1);
 	}
 	else if(window.GameVariables.RevealAnswerCounter == 2){
-		$('#answerB .letterP').css('opacity', 1);
-		$('#answerB .answerP').css('opacity', 1);
-		$('#answerB .diagonalImg').css('opacity', 1);
-		if(typeof window.triggerStudioLedCue === 'function') window.triggerStudioLedCue('reveal', { step: 2 });
+		revealSingleAnswerOption('B', 2);
 	}
 	else if(window.GameVariables.RevealAnswerCounter == 3){
-		$('#answerC .letterP').css('opacity', 1);
-		$('#answerC .answerP').css('opacity', 1);
-		$('#answerC .diagonalImg').css('opacity', 1);
-		if(typeof window.triggerStudioLedCue === 'function') window.triggerStudioLedCue('reveal', { step: 3 });
+		revealSingleAnswerOption('C', 3);
 	}
 	else if(window.GameVariables.RevealAnswerCounter == 4){
-		$('#answerD .letterP').css('opacity', 1);
-		$('#answerD .answerP').css('opacity', 1);
-		$('#answerD .diagonalImg').css('opacity', 1);
+		revealSingleAnswerOption('D', 4);
 		window.GameVariables.RevealAnswerCounter = 0;
-		if(typeof window.triggerStudioLedCue === 'function') window.triggerStudioLedCue('reveal', { step: 4 });
 		if(window.StudioAnalytics && typeof window.StudioAnalytics.markQuestionStart === 'function'){
 			window.StudioAnalytics.markQuestionStart();
 		}
@@ -198,10 +213,28 @@ function revealAnswersOneByOne(){
 }
 
 function revealAllAnswersAtOnce(){
-	$('#answerA .letterP, #answerB .letterP, #answerC .letterP, #answerD .letterP').css('opacity', 1);
-	$('#answerA .answerP, #answerB .answerP, #answerC .answerP, #answerD .answerP').css('opacity', 1);
-	$('#answerA .diagonalImg, #answerB .diagonalImg, #answerC .diagonalImg, #answerD .diagonalImg').css('opacity', 1);
-	if(typeof window.triggerStudioLedCue === 'function') window.triggerStudioLedCue('reveal', { step: 'all', durationMs: 650 });
+	clearRevealStaggerTimers();
+	var isLite = (typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode());
+	var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+	var opts = ['A', 'B', 'C', 'D'];
+	if(isLite || reduce){
+		$('#answerA .letterP, #answerB .letterP, #answerC .letterP, #answerD .letterP').css('opacity', 1);
+		$('#answerA .answerP, #answerB .answerP, #answerC .answerP, #answerD .answerP').css('opacity', 1);
+		$('#answerA .diagonalImg, #answerB .diagonalImg, #answerC .diagonalImg, #answerD .diagonalImg').css('opacity', 1);
+	} else {
+		opts.forEach(function(letter, idx){
+			var tid = setTimeout(function(){
+				var $opt = $('#answer' + letter);
+				if(!$opt.length) return;
+				$opt.removeClass('is-opt-revealing');
+				void $opt[0].offsetWidth;
+				$opt.addClass('is-opt-revealing');
+				$opt.find('.letterP, .answerP, .diagonalImg').css('opacity', 1);
+			}, idx * 65);
+			__revealStaggerTimers.push(tid);
+		});
+	}
+	if(typeof window.triggerStudioLedCue === 'function') window.triggerStudioLedCue('reveal', { step: 'all', durationMs: 780 });
 	if(window.StudioAnalytics && typeof window.StudioAnalytics.markQuestionStart === 'function'){
 		window.StudioAnalytics.markQuestionStart();
 	}
@@ -226,6 +259,7 @@ window.clearAnswerLockAnimation = function(finalizeToLocked){
 	__answerLockAnimState.activeOpt = '';
 	$('#answerA, #answerB, #answerC, #answerD').removeClass('answer-lock-animating');
 	if(finalizeToLocked && prevOpt){
+		$('#answer' + prevOpt).addClass('is-answer-locked');
 		$('#answer' + prevOpt + ' .finalImg').css('opacity', 1);
 		$('#answer' + prevOpt + ' .letterP, #answer' + prevOpt + ' .answerP').css({
 			'color': '#000000',
@@ -243,12 +277,34 @@ window.triggerAnswerLockAnimation = function(answer){
 	var $opt = $('#answer' + opt);
 	if(!$opt.length) return;
 
-	// Instant solid orange fill with no sweep animation.
+	// Gently dim unselected options to spotlight the locked choice
+	['A', 'B', 'C', 'D'].forEach(function(letter){
+		var $el = $('#answer' + letter);
+		if(letter === opt){
+			$el.removeClass('is-answer-dimmed is-answer-correct-pulse is-answer-wrong-flash').addClass('is-answer-locked');
+		} else if(!window.GameVariables['Answer' + letter + 'IsOut']){
+			$el.removeClass('is-answer-locked is-answer-correct-pulse is-answer-wrong-flash').addClass('is-answer-dimmed');
+		}
+	});
+
+	var isLite = (typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode());
+	var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
 	$opt.find('.finalImg').css('opacity', 1);
 	$opt.find('.letterP, .answerP').css({
 		'color': '#000000',
 		'text-shadow': '0px 0px 0px transparent'
 	});
+
+	if(!isLite && !reduce){
+		__answerLockAnimState.activeOpt = opt;
+		void $opt[0].offsetWidth;
+		$opt.addClass('answer-lock-animating');
+		__answerLockAnimState.endTimer = setTimeout(function(){
+			$opt.removeClass('answer-lock-animating');
+			__answerLockAnimState.activeOpt = '';
+		}, 920);
+	}
 };
 
 function lockInFinalAnswer(answer){
@@ -268,109 +324,75 @@ function lockInFinalAnswer(answer){
 }
 
 function showFinalToCorrectAnswerStep1(answer){
+	var opt = String(answer || '').toUpperCase();
 	window.clearAnswerLockAnimation(true);
+	clearTimeout(window.GameVariables.ShowAnswerTimeout);
 	if(typeof window.clearStudioLedCue === 'function'){
 		window.clearStudioLedCue('lock-in');
 	}
-	$('#answer' + answer + ' .correctImg').css('opacity', 1);
-	$('#answer' + answer + ' .letterP, #answer' + answer + ' .answerP').css({
+	var $opt = $('#answer' + opt);
+	if(!$opt.length) return;
+	['A', 'B', 'C', 'D'].forEach(function(letter){
+		if(letter !== opt && !window.GameVariables['Answer' + letter + 'IsOut']){
+			$('#answer' + letter).addClass('is-answer-dimmed').removeClass('is-answer-correct-pulse is-answer-wrong-flash');
+		}
+	});
+	$opt.removeClass('is-answer-dimmed is-answer-wrong-flash is-answer-correct-pulse');
+	$opt.find('.correctImg').css('opacity', 1);
+	$opt.find('.letterP, .answerP').css({
 		'color': '#000000',
 		'text-shadow': '0px 0px 0px transparent'
 	});
-	window.GameVariables.ShowAnswerTimeout = setTimeout(function(){
-		showFinalToCorrectAnswerStep2(answer);
-	}, 200);
+	void $opt[0].offsetWidth;
+	$opt.addClass('is-answer-correct-pulse');
 }
 
-function showFinalToCorrectAnswerStep2(answer){
-	$('#answer' + answer + ' .correctImg').css('opacity', 0);
-	window.GameVariables.ShowAnswerTimeout = setTimeout(function(){
-		showFinalToCorrectAnswerStep3(answer);
-	}, 200);
-}
-
-function showFinalToCorrectAnswerStep3(answer){
-	$('#answer' + answer + ' .correctImg').css('opacity', 1);
-	$('#answer' + answer + ' .letterP, #answer' + answer + ' .answerP').css({
-		'color': '#000000',
-		'text-shadow': '0px 0px 0px transparent'
-	});
-	window.GameVariables.ShowAnswerTimeout = setTimeout(function(){
-		showFinalToCorrectAnswerStep4(answer);
-	}, 200);
-}
-
-function showFinalToCorrectAnswerStep4(answer){
-	$('#answer' + answer + ' .correctImg').css('opacity', 0);
-	window.GameVariables.ShowAnswerTimeout = setTimeout(function(){
-		showFinalToCorrectAnswerStep5(answer);
-	}, 200);
-}
-
-function showFinalToCorrectAnswerStep5(answer){
-	$('#answer' + answer + ' .correctImg').css('opacity', 1);
-	$('#answer' + answer + ' .letterP, #answer' + answer + ' .answerP').css({
-		'color': '#000000',
-		'text-shadow': '0px 0px 0px transparent'
-	});
-}
+function showFinalToCorrectAnswerStep2(answer){ showFinalToCorrectAnswerStep1(answer); }
+function showFinalToCorrectAnswerStep3(answer){ showFinalToCorrectAnswerStep1(answer); }
+function showFinalToCorrectAnswerStep4(answer){ showFinalToCorrectAnswerStep1(answer); }
+function showFinalToCorrectAnswerStep5(answer){ showFinalToCorrectAnswerStep1(answer); }
 
 function revealNormalToCorrectAnswerStep1(answer){
+	var opt = String(answer || '').toUpperCase();
+	var lockedOpt = String((window.GameVariables && window.GameVariables.CurrentTargetAnswer) || '').toUpperCase();
 	window.clearAnswerLockAnimation(true);
-	$('#answer' + answer + ' .correctImg').css('opacity', 1);
-	$('#answer' + answer + ' .letterP').css('color', '#000000');
-	$('#answer' + answer + ' .answerP').css('color', '#000000');
-	$('#answer' + answer + ' .letterP').css('text-shadow','0px 0px 0px transparent');
-	$('#answer' + answer + ' .answerP').css('text-shadow','0px 0px 0px transparent');
-	window.GameVariables.ShowAnswerTimeout = setTimeout(function(){
-		revealNormalToCorrectAnswerStep2(answer);
-	}, 200);
+	clearTimeout(window.GameVariables.ShowAnswerTimeout);
+	if(typeof window.clearStudioLedCue === 'function'){
+		window.clearStudioLedCue('lock-in');
+	}
+	var $opt = $('#answer' + opt);
+	if(!$opt.length) return;
+	['A', 'B', 'C', 'D'].forEach(function(letter){
+		var $el = $('#answer' + letter);
+		if(letter === opt){
+			$el.removeClass('is-answer-dimmed is-answer-wrong-flash is-answer-correct-pulse');
+		} else if(lockedOpt && letter === lockedOpt && lockedOpt !== opt){
+			$el.removeClass('is-answer-dimmed is-answer-correct-pulse').addClass('is-answer-wrong-flash');
+		} else if(!window.GameVariables['Answer' + letter + 'IsOut']){
+			$el.addClass('is-answer-dimmed').removeClass('is-answer-correct-pulse is-answer-wrong-flash');
+		}
+	});
+	$opt.find('.correctImg').css('opacity', 1);
+	$opt.find('.letterP, .answerP').css({
+		'color': '#000000',
+		'text-shadow': '0px 0px 0px transparent'
+	});
+	void $opt[0].offsetWidth;
+	$opt.addClass('is-answer-correct-pulse');
 }
 
-function revealNormalToCorrectAnswerStep2(answer){
-	$('#answer' + answer + ' .correctImg').css('opacity', 0);
-	$('#answer' + answer + ' .letterP').css('color', '#EA932C');
-	$('#answer' + answer + ' .answerP').css('color', '#FFFFFF');
-	$('#answer' + answer + ' .letterP').css('text-shadow','2px 2px 0px black');
-	$('#answer' + answer + ' .answerP').css('text-shadow','2px 2px 0px black');
-	window.GameVariables.ShowAnswerTimeout = setTimeout(function(){
-		revealNormalToCorrectAnswerStep3(answer);
-	}, 200);
-}
-
-function revealNormalToCorrectAnswerStep3(answer){
-	$('#answer' + answer + ' .correctImg').css('opacity', 1);
-	$('#answer' + answer + ' .letterP').css('color', '#000000');
-	$('#answer' + answer + ' .answerP').css('color', '#000000');
-	$('#answer' + answer + ' .letterP').css('text-shadow','0px 0px 0px transparent');
-	$('#answer' + answer + ' .answerP').css('text-shadow','0px 0px 0px transparent');
-	window.GameVariables.ShowAnswerTimeout = setTimeout(function(){
-		revealNormalToCorrectAnswerStep4(answer);
-	}, 200);
-}
-
-function revealNormalToCorrectAnswerStep4(answer){
-	$('#answer' + answer + ' .correctImg').css('opacity', 0);
-	$('#answer' + answer + ' .letterP').css('color', '#EA932C');
-	$('#answer' + answer + ' .answerP').css('color', '#FFFFFF');
-	$('#answer' + answer + ' .letterP').css('text-shadow','2px 2px 0px black');
-	$('#answer' + answer + ' .answerP').css('text-shadow','2px 2px 0px black');
-	window.GameVariables.ShowAnswerTimeout = setTimeout(function(){
-		revealNormalToCorrectAnswerStep5(answer);
-	}, 200);
-}
-
-function revealNormalToCorrectAnswerStep5(answer){
-	$('#answer' + answer + ' .correctImg').css('opacity', 1);
-	$('#answer' + answer + ' .letterP').css('color', '#000000');
-	$('#answer' + answer + ' .answerP').css('color', '#000000');
-	$('#answer' + answer + ' .letterP').css('text-shadow','0px 0px 0px transparent');
-	$('#answer' + answer + ' .answerP').css('text-shadow','0px 0px 0px transparent');
-}
+function revealNormalToCorrectAnswerStep2(answer){ revealNormalToCorrectAnswerStep1(answer); }
+function revealNormalToCorrectAnswerStep3(answer){ revealNormalToCorrectAnswerStep1(answer); }
+function revealNormalToCorrectAnswerStep4(answer){ revealNormalToCorrectAnswerStep1(answer); }
+function revealNormalToCorrectAnswerStep5(answer){ revealNormalToCorrectAnswerStep1(answer); }
 
 function resetAnswerStraps(){
+	clearRevealStaggerTimers();
 	window.clearAnswerLockAnimation(false);
-	$('#answerA, #answerB, #answerC, #answerD').removeClass('is-ff-eliminated is-ff-eliminating').css({'pointer-events': 'auto', 'opacity': 1, 'filter': ''});
+	$('#answerA, #answerB, #answerC, #answerD')
+		.removeClass('is-ff-eliminated is-ff-eliminating is-opt-revealing is-answer-locked is-answer-dimmed is-answer-correct-pulse is-answer-wrong-flash')
+		.css({'pointer-events': 'auto', 'opacity': 1, 'filter': ''});
+	$('.answerStrapDiv, .questionStrapDiv').removeClass('is-strap-entering');
 	$('#answerA .letterP, #answerA .answerP').css('opacity', 0);
 	$('#answerB .letterP, #answerB .answerP').css('opacity', 0);
 	$('#answerC .letterP, #answerC .answerP').css('opacity', 0);
@@ -394,38 +416,15 @@ function resetAnswerStraps(){
 function undoFinaledAnswer(){
 	window.clearAnswerLockAnimation(false);
 	window.GameVariables.CurrentTargetAnswer = "";
+	$('#answerA, #answerB, #answerC, #answerD').removeClass('is-answer-locked is-answer-dimmed is-answer-correct-pulse is-answer-wrong-flash');
 	
-	if(window.GameVariables.AnswerAIsOut == false){
-		$('#answerA .finalImg').css('opacity', 0);
-		$('#answerA .answerP').css('color','#FFFFFF');
-		$('#answerA .letterP').css('color','#EA932C');
-		$('#answerA .answerP').css('text-shadow','2px 2px 0px black');
-		$('#answerA .letterP').css('text-shadow','2px 2px 0px black');
-	}
-	
-	if(window.GameVariables.AnswerBIsOut == false){
-		$('#answerB .finalImg').css('opacity', 0);
-		$('#answerB .answerP').css('color','#FFFFFF');
-		$('#answerB .letterP').css('color','#EA932C');
-		$('#answerB .answerP').css('text-shadow','2px 2px 0px black');
-		$('#answerB .letterP').css('text-shadow','2px 2px 0px black');
-	}
-	
-	if(window.GameVariables.AnswerCIsOut == false){
-		$('#answerC .finalImg').css('opacity', 0);
-		$('#answerC .answerP').css('color','#FFFFFF');
-		$('#answerC .letterP').css('color','#EA932C');
-		$('#answerC .answerP').css('text-shadow','2px 2px 0px black');
-		$('#answerC .letterP').css('text-shadow','2px 2px 0px black');
-	}
-	
-	if(window.GameVariables.AnswerDIsOut == false){
-		$('#answerD .finalImg').css('opacity', 0);
-		$('#answerD .answerP').css('color','#FFFFFF');
-		$('#answerD .letterP').css('color','#EA932C');
-		$('#answerD .answerP').css('text-shadow','2px 2px 0px black');
-		$('#answerD .letterP').css('text-shadow','2px 2px 0px black');
-	}
+	['A', 'B', 'C', 'D'].forEach(function(letter){
+		if(window.GameVariables['Answer' + letter + 'IsOut'] == false){
+			$('#answer' + letter + ' .finalImg').css('opacity', 0);
+			$('#answer' + letter + ' .answerP').css({'color':'#FFFFFF', 'text-shadow':'2px 2px 0px black'});
+			$('#answer' + letter + ' .letterP').css({'color':'#EA932C', 'text-shadow':'2px 2px 0px black'});
+		}
+	});
 
 	if(typeof window.refreshStudioLightingFromState === 'function'){
 		window.refreshStudioLightingFromState({ source: 'final-answer-undo', locked: false });

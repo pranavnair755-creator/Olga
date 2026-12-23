@@ -318,7 +318,10 @@
         success: function(data) {
           if (!self.isActive || self._tourneyRunId !== runId) return;
           if (data && Array.isArray(data.questions) && data.questions.length >= TOURNAMENT_TOTAL_QUESTIONS) {
-            self.activeQuestions = data.questions.slice(0, TOURNAMENT_TOTAL_QUESTIONS).map(function(item) {
+            var tSource = (window.CustomQuestionDeck && window.CustomQuestionDeck.hasActiveDeck())
+              ? window.CustomQuestionDeck.mergeWithBaseQuestions(data.questions, TOURNAMENT_TOTAL_QUESTIONS)
+              : data.questions;
+            self.activeQuestions = tSource.slice(0, TOURNAMENT_TOTAL_QUESTIONS).map(function(item) {
               return {
                 q: (item.question || "").replace(/\\n/g, "<br />"),
                 a: item.a || "",

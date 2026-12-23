@@ -505,6 +505,22 @@
       var rawMain = Array.isArray(serverMain) ? serverMain : [];
       var rawSwitch = Array.isArray(serverSwitch) ? serverSwitch : [];
 
+      if (window.CustomQuestionDeck && window.CustomQuestionDeck.hasActiveDeck()) {
+        var cQs = window.CustomQuestionDeck.getActiveQuestions();
+        for (var ci = 0; ci < cQs.length; ci++) {
+          if (r1.length < 10) {
+            var nc1 = validateAndNormalizeQuestion(cQs[ci], 1);
+            if (nc1 && !seen[nc1.rawText]) { seen[nc1.rawText] = true; r1.push(nc1); }
+          } else if (r2.length < 4) {
+            var nc2 = validateAndNormalizeQuestion(cQs[ci], 2);
+            if (nc2 && !seen[nc2.rawText]) { seen[nc2.rawText] = true; r2.push(nc2); }
+          } else if (sw.length < 6) {
+            var ncs = validateAndNormalizeQuestion(cQs[ci], 0);
+            if (ncs && !seen[ncs.rawText]) { seen[ncs.rawText] = true; sw.push(ncs); }
+          }
+        }
+      }
+
       if (opts.useAiPack !== false) {
         var aiPack = loadStoredAiPack();
         var aiR1 = shuffleArray(aiPack.round1 || []);

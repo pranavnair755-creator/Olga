@@ -271,10 +271,14 @@
           if (!self.isActive || self._runId !== runId) return;
 
           var added = 0;
-          if (data && Array.isArray(data.questions)) {
-            for (var i = 0; i < data.questions.length; i++) {
+          var rfList = (data && Array.isArray(data.questions)) ? data.questions.slice() : [];
+          if (isInitial && window.CustomQuestionDeck && window.CustomQuestionDeck.hasActiveDeck()) {
+            rfList = window.CustomQuestionDeck.mergeWithBaseQuestions(rfList, self.maxQuestions);
+          }
+          if (rfList.length > 0) {
+            for (var i = 0; i < rfList.length; i++) {
               if (self.questions.length >= self.maxQuestions) break;
-              var mapped = mapServerQuestion(data.questions[i]);
+              var mapped = mapServerQuestion(rfList[i]);
               if (mapped.rawText && !self.seenQuestionTexts[mapped.rawText]) {
                 self.seenQuestionTexts[mapped.rawText] = true;
                 self.questions.push(mapped);

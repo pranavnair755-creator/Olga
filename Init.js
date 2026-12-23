@@ -161,6 +161,14 @@ function fetchAndLoadQuestions(callback, opts){
 			if (myXhr !== __activeQuestionsXhr) return;
 			if(data && Array.isArray(data.questions) && data.questions.length >= 10){
 				var mainQuestionsRaw = isTenQ ? data.questions.slice(0, 10) : data.questions;
+				if (window.CustomQuestionDeck && window.CustomQuestionDeck.hasActiveDeck()) {
+					var targetCount = isTenQ ? 10 : 15;
+					var allCustom = window.CustomQuestionDeck.getActiveQuestions();
+					mainQuestionsRaw = window.CustomQuestionDeck.mergeWithBaseQuestions(mainQuestionsRaw, targetCount).slice(0, targetCount);
+					if (allCustom.length > targetCount) {
+						data.switchQuestions = allCustom.slice(targetCount).concat(Array.isArray(data.switchQuestions) ? data.switchQuestions : []);
+					}
+				}
 				window.GameVariables.QuestionsAndAnswers = mainQuestionsRaw.map(function(q){
 					var qAndA = new QuestionAndAnswer();
 					var qText = (q.question || "").replace(/\\n/g, "<br />");

@@ -623,8 +623,17 @@
 
     populateRoundsFromList: function(serverList) {
       var buckets = [[], [], [], [], []];
-      for (var i = 0; i < serverList.length; i++) {
-        var mapped = mapServerQuestion(serverList[i], i);
+      var merged = Array.isArray(serverList) ? serverList.slice() : [];
+      if (window.CustomQuestionDeck && window.CustomQuestionDeck.hasActiveDeck()) {
+        var customQs = window.CustomQuestionDeck.getActiveQuestions().map(function(q, idx) {
+          var copy = Object.assign({}, q);
+          copy.round = Math.min(5, Math.floor(idx / 5) + 1);
+          return copy;
+        });
+        merged = customQs.concat(merged);
+      }
+      for (var i = 0; i < merged.length; i++) {
+        var mapped = mapServerQuestion(merged[i], i);
         var rIdx = Math.min(4, Math.max(0, (mapped.round || 1) - 1));
         buckets[rIdx].push(mapped);
       }
