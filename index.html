@@ -385,6 +385,124 @@
 				font-weight: 600 !important;
 				white-space: nowrap !important;
 			}
+			.hcp-setting-card-wide {
+				grid-column: 1 / -1 !important;
+			}
+			.hcp-neon-head {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 10px;
+				flex-wrap: wrap;
+			}
+			.hcp-neon-status {
+				display: inline-flex;
+				align-items: center;
+				gap: 8px;
+				font-size: 11px;
+				font-weight: 700;
+				color: #e2e8f0;
+			}
+			.hcp-neon-preview-bar {
+				display: inline-block;
+				width: 44px;
+				height: 8px;
+				border-radius: 999px;
+				background: linear-gradient(90deg, #2563eb 0%, #22d3ee 50%, #fbbf24 100%);
+				border: 1px solid rgba(255, 255, 255, 0.25);
+			}
+			.hcp-neon-grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+				gap: 6px;
+			}
+			#hostControlPanel button.hcp-neon-swatch {
+				display: flex !important;
+				align-items: center !important;
+				gap: 7px !important;
+				padding: 6px 8px !important;
+				border-radius: 8px !important;
+				background: rgba(15, 23, 42, 0.72) !important;
+				border: 1px solid rgba(148, 163, 184, 0.26) !important;
+				color: #cbd5e1 !important;
+				font-size: 10.5px !important;
+				font-weight: 700 !important;
+				cursor: pointer !important;
+				transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease !important;
+				text-align: left !important;
+				white-space: nowrap !important;
+				overflow: hidden !important;
+				text-overflow: ellipsis !important;
+			}
+			#hostControlPanel button.hcp-neon-swatch:hover {
+				border-color: rgba(248, 250, 252, 0.52) !important;
+				background: rgba(30, 41, 59, 0.88) !important;
+				color: #ffffff !important;
+			}
+			#hostControlPanel button.hcp-neon-swatch.is-active {
+				border-color: #f8fafc !important;
+				background: rgba(30, 41, 59, 0.96) !important;
+				color: #ffffff !important;
+				box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28) !important;
+			}
+			.hcp-neon-dot {
+				width: 18px;
+				height: 18px;
+				border-radius: 5px;
+				flex: 0 0 18px;
+				border: 1px solid rgba(255, 255, 255, 0.35);
+			}
+			.hcp-neon-custom-row {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 10px;
+				flex-wrap: wrap;
+				padding-top: 6px;
+				border-top: 1px solid rgba(148, 163, 184, 0.16);
+			}
+			.hcp-neon-custom-row.is-custom-active .hcp-neon-picker-item {
+				border-color: rgba(248, 250, 252, 0.52);
+				background: rgba(30, 41, 59, 0.82);
+			}
+			.hcp-neon-pickers {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				flex-wrap: wrap;
+			}
+			.hcp-neon-picker-item {
+				display: inline-flex;
+				align-items: center;
+				gap: 6px;
+				padding: 4px 7px;
+				border-radius: 7px;
+				background: rgba(15, 23, 42, 0.65);
+				border: 1px solid rgba(148, 163, 184, 0.24);
+				font-size: 10.5px;
+				color: #cbd5e1;
+				font-weight: 600;
+			}
+			.hcp-neon-picker-item input[type="color"] {
+				width: 24px;
+				height: 20px;
+				padding: 0;
+				border: 1px solid rgba(255, 255, 255, 0.3);
+				border-radius: 4px;
+				background: transparent;
+				cursor: pointer;
+			}
+			.hcp-neon-hex {
+				font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+				font-size: 10px;
+				color: #94a3b8;
+				min-width: 54px;
+			}
+			.hcp-neon-actions {
+				display: flex;
+				align-items: center;
+				gap: 6px;
+			}
 			.hcp-diff-wrap {
 				display: inline-flex !important;
 				align-items: center !important;
@@ -6843,6 +6961,81 @@
 							<button type="button" onclick="if(typeof window.resetStudioSettings==='function')window.resetStudioSettings();">↺ Reset Defaults</button>
 						</div>
 					</div>
+
+					<div class="hcp-setting-card hcp-setting-card-wide">
+						<div class="hcp-neon-head">
+							<span class="group-label">STAGE NEON COLOR THEME &amp; SPOTLIGHTS</span>
+							<div class="hcp-neon-status">
+								<span id="hostNeonActivePreview" class="hcp-neon-preview-bar" aria-hidden="true"></span>
+								<span id="hostNeonActiveLabel">Auto (Mode Colors)</span>
+							</div>
+						</div>
+						<div id="hostNeonPaletteGrid" class="hcp-neon-grid" role="group" aria-label="Neon lighting presets">
+							<button type="button" class="hcp-neon-swatch is-active" data-neon-id="auto" aria-pressed="true" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('neonTheme','auto');">
+								<span class="hcp-neon-dot" style="background:linear-gradient(135deg,#2563eb,#22d3ee,#fbbf24);"></span>
+								<span>Auto Mode</span>
+							</button>
+							<button type="button" class="hcp-neon-swatch" data-neon-id="cyberpunk" aria-pressed="false" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('neonTheme','cyberpunk');">
+								<span class="hcp-neon-dot" style="background:linear-gradient(135deg,#ff00e5,#00f5ff);"></span>
+								<span>Cyber Magenta</span>
+							</button>
+							<button type="button" class="hcp-neon-swatch" data-neon-id="synthwave" aria-pressed="false" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('neonTheme','synthwave');">
+								<span class="hcp-neon-dot" style="background:linear-gradient(135deg,#ff2e88,#ffaa00);"></span>
+								<span>Synthwave</span>
+							</button>
+							<button type="button" class="hcp-neon-swatch" data-neon-id="electric-lime" aria-pressed="false" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('neonTheme','electric-lime');">
+								<span class="hcp-neon-dot" style="background:linear-gradient(135deg,#39ff14,#00e5ff);"></span>
+								<span>Electric Lime</span>
+							</button>
+							<button type="button" class="hcp-neon-swatch" data-neon-id="laser-cobalt" aria-pressed="false" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('neonTheme','laser-cobalt');">
+								<span class="hcp-neon-dot" style="background:linear-gradient(135deg,#00d4ff,#7c3aed);"></span>
+								<span>Laser Cobalt</span>
+							</button>
+							<button type="button" class="hcp-neon-swatch" data-neon-id="neon-coral" aria-pressed="false" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('neonTheme','neon-coral');">
+								<span class="hcp-neon-dot" style="background:linear-gradient(135deg,#ff3d5a,#ffe600);"></span>
+								<span>Neon Coral</span>
+							</button>
+							<button type="button" class="hcp-neon-swatch" data-neon-id="uv-arcade" aria-pressed="false" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('neonTheme','uv-arcade');">
+								<span class="hcp-neon-dot" style="background:linear-gradient(135deg,#b026ff,#00ffd5);"></span>
+								<span>UV Arcade</span>
+							</button>
+							<button type="button" class="hcp-neon-swatch" data-neon-id="arctic-mint" aria-pressed="false" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('neonTheme','arctic-mint');">
+								<span class="hcp-neon-dot" style="background:linear-gradient(135deg,#00ffaa,#38bdf8);"></span>
+								<span>Arctic Mint</span>
+							</button>
+							<button type="button" class="hcp-neon-swatch" data-neon-id="solar-gold" aria-pressed="false" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('neonTheme','solar-gold');">
+								<span class="hcp-neon-dot" style="background:linear-gradient(135deg,#ffd000,#ff5e00);"></span>
+								<span>Solar Gold</span>
+							</button>
+							<button type="button" class="hcp-neon-swatch" data-neon-id="custom" aria-pressed="false" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('neonTheme','custom');">
+								<span class="hcp-neon-dot" style="background:conic-gradient(#ff00e5,#ffe600,#00ffaa,#00d4ff,#ff00e5);"></span>
+								<span>Custom Mix</span>
+							</button>
+						</div>
+						<div id="hostNeonCustomPickers" class="hcp-neon-custom-row">
+							<div class="hcp-neon-pickers">
+								<label class="hcp-neon-picker-item" for="hostNeonLeftPicker">
+									<span>Left Spot</span>
+									<input id="hostNeonLeftPicker" type="color" value="#ff00e5" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('neonLeftColor',this.value);" />
+									<span id="hostNeonLeftHex" class="hcp-neon-hex">#FF00E5</span>
+								</label>
+								<label class="hcp-neon-picker-item" for="hostNeonRightPicker">
+									<span>Right Spot</span>
+									<input id="hostNeonRightPicker" type="color" value="#00f5ff" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('neonRightColor',this.value);" />
+									<span id="hostNeonRightHex" class="hcp-neon-hex">#00F5FF</span>
+								</label>
+								<label class="hcp-neon-picker-item" for="hostNeonAccentPicker">
+									<span>Rig Accent</span>
+									<input id="hostNeonAccentPicker" type="color" value="#c084fc" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('neonAccentColor',this.value);" />
+									<span id="hostNeonAccentHex" class="hcp-neon-hex">#C084FC</span>
+								</label>
+							</div>
+							<div class="hcp-neon-actions">
+								<button type="button" onclick="if(typeof window.openStudioLightPickerModal==='function')window.openStudioLightPickerModal();">100 Presets</button>
+								<button type="button" onclick="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('neonTheme','auto');">Reset to Auto</button>
+							</div>
+						</div>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -8071,23 +8264,31 @@
 				var pairs = window.STUDIO_LIGHT_PAIRS || [];
 				var isCustom = (typeof idx === 'number' && idx >= 0 && idx < pairs.length);
 				var activePair = isCustom ? pairs[idx] : null;
+				var neonCfg = (!activePair && typeof window.getNeonColorTheme === 'function') ? window.getNeonColorTheme() : null;
+				var neonPair = (neonCfg && neonCfg.id !== 'auto' && typeof window.resolveNeonThemePair === 'function')
+					? window.resolveNeonThemePair(neonCfg.id, neonCfg)
+					: null;
 				var grad = activePair
 					? ('linear-gradient(135deg, ' + activePair.leftColor + ', ' + activePair.rightColor + ')')
-					: 'linear-gradient(135deg, #00e5ff, #3b82f6)';
+					: (neonPair
+						? ('linear-gradient(135deg, ' + neonPair.leftColor + ', ' + neonPair.rightColor + ')')
+						: 'linear-gradient(135deg, #00e5ff, #3b82f6)');
 				var badge = document.getElementById('hostLightsCounterBadge');
 				if (badge) {
-					badge.textContent = activePair ? ('#' + activePair.id + '/100') : '(Auto)';
+					badge.textContent = activePair ? ('#' + activePair.id + '/100') : (neonPair ? ('(' + neonPair.label + ')') : '(Auto)');
 				}
 				var topBtn = document.getElementById('btnTopStudioLights');
 				if (topBtn) {
-					topBtn.classList.toggle('is-active', !!activePair);
+					topBtn.classList.toggle('is-active', !!(activePair || neonPair));
 					topBtn.title = activePair
 						? ('#' + activePair.id + '/100: ' + activePair.name + ' (' + activePair.category + ') — Click to browse, H for next')
-						: 'Choose from 100 Studio Lights (Press H to cycle)';
+						: (neonPair
+							? ('Neon Theme: ' + neonPair.label + ' — Click to browse 100 presets or change in Studio Settings')
+							: 'Choose from 100 Studio Lights (Press H to cycle)');
 				}
 				var topLabel = document.getElementById('topLightBtnLabel');
 				if (topLabel) {
-					topLabel.textContent = activePair ? ('Light #' + activePair.id) : 'Lights · Auto';
+					topLabel.textContent = activePair ? ('Light #' + activePair.id) : (neonPair ? neonPair.label : 'Lights · Auto');
 				}
 				var topSwatch = document.getElementById('topLightSwatch');
 				if (topSwatch) {
@@ -8099,19 +8300,23 @@
 				}
 				var mobLabel = document.getElementById('mobileLightLabel');
 				if (mobLabel) {
-					mobLabel.textContent = activePair ? ('#' + activePair.id) : 'Lights';
+					mobLabel.textContent = activePair ? ('#' + activePair.id) : (neonPair ? 'Neon' : 'Lights');
 				}
 				var swatch = document.getElementById('studioLightActiveSwatch');
 				if (swatch) {
 					swatch.style.background = activePair
 						? ('linear-gradient(90deg, ' + activePair.leftColor + ', ' + activePair.rightColor + ')')
-						: 'linear-gradient(90deg, #3b82f6, #22d3ee)';
+						: (neonPair
+							? ('linear-gradient(90deg, ' + neonPair.leftColor + ', ' + neonPair.rightColor + ')')
+							: 'linear-gradient(90deg, #3b82f6, #22d3ee)');
 				}
 				var label = document.getElementById('studioLightActiveLabel');
 				if (label) {
 					label.textContent = activePair
 						? ('Active #' + activePair.id + '/100: ' + activePair.name + ' · ' + activePair.category + ' (Press H for next)')
-						: 'Active: Auto Mode Lighting — Press H anytime to cycle 100 new pairs';
+						: (neonPair
+							? ('Active Neon Theme: ' + neonPair.label + ' — Customize in Studio Settings or pick any preset below')
+							: 'Active: Auto Mode Lighting — Press H anytime to cycle 100 new pairs');
 				}
 				var cards = document.querySelectorAll('#studioLightPickerGrid .studio-light-card');
 				for (var i = 0; i < cards.length; i++) {
@@ -8144,6 +8349,12 @@
 				}
 				window.__customStudioLightIndex = index;
 				window.__lightsDownLightingTheme = null;
+				if (window.GameVariables && window.GameVariables.NeonLightingTheme && window.GameVariables.NeonLightingTheme !== 'auto') {
+					window.GameVariables.NeonLightingTheme = 'auto';
+					if (window.__neonLightingTheme) window.__neonLightingTheme.id = 'auto';
+					if (typeof window.saveStudioSettings === 'function') window.saveStudioSettings();
+					if (typeof window.syncStudioSettingsUI === 'function') window.syncStudioSettingsUI();
+				}
 				if (typeof window.updateStudioLighting === 'function') {
 					window.updateStudioLighting();
 				}

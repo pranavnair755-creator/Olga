@@ -202,6 +202,10 @@
 	gameVariables.QuestionTopicFilter = "all"; /* 'all' or topic preset / custom string */
 	gameVariables.StageFitScale = 1.0; /* 1.0 (Auto Fit), 0.94 (Framed), 0.88 (Spacious) */
 	gameVariables.AudienceReactionsEnabled = true;
+	gameVariables.NeonLightingTheme = "auto";
+	gameVariables.NeonLeftColor = "#ff00e5";
+	gameVariables.NeonRightColor = "#00f5ff";
+	gameVariables.NeonAccentColor = "#c084fc";
 	gameVariables._userFirstTierTimer = gameVariables.FirstTierTimer;
 	gameVariables._userSecondTierTimer = gameVariables.SecondTierTimer;
 
@@ -220,6 +224,10 @@
 		stageFitScale: 1.0,
 		audienceReactionsEnabled: true,
 		perfMode: 'auto',
+		neonTheme: 'auto',
+		neonLeftColor: '#ff00e5',
+		neonRightColor: '#00f5ff',
+		neonAccentColor: '#c084fc',
 		masterVolume: 0.85,
 		isMuted: false,
 		firstName: 'Contestant',
@@ -351,6 +359,10 @@
 				stageFitScale: Number(gameVariables.StageFitScale || 1.0),
 				audienceReactionsEnabled: gameVariables.AudienceReactionsEnabled !== false,
 				perfMode: _perfSetting || 'auto',
+				neonTheme: String(gameVariables.NeonLightingTheme || 'auto').toLowerCase(),
+				neonLeftColor: String(gameVariables.NeonLeftColor || '#ff00e5'),
+				neonRightColor: String(gameVariables.NeonRightColor || '#00f5ff'),
+				neonAccentColor: String(gameVariables.NeonAccentColor || '#c084fc'),
 				masterVolume: (window.MillionaireFeatures && typeof window.MillionaireFeatures.masterVolume === 'number')
 					? window.MillionaireFeatures.masterVolume
 					: 0.85,
@@ -500,6 +512,51 @@
 			introMuteBtn.textContent = muted ? 'Muted' : 'Sound On';
 			introMuteBtn.classList.toggle('is-muted', muted);
 		}
+
+		// Sync Neon Color Theme Selector in Studio Settings
+		var activeNeonId = String(gameVariables.NeonLightingTheme || 'auto').toLowerCase();
+		var nLeft = String(gameVariables.NeonLeftColor || '#ff00e5');
+		var nRight = String(gameVariables.NeonRightColor || '#00f5ff');
+		var nAccent = String(gameVariables.NeonAccentColor || '#c084fc');
+		var neonBtns = document.querySelectorAll('#hostNeonPaletteGrid .hcp-neon-swatch');
+		for (var ni = 0; ni < neonBtns.length; ni++) {
+			var bId = neonBtns[ni].getAttribute('data-neon-id');
+			var isSel = (bId === activeNeonId);
+			neonBtns[ni].classList.toggle('is-active', isSel);
+			neonBtns[ni].setAttribute('aria-pressed', isSel ? 'true' : 'false');
+		}
+		var elNLeft = document.getElementById('hostNeonLeftPicker');
+		if (elNLeft && elNLeft.value.toLowerCase() !== nLeft.toLowerCase()) elNLeft.value = nLeft;
+		var elNRight = document.getElementById('hostNeonRightPicker');
+		if (elNRight && elNRight.value.toLowerCase() !== nRight.toLowerCase()) elNRight.value = nRight;
+		var elNAccent = document.getElementById('hostNeonAccentPicker');
+		if (elNAccent && elNAccent.value.toLowerCase() !== nAccent.toLowerCase()) elNAccent.value = nAccent;
+		var elNLeftHex = document.getElementById('hostNeonLeftHex');
+		if (elNLeftHex) elNLeftHex.textContent = nLeft.toUpperCase();
+		var elNRightHex = document.getElementById('hostNeonRightHex');
+		if (elNRightHex) elNRightHex.textContent = nRight.toUpperCase();
+		var elNAccentHex = document.getElementById('hostNeonAccentHex');
+		if (elNAccentHex) elNAccentHex.textContent = nAccent.toUpperCase();
+		var elNLabel = document.getElementById('hostNeonActiveLabel');
+		if (elNLabel) {
+			var nResolved = (activeNeonId !== 'auto' && typeof window.resolveNeonThemePair === 'function')
+				? window.resolveNeonThemePair(activeNeonId, { leftColor: nLeft, rightColor: nRight, accentColor: nAccent })
+				: null;
+			elNLabel.textContent = nResolved ? nResolved.label : 'Auto (Mode Colors)';
+		}
+		var elNPreview = document.getElementById('hostNeonActivePreview');
+		if (elNPreview) {
+			var pResolved = (activeNeonId !== 'auto' && typeof window.resolveNeonThemePair === 'function')
+				? window.resolveNeonThemePair(activeNeonId, { leftColor: nLeft, rightColor: nRight, accentColor: nAccent })
+				: null;
+			elNPreview.style.background = pResolved
+				? ('linear-gradient(90deg, ' + pResolved.leftColor + ' 0%, ' + pResolved.accentColor + ' 50%, ' + pResolved.rightColor + ' 100%)')
+				: 'linear-gradient(90deg, #2563eb 0%, #22d3ee 50%, #fbbf24 100%)';
+		}
+		var elNCustomRow = document.getElementById('hostNeonCustomPickers');
+		if (elNCustomRow) {
+			elNCustomRow.classList.toggle('is-custom-active', activeNeonId === 'custom');
+		}
 	};
 
 	window.applyStudioContestantDetails = function() {
@@ -536,6 +593,16 @@
 		gameVariables.ReduceAmountAfterTimeUp = !!saved.reduceAmountAfterTimeUp;
 		gameVariables.StageFitScale = [1, 0.94, 0.88].indexOf(Number(saved.stageFitScale)) !== -1 ? Number(saved.stageFitScale) : 1.0;
 		gameVariables.AudienceReactionsEnabled = (saved.audienceReactionsEnabled !== false);
+		gameVariables.NeonLightingTheme = String(saved.neonTheme || 'auto').toLowerCase();
+		gameVariables.NeonLeftColor = /^#[0-9a-fA-F]{6}$/.test(String(saved.neonLeftColor || '')) ? saved.neonLeftColor : '#ff00e5';
+		gameVariables.NeonRightColor = /^#[0-9a-fA-F]{6}$/.test(String(saved.neonRightColor || '')) ? saved.neonRightColor : '#00f5ff';
+		gameVariables.NeonAccentColor = /^#[0-9a-fA-F]{6}$/.test(String(saved.neonAccentColor || '')) ? saved.neonAccentColor : '#c084fc';
+		window.__neonLightingTheme = {
+			id: gameVariables.NeonLightingTheme,
+			leftColor: gameVariables.NeonLeftColor,
+			rightColor: gameVariables.NeonRightColor,
+			accentColor: gameVariables.NeonAccentColor
+		};
 		_perfSetting = normalizePerfSetting(saved.perfMode || readInitialPerfSetting());
 		try {
 			if (window.localStorage) window.localStorage.setItem(PERF_STORAGE_KEY, _perfSetting);
@@ -565,6 +632,17 @@
 		window.applyStudioContestantDetails();
 		if (typeof window.fitStageToViewport === 'function') {
 			window.fitStageToViewport();
+		}
+		if (typeof window.setNeonColorTheme === 'function') {
+			window.setNeonColorTheme(
+				gameVariables.NeonLightingTheme,
+				{
+					leftColor: gameVariables.NeonLeftColor,
+					rightColor: gameVariables.NeonRightColor,
+					accentColor: gameVariables.NeonAccentColor
+				},
+				{ skipSettingsSync: true, skipUISync: true, silent: true }
+			);
 		}
 		window.syncStudioSettingsUI();
 		if (typeof window.updateSoloHotSeatHud === 'function') {
@@ -641,6 +719,31 @@
 				window.StudioPerformance.setMode(value, silent);
 			}
 			return;
+		} else if (key === 'neonTheme') {
+			var nId = String(value || 'auto').toLowerCase();
+			gameVariables.NeonLightingTheme = nId;
+			if (typeof window.setNeonColorTheme === 'function') {
+				window.setNeonColorTheme(nId, {
+					leftColor: gameVariables.NeonLeftColor,
+					rightColor: gameVariables.NeonRightColor,
+					accentColor: gameVariables.NeonAccentColor
+				}, { silent: silent, skipSettingsSync: true, skipUISync: true });
+			}
+		} else if (key === 'neonLeftColor' || key === 'neonRightColor' || key === 'neonAccentColor') {
+			var hex = String(value || '').trim();
+			if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
+				if (key === 'neonLeftColor') gameVariables.NeonLeftColor = hex;
+				if (key === 'neonRightColor') gameVariables.NeonRightColor = hex;
+				if (key === 'neonAccentColor') gameVariables.NeonAccentColor = hex;
+				gameVariables.NeonLightingTheme = 'custom';
+				if (typeof window.setNeonColorTheme === 'function') {
+					window.setNeonColorTheme('custom', {
+						leftColor: gameVariables.NeonLeftColor,
+						rightColor: gameVariables.NeonRightColor,
+						accentColor: gameVariables.NeonAccentColor
+					}, { instant: true, silent: true, skipSettingsSync: true, skipUISync: true });
+				}
+			}
 		} else if (key === 'firstName') {
 			gameVariables.ContestantFirstName = String(value || '').trim() || 'Contestant';
 			window.applyStudioContestantDetails();
@@ -677,6 +780,7 @@
 		} catch (e) {}
 		_perfSetting = 'auto';
 		applyPerfModeToDOM();
+		window.__customStudioLightIndex = -1;
 		window.applyStudioSettings({ silent: true });
 		if (typeof window.setRemixMasterVolume === 'function') {
 			window.setRemixMasterVolume(DEFAULT_STUDIO_SETTINGS.masterVolume);

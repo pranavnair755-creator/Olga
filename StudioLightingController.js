@@ -677,8 +677,429 @@
 		floorGoldHighlight: '--studio-floor-gold-hi',
 		podTrim: '--studio-pod-trim',
 		screenRay: '--studio-screen-ray',
-		screenCore: '--studio-screen-core'
+		screenCore: '--studio-screen-core',
+		baseTop: '--studio-mode-base-top',
+		baseMid: '--studio-mode-base-mid',
+		baseEdge: '--studio-mode-base-edge'
 	};
+
+	// Distinct full-stage lighting identity & symmetric beam alignment for every game mode
+	var MODE_LIGHTING_SIGNATURES = {
+		solo: {
+			label: 'Classic Sapphire',
+			weight: 0.0,
+			baseTop: '#071b44',
+			baseMid: '#030b22',
+			baseEdge: '#01030b',
+			geometry: { spotX: 28, spotY: 0, spotTilt: 12, floorX: 9, floorY: 98, fTilt: 18, fTilt2: 33, centerX: 50, centerY: 0 }
+		},
+		notimer: {
+			label: 'Arctic Glacier',
+			weight: 0.68,
+			baseTop: '#052336',
+			baseMid: '#02121f',
+			baseEdge: '#01060c',
+			rimPrimary: '#0369a1',
+			rimSecondary: '#22d3ee',
+			archEdge: '#67e8f9',
+			wallBand: '#0ea5e9',
+			tierGlow: '#a5f3fc',
+			ribGlow: '#bae6fd',
+			rampGlow: '#0891b2',
+			trussGlow: '#e0f2fe',
+			pillarFace: '#0284c7',
+			floorAccent: '#22d3ee',
+			floorGold: '#7dd3fc',
+			floorGoldHighlight: '#f0f9ff',
+			podTrim: '#cffafe',
+			screenRay: '#38bdf8',
+			screenCore: '#0c4a6e',
+			beamColorLeft: '#0ea5e9',
+			beamColorRight: '#67e8f9',
+			geometry: { spotX: 24, spotY: 0, spotTilt: 2, floorX: 14, floorY: 98, fTilt: 8, fTilt2: 20, centerX: 50, centerY: 0 }
+		},
+		tournament: {
+			label: 'Imperial Gold',
+			weight: 0.72,
+			baseTop: '#261806',
+			baseMid: '#120b03',
+			baseEdge: '#060301',
+			rimPrimary: '#b45309',
+			rimSecondary: '#fbbf24',
+			archEdge: '#fde047',
+			wallBand: '#d97706',
+			tierGlow: '#fef08a',
+			ribGlow: '#fcd34d',
+			rampGlow: '#b45309',
+			trussGlow: '#fffbeb',
+			pillarFace: '#d97706',
+			floorAccent: '#fbbf24',
+			floorGold: '#facc15',
+			floorGoldHighlight: '#ffffff',
+			podTrim: '#fef3c7',
+			screenRay: '#f59e0b',
+			screenCore: '#78350f',
+			beamColorLeft: '#f59e0b',
+			beamColorRight: '#fde047',
+			geometry: { spotX: 34, spotY: 0, spotTilt: 16, floorX: 11, floorY: 98, fTilt: 22, fTilt2: 36, centerX: 50, centerY: 0 }
+		},
+		rapidfire: {
+			label: 'Volcanic Crimson',
+			weight: 0.74,
+			baseTop: '#2d0812',
+			baseMid: '#140308',
+			baseEdge: '#060103',
+			rimPrimary: '#be123c',
+			rimSecondary: '#f97316',
+			archEdge: '#fb7185',
+			wallBand: '#e11d48',
+			tierGlow: '#fdba74',
+			ribGlow: '#fb923c',
+			rampGlow: '#e11d48',
+			trussGlow: '#fed7aa',
+			pillarFace: '#e11d48',
+			floorAccent: '#fb7185',
+			floorGold: '#fb923c',
+			floorGoldHighlight: '#fff7ed',
+			podTrim: '#fecdd3',
+			screenRay: '#f43f5e',
+			screenCore: '#881337',
+			beamColorLeft: '#f43f5e',
+			beamColorRight: '#f97316',
+			geometry: { spotX: 20, spotY: 0, spotTilt: 22, floorX: 7, floorY: 98, fTilt: 28, fTilt2: 42, centerX: 50, centerY: 0 }
+		},
+		gauntlet: {
+			label: 'Ultraviolet Fortress',
+			weight: 0.72,
+			baseTop: '#1c0933',
+			baseMid: '#0d041c',
+			baseEdge: '#04010a',
+			rimPrimary: '#6d28d9',
+			rimSecondary: '#e879f9',
+			archEdge: '#c084fc',
+			wallBand: '#7c3aed',
+			tierGlow: '#f0abfc',
+			ribGlow: '#d8b4fe',
+			rampGlow: '#9333ea',
+			trussGlow: '#fae8ff',
+			pillarFace: '#7c3aed',
+			floorAccent: '#c084fc',
+			floorGold: '#e879f9',
+			floorGoldHighlight: '#fdf4ff',
+			podTrim: '#f5d0fe',
+			screenRay: '#a855f7',
+			screenCore: '#4c1d95',
+			beamColorLeft: '#8b5cf6',
+			beamColorRight: '#ec4899',
+			geometry: { spotX: 16, spotY: 0, spotTilt: 14, floorX: 16, floorY: 98, fTilt: 12, fTilt2: 26, centerX: 50, centerY: 0 }
+		},
+		shuffle: {
+			label: 'Emerald Jade',
+			weight: 0.72,
+			baseTop: '#05261e',
+			baseMid: '#02120f',
+			baseEdge: '#010705',
+			rimPrimary: '#047857',
+			rimSecondary: '#34d399',
+			archEdge: '#6ee7b7',
+			wallBand: '#059669',
+			tierGlow: '#a7f3d0',
+			ribGlow: '#6ee7b7',
+			rampGlow: '#0d9488',
+			trussGlow: '#ecfdf5',
+			pillarFace: '#059669',
+			floorAccent: '#34d399',
+			floorGold: '#facc15',
+			floorGoldHighlight: '#fef9c3',
+			podTrim: '#a7f3d0',
+			screenRay: '#10b981',
+			screenCore: '#064e3b',
+			beamColorLeft: '#10b981',
+			beamColorRight: '#2dd4bf',
+			geometry: { spotX: 30, spotY: 0, spotTilt: 8, floorX: 8, floorY: 98, fTilt: 24, fTilt2: 40, centerX: 50, centerY: 0 }
+		},
+		fff: {
+			label: 'Electric Ice',
+			weight: 0.65,
+			baseTop: '#062040',
+			baseMid: '#021022',
+			baseEdge: '#01050c',
+			rimPrimary: '#0284c7',
+			rimSecondary: '#818cf8',
+			archEdge: '#7dd3fc',
+			wallBand: '#0ea5e9',
+			tierGlow: '#e0f2fe',
+			ribGlow: '#7dd3fc',
+			rampGlow: '#0369a1',
+			trussGlow: '#f0f9ff',
+			pillarFace: '#0ea5e9',
+			floorAccent: '#38bdf8',
+			floorGold: '#bae6fd',
+			floorGoldHighlight: '#ffffff',
+			podTrim: '#e0f2fe',
+			screenRay: '#22d3ee',
+			screenCore: '#0c4a6e',
+			beamColorLeft: '#38bdf8',
+			beamColorRight: '#818cf8',
+			geometry: { spotX: 32, spotY: 0, spotTilt: 10, floorX: 12, floorY: 98, fTilt: 16, fTilt2: 30, centerX: 50, centerY: 0 }
+		}
+	};
+
+	// Curated neon color palettes selectable from Studio Settings (host override over mode lighting)
+	var NEON_LIGHTING_PALETTES = [
+		{
+			id: 'auto',
+			label: 'Auto (Mode)',
+			leftColor: '#3b82f6',
+			rightColor: '#22d3ee',
+			accentColor: '#fbbf24',
+			isAuto: true
+		},
+		{
+			id: 'cyberpunk',
+			label: 'Cyber Magenta',
+			leftColor: '#ff00e5',
+			rightColor: '#00f5ff',
+			accentColor: '#c084fc',
+			baseTop: '#2a0633',
+			baseMid: '#120319',
+			baseEdge: '#050108'
+		},
+		{
+			id: 'synthwave',
+			label: 'Synthwave',
+			leftColor: '#ff2e88',
+			rightColor: '#ffaa00',
+			accentColor: '#a855f7',
+			baseTop: '#2c0a2a',
+			baseMid: '#140516',
+			baseEdge: '#060108'
+		},
+		{
+			id: 'electric-lime',
+			label: 'Electric Lime',
+			leftColor: '#39ff14',
+			rightColor: '#00e5ff',
+			accentColor: '#a3e635',
+			baseTop: '#062b1c',
+			baseMid: '#03150e',
+			baseEdge: '#010705'
+		},
+		{
+			id: 'laser-cobalt',
+			label: 'Laser Cobalt',
+			leftColor: '#00d4ff',
+			rightColor: '#7c3aed',
+			accentColor: '#38bdf8',
+			baseTop: '#071c45',
+			baseMid: '#030c22',
+			baseEdge: '#01040b'
+		},
+		{
+			id: 'neon-coral',
+			label: 'Neon Coral',
+			leftColor: '#ff3d5a',
+			rightColor: '#ffe600',
+			accentColor: '#ff7a00',
+			baseTop: '#310912',
+			baseMid: '#160409',
+			baseEdge: '#070103'
+		},
+		{
+			id: 'uv-arcade',
+			label: 'UV Arcade',
+			leftColor: '#b026ff',
+			rightColor: '#00ffd5',
+			accentColor: '#ff4fd8',
+			baseTop: '#1d0738',
+			baseMid: '#0d031c',
+			baseEdge: '#04010a'
+		},
+		{
+			id: 'arctic-mint',
+			label: 'Arctic Mint',
+			leftColor: '#00ffaa',
+			rightColor: '#38bdf8',
+			accentColor: '#67e8f9',
+			baseTop: '#042a2c',
+			baseMid: '#021518',
+			baseEdge: '#010709'
+		},
+		{
+			id: 'solar-gold',
+			label: 'Solar Gold',
+			leftColor: '#ffd000',
+			rightColor: '#ff5e00',
+			accentColor: '#fff08a',
+			baseTop: '#2b1804',
+			baseMid: '#140a02',
+			baseEdge: '#070301'
+		}
+	];
+
+	function isValidHexColor(val) {
+		return typeof val === 'string' && /^#[0-9a-fA-F]{6}$/.test(val.trim());
+	}
+
+	function resolveNeonThemePair(neonId, customColors) {
+		var id = String(neonId || 'auto').trim().toLowerCase();
+		if (!id || id === 'auto') return null;
+		if (id === 'custom') {
+			var cc = customColors || {};
+			var left = isValidHexColor(cc.leftColor) ? cc.leftColor.trim() : '#ff00e5';
+			var right = isValidHexColor(cc.rightColor) ? cc.rightColor.trim() : '#00f5ff';
+			var accent = isValidHexColor(cc.accentColor) ? cc.accentColor.trim() : mixHex(left, right, 0.5);
+			var blended = mixHex(left, right, 0.5);
+			return {
+				id: 'custom',
+				label: 'Custom Neon',
+				leftColor: left,
+				rightColor: right,
+				accentColor: accent,
+				baseTop: mixHex('#05070e', blended, 0.24),
+				baseMid: mixHex('#03040a', blended, 0.12),
+				baseEdge: mixHex('#010205', blended, 0.05)
+			};
+		}
+		for (var i = 0; i < NEON_LIGHTING_PALETTES.length; i++) {
+			var p = NEON_LIGHTING_PALETTES[i];
+			if (p.id === id && !p.isAuto) {
+				return Object.assign({}, p);
+			}
+		}
+		return null;
+	}
+
+	function readPersistedNeonTheme() {
+		try {
+			if (global.__neonLightingTheme && global.__neonLightingTheme.id) {
+				return global.__neonLightingTheme;
+			}
+			var raw = global.localStorage ? global.localStorage.getItem('wwtbam_studio_settings_v1') : null;
+			if (!raw) return { id: 'auto', leftColor: '#ff00e5', rightColor: '#00f5ff', accentColor: '#c084fc' };
+			var parsed = JSON.parse(raw);
+			return {
+				id: String(parsed.neonTheme || 'auto').toLowerCase(),
+				leftColor: isValidHexColor(parsed.neonLeftColor) ? parsed.neonLeftColor : '#ff00e5',
+				rightColor: isValidHexColor(parsed.neonRightColor) ? parsed.neonRightColor : '#00f5ff',
+				accentColor: isValidHexColor(parsed.neonAccentColor) ? parsed.neonAccentColor : '#c084fc'
+			};
+		} catch (e) {
+			return { id: 'auto', leftColor: '#ff00e5', rightColor: '#00f5ff', accentColor: '#c084fc' };
+		}
+	}
+
+	function getNeonColorTheme() {
+		var cur = readPersistedNeonTheme();
+		return {
+			id: cur.id || 'auto',
+			leftColor: cur.leftColor || '#ff00e5',
+			rightColor: cur.rightColor || '#00f5ff',
+			accentColor: cur.accentColor || '#c084fc'
+		};
+	}
+
+	function setNeonColorTheme(themeId, customColors, opts) {
+		opts = opts || {};
+		var id = String(themeId || 'auto').trim().toLowerCase();
+		var prev = getNeonColorTheme();
+		var left = (customColors && isValidHexColor(customColors.leftColor)) ? customColors.leftColor.trim() : prev.leftColor;
+		var right = (customColors && isValidHexColor(customColors.rightColor)) ? customColors.rightColor.trim() : prev.rightColor;
+		var accent = (customColors && isValidHexColor(customColors.accentColor)) ? customColors.accentColor.trim() : prev.accentColor;
+
+		global.__neonLightingTheme = {
+			id: id,
+			leftColor: left,
+			rightColor: right,
+			accentColor: accent
+		};
+
+		// When picking a neon palette override, release any prior 100-lights manual pair index
+		if (id !== 'auto') {
+			global.__customStudioLightIndex = -1;
+			global.__lightsDownLightingTheme = null;
+			global.__lightsDownManual = false;
+		}
+
+		// Sync with studio settings persistence unless caller is already doing so
+		if (!opts.skipSettingsSync && typeof global.saveStudioSettings === 'function') {
+			if (global.GameVariables) {
+				global.GameVariables.NeonLightingTheme = id;
+				global.GameVariables.NeonLeftColor = left;
+				global.GameVariables.NeonRightColor = right;
+				global.GameVariables.NeonAccentColor = accent;
+			}
+			global.saveStudioSettings();
+		}
+
+		var instant = !!opts.instant;
+		refreshStudioLightingFromState({
+			source: instant ? 'color-picker' : 'neon-theme',
+			instant: instant,
+			crossfadeMs: instant ? 0 : 650
+		});
+
+		if (typeof global.syncStudioLightUI === 'function') {
+			global.syncStudioLightUI();
+		}
+		if (typeof global.syncStudioSettingsUI === 'function' && !opts.skipUISync) {
+			global.syncStudioSettingsUI();
+		}
+		if (!opts.silent && typeof global.showToastNotification === 'function') {
+			var resolved = resolveNeonThemePair(id, { leftColor: left, rightColor: right, accentColor: accent });
+			global.showToastNotification(resolved ? ('🎨 Stage neon theme: ' + resolved.label) : '💡 Stage lighting restored to Auto (Mode Colors)');
+		}
+		return getNeonColorTheme();
+	}
+
+	function applyModeBeamGeometry(backdrop, modeKey) {
+		if (!backdrop) return;
+		var sig = MODE_LIGHTING_SIGNATURES[modeKey] || MODE_LIGHTING_SIGNATURES.solo;
+		var g = sig.geometry || MODE_LIGHTING_SIGNATURES.solo.geometry;
+		var st = backdrop.style;
+
+		var spotRightX = 100 - g.spotX;
+		var floorRightX = 100 - g.floorX;
+
+		// Conic-gradient math: 0deg = UP, 90deg = RIGHT, 180deg = DOWN, 270deg = LEFT
+		// Overhead beams are 64deg wide (peak centered at +32deg from "from")
+		var spotLeftFrom = 148 - g.spotTilt;
+		var spotRightFrom = 148 + g.spotTilt;
+
+		// Floor uplight cones: primary 48deg wide (+24 center), secondary 42deg wide (+21 center)
+		var floorLeftFrom = ((g.fTilt - 24) + 360) % 360;
+		var floorRightFrom = ((336 - g.fTilt) + 360) % 360;
+		var floorLeftFrom2 = ((g.fTilt2 - 21) + 360) % 360;
+		var floorRightFrom2 = ((339 - g.fTilt2) + 360) % 360;
+
+		// Razor beams: 10deg wide (+5 center), perfectly aligned on primary & secondary floor axes
+		var bwLeftFrom = ((g.fTilt - 5) + 360) % 360;
+		var bwRightFrom = ((355 - g.fTilt) + 360) % 360;
+		var bwLeftFrom2 = ((g.fTilt2 - 5) + 360) % 360;
+		var bwRightFrom2 = ((355 - g.fTilt2) + 360) % 360;
+
+		st.setProperty('--spot-left-x', g.spotX + '%');
+		st.setProperty('--spot-right-x', spotRightX + '%');
+		st.setProperty('--spot-y', g.spotY + '%');
+		st.setProperty('--spot-left-from', spotLeftFrom + 'deg');
+		st.setProperty('--spot-right-from', spotRightFrom + 'deg');
+
+		st.setProperty('--center-beam-x', (g.centerX || 50) + '%');
+		st.setProperty('--center-beam-y', (g.centerY || 0) + '%');
+
+		st.setProperty('--floor-left-x', g.floorX + '%');
+		st.setProperty('--floor-right-x', floorRightX + '%');
+		st.setProperty('--floor-y', g.floorY + '%');
+		st.setProperty('--floor-left-from', floorLeftFrom + 'deg');
+		st.setProperty('--floor-right-from', floorRightFrom + 'deg');
+		st.setProperty('--floor-left-from-2', floorLeftFrom2 + 'deg');
+		st.setProperty('--floor-right-from-2', floorRightFrom2 + 'deg');
+
+		st.setProperty('--bw-left-from', bwLeftFrom + 'deg');
+		st.setProperty('--bw-right-from', bwRightFrom + 'deg');
+		st.setProperty('--bw-left-from-2', bwLeftFrom2 + 'deg');
+		st.setProperty('--bw-right-from-2', bwRightFrom2 + 'deg');
+	}
 
 	// Dynamic multi-stage LED color sweeps synchronized with music drops & reveals (each stage crossfades smoothly via rAF)
 	var LED_COLOR_SWEEPS = {
@@ -1338,22 +1759,29 @@
 		}
 
 		if (ctx.customPair && ctx.customPair.leftColor && ctx.customPair.rightColor) {
-			working.beamColorLeft = ctx.customPair.leftColor;
-			working.beamColorRight = ctx.customPair.rightColor;
-			working.rimPrimary = ctx.customPair.leftColor;
-			working.rimSecondary = ctx.customPair.rightColor;
-			working.archEdge = mixHex(ctx.customPair.leftColor, '#ffffff', 0.22);
-			working.wallBand = ctx.customPair.leftColor;
-			working.tierGlow = ctx.customPair.rightColor;
-			working.ribGlow = mixHex(ctx.customPair.leftColor, '#ffffff', 0.15);
-			working.rampGlow = mixHex(ctx.customPair.leftColor, ctx.customPair.rightColor, 0.4);
-			working.trussGlow = mixHex(ctx.customPair.rightColor, '#ffffff', 0.22);
-			working.pillarFace = mixHex(ctx.customPair.leftColor, ctx.customPair.rightColor, 0.35);
-			working.floorAccent = mixHex(ctx.customPair.leftColor, ctx.customPair.rightColor, 0.5);
-			working.podTrim = mixHex(ctx.customPair.leftColor, '#ffffff', 0.3);
-			working.screenRay = ctx.customPair.leftColor;
-			working.screenCore = ctx.customPair.rightColor;
-			beamInt = Math.max(beamInt, 0.82);
+			var cpLeft = ctx.customPair.leftColor;
+			var cpRight = ctx.customPair.rightColor;
+			var cpAccent = isValidHexColor(ctx.customPair.accentColor) ? ctx.customPair.accentColor : mixHex(cpLeft, cpRight, 0.5);
+			working.beamColorLeft = cpLeft;
+			working.beamColorRight = cpRight;
+			working.rimPrimary = cpLeft;
+			working.rimSecondary = cpRight;
+			working.archEdge = mixHex(cpLeft, '#ffffff', 0.22);
+			working.wallBand = cpLeft;
+			working.tierGlow = cpRight;
+			working.ribGlow = mixHex(cpLeft, '#ffffff', 0.15);
+			working.rampGlow = mixHex(cpLeft, cpRight, 0.4);
+			working.trussGlow = mixHex(cpAccent, '#ffffff', 0.22);
+			working.pillarFace = mixHex(cpLeft, cpRight, 0.35);
+			working.floorAccent = cpAccent;
+			working.floorGold = ctx.customPair.accentColor ? cpAccent : working.floorGold;
+			working.floorGoldHighlight = ctx.customPair.accentColor ? mixHex(cpAccent, '#ffffff', 0.58) : working.floorGoldHighlight;
+			working.podTrim = mixHex(cpAccent, '#ffffff', 0.3);
+			working.screenRay = cpLeft;
+			working.screenCore = cpRight;
+			beamInt = Math.max(beamInt, ctx.customPair.isNeonOverride ? 0.90 : 0.82);
+			rayOp = Math.max(rayOp, ctx.customPair.isNeonOverride ? 0.78 : rayOp);
+			floorGlow = Math.max(floorGlow, ctx.customPair.isNeonOverride ? 0.96 : floorGlow);
 		}
 
 		var isOutcomePhase = (phaseKey === 'correct_answer' || phaseKey === 'wrong_answer' || phaseKey === 'walk_away' || phaseKey === 'grand_win');
@@ -1377,26 +1805,28 @@
 			rayOp = Math.max(rayOp, 0.72);
 		}
 
-		// Subtle distinct per-mode accent tint during live gameplay (keeps beams calm, slow, and cohesive)
-		var modeAccentMap = {
-			notimer:    { left: '#0ea5e9', right: '#67e8f9', weight: 0.28 },
-			tournament: { left: '#d97706', right: '#fbbf24', weight: 0.28 },
-			shuffle:    { left: '#0f766e', right: '#34d399', weight: 0.30 },
-			gauntlet:   { left: '#6d28d9', right: '#f472b6', weight: 0.26 },
-			rapidfire:  { left: '#be123c', right: '#fb923c', weight: 0.28 }
-		};
+		// Strong distinct per-mode lighting identity + base dome tones + aligned beam geometry
 		var activeModeNow = detectActiveGameMode();
-		var modeAccent = (!isOutcomePhase && !activeLifelineKey && !ctx.customPair && !ctx.locked && phaseKey !== 'intro' && phaseKey !== 'jump_blackout')
-			? modeAccentMap[activeModeNow]
-			: null;
-		if (modeAccent) {
-			var w = modeAccent.weight;
-			working.rimSecondary = mixHex(working.rimSecondary, modeAccent.right, w);
-			working.archEdge = mixHex(working.archEdge, modeAccent.right, w * 0.85);
-			working.beamColorRight = mixHex(working.beamColorRight, modeAccent.right, w * 0.9);
-			working.floorAccent = mixHex(working.floorAccent, modeAccent.left, w * 0.72);
-			working.podTrim = mixHex(working.podTrim, modeAccent.right, w * 0.75);
-			working.trussGlow = mixHex(working.trussGlow || working.archEdge, modeAccent.right, w * 0.65);
+		var modeSig = MODE_LIGHTING_SIGNATURES[activeModeNow] || MODE_LIGHTING_SIGNATURES.solo;
+		var useNeonBase = !!(ctx.customPair && ctx.customPair.baseTop && !isOutcomePhase && phaseKey !== 'jump_blackout');
+		working.baseTop = useNeonBase ? ctx.customPair.baseTop : modeSig.baseTop;
+		working.baseMid = useNeonBase ? (ctx.customPair.baseMid || modeSig.baseMid) : modeSig.baseMid;
+		working.baseEdge = useNeonBase ? (ctx.customPair.baseEdge || modeSig.baseEdge) : modeSig.baseEdge;
+
+		if (!isOutcomePhase && !activeLifelineKey && !ctx.customPair && !ctx.locked && phaseKey !== 'jump_blackout' && modeSig.weight > 0) {
+			var mw = phaseKey === 'intro' ? (modeSig.weight * 0.52) : modeSig.weight;
+			var modeBlendKeys = [
+				'rimPrimary', 'rimSecondary', 'archEdge', 'wallBand', 'tierGlow', 'ribGlow',
+				'rampGlow', 'trussGlow', 'pillarFace', 'floorAccent', 'floorGold',
+				'floorGoldHighlight', 'podTrim', 'screenRay', 'screenCore',
+				'beamColorLeft', 'beamColorRight'
+			];
+			for (var mk = 0; mk < modeBlendKeys.length; mk++) {
+				var mKey = modeBlendKeys[mk];
+				if (modeSig[mKey]) {
+					working[mKey] = mixHex(working[mKey] || modeSig[mKey], modeSig[mKey], mw);
+				}
+			}
 		}
 
 		// Smooth timer-pressure color shift (warning -> warm amber, critical -> urgent crimson)
@@ -1438,7 +1868,10 @@
 			floorGoldHighlight: working.floorGoldHighlight || '#fef08a',
 			podTrim: working.podTrim,
 			screenRay: working.screenRay,
-			screenCore: working.screenCore || working.rimSecondary
+			screenCore: working.screenCore || working.rimSecondary,
+			baseTop: working.baseTop || modeSig.baseTop,
+			baseMid: working.baseMid || modeSig.baseMid,
+			baseEdge: working.baseEdge || modeSig.baseEdge
 		};
 		var targetScalars = {
 			beamOpacity: beamInt,
@@ -1501,8 +1934,12 @@
 		rootStyle.setProperty('--studio-pulse-duration', working.pulseDuration || '9s');
 
 		var activeModeKey = detectActiveGameMode();
+		applyModeBeamGeometry(backdrop, activeModeKey);
 		backdrop.setAttribute('data-game-mode', activeModeKey);
 		rig.setAttribute('data-game-mode', activeModeKey);
+		if (document.body) {
+			document.body.setAttribute('data-game-mode', activeModeKey);
+		}
 		backdrop.setAttribute('data-studio-phase', phaseKey);
 		if (activeLifelineKey) {
 			backdrop.setAttribute('data-active-lifeline', activeLifelineKey);
@@ -1623,7 +2060,7 @@
 				: Math.max(1, Math.min(15, Number(meta.questionLevel || gvNow.QuestionLevel || 1)));
 			soloOverride = SOLO_QUESTION_THEMES[qLevelSolo] || SOLO_QUESTION_THEMES[1];
 		}
-		var diffOverride = (!meta.isPreview && !soloOverride && isRoundPhaseNow && DIFFICULTY_LED_THEMES[effectivePhase])
+		var diffOverride = (!meta.isPreview && !soloOverride && isRoundPhaseNow && modeKeyNow === 'solo' && DIFFICULTY_LED_THEMES[effectivePhase])
 			? DIFFICULTY_LED_THEMES[effectivePhase]
 			: null;
 		var theme = soloOverride
@@ -1950,11 +2387,26 @@
 				liveCtx.themeAttribute = ldTheme;
 			}
 		}
+		// Support custom neon palette selected in Studio Settings
+		var activeNeonCfg = readPersistedNeonTheme();
+		var neonPair = (
+			!state.previewPhase &&
+			!global.__wrongAnswerLightingActive &&
+			!global.__millionaireWinLightingActive &&
+			!global.__walkAwayLightingActive &&
+			phase !== 'jump_blackout' &&
+			activeNeonCfg && activeNeonCfg.id && activeNeonCfg.id !== 'auto'
+		) ? resolveNeonThemePair(activeNeonCfg.id, activeNeonCfg) : null;
+
 		var qLevelCtx = (typeof options.questionLevel === 'number') ? options.questionLevel : (Number(gv.QuestionLevel) || 1);
 		liveCtx.questionLevel = qLevelCtx;
 		if (customPair) {
 			liveCtx.customPair = customPair;
 			liveCtx.themeAttribute = 'custom-h-' + customPair.id;
+		} else if (neonPair) {
+			neonPair.isNeonOverride = true;
+			liveCtx.customPair = neonPair;
+			liveCtx.themeAttribute = 'neon-' + neonPair.id;
 		} else if (!liveCtx.themeAttribute) {
 			var tpTag = liveCtx.timerPressure >= 0.85 ? '-tp2' : (liveCtx.timerPressure > 0.05 ? '-tp1' : '');
 			if (isSoloLive && /^(round_1|round_2|round_3|round_4|round_finale)$/.test(phase)) {
@@ -2160,6 +2612,15 @@
 
 	// Expose clean modular public API
 	global.STUDIO_PHASE_THEMES = STUDIO_PHASE_THEMES;
+	global.MODE_LIGHTING_SIGNATURES = MODE_LIGHTING_SIGNATURES;
+	global.NEON_LIGHTING_PALETTES = NEON_LIGHTING_PALETTES;
+	global.setNeonColorTheme = setNeonColorTheme;
+	global.getNeonColorTheme = getNeonColorTheme;
+	global.resolveNeonThemePair = resolveNeonThemePair;
+	global.getActiveModeLightingSignature = function() {
+		var key = detectActiveGameMode();
+		return Object.assign({ id: key }, MODE_LIGHTING_SIGNATURES[key] || MODE_LIGHTING_SIGNATURES.solo);
+	};
 	global.setStudioPhase = setStudioPhase;
 	global.refreshStudioLightingFromState = refreshStudioLightingFromState;
 	global.getStudioPhaseState = function() {
