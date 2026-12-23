@@ -1414,7 +1414,7 @@
 		var targetDerived = opts.derived || null;
 		var dur = (typeof durationMs === 'number') ? durationMs : 720;
 
-		if (dur <= 0 || prefersReducedMotion() || isLitePerfMode() || !state.currentPalette) {
+		if (dur <= 0 || prefersReducedMotion() || !state.currentPalette) {
 			cancelCrossfade();
 			writePaletteInstant(backdrop, targetPalette, targetScalars, targetDerived);
 			if (typeof opts.onComplete === 'function') opts.onComplete();
@@ -1496,7 +1496,7 @@
 			: function(cb) { return setTimeout(function() { cb(Date.now()); }, 16); };
 
 		var lastTickTs = 0;
-		var minFrameMs = 33; // ~30fps keeps smooth 1.5s+ fades cool on low-end GPUs & 120Hz screens
+		var minFrameMs = isLitePerfMode() ? 50 : 33; // ~20fps in Lite Mode, ~30fps in High Mode keeps smooth fades cool on low-end GPUs
 
 		function frame(nowTs) {
 			if (myId !== state.crossfadeId) return;
@@ -1636,7 +1636,7 @@
 		}
 		backdrop.classList.add(def.cueClass);
 
-		if (prefersReducedMotion() || isLitePerfMode()) {
+		if (prefersReducedMotion()) {
 			var finalStep = def.steps[def.steps.length - 1];
 			if (finalStep) writePaletteInstant(backdrop, finalStep.colors, finalStep.scalars);
 		} else {

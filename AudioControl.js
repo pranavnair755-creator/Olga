@@ -73,7 +73,7 @@ function getEffectiveMusicVolume(){
 
 window.TRACK_VOLUME_SCALE = {
 	'Q1-5_18fc82cd.mpeg': 0.42,
-	'Super_Question__2x_super_power_b7099e2a.mpeg': 0.45
+	'Super_Question_b7099e2a.mpeg': 0.45
 };
 
 window.getTrackVolumeScale = function(audioOrSrc){
@@ -202,9 +202,9 @@ window.toggleMusicMute = function(forceMuted){
 window.QUICK_AUDIO_TRACKS = [
 	{ id: 'auto', label: 'Auto', file: null },
 	{ id: 'q1_q5', label: 'Q1–5 Bed', file: '/public/assets/aistudio/Q1-5_18fc82cd.mpeg' },
-	{ id: 'q6', label: 'Q6 Bed', file: '/public/assets/aistudio/Q1_Music_75d010d1.mp3' },
-	{ id: 'q10', label: 'Q10 Bed', file: '/public/assets/aistudio/Q5_Music_784ec1d0.mp3' },
-	{ id: 'q15', label: 'Finale', file: '/public/assets/aistudio/Q10_Music_07b54de2.mp3' },
+	{ id: 'q6', label: 'Q6 Bed', file: '/public/assets/aistudio/Q6_Music_7b82beac.mp3' },
+	{ id: 'q10', label: 'Q10 Bed', file: '/public/assets/aistudio/Q10_Music_197eae2e.mp3' },
+	{ id: 'q15', label: 'Finale', file: '/public/assets/aistudio/Q15_Music_2fa1f24b.mp3' },
 	{ id: 'off', label: 'Silence', file: 'off' }
 ];
 

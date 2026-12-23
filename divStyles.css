@@ -169,6 +169,7 @@ div {
 	width:150px;
 	height:122px;
 	z-index:26;
+	pointer-events:none;
 }
 
 .answerStrapLifeLineCenterContainerDiv {
@@ -510,6 +511,7 @@ div {
 	-webkit-opacity:0;
 	z-index:45;
 	transition:opacity 0.28s ease;
+	pointer-events:none;
 }
 
 .currentLevelStrapDiv {
@@ -701,6 +703,7 @@ div {
 	-webkit-opacity:0;
 	z-index:35;
 	transition:opacity 0.28s ease;
+	pointer-events:none;
 }
 
 .logoContainerDiv {
@@ -715,6 +718,7 @@ div {
 	-moz-opacity:0;
 	-webkit-opacity:0;
 	z-index:98;
+	pointer-events:none;
 }
 
 .logoDiv{
@@ -840,6 +844,11 @@ div {
 	-moz-opacity:0;
 	-webkit-opacity:0;
 	z-index:48;
+	pointer-events:none;
+}
+.lifeLinesLeftStrapDiv.is-strap-visible .lifelineStrapHolderDiv,
+.lifeLinesLeftStrapDiv[style*="opacity: 1"] .lifelineStrapHolderDiv {
+	pointer-events:auto;
 }
 
 .lifelineTreeDiv {
@@ -905,6 +914,7 @@ div {
 	right:0px;
 	bottom:-300px;
 	z-index:46;
+	pointer-events:none;
 }
 
 .moneyTreeDiv {
@@ -1623,6 +1633,7 @@ div {
 	right:0px;
 	bottom:-450px;
 	z-index:46;
+	pointer-events:none;
 }
 
 .totalPrizeDiv {
@@ -1793,6 +1804,14 @@ div {
 	overflow:visible;
 	transition:opacity 0.24s ease;
 	cursor:pointer;
+	pointer-events:none;
+}
+.winStrapDiv.win-is-visible,
+.winStrapDiv[style*="opacity: 1"] {
+	pointer-events:auto;
+}
+.winStrapDiv[style*="opacity: 0"] {
+	pointer-events:none !important;
 }
 
 .winStrapDiv.win-superpower-gold {
@@ -2040,6 +2059,8 @@ div {
 	-webkit-mask-repeat:no-repeat;
 	mask-repeat:no-repeat;
 	z-index:6;
+	--win-glint-duration:3s;
+	--win-glint-glow-opacity:1;
 	filter:drop-shadow(0 0 9px rgba(254, 240, 138, 0.96)) drop-shadow(0 0 20px rgba(245, 158, 11, 0.86));
 }
 
@@ -2087,11 +2108,11 @@ div {
 }
 
 .winStrapDiv.win-sparkle-active .winBorderGoldGlint {
-	animation:winBorderGoldGlintSweepAnim 3s cubic-bezier(0.22, 0.61, 0.36, 1) 0s 1 forwards;
+	animation:winBorderGoldGlintSweepAnim var(--win-glint-duration, 3s) cubic-bezier(0.22, 0.61, 0.36, 1) 0s 1 forwards;
 }
 
 .winStrapDiv.win-sparkle-active .winBorderGoldRimWash {
-	animation:winBorderGoldRimWashAnim 3s ease-out 0s 1 forwards;
+	animation:winBorderGoldRimWashAnim var(--win-glint-duration, 3s) ease-out 0s 1 forwards;
 }
 
 .winStrapDiv.win-superpower-gold .winBorderGoldGlintMask {
@@ -2136,7 +2157,7 @@ div {
 }
 
 .winStrapDiv.win-superpower-gold.win-sparkle-active .winBorderGoldGlint {
-	animation:winBorderGoldGlintSweepAnim 3s cubic-bezier(0.22, 0.61, 0.36, 1) 0s 1 forwards;
+	animation:winBorderGoldGlintSweepAnim var(--win-glint-duration, 3s) cubic-bezier(0.22, 0.61, 0.36, 1) 0s 1 forwards;
 }
 
 @keyframes winBorderGoldRimWashAnim {
@@ -4231,21 +4252,29 @@ html[data-perf-mode="lite"] #studioStageBackdrop[class*="is-cue-"] path {
 
 .stage-wing-rail--lg6 {
 	background:linear-gradient(180deg,
-		rgba(181, 181, 181, 0.725) 0%,
-		rgba(170, 170, 170, 1) 20%,
-		rgba(154, 154, 154, 1) 40%,
-		rgba(143, 143, 143, 1) 60%,
-		rgba(136, 136, 136, 1) 80%,
-		rgba(133, 133, 134, 0.725) 100%
+		rgba(187, 187, 187, 0) 0%,
+		rgba(187, 187, 187, 0.024) 6.25%,
+		rgba(181, 181, 181, 0.725) 18.75%,
+		rgba(170, 170, 170, 1) 31.25%,
+		rgba(154, 154, 154, 1) 43.75%,
+		rgba(143, 143, 143, 1) 56.25%,
+		rgba(136, 136, 136, 1) 68.75%,
+		rgba(133, 133, 134, 0.725) 81.25%,
+		rgba(132, 132, 132, 0.024) 93.75%,
+		rgba(132, 132, 132, 0) 100%
 	);
 }
 
 .stage-wing-rail--ans4 {
 	background:linear-gradient(180deg,
-		rgba(173, 173, 173, 0.46) 0%,
-		rgba(157, 157, 157, 0.95) 33%,
-		rgba(139, 139, 139, 0.93) 67%,
-		rgba(131, 131, 131, 0.33) 100%
+		rgba(173, 173, 173, 0) 0%,
+		rgba(173, 173, 173, 0) 8.33%,
+		rgba(173, 173, 173, 0.459) 25%,
+		rgba(157, 157, 157, 0.949) 41.67%,
+		rgba(139, 139, 139, 0.933) 58.33%,
+		rgba(131, 131, 131, 0.333) 75%,
+		rgba(131, 131, 131, 0) 91.67%,
+		rgba(131, 131, 131, 0) 100%
 	);
 }
 
@@ -4932,7 +4961,13 @@ html[data-perf-mode="lite"] .studio-dir-r-1,
 html[data-perf-mode="lite"] .studio-dir-r-2,
 html[data-perf-mode="lite"] .studio-dir-r-3,
 html[data-perf-mode="lite"] .studio-dir-r-4,
-html[data-perf-mode="lite"] .studio-dir-center,
+html[data-perf-mode="lite"] .studio-dir-center {
+	animation:none !important;
+	filter:none !important;
+	will-change:auto !important;
+}
+
+/* Keep border glint visible & smooth in Lite Mode using transform+opacity only (no heavy drop-shadow filters) */
 html[data-perf-mode="lite"] .questionLozengeGlint,
 html[data-perf-mode="lite"] .questionLozengeGlintMask,
 html[data-perf-mode="lite"] .questionLozengeGlintBeam,
@@ -4943,20 +4978,39 @@ html[data-perf-mode="lite"] .tpm-gold-sheen-beam,
 html[data-perf-mode="lite"] .stageContainerDiv[data-game-mode="shuffle"] .currentLevelStrapDiv::after,
 html[data-perf-mode="lite"] .stageContainerDiv[data-game-mode="shuffle"] .currentCategoryStrapDiv::after,
 html[data-perf-mode="lite"] .stageContainerDiv[data-game-mode="shuffle"] #shuffleStageBanner .tourney-template-strap::after,
-html[data-perf-mode="lite"] .stageContainerDiv[data-game-mode="shuffle"] #shuffleStageBanner .tourney-btn-lozenge:not(:hover)::after {
-	animation:none !important;
+html[data-perf-mode="lite"] .stageContainerDiv[data-game-mode="shuffle"] #shuffleStageBanner .tourney-btn-lozenge:not(:hover)::after,
+html[data-perf-mode="lite"] .winBevelGlint {
 	filter:none !important;
 	will-change:auto !important;
 }
 
-html[data-perf-mode="lite"] .winBorderGoldGlintMask,
-html[data-perf-mode="lite"] .winBevelGlint {
-	filter:none !important;
+/* Lite Mode customizable Win Border Gold Glint (.winBorderGoldGlintMask) */
+html[data-perf-mode="lite"] .winBorderGoldGlintMask {
+	--win-glint-duration: var(--lite-win-glint-duration, 3.6s);
+	--win-glint-glow-opacity: var(--lite-win-glint-glow, 0.55);
+	filter: var(--lite-win-glint-filter, drop-shadow(0 0 6px rgba(254, 240, 138, 0.52))) !important;
+	will-change: auto !important;
 }
 
-html[data-perf-mode="lite"] .questionLozengeGlintBeam,
-html[data-perf-mode="lite"] .answerRowGlintBeam {
-	display:none !important;
+html[data-perf-mode="lite"] .winBorderGoldGlintMask .winBorderGoldGlint {
+	filter: brightness(calc(0.65 + (var(--win-glint-glow-opacity, 0.55) * 0.6)));
+}
+
+html[data-perf-mode="lite"] .winBorderGoldGlintMask .winBorderGoldRimWash {
+	filter: brightness(calc(0.55 + (var(--win-glint-glow-opacity, 0.55) * 0.7)));
+}
+
+html[data-perf-mode="lite"] .winStrapDiv.win-superpower-gold .winBorderGoldGlintMask {
+	filter: var(--lite-win-glint-filter, drop-shadow(0 0 6px rgba(254, 240, 138, 0.56))) !important;
+}
+
+html[data-perf-mode="lite"] .winStrapDiv.win-sparkle-active .winBorderGoldGlintMask .winBorderGoldGlint,
+html[data-perf-mode="lite"] .winStrapDiv.win-superpower-gold.win-sparkle-active .winBorderGoldGlintMask .winBorderGoldGlint {
+	animation-duration: var(--lite-win-glint-duration, 3.6s) !important;
+}
+
+html[data-perf-mode="lite"] .winStrapDiv.win-sparkle-active .winBorderGoldGlintMask .winBorderGoldRimWash {
+	animation-duration: var(--lite-win-glint-duration, 3.6s) !important;
 }
 
 html[data-perf-mode="lite"] .questionStrapDiv.jump-huge-glint .questionLozengeGlint,
@@ -5309,6 +5363,28 @@ html[data-perf-mode="lite"] #studioStageBackdrop .studio-volumetric-cones {
 .rightAnswerDiv:active {
 	transform: scale(0.992);
 	filter: brightness(1.24);
+}
+.leftAnswerDiv,
+.rightAnswerDiv {
+	pointer-events: auto;
+	-webkit-user-drag: none;
+	user-select: none;
+	-webkit-user-select: none;
+}
+.leftAnswerDiv > img,
+.rightAnswerDiv > img,
+.leftAnswerDiv > p,
+.rightAnswerDiv > p,
+.leftAnswerDiv > .ataPercentStrapDiv,
+.rightAnswerDiv > .ataPercentStrapDiv {
+	pointer-events: none;
+	-webkit-user-drag: none;
+}
+.answerStrapDiv[style*="opacity: 0"],
+.answerStrapDiv[style*="opacity: 0"] .leftAnswerDiv,
+.answerStrapDiv[style*="opacity: 0"] .rightAnswerDiv,
+.questionStrapDiv[style*="opacity: 0"] {
+	pointer-events: none !important;
 }
 
 .answerStrapDiv .answerP {
@@ -7081,6 +7157,414 @@ html[data-perf-mode="lite"] #studioStageBackdrop::after {
 	display: none !important;
 }
 
+/* =====================================================================
+ * TOUCH MODE, VIRTUAL TOUCH CURSOR, RIPPLES & ON-STAGE TOUCH BAR
+ * Coexists seamlessly with Mouse Clicking & Keyboard Controls
+ * ===================================================================== */
 
+html[data-touch-mode="on"] {
+	-webkit-tap-highlight-color: transparent;
+}
+html[data-touch-mode="on"] button,
+html[data-touch-mode="on"] a,
+html[data-touch-mode="on"] [role="button"],
+html[data-touch-mode="on"] .leftAnswerDiv,
+html[data-touch-mode="on"] .rightAnswerDiv,
+html[data-touch-mode="on"] .questionStrapDiv,
+html[data-touch-mode="on"] .winStrapDiv,
+html[data-touch-mode="on"] .lifelineStrapHolderDiv,
+html[data-touch-mode="on"] .lifelineTreeHolderDiv,
+html[data-touch-mode="on"] .shuffle-pool-chip,
+html[data-touch-mode="on"] .studio-light-card,
+html[data-touch-mode="on"] .sq-tpm-input-strap,
+html[data-touch-mode="on"] .hcp-header,
+html[data-touch-mode="on"] .welcome-mode-pane {
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+	user-select: none;
+	-webkit-user-select: none;
+}
+html[data-touch-mode="on"] input,
+html[data-touch-mode="on"] textarea,
+html[data-touch-mode="on"] select {
+	touch-action: manipulation;
+	user-select: text;
+	-webkit-user-select: text;
+}
+html[data-touch-mode="on"] .custom-modal-overlay,
+html[data-touch-mode="on"] #hostControlPanel .hcp-body,
+html[data-touch-mode="on"] #hcpPaneSettings,
+html[data-touch-mode="on"] .topbar-tools-popover,
+html[data-touch-mode="on"] .topbar-audio-popover {
+	touch-action: pan-y;
+	-webkit-overflow-scrolling: touch;
+}
 
+/* Bigger finger hit targets in Touch Mode without distorting broadcast geometry */
+html[data-touch-mode="on"] .lifelineStrapHolderDiv::before,
+html[data-touch-mode="on"] .lifelineTreeHolderDiv::before {
+	content: "";
+	position: absolute;
+	inset: -14px;
+	border-radius: 50%;
+	background: transparent;
+	pointer-events: auto;
+}
+html[data-touch-mode="on"] #topAppBar .topbar-action-btn,
+html[data-touch-mode="on"] #topAppBar .topbar-mode-btn,
+html[data-touch-mode="on"] #topAppBar .topbar-primary-btn {
+	min-height: 36px;
+}
+html[data-touch-mode="on"] #hostControlPanel button {
+	min-height: 38px;
+}
+html[data-touch-mode="on"] #hostControlPanel input[type="checkbox"] {
+	width: 22px !important;
+	height: 22px !important;
+}
+html[data-touch-mode="on"] #hostControlPanel input[type="range"] {
+	height: 28px;
+}
+html[data-touch-mode="on"] #hostControlPanel select {
+	min-height: 36px;
+}
+html[data-touch-mode="on"] .moneyTreeCloseBtn {
+	min-width: 44px;
+	min-height: 44px;
+	font-size: 18px;
+}
+
+/* Instant tactile press feedback for fingers & mouse */
+.leftAnswerDiv.is-touch-pressed,
+.rightAnswerDiv.is-touch-pressed {
+	transform: scale(0.986) !important;
+	filter: brightness(1.18) !important;
+}
+.questionStrapDiv.is-touch-pressed,
+.winStrapDiv.is-touch-pressed,
+.sq-tpm-input-strap.is-touch-pressed {
+	transform: scale(0.992);
+	filter: brightness(1.12);
+}
+.lifelineStrapHolderDiv.is-touch-pressed,
+.lifelineTreeHolderDiv.is-touch-pressed,
+.shuffle-pool-chip.is-touch-pressed {
+	transform: scale(0.93);
+	filter: brightness(1.22);
+}
+.touch-action-btn.is-touch-pressed {
+	transform: scale(0.94);
+	filter: brightness(1.2);
+}
+
+/* Prevent sticky :hover highlights on touch-only screens */
+@media (hover: none) {
+	.leftAnswerDiv:not(.is-touch-pressed):hover,
+	.rightAnswerDiv:not(.is-touch-pressed):hover {
+		filter: none;
+	}
+}
+
+/* Virtual Touch Cursor (replaces OS arrow when Touch Cursor is active on mouse/pen) */
+html[data-touch-cursor="on"][data-last-input="mouse"],
+html[data-touch-cursor="on"][data-last-input="mouse"] body,
+html[data-touch-cursor="on"][data-last-input="mouse"] button,
+html[data-touch-cursor="on"][data-last-input="mouse"] a,
+html[data-touch-cursor="on"][data-last-input="mouse"] [role="button"],
+html[data-touch-cursor="on"][data-last-input="mouse"] .leftAnswerDiv,
+html[data-touch-cursor="on"][data-last-input="mouse"] .rightAnswerDiv,
+html[data-touch-cursor="on"][data-last-input="mouse"] .questionStrapDiv,
+html[data-touch-cursor="on"][data-last-input="mouse"] .winStrapDiv,
+html[data-touch-cursor="on"][data-last-input="mouse"] .lifelineStrapHolderDiv,
+html[data-touch-cursor="on"][data-last-input="mouse"] .lifelineTreeHolderDiv,
+html[data-touch-cursor="on"][data-last-input="mouse"] .shuffle-pool-chip,
+html[data-touch-cursor="on"][data-last-input="mouse"] .studio-light-card,
+html[data-touch-cursor="on"][data-last-input="mouse"] .touch-action-btn,
+html[data-touch-cursor="on"][data-last-input="mouse"] .welcome-mode-pane,
+html[data-touch-cursor="on"][data-last-input="mouse"] .hcp-header {
+	cursor: none !important;
+}
+html[data-touch-cursor="on"][data-last-input="mouse"] input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="button"]):not([type="submit"]),
+html[data-touch-cursor="on"][data-last-input="mouse"] textarea {
+	cursor: text !important;
+}
+html[data-touch-cursor="on"][data-last-input="mouse"] select {
+	cursor: pointer !important;
+}
+
+#touchVirtualCursor {
+	position: fixed;
+	left: 0;
+	top: 0;
+	width: 34px;
+	height: 34px;
+	margin: -17px 0 0 -17px;
+	border-radius: 50%;
+	background: radial-gradient(circle, rgba(224, 242, 254, 0.24) 0%, rgba(56, 189, 248, 0.14) 65%, rgba(56, 189, 248, 0.04) 100%);
+	border: 2px solid rgba(186, 230, 253, 0.88);
+	box-shadow: 0 0 0 1px rgba(2, 6, 23, 0.55), 0 0 14px rgba(56, 189, 248, 0.45);
+	pointer-events: none !important;
+	z-index: 2147483000;
+	opacity: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transform: translate3d(-200px, -200px, 0);
+	transition: opacity 0.14s ease, width 0.14s ease, height 0.14s ease, margin 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+	will-change: transform, opacity;
+}
+#touchVirtualCursor .touch-cursor-core {
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: #f8fafc;
+	box-shadow: 0 0 6px rgba(56, 189, 248, 0.9);
+	transition: transform 0.12s ease, background 0.12s ease;
+}
+#touchVirtualCursor.is-visible {
+	opacity: 1;
+}
+#touchVirtualCursor.is-hover {
+	width: 44px;
+	height: 44px;
+	margin: -22px 0 0 -22px;
+	border-color: rgba(253, 224, 71, 0.95);
+	background: radial-gradient(circle, rgba(254, 249, 195, 0.24) 0%, rgba(250, 204, 21, 0.12) 70%, transparent 100%);
+	box-shadow: 0 0 0 1px rgba(2, 6, 23, 0.6), 0 0 18px rgba(250, 204, 21, 0.55);
+}
+#touchVirtualCursor.is-hover .touch-cursor-core {
+	background: #fde047;
+	transform: scale(1.25);
+}
+#touchVirtualCursor.is-down {
+	width: 28px;
+	height: 28px;
+	margin: -14px 0 0 -14px;
+	border-color: #ffffff;
+	background: radial-gradient(circle, rgba(255, 255, 255, 0.48) 0%, rgba(56, 189, 248, 0.28) 70%, transparent 100%);
+}
+#touchVirtualCursor.is-down .touch-cursor-core {
+	transform: scale(0.75);
+}
+html[data-perf-mode="lite"] #touchVirtualCursor {
+	box-shadow: 0 0 0 1px rgba(2, 6, 23, 0.65);
+}
+
+/* Zero-thrash Tap Ripple Layer */
+#touchRippleLayer {
+	position: fixed;
+	inset: 0;
+	pointer-events: none !important;
+	z-index: 2147482990;
+	overflow: hidden;
+}
+.touch-ripple-ring {
+	position: fixed;
+	left: -100px;
+	top: -100px;
+	width: 56px;
+	height: 56px;
+	margin: -28px 0 0 -28px;
+	border-radius: 50%;
+	border: 2.5px solid rgba(186, 230, 253, 0.9);
+	background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, transparent 72%);
+	opacity: 0;
+	transform: scale(0.25);
+	pointer-events: none !important;
+	will-change: transform, opacity;
+}
+.touch-ripple-ring.is-accent {
+	border-color: rgba(253, 224, 71, 0.95);
+	background: radial-gradient(circle, rgba(250, 204, 21, 0.3) 0%, transparent 72%);
+}
+.touch-ripple-ring.is-finger {
+	width: 68px;
+	height: 68px;
+	margin: -34px 0 0 -34px;
+}
+@keyframes touchRippleBurst {
+	0% {
+		opacity: 0.92;
+		transform: scale(0.28);
+	}
+	100% {
+		opacity: 0;
+		transform: scale(1.45);
+	}
+}
+.touch-ripple-ring.is-bursting {
+	animation: touchRippleBurst 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Adaptive On-Stage Touch Action Bar */
+#touchActionBar {
+	position: fixed;
+	left: 50%;
+	bottom: max(10px, env(safe-area-inset-bottom, 0px));
+	transform: translateX(-50%) translateY(120%);
+	z-index: 99990;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 8px;
+	max-width: calc(100vw - 16px);
+	background: linear-gradient(180deg, rgba(8, 22, 46, 0.94) 0%, rgba(2, 8, 22, 0.97) 100%);
+	border: 1px solid rgba(96, 165, 250, 0.42);
+	border-radius: 14px;
+	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(186, 230, 253, 0.14);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	opacity: 0;
+	pointer-events: none;
+	transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
+	font-family: system-ui, -apple-system, sans-serif;
+}
+html[data-perf-mode="lite"] #touchActionBar {
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	background: rgba(4, 14, 34, 0.97);
+}
+#touchActionBar.is-visible {
+	transform: translateX(-50%) translateY(0);
+	opacity: 1;
+	pointer-events: auto;
+}
+#touchActionBar.is-collapsed .touch-bar-inner {
+	display: none;
+}
+#touchActionBar.is-collapsed {
+	left: auto;
+	right: 12px;
+	transform: translateY(0);
+	padding: 4px;
+	border-radius: 999px;
+}
+.touch-bar-inner {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	overflow-x: auto;
+	overflow-y: hidden;
+	scrollbar-width: none;
+	max-width: calc(100vw - 84px);
+}
+.touch-bar-inner::-webkit-scrollbar {
+	display: none;
+}
+.touch-bar-sep {
+	width: 1px;
+	height: 26px;
+	background: rgba(148, 163, 184, 0.26);
+	flex-shrink: 0;
+	margin: 0 1px;
+}
+.touch-action-btn {
+	appearance: none;
+	-webkit-appearance: none;
+	border: 1px solid rgba(148, 163, 184, 0.32);
+	background: rgba(30, 41, 59, 0.85);
+	color: #f1f5f9;
+	font-family: system-ui, -apple-system, sans-serif;
+	font-size: 12.5px;
+	font-weight: 700;
+	letter-spacing: 0.2px;
+	min-height: 44px;
+	min-width: 54px;
+	padding: 0 13px;
+	border-radius: 10px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	white-space: nowrap;
+	flex-shrink: 0;
+	cursor: pointer;
+	transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+}
+.touch-action-btn:hover:not(:disabled) {
+	border-color: rgba(125, 211, 252, 0.72);
+	background: rgba(30, 58, 138, 0.8);
+}
+.touch-action-btn:disabled,
+.touch-action-btn.is-used {
+	opacity: 0.38;
+	text-decoration: line-through;
+	cursor: not-allowed;
+}
+.touch-bar-collapse {
+	min-width: 38px;
+	padding: 0 10px;
+	border-radius: 9px;
+	background: rgba(15, 23, 42, 0.82);
+	color: #93c5fd;
+	font-size: 12px;
+}
+#touchActionBar.is-collapsed .touch-bar-collapse {
+	min-height: 40px;
+	padding: 0 14px;
+	border-radius: 999px;
+	color: #fde68a;
+	border-color: rgba(251, 191, 36, 0.55);
+}
+.touch-btn-life {
+	border-color: rgba(251, 191, 36, 0.42);
+	background: linear-gradient(180deg, rgba(69, 26, 3, 0.7) 0%, rgba(30, 27, 15, 0.9) 100%);
+	color: #fde68a;
+}
+.touch-btn-super {
+	border-color: #facc15;
+	background: linear-gradient(135deg, #991b1b 0%, #d97706 100%);
+	color: #ffffff;
+}
+.touch-btn-walk {
+	border-color: rgba(248, 113, 113, 0.45);
+	background: rgba(69, 10, 10, 0.72);
+	color: #fecaca;
+}
+.touch-btn-next {
+	min-width: 96px;
+	padding: 0 18px;
+	border-color: rgba(253, 224, 71, 0.85);
+	background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+	color: #0b1120;
+	font-weight: 800;
+	font-size: 13.5px;
+	box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+}
+.touch-btn-next:hover:not(:disabled) {
+	background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+	border-color: #fef08a;
+}
+
+/* Topbar Touch Toggle Active Accent */
+#btnTopTouchMode.is-active,
+#btnMobileTouchMode.is-active {
+	border-color: rgba(253, 224, 71, 0.72) !important;
+	background: linear-gradient(180deg, rgba(161, 98, 7, 0.45) 0%, rgba(120, 53, 15, 0.55) 100%) !important;
+	color: #fef08a !important;
+}
+
+@media (max-width: 720px) {
+	.touch-action-btn {
+		min-height: 40px;
+		min-width: 48px;
+		padding: 0 10px;
+		font-size: 11.5px;
+	}
+	.touch-btn-next {
+		min-width: 82px;
+		padding: 0 13px;
+		font-size: 12.5px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.touch-ripple-ring.is-bursting {
+		animation: none !important;
+		display: none !important;
+	}
+	#touchVirtualCursor,
+	#touchActionBar {
+		transition: none !important;
+	}
+}
 

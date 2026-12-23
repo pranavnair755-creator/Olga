@@ -935,7 +935,7 @@ function showJustLifeLineCenteredContainer(){
 }
 
 function slideLifeLineStrapIn(){
-	$('.lifeLinesLeftStrapDiv').transition({perspective:2048, 'bottom':'-16px', 'rotateX':'-90deg', opacity:1}, 1, 'linear', function(){
+	$('.lifeLinesLeftStrapDiv').addClass('is-strap-visible').transition({perspective:2048, 'bottom':'-16px', 'rotateX':'-90deg', opacity:1}, 1, 'linear', function(){
 		$('.lifeLinesLeftStrapDiv').transition({perspective:2048, 'bottom':'64px', 'rotateX':'0deg'}, 500);
 	});
 	if(typeof window.syncLifelineAvailabilityPulse === 'function'){
@@ -944,7 +944,7 @@ function slideLifeLineStrapIn(){
 }
 
 function slideLifeLineStrapOut(){
-	$('.lifeLinesLeftStrapDiv').transition({perspective:2048, 'bottom':'-16px', 'rotateX':'-90deg'}, 500, function(){
+	$('.lifeLinesLeftStrapDiv').removeClass('is-strap-visible').transition({perspective:2048, 'bottom':'-16px', 'rotateX':'-90deg'}, 500, function(){
 		$('.lifeLinesLeftStrapDiv').transition({perspective:2048, 'bottom':'149px', 'rotateX':'-90deg', opacity:0}, 1, 'linear');
 	});
 }

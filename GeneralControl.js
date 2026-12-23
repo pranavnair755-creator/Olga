@@ -86,7 +86,7 @@ function playBackgroundSound(){
 	clearTimeout(window._bgStopActiveTimeout);
 
 	var targetTrack = isSuperpowerActive
-		? '/public/assets/aistudio/Super_Question__2x_super_power_b7099e2a.mpeg'
+		? '/public/assets/aistudio/2x_Super_Power_a62b7bf8.mpeg'
 		: ((window.GameVariables && window.GameVariables.RoundBackgroundSounds && window.GameVariables.RoundBackgroundSounds[level - 1])
 			? window.GameVariables.RoundBackgroundSounds[level - 1]
 			: ((level < 6 && !isTenQ) ? "/public/assets/aistudio/Q1-5_18fc82cd.mpeg" : "timer_bed.mp3"));

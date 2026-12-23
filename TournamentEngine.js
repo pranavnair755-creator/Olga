@@ -94,11 +94,11 @@
     "/public/assets/aistudio/Q5_Music_784ec1d0.mp3"
   ];
   var FINALE_10Q_Q6_TO_Q10_BEDS = [
-    "/public/assets/aistudio/Q6_Music_007bfb29.mp3",
-    "/public/assets/aistudio/Q7_Music_923af5c6.mp3",
-    "/public/assets/aistudio/Q8_Music_f1ad6f80.mp3",
-    "/public/assets/aistudio/Q9_Music_7038375c.mp3",
-    "/public/assets/aistudio/Q10_Music_07b54de2.mp3"
+    "/public/assets/aistudio/Q6_Music_7b82beac.mp3",
+    "/public/assets/aistudio/Q7_Music_55ceb6e4.mp3",
+    "/public/assets/aistudio/Q8_Music_a6b6e892.mp3",
+    "/public/assets/aistudio/Q9_Music_8f62c081.mp3",
+    "/public/assets/aistudio/Q10_Music_197eae2e.mp3"
   ];
 
   // Elimination Round (Q1-Q10): 30sec UK cue for every question, plays until answer is revealed, Q1-Q5 right answer tune on reveal

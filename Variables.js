@@ -175,16 +175,16 @@
 		"/public/assets/aistudio/Q1-5_18fc82cd.mpeg",
 		"/public/assets/aistudio/Q1-5_18fc82cd.mpeg",
 		"/public/assets/aistudio/Q1-5_18fc82cd.mpeg",
-		"/public/assets/aistudio/Q1_Music_75d010d1.mp3",
-		"/public/assets/aistudio/Q2_Music_447f289a.mp3",
-		"/public/assets/aistudio/Q3_Music_03cbdac5.mp3",
-		"/public/assets/aistudio/Q4_Music_06a04c09.mp3",
-		"/public/assets/aistudio/Q5_Music_784ec1d0.mp3",
-		"/public/assets/aistudio/Q6_Music_a62b7bf8.mpeg",
-		"/public/assets/aistudio/Q7_Music_923af5c6.mp3",
-		"/public/assets/aistudio/Q8_Music_f1ad6f80.mp3",
-		"/public/assets/aistudio/Q9_Music_7038375c.mp3",
-		"/public/assets/aistudio/Q10_Music_07b54de2.mp3"
+		"/public/assets/aistudio/Q6_Music_7b82beac.mp3",
+		"/public/assets/aistudio/Q7_Music_55ceb6e4.mp3",
+		"/public/assets/aistudio/Q8_Music_a6b6e892.mp3",
+		"/public/assets/aistudio/Q9_Music_8f62c081.mp3",
+		"/public/assets/aistudio/Q10_Music_197eae2e.mp3",
+		"/public/assets/aistudio/Q11_Music_398c6ac4.mp3",
+		"/public/assets/aistudio/Q12_Music_db052bc3.mp3",
+		"/public/assets/aistudio/Q13_Music_d3bc119c.mp3",
+		"/public/assets/aistudio/Q14_Music_21900ae7.mp3",
+		"/public/assets/aistudio/Q15_Music_2fa1f24b.mp3"
 	];
 	gameVariables.FinalAnswerSounds = ["","","","","","final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3","final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3"];
 	gameVariables.CorrectAnswerSounds = ["q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q5_correct.mp3","q6_correct.mp3","q7_correct.mp3","q8_correct.mp3","q9_correct.mp3","q10_correct.mp3","q11_correct.mp3","q12_correct.mp3","q13_correct.mp3","q14_correct.mp3","q15_correct.mp3"];
@@ -206,6 +206,12 @@
 	gameVariables.NeonLeftColor = "#ff00e5";
 	gameVariables.NeonRightColor = "#00f5ff";
 	gameVariables.NeonAccentColor = "#c084fc";
+	gameVariables.LiteWinGlintDuration = 3.6;
+	gameVariables.LiteWinGlintGlow = 0.55;
+	gameVariables.TouchModeSetting = "auto";
+	gameVariables.TouchModeActive = false;
+	gameVariables.TouchCursorEnabled = true;
+	gameVariables.TouchBarEnabled = true;
 	gameVariables._userFirstTierTimer = gameVariables.FirstTierTimer;
 	gameVariables._userSecondTierTimer = gameVariables.SecondTierTimer;
 
@@ -224,6 +230,11 @@
 		stageFitScale: 1.0,
 		audienceReactionsEnabled: true,
 		perfMode: 'auto',
+		liteWinGlintDuration: 3.6,
+		liteWinGlintGlow: 0.55,
+		touchMode: 'auto',
+		touchCursorEnabled: true,
+		touchBarEnabled: true,
 		neonTheme: 'auto',
 		neonLeftColor: '#ff00e5',
 		neonRightColor: '#00f5ff',
@@ -359,6 +370,17 @@
 				stageFitScale: Number(gameVariables.StageFitScale || 1.0),
 				audienceReactionsEnabled: gameVariables.AudienceReactionsEnabled !== false,
 				perfMode: _perfSetting || 'auto',
+				liteWinGlintDuration: Math.min(6, Math.max(1, Number(gameVariables.LiteWinGlintDuration) || 3.6)),
+				liteWinGlintGlow: Math.min(1, Math.max(0, typeof gameVariables.LiteWinGlintGlow === 'number' ? gameVariables.LiteWinGlintGlow : 0.55)),
+				touchMode: (window.TouchStudio && typeof window.TouchStudio.getSetting === 'function')
+					? window.TouchStudio.getSetting()
+					: String(gameVariables.TouchModeSetting || 'auto').toLowerCase(),
+				touchCursorEnabled: (window.TouchStudio && typeof window.TouchStudio.isCursorEnabled === 'function')
+					? window.TouchStudio.isCursorEnabled()
+					: (gameVariables.TouchCursorEnabled !== false),
+				touchBarEnabled: (window.TouchStudio && typeof window.TouchStudio.isBarEnabled === 'function')
+					? window.TouchStudio.isBarEnabled()
+					: (gameVariables.TouchBarEnabled !== false),
 				neonTheme: String(gameVariables.NeonLightingTheme || 'auto').toLowerCase(),
 				neonLeftColor: String(gameVariables.NeonLeftColor || '#ff00e5'),
 				neonRightColor: String(gameVariables.NeonRightColor || '#00f5ff'),
@@ -557,7 +579,61 @@
 		if (elNCustomRow) {
 			elNCustomRow.classList.toggle('is-custom-active', activeNeonId === 'custom');
 		}
+
+		// Sync Lite Mode Win Border Glint controls
+		var lDur = Math.min(6, Math.max(1, Number(gameVariables.LiteWinGlintDuration) || 3.6));
+		var lGlow = Math.min(1, Math.max(0, typeof gameVariables.LiteWinGlintGlow === 'number' ? gameVariables.LiteWinGlintGlow : 0.55));
+		var elLDur = document.getElementById('hostLiteGlintSpeedSlider');
+		if (elLDur && parseFloat(elLDur.value) !== lDur) elLDur.value = String(lDur);
+		var elLDurVal = document.getElementById('hostLiteGlintSpeedVal');
+		if (elLDurVal) elLDurVal.textContent = lDur.toFixed(1) + 's';
+		var elLGlow = document.getElementById('hostLiteGlintGlowSlider');
+		if (elLGlow && parseFloat(elLGlow.value) !== lGlow) elLGlow.value = String(lGlow);
+		var elLGlowVal = document.getElementById('hostLiteGlintGlowVal');
+		if (elLGlowVal) elLGlowVal.textContent = Math.round(lGlow * 100) + '%';
+
+		// Sync Touch Mode controls
+		var tSetting = (window.TouchStudio && typeof window.TouchStudio.getSetting === 'function')
+			? window.TouchStudio.getSetting()
+			: String(gameVariables.TouchModeSetting || 'auto').toLowerCase();
+		var tActive = (window.TouchStudio && typeof window.TouchStudio.isTouchActive === 'function')
+			? window.TouchStudio.isTouchActive()
+			: !!gameVariables.TouchModeActive;
+		var elTouchSel = document.getElementById('hostTouchModeSelect');
+		if (elTouchSel && elTouchSel.value !== tSetting) elTouchSel.value = tSetting;
+		var elTouchCur = document.getElementById('hostTouchCursorToggle');
+		if (elTouchCur) elTouchCur.checked = (window.TouchStudio && typeof window.TouchStudio.isCursorEnabled === 'function') ? window.TouchStudio.isCursorEnabled() : (gameVariables.TouchCursorEnabled !== false);
+		var elTouchBar = document.getElementById('hostTouchBarToggle');
+		if (elTouchBar) elTouchBar.checked = (window.TouchStudio && typeof window.TouchStudio.isBarEnabled === 'function') ? window.TouchStudio.isBarEnabled() : (gameVariables.TouchBarEnabled !== false);
+		var elTouchBadge = document.getElementById('hostTouchStatusBadge');
+		if (elTouchBadge) {
+			elTouchBadge.textContent = tSetting === 'auto' ? ('Auto (' + (tActive ? 'On' : 'Off') + ')') : (tActive ? 'Forced On' : 'Off');
+		}
+		var btnTopTouch = document.getElementById('btnTopTouchMode');
+		if (btnTopTouch) {
+			btnTopTouch.classList.toggle('is-active', tActive);
+			btnTopTouch.setAttribute('aria-pressed', tActive ? 'true' : 'false');
+			var tLbl = btnTopTouch.querySelector('.touch-btn-label');
+			if (tLbl) tLbl.textContent = tActive ? 'Touch: On' : 'Touch';
+		}
 	};
+
+	function applyLiteWinGlintVars() {
+		if (typeof document === 'undefined' || !document.documentElement) return;
+		var dur = Math.min(6, Math.max(1, Number(gameVariables.LiteWinGlintDuration) || 3.6));
+		var glow = Math.min(1, Math.max(0, typeof gameVariables.LiteWinGlintGlow === 'number' ? gameVariables.LiteWinGlintGlow : 0.55));
+		var st = document.documentElement.style;
+		st.setProperty('--lite-win-glint-duration', dur.toFixed(1) + 's');
+		st.setProperty('--lite-win-glint-glow', glow.toFixed(2));
+		if (glow <= 0.01) {
+			st.setProperty('--lite-win-glint-filter', 'none');
+		} else {
+			var blur1 = (glow * 12).toFixed(1);
+			var alpha1 = Math.min(0.98, glow * 0.96).toFixed(2);
+			st.setProperty('--lite-win-glint-filter', 'drop-shadow(0 0 ' + blur1 + 'px rgba(254, 240, 138, ' + alpha1 + '))');
+		}
+	}
+	window.applyLiteWinGlintVars = applyLiteWinGlintVars;
 
 	window.applyStudioContestantDetails = function() {
 		var first = String(gameVariables.ContestantFirstName || 'Contestant').trim() || 'Contestant';
@@ -593,6 +669,9 @@
 		gameVariables.ReduceAmountAfterTimeUp = !!saved.reduceAmountAfterTimeUp;
 		gameVariables.StageFitScale = [1, 0.94, 0.88].indexOf(Number(saved.stageFitScale)) !== -1 ? Number(saved.stageFitScale) : 1.0;
 		gameVariables.AudienceReactionsEnabled = (saved.audienceReactionsEnabled !== false);
+		gameVariables.LiteWinGlintDuration = Math.min(6, Math.max(1, Number(saved.liteWinGlintDuration) || 3.6));
+		gameVariables.LiteWinGlintGlow = Math.min(1, Math.max(0, typeof saved.liteWinGlintGlow === 'number' ? saved.liteWinGlintGlow : 0.55));
+		applyLiteWinGlintVars();
 		gameVariables.NeonLightingTheme = String(saved.neonTheme || 'auto').toLowerCase();
 		gameVariables.NeonLeftColor = /^#[0-9a-fA-F]{6}$/.test(String(saved.neonLeftColor || '')) ? saved.neonLeftColor : '#ff00e5';
 		gameVariables.NeonRightColor = /^#[0-9a-fA-F]{6}$/.test(String(saved.neonRightColor || '')) ? saved.neonRightColor : '#00f5ff';
@@ -608,6 +687,14 @@
 			if (window.localStorage) window.localStorage.setItem(PERF_STORAGE_KEY, _perfSetting);
 		} catch (e) {}
 		applyPerfModeToDOM();
+		gameVariables.TouchModeSetting = String(saved.touchMode || 'auto').toLowerCase();
+		gameVariables.TouchCursorEnabled = (saved.touchCursorEnabled !== false);
+		gameVariables.TouchBarEnabled = (saved.touchBarEnabled !== false);
+		if (window.TouchStudio) {
+			if (typeof window.TouchStudio.setCursorEnabled === 'function') window.TouchStudio.setCursorEnabled(gameVariables.TouchCursorEnabled, { skipSave: true });
+			if (typeof window.TouchStudio.setBarEnabled === 'function') window.TouchStudio.setBarEnabled(gameVariables.TouchBarEnabled, { skipSave: true });
+			if (typeof window.TouchStudio.setMode === 'function') window.TouchStudio.setMode(gameVariables.TouchModeSetting, { silent: true, skipSave: true });
+		}
 		gameVariables.ContestantFirstName = saved.firstName || 'Contestant';
 		gameVariables.ContestantLastName = saved.lastName !== undefined ? saved.lastName : 'Name';
 		gameVariables.ContestantLocation = saved.location || 'Location';
@@ -719,6 +806,35 @@
 				window.StudioPerformance.setMode(value, silent);
 			}
 			return;
+		} else if (key === 'liteWinGlintDuration') {
+			gameVariables.LiteWinGlintDuration = Math.min(6, Math.max(1, parseFloat(value) || 3.6));
+			applyLiteWinGlintVars();
+		} else if (key === 'liteWinGlintGlow') {
+			var gVal = parseFloat(value);
+			gameVariables.LiteWinGlintGlow = isNaN(gVal) ? 0.55 : Math.min(1, Math.max(0, gVal));
+			applyLiteWinGlintVars();
+		} else if (key === 'touchMode') {
+			var tm = String(value || 'auto').toLowerCase();
+			if (tm !== 'on' && tm !== 'off') tm = 'auto';
+			gameVariables.TouchModeSetting = tm;
+			if (window.TouchStudio && typeof window.TouchStudio.setMode === 'function') {
+				window.TouchStudio.setMode(tm, { silent: silent, skipSave: true });
+			}
+		} else if (key === 'touchCursorEnabled') {
+			var tc = (value === true || value === 'true');
+			gameVariables.TouchCursorEnabled = tc;
+			if (window.TouchStudio && typeof window.TouchStudio.setCursorEnabled === 'function') {
+				window.TouchStudio.setCursorEnabled(tc, { skipSave: true });
+			}
+			if (!silent && typeof showToastNotification === 'function') {
+				showToastNotification(tc ? '👆 Touch Cursor & Tap Ripples ON.' : 'Touch Cursor & Tap Ripples OFF.');
+			}
+		} else if (key === 'touchBarEnabled') {
+			var tbOn = (value === true || value === 'true');
+			gameVariables.TouchBarEnabled = tbOn;
+			if (window.TouchStudio && typeof window.TouchStudio.setBarEnabled === 'function') {
+				window.TouchStudio.setBarEnabled(tbOn, { skipSave: true });
+			}
 		} else if (key === 'neonTheme') {
 			var nId = String(value || 'auto').toLowerCase();
 			gameVariables.NeonLightingTheme = nId;
@@ -776,6 +892,10 @@
 			if (window.localStorage) {
 				window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(DEFAULT_STUDIO_SETTINGS));
 				window.localStorage.setItem(PERF_STORAGE_KEY, 'auto');
+				window.localStorage.setItem('wwtbam_touch_mode', 'auto');
+				window.localStorage.setItem('wwtbam_touch_cursor', '1');
+				window.localStorage.setItem('wwtbam_touch_bar', '1');
+				window.localStorage.setItem('wwtbam_touch_bar_collapsed', '0');
 			}
 		} catch (e) {}
 		_perfSetting = 'auto';

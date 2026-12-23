@@ -504,7 +504,7 @@ function showAmountWon(){
 	if(isSuperpowerLevel){
 		$winStrap.addClass('win-superpower-gold');
 	}
-	$winStrap.css('opacity', 1).addClass('win-sparkle-active');
+	$winStrap.css({ opacity: 1, 'pointer-events': 'auto' }).addClass('win-sparkle-active win-is-visible');
 	window.__winSparkleDelayTimeout = setTimeout(function(){
 		startWinStrapSparkleBurst(isSuperpowerLevel);
 	}, 90);
@@ -520,7 +520,7 @@ function hideAmountWon(){
 	stopWinStrapSparkleBurst();
 	stopShuffleLozengeParticleBurst();
 	$('#winStrapBonusBadge').hide().text('');
-	$('.winStrapDiv').removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst win-jumped-out win-value-low win-value-high win-value-mega').css('opacity', 0);
+	$('.winStrapDiv').removeClass('win-sparkle-active win-superpower-gold win-shuffle-burst win-jumped-out win-value-low win-value-high win-value-mega win-is-visible').css({ opacity: 0, 'pointer-events': 'none' });
 }
 
 function reduceAmountWon(){

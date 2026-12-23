@@ -34,6 +34,20 @@
 						mode = (reduced || saveData || (cores > 0 && cores <= 4) || (mem > 0 && mem <= 4) || narrowTouch) ? 'lite' : 'high';
 					}
 					document.documentElement.setAttribute('data-perf-mode', mode);
+					var tMode = null;
+					var tCur = true;
+					if (window.localStorage) {
+						var tDirect = window.localStorage.getItem('wwtbam_touch_mode');
+						if (tDirect === 'auto' || tDirect === 'on' || tDirect === 'off') tMode = tDirect;
+						var tCurRaw = window.localStorage.getItem('wwtbam_touch_cursor');
+						if (tCurRaw === '0' || tCurRaw === 'false') tCur = false;
+					}
+					var navT = window.navigator || {};
+					var hasTouchHw = ('ontouchstart' in window) || Number(navT.maxTouchPoints || 0) > 0 || (window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(any-pointer: coarse)').matches));
+					var tActive = (tMode === 'on') ? true : ((tMode === 'off') ? false : hasTouchHw);
+					document.documentElement.setAttribute('data-touch-setting', tMode || 'auto');
+					document.documentElement.setAttribute('data-touch-mode', tActive ? 'on' : 'off');
+					document.documentElement.setAttribute('data-touch-cursor', (tActive && tCur) ? 'on' : 'off');
 				} catch (e) {}
 			})();
 		</script>
@@ -74,6 +88,7 @@
 		<script type="text/javascript" src="GauntletEngine.js"></script>
 		<script type="text/javascript" src="ShuffleEngine.js"></script>
 		<script type="text/javascript" src="StudioLightingController.js"></script>
+		<script type="text/javascript" src="TouchController.js"></script>
 
 		<style>
 			html, body {
@@ -6637,6 +6652,7 @@
 			<div class="topbar-mobile-quick">
 				<button type="button" id="btnMobileMenu" class="topbar-action-btn" onclick="if(typeof window.showMainMenu==='function')window.showMainMenu();" title="Main Menu">Menu</button>
 				<button type="button" id="btnMobileLights" class="topbar-action-btn" onclick="if(typeof window.openStudioLightPickerModal==='function')window.openStudioLightPickerModal();" title="100 Studio Lights"><span id="mobileLightSwatch" class="topbar-light-swatch"></span><span id="mobileLightLabel">Lights</span></button>
+				<button type="button" id="btnMobileTouchMode" class="topbar-action-btn" aria-pressed="false" onclick="if(window.TouchStudio)window.TouchStudio.toggleTouchMode();" title="Toggle Touch Mode &amp; Touch Bar">Touch</button>
 				<button type="button" id="btnMobileNext" class="topbar-action-btn" title="Advance / Reveal Options">Next<span class="topbar-next-arrow"> →</span></button>
 				<button type="button" id="btnMobileDeck" class="topbar-action-btn" aria-expanded="false" title="Open Broadcast Control Deck">Deck</button>
 				<button type="button" id="btnMobileDrawerToggle" class="topbar-action-btn" aria-expanded="false" aria-controls="topbarCollapsibleMenu" title="Modes & Studio Tools">☰</button>
@@ -6658,6 +6674,7 @@
 				<div class="topbar-zone topbar-actions-zone">
 					<button id="btnTopMenu" class="topbar-action-btn" onclick="if(typeof window.showMainMenu==='function')window.showMainMenu();" title="Return to Main Menu / Mode Selector">Menu</button>
 					<button id="btnTopNext" class="topbar-action-btn" title="Next step / Reveal options (Right Arrow / Enter)">Next →</button>
+					<button type="button" id="btnTopTouchMode" class="topbar-action-btn" aria-pressed="false" onclick="if(window.TouchStudio)window.TouchStudio.toggleTouchMode();" title="Toggle Touch Mode, Touch Cursor &amp; On-Stage Touch Bar (Mouse &amp; Keyboard stay active)"><span class="touch-btn-label">Touch</span></button>
 					<button id="btnToggleDeckTop" class="topbar-action-btn" aria-expanded="false" title="Open Broadcast Control Deck &amp; Difficulty Settings">Deck</button>
 					<div class="topbar-lights-wrap" id="topbarLightsWrap" role="group" aria-label="Studio Lights">
 						<button type="button" id="btnTopLightPrev" class="topbar-action-btn topbar-light-step" onclick="if(typeof window.cycleCustomStudioLightPair==='function')window.cycleCustomStudioLightPair(-1);" title="Previous Studio Light (Shift+H)">‹</button>
@@ -6918,8 +6935,32 @@
 							</select>
 						</div>
 						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="hostLiteGlintSpeedSlider">Lite Glint Speed (<span id="hostLiteGlintSpeedVal">3.6s</span>)</label>
+							<input id="hostLiteGlintSpeedSlider" type="range" min="1" max="6" step="0.2" value="3.6" style="width:108px;accent-color:#facc15;cursor:pointer;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('liteWinGlintDuration', this.value, {silent:true});" />
+						</div>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="hostLiteGlintGlowSlider">Lite Glint Glow (<span id="hostLiteGlintGlowVal">55%</span>)</label>
+							<input id="hostLiteGlintGlowSlider" type="range" min="0" max="1" step="0.05" value="0.55" style="width:108px;accent-color:#facc15;cursor:pointer;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('liteWinGlintGlow', this.value, {silent:true});" />
+						</div>
+						<div class="hcp-setting-row">
 							<label class="hcp-setting-label" for="hostTimerDisplayToggle">Show Timer Seconds</label>
 							<input id="hostTimerDisplayToggle" type="checkbox" checked style="width:16px;height:16px;accent-color:#38bdf8;cursor:pointer;" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('showTimerDigits', this.checked);" />
+						</div>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="hostTouchModeSelect">Touch Mode <span id="hostTouchStatusBadge" style="opacity:0.75;font-size:10px;color:#fde68a;">(Auto)</span></label>
+							<select id="hostTouchModeSelect" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('touchMode', this.value);" title="Enable finger touch controls, virtual touch cursor, and on-stage touch bar (Mouse & Keyboard stay active)">
+								<option value="auto" selected>Auto (Detect Touch)</option>
+								<option value="on">On (Touch + Cursor)</option>
+								<option value="off">Off (Classic Mouse)</option>
+							</select>
+						</div>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="hostTouchCursorToggle">Touch Cursor &amp; Ripples</label>
+							<input id="hostTouchCursorToggle" type="checkbox" checked style="width:16px;height:16px;accent-color:#38bdf8;cursor:pointer;" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('touchCursorEnabled', this.checked);" />
+						</div>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="hostTouchBarToggle">On-Stage Touch Bar</label>
+							<input id="hostTouchBarToggle" type="checkbox" checked style="width:16px;height:16px;accent-color:#facc15;cursor:pointer;" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('touchBarEnabled', this.checked);" />
 						</div>
 						<div class="hcp-setting-row" style="justify-content:flex-end;gap:6px;padding-top:2px;">
 							<button type="button" class="btn-gold" onclick="if(typeof resetAndStartNewGame==='function')resetAndStartNewGame();" title="Start a fresh game using the selected Difficulty and rules">🔄 Apply &amp; New Game</button>
@@ -7486,6 +7527,14 @@
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">B / V</kbd> 2x Superpower Buzzer (Q6–Q10, before options)</div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">X</kbd> Activate Fastest Finger First</div>
 							<div><kbd style="background:#0f172a;border:1px solid #475569;padding:2px 6px;border-radius:4px;color:#fbbf24;font-weight:700;">Esc</kbd> Close Host Deck / Modal / Exit Mode</div>
+						</div>
+					</div>
+					<div style="grid-column:1 / -1;background:rgba(15,23,42,0.72);border:1px solid rgba(251,191,36,0.32);border-radius:8px;padding:12px;">
+						<div style="font-weight:700;color:#fde68a;margin-bottom:6px;">MOUSE, FINGER TOUCH &amp; KEYBOARD (ALL ACTIVE)</div>
+						<div style="display:flex;flex-wrap:wrap;gap:8px 18px;color:#cbd5e1;font-size:12px;">
+							<div><strong>Tap / Click</strong> Question Strap to reveal options, A–D lozenges to lock in, Win Strap to advance, and Lifeline icons to trigger.</div>
+							<div><strong>Swipe Left / Right</strong> on empty stage to open or close the Money Tree.</div>
+							<div><strong>Touch Cursor</strong> turns mouse/trackpad clicks into a tactile touch ring with tap ripples — toggle anytime from <strong>Touch</strong> in the top bar or <strong>Studio Settings</strong>.</div>
 						</div>
 					</div>
 				</div>
@@ -9001,17 +9050,17 @@
 				overlay.appendChild(rightBand);
 
 				var specs = [
-					{ sel: '.questionStrapDiv', nativeH: 192, yCenter: 95.5, barH: 6, variant: 'lg6', z: 20 },
-					{ sel: '.answerGroupADiv .answerStrapDiv', nativeH: 96, yCenter: 47.5, barH: 4, variant: 'ans4', z: 22 },
-					{ sel: '.answerGroupBDiv .answerStrapDiv', nativeH: 96, yCenter: 47.5, barH: 4, variant: 'ans4', z: 22 },
-					{ sel: '.winStrapDiv', nativeH: 192, yCenter: 95.5, barH: 6, variant: 'lg6', z: 30 },
+					{ sel: '.questionStrapDiv', nativeH: 192, yCenter: 96.0, barH: 8, variant: 'lg6', z: 20 },
+					{ sel: '.answerGroupADiv .answerStrapDiv', nativeH: 96, yCenter: 48.0, barH: 6, variant: 'ans4', z: 22 },
+					{ sel: '.answerGroupBDiv .answerStrapDiv', nativeH: 96, yCenter: 48.0, barH: 6, variant: 'ans4', z: 22 },
+					{ sel: '.winStrapDiv', nativeH: 192, yCenter: 96.0, barH: 8, variant: 'lg6', z: 30 },
 					{ sel: '.totalPrizeMoneyDiv', nativeH: 387, yCenter: 254.0, barH: 5, variant: 'tpm5', z: 46 },
 					{ sel: '.millionaireWinnerTitleDiv', nativeH: 387, yCenter: 254.0, barH: 5, variant: 'tpm5', z: 46 },
 					{ sel: '.contestantNameAndLocationDiv', nativeH: 244, yCenter: 96.0, barH: 6, variant: 'cname6', z: 45 },
-					{ sel: '#sqQuestionStrap', nativeH: 192, yCenter: 96.0, barH: 6, variant: 'lg6', z: 48 },
+					{ sel: '#sqQuestionStrap', nativeH: 192, yCenter: 96.0, barH: 8, variant: 'lg6', z: 48 },
 					{ sel: '#sqTpmInputStrap', nativeH: 145, yCenter: 72.0, barH: 5, variant: 'tpm5', z: 48 },
-					{ sel: '#fastestContestant', nativeH: 96, yCenter: 48.0, barH: 4, variant: 'ans4', z: 38 },
-					{ sel: '.fastestFingerContestantsDiv .fastestContestantDiv', nativeH: 96, yCenter: 48.0, barH: 4, variant: 'ans4', z: 35, multi: true },
+					{ sel: '#fastestContestant', nativeH: 96, yCenter: 48.0, barH: 6, variant: 'ans4', z: 38 },
+					{ sel: '.fastestFingerContestantsDiv .fastestContestantDiv', nativeH: 96, yCenter: 48.0, barH: 6, variant: 'ans4', z: 35, multi: true },
 					{ sel: '.currentLevelStrapDiv', nativeH: 55, yCenter: 27.5, barH: 3, variant: 'side3', side: 'left', z: 10 },
 					{ sel: '.currentCategoryStrapDiv', nativeH: 55, yCenter: 27.5, barH: 3, variant: 'side3', side: 'left', z: 10 },
 					{ sel: '#shuffleStageBanner .tourney-template-strap', nativeH: 55, yCenter: 27.5, barH: 3, variant: 'side3', side: 'left', z: 90, multi: true },
@@ -9128,16 +9177,16 @@
 				if (cache.lastOvTop !== ovTop) { cache.overlay.style.top = ovTop; cache.lastOvTop = ovTop; }
 				if (cache.lastOvH !== ovH) { cache.overlay.style.height = ovH; cache.lastOvH = ovH; }
 
-				var leftW = Math.max(0, Math.ceil(marginLeft + 0.5)) + 'px';
+				var leftW = Math.max(0, marginLeft).toFixed(2) + 'px';
 				if (cache.lastLeftW !== leftW) {
 					cache.leftBand.style.left = '0px';
 					cache.leftBand.style.width = leftW;
 					cache.lastLeftW = leftW;
 				}
 
-				var rightStart = Math.max(0, Math.floor(st.left + st.scaledW - 0.5));
-				var rightStartStr = rightStart + 'px';
-				var rightWStr = Math.max(0, st.winW - rightStart) + 'px';
+				var rightStart = Math.max(0, st.left + st.scaledW);
+				var rightStartStr = rightStart.toFixed(2) + 'px';
+				var rightWStr = Math.max(0, st.winW - rightStart).toFixed(2) + 'px';
 				if (cache.lastRightStart !== rightStartStr || cache.lastRightW !== rightWStr) {
 					cache.rightBand.style.left = rightStartStr;
 					cache.rightBand.style.width = rightWStr;
@@ -9195,8 +9244,8 @@
 					var localTop = (rect.top - stageTop) + (yRatio * rect.height) - (scaledBarH / 2);
 					var opStr = String(effOp);
 					itemStates[r] = {
-						top: localTop.toFixed(1) + 'px',
-						h: scaledBarH.toFixed(1) + 'px',
+						top: localTop.toFixed(2) + 'px',
+						h: scaledBarH.toFixed(2) + 'px',
 						lOp: (rItem.side === 'right') ? '0' : opStr,
 						rOp: (rItem.side === 'left' || (rItem.z < 44 && rightPanelCoversEdge)) ? '0' : opStr
 					};
@@ -9294,6 +9343,7 @@
 					ov.classList.remove('is-dismissing');
 					window.__welcomeDismissing = false;
 					if (typeof callback === 'function') callback();
+					if (window.TouchStudio && typeof window.TouchStudio.refreshBar === 'function') window.TouchStudio.refreshBar();
 				}, 200);
 			};
 
@@ -9953,16 +10003,16 @@
 					"/public/assets/aistudio/Q1-5_18fc82cd.mpeg",
 					"/public/assets/aistudio/Q1-5_18fc82cd.mpeg",
 					"/public/assets/aistudio/Q1-5_18fc82cd.mpeg",
-					"/public/assets/aistudio/Q1_Music_75d010d1.mp3",
-					"/public/assets/aistudio/Q2_Music_447f289a.mp3",
-					"/public/assets/aistudio/Q3_Music_03cbdac5.mp3",
-					"/public/assets/aistudio/Q4_Music_06a04c09.mp3",
-					"/public/assets/aistudio/Q5_Music_784ec1d0.mp3",
-					"/public/assets/aistudio/Q6_Music_a62b7bf8.mpeg",
-					"/public/assets/aistudio/Q7_Music_923af5c6.mp3",
-					"/public/assets/aistudio/Q8_Music_f1ad6f80.mp3",
-					"/public/assets/aistudio/Q9_Music_7038375c.mp3",
-					"/public/assets/aistudio/Q10_Music_07b54de2.mp3"
+					"/public/assets/aistudio/Q6_Music_7b82beac.mp3",
+					"/public/assets/aistudio/Q7_Music_55ceb6e4.mp3",
+					"/public/assets/aistudio/Q8_Music_a6b6e892.mp3",
+					"/public/assets/aistudio/Q9_Music_8f62c081.mp3",
+					"/public/assets/aistudio/Q10_Music_197eae2e.mp3",
+					"/public/assets/aistudio/Q11_Music_398c6ac4.mp3",
+					"/public/assets/aistudio/Q12_Music_db052bc3.mp3",
+					"/public/assets/aistudio/Q13_Music_d3bc119c.mp3",
+					"/public/assets/aistudio/Q14_Music_21900ae7.mp3",
+					"/public/assets/aistudio/Q15_Music_2fa1f24b.mp3"
 				];
 				window.GameVariables.FinalAnswerSounds = ["","","","","","final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3","final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3"];
 				window.GameVariables.CorrectAnswerSounds = ["q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q5_correct.mp3","q6_correct.mp3","q7_correct.mp3","q8_correct.mp3","q9_correct.mp3","q10_correct.mp3","q11_correct.mp3","q12_correct.mp3","q13_correct.mp3","q14_correct.mp3","q15_correct.mp3"];
@@ -10029,16 +10079,16 @@
 					"/public/assets/aistudio/Q1-5_18fc82cd.mpeg",
 					"/public/assets/aistudio/Q1-5_18fc82cd.mpeg",
 					"/public/assets/aistudio/Q1-5_18fc82cd.mpeg",
-					"/public/assets/aistudio/Q1_Music_75d010d1.mp3",
-					"/public/assets/aistudio/Q2_Music_447f289a.mp3",
-					"/public/assets/aistudio/Q3_Music_03cbdac5.mp3",
-					"/public/assets/aistudio/Q4_Music_06a04c09.mp3",
-					"/public/assets/aistudio/Q5_Music_784ec1d0.mp3",
-					"/public/assets/aistudio/Q6_Music_a62b7bf8.mpeg",
-					"/public/assets/aistudio/Q7_Music_923af5c6.mp3",
-					"/public/assets/aistudio/Q8_Music_f1ad6f80.mp3",
-					"/public/assets/aistudio/Q9_Music_7038375c.mp3",
-					"/public/assets/aistudio/Q10_Music_07b54de2.mp3"
+					"/public/assets/aistudio/Q6_Music_7b82beac.mp3",
+					"/public/assets/aistudio/Q7_Music_55ceb6e4.mp3",
+					"/public/assets/aistudio/Q8_Music_a6b6e892.mp3",
+					"/public/assets/aistudio/Q9_Music_8f62c081.mp3",
+					"/public/assets/aistudio/Q10_Music_197eae2e.mp3",
+					"/public/assets/aistudio/Q11_Music_398c6ac4.mp3",
+					"/public/assets/aistudio/Q12_Music_db052bc3.mp3",
+					"/public/assets/aistudio/Q13_Music_d3bc119c.mp3",
+					"/public/assets/aistudio/Q14_Music_21900ae7.mp3",
+					"/public/assets/aistudio/Q15_Music_2fa1f24b.mp3"
 				];
 				window.GameVariables.FinalAnswerSounds = ["","","","","","final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3","final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3"];
 				window.GameVariables.CorrectAnswerSounds = ["q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q5_correct.mp3","q6_correct.mp3","q7_correct.mp3","q8_correct.mp3","q9_correct.mp3","q10_correct.mp3","q11_correct.mp3","q12_correct.mp3","q13_correct.mp3","q14_correct.mp3","q15_correct.mp3"];
@@ -10438,6 +10488,9 @@
 				if (open && typeof window.syncStudioSettingsUI === 'function') {
 					window.syncStudioSettingsUI();
 				}
+				if (window.TouchStudio && typeof window.TouchStudio.refreshBar === 'function') {
+					window.TouchStudio.refreshBar();
+				}
 			}
 			window.setHostDeckOpen = setHostDeckOpen;
 
@@ -10671,7 +10724,14 @@
 					}
 					return;
 				}
+				if (window.GameVariables && window.GameVariables.IsPlayingFasestFinger) {
+					if (typeof stepFastestFinger === 'function') stepFastestFinger();
+					else pressKey(39);
+					return;
+				}
 				if (window.GameVariables && window.GameVariables.QuestionInProgress && window.GameVariables.QuestionSequenceCounter === 2 && !(window.RapidFireEngine && window.RapidFireEngine.isActive)) {
+					pressKey(39);
+				} else if (window.GameVariables && !window.GameVariables.QuestionInProgress && (window.GameVariables.QuestionSequenceCounter === 0 || window.GameVariables.QuestionSequenceCounter === 1) && !(window.RapidFireEngine && window.RapidFireEngine.isActive)) {
 					pressKey(39);
 				}
 			});

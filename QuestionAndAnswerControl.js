@@ -117,7 +117,6 @@ function setQuestion(isSettingSwitchQuestion){
 }
 
 window.triggerOneTimeStrapGlint = function(target){
-	if(typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode()) return;
 	var $els;
 	if(!target){
 		$els = $('.questionStrapDiv, .answerStrapDiv');
