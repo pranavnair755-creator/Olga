@@ -36,227 +36,227 @@
 	var SUPER_QUESTIONS = [
 		{
 			category: 'Geography',
-			question: 'Which narrow strait separates Spain in southern Europe from Morocco in North Africa?',
-			answer: 'Strait of Gibraltar',
-			aliases: ['strait of gibraltar', 'gibraltar', 'gibraltar strait'],
-			hint: 'Connects the Atlantic Ocean to the Mediterranean Sea.'
+			question: 'Which narrow sea passage divides the southern tip of South America from Antarctica?',
+			answer: 'Drake Passage',
+			aliases: ['drake passage', 'drake strait', 'hoces sea'],
+			hint: 'Named after 16th-century English explorer Sir Francis Drake.'
 		},
 		{
 			category: 'Chemistry',
-			question: 'Which liquid metallic element with atomic number 80 has the symbol "Hg" from hydrargyrum?',
-			answer: 'Mercury',
-			aliases: ['mercury', 'hg', 'quicksilver'],
-			hint: 'Historically used inside glass thermometers and barometers.'
+			question: 'Which lightweight alkali metal with atomic number 3 has the symbol "Li" and powers phone batteries?',
+			answer: 'Lithium',
+			aliases: ['lithium', 'li'],
+			hint: 'It is the least dense solid metallic element on Earth.'
 		},
 		{
 			category: 'Astronomy',
-			question: 'What is the name of the spiral galaxy that is the closest major neighbor to our Milky Way?',
-			answer: 'Andromeda',
-			aliases: ['andromeda', 'andromeda galaxy', 'm31', 'messier 31'],
-			hint: 'Roughly 2.5 million light-years away.'
+			question: 'What is the name of the enormous spherical shell of icy comets thought to surround our Solar System far beyond Neptune?',
+			answer: 'Oort Cloud',
+			aliases: ['oort cloud', 'oort', 'opik oort cloud'],
+			hint: 'Named after Dutch astronomer Jan Oort.'
 		},
 		{
 			category: 'World Capitals',
-			question: 'What is the capital city of Sweden, built across fourteen islands connected by over fifty bridges?',
-			answer: 'Stockholm',
-			aliases: ['stockholm'],
-			hint: 'Hosts the annual Nobel Prize banquets in Physics, Chemistry, and Literature.'
+			question: 'What is the capital city of Portugal, perched across seven hills beside the Tagus River estuary?',
+			answer: 'Lisbon',
+			aliases: ['lisbon', 'lisboa'],
+			hint: 'Famous for its historic yellow trams and Alfama district.'
 		},
 		{
 			category: 'Human Body',
-			question: 'Which triangular shoulder muscle gives the upper arm its rounded contour and helps lift the arm sideways?',
-			answer: 'Deltoid',
-			aliases: ['deltoid', 'deltoid muscle'],
-			hint: 'Named after the Greek letter delta.'
+			question: 'Which crescent-shaped organ sitting behind the ribcage on the left side filters worn-out red blood cells?',
+			answer: 'Spleen',
+			aliases: ['spleen'],
+			hint: 'Also acts as an important reservoir for immune cells.'
 		},
 		{
 			category: 'Mathematics',
-			question: 'What is the name of a nine-sided flat polygon in geometry?',
-			answer: 'Nonagon',
-			aliases: ['nonagon', 'enneagon'],
-			hint: 'Its interior angles add up to 1,260 degrees.'
+			question: 'What is the name of a seven-sided flat polygon in geometry?',
+			answer: 'Heptagon',
+			aliases: ['heptagon', 'septagon'],
+			hint: 'Its interior angles add up to 900 degrees.'
 		},
 		{
 			category: 'History',
-			question: 'In which year did the Berlin Wall fall, symbolizing the end of the Cold War division of Europe?',
-			answer: '1989',
-			aliases: ['1989'],
-			hint: 'Opened on the evening of November 9.'
+			question: 'In which year did the RMS Titanic strike an iceberg and sink in the North Atlantic Ocean?',
+			answer: '1912',
+			aliases: ['1912'],
+			hint: 'Occurred in mid-April during her maiden voyage.'
 		},
 		{
 			category: 'Literature',
-			question: 'Who is the clever young protagonist trapped in a dreamlike world after following a White Rabbit down a burrow?',
-			answer: 'Alice',
-			aliases: ['alice', 'alice liddell'],
-			hint: 'Created by Lewis Carroll in 1865.'
+			question: 'Which Roman hero leads his surviving Trojans to Italy in Virgil’s great Latin epic poem?',
+			answer: 'Aeneas',
+			aliases: ['aeneas'],
+			hint: 'Gives his name to the poem "The Aeneid".'
 		},
 		{
 			category: 'Music',
-			question: 'Which Italian tempo marking instructs musicians to play slowly and broadly?',
-			answer: 'Largo',
-			aliases: ['largo', 'adagio', 'lento'],
-			hint: 'Literally means "broad" in Italian.'
+			question: 'Which Italian dynamic marking instructs musicians to play very softly, abbreviated "pp"?',
+			answer: 'Pianissimo',
+			aliases: ['pianissimo', 'pp'],
+			hint: 'Softer than piano ("p").'
 		},
 		{
 			category: 'Cell Biology',
-			question: 'Which green light-absorbing pigment inside plant chloroplasts captures sunlight for photosynthesis?',
-			answer: 'Chlorophyll',
-			aliases: ['chlorophyll', 'chlorophyll a'],
-			hint: 'Gives leaves their characteristic emerald color.'
+			question: 'Which spherical organelle inside eukaryotic cells houses chromosomes and coordinates gene expression?',
+			answer: 'Nucleus',
+			aliases: ['nucleus', 'cell nucleus'],
+			hint: 'Often called the control center of the cell.'
 		},
 		{
 			category: 'Physics',
-			question: 'What SI unit measures electrical resistance, symbolized by the Greek letter omega?',
-			answer: 'Ohm',
-			aliases: ['ohm', 'ohms'],
-			hint: 'Named after German physicist Georg Simon Ohm.'
+			question: 'What SI unit measures electrical power equal to one joule of energy per second?',
+			answer: 'Watt',
+			aliases: ['watt', 'watts'],
+			hint: 'Named after Scottish engineer James Watt.'
 		},
 		{
 			category: 'Cinema',
-			question: 'Which 1993 Steven Spielberg blockbuster brought cloned dinosaurs to life on Isla Nublar?',
-			answer: 'Jurassic Park',
-			aliases: ['jurassic park'],
-			hint: 'Adapted from Michael Crichton’s bestselling novel.'
+			question: 'Which 2010 Christopher Nolan thriller follows dream-infiltrating thief Dom Cobb inside layered subconscious worlds?',
+			answer: 'Inception',
+			aliases: ['inception'],
+			hint: 'Features a spinning brass top as Cobb’s totem.'
 		},
 		{
 			category: 'Indian Heritage',
-			question: 'In which Rajasthan city stands the pink sandstone palace façade known as the Hawa Mahal?',
-			answer: 'Jaipur',
-			aliases: ['jaipur'],
-			hint: 'Famously nicknamed the Pink City.'
+			question: 'Which historic stone victory tower stands in southern New Delhi as India’s tallest brick minaret?',
+			answer: 'Qutub Minar',
+			aliases: ['qutub minar', 'qutb minar', 'qutab minar'],
+			hint: 'UNESCO World Heritage site rising over 72 meters.'
 		},
 		{
 			category: 'Marine Life',
-			question: 'Which translucent stinging sea creature is composed of roughly 95 percent water and lacks a brain or heart?',
-			answer: 'Jellyfish',
-			aliases: ['jellyfish', 'jelly', 'sea jelly', 'medusa'],
-			hint: 'Propels itself by pulsing its umbrella-like bell.'
+			question: 'Which intelligent eight-armed sea mollusk can camouflage instantaneously and possesses three beating hearts?',
+			answer: 'Octopus',
+			aliases: ['octopus', 'octopuses'],
+			hint: 'Uses copper-rich blue blood called hemocyanin.'
 		},
 		{
 			category: 'Technology',
-			question: 'What three-letter acronym describes a computer’s central processing unit?',
-			answer: 'CPU',
-			aliases: ['cpu', 'central processing unit'],
-			hint: 'Executes the arithmetic and logic instructions of programs.'
+			question: 'What three-letter acronym stands for Random Access Memory in computers and smartphones?',
+			answer: 'RAM',
+			aliases: ['ram', 'random access memory'],
+			hint: 'Volatile memory that holds actively running apps and data.'
 		},
 		{
 			category: 'World Landmarks',
-			question: 'In which South American country do the high-altitude Inca ruins of Machu Picchu sit?',
-			answer: 'Peru',
-			aliases: ['peru'],
-			hint: 'Built above the Sacred Valley in the Andes.'
+			question: 'In which southern European country stands the ancient marble Parthenon atop the Acropolis?',
+			answer: 'Greece',
+			aliases: ['greece', 'hellenic republic'],
+			hint: 'Overlooks the modern capital city of Athens.'
 		},
 		{
 			category: 'Sports',
-			question: 'How many interlocking rings appear on the official Olympic flag?',
-			answer: '5',
-			aliases: ['5', 'five'],
-			hint: 'Representing the union of five inhabited continents.'
+			question: 'How many regulation periods of 20 minutes make up a standard ice hockey game before overtime?',
+			answer: '3',
+			aliases: ['3', 'three'],
+			hint: 'Totaling 60 minutes of regulation play.'
 		},
 		{
 			category: 'Culinary Arts',
-			question: 'Which Italian blue-veined cheese aged in limestone caves originates from Lombardy and Piedmont?',
-			answer: 'Gorgonzola',
-			aliases: ['gorgonzola'],
-			hint: 'Often tossed into creamy pasta sauces or pear salads.'
+			question: 'Which Spanish rice dish flavored with saffron, olive oil, and seafood or chicken takes its name from the wide pan it cooks in?',
+			answer: 'Paella',
+			aliases: ['paella'],
+			hint: 'A culinary emblem of Valencia, Spain.'
 		},
 		{
 			category: 'Space Exploration',
-			question: 'Which robotic NASA rover landed inside Jezero Crater on Mars in February 2021 accompanied by the helicopter Ingenuity?',
-			answer: 'Perseverance',
-			aliases: ['perseverance', 'percy', 'mars 2020'],
-			hint: 'Collects rock core samples for future return to Earth.'
+			question: 'Which legendary NASA space probe launched in 1977 became the first human-made object to enter interstellar space?',
+			answer: 'Voyager 1',
+			aliases: ['voyager 1', 'voyager one'],
+			hint: 'Carries the famous Golden Record greeting.'
 		},
 		{
 			category: 'Mythology',
-			question: 'In Norse mythology, what is the name of Thor’s enchanted hammer forged by dwarven smiths?',
-			answer: 'Mjolnir',
-			aliases: ['mjolnir', 'mjöllnir', 'mjollnir'],
-			hint: 'Always returns to the thunder god’s hand after being thrown.'
+			question: 'In Greek mythology, what is the name of the three-headed hound guarding the gates of the Underworld?',
+			answer: 'Cerberus',
+			aliases: ['cerberus', 'kerberos'],
+			hint: 'Heracles captured it as his twelfth labor.'
 		},
 		{
 			category: 'Chemistry',
-			question: 'Which dense, silvery-white precious metal has atomic number 78 and the chemical symbol "Pt"?',
-			answer: 'Platinum',
-			aliases: ['platinum', 'pt'],
-			hint: 'Widely prized for fine jewelry and catalytic converters.'
+			question: 'Which bright yellow precious metal with atomic number 79 carries the chemical symbol "Au" from Latin aurum?',
+			answer: 'Gold',
+			aliases: ['gold', 'au'],
+			hint: 'Its Latin root means "shining dawn".'
 		},
 		{
 			category: 'Geography',
-			question: 'Which African desert across Namibia and Angola is considered one of the oldest coastal deserts on Earth?',
-			answer: 'Namib Desert',
-			aliases: ['namib', 'namib desert'],
-			hint: 'Home to towering crimson sand dunes at Sossusvlei.'
+			question: 'Which sweeping desert stretches across Botswana, Namibia, and South Africa in southern Africa?',
+			answer: 'Kalahari Desert',
+			aliases: ['kalahari', 'kalahari desert'],
+			hint: 'A vast semi-arid sandy savanna basin.'
 		},
 		{
 			category: 'Arts & Culture',
-			question: 'Which Spanish painter created the anti-war mural "Guernica" in monochrome grays, blacks, and whites in 1937?',
-			answer: 'Pablo Picasso',
-			aliases: ['pablo picasso', 'picasso'],
-			hint: 'Co-founder of the Cubist art movement.'
+			question: 'Which Norwegian painter created the haunting 1893 expressionist canvas "The Scream"?',
+			answer: 'Edvard Munch',
+			aliases: ['edvard munch', 'munch'],
+			hint: 'Shows a figure against a blazing orange-red sky.'
 		},
 		{
 			category: 'Games',
-			question: 'In standard chess, how many total squares make up the entire checkered board?',
-			answer: '64',
-			aliases: ['64', 'sixty four', 'sixty-four'],
-			hint: 'Eight files across by eight ranks deep.'
+			question: 'How many total playing cards are inside a standard French-suited deck excluding jokers?',
+			answer: '52',
+			aliases: ['52', 'fifty two', 'fifty-two'],
+			hint: 'Four suits of thirteen ranks each.'
 		},
 		{
 			category: 'Currencies',
-			question: 'What is the official national currency of Japan, symbolized by ¥?',
-			answer: 'Yen',
-			aliases: ['yen', 'japanese yen', 'jpy'],
-			hint: 'Its name literally translates to "round object".'
+			question: 'What is the official national currency of Switzerland and Liechtenstein?',
+			answer: 'Swiss Franc',
+			aliases: ['swiss franc', 'franc', 'chf'],
+			hint: 'Abbreviated CHF internationally.'
 		},
 		{
 			category: 'Physics',
-			question: 'At what temperature are the Celsius and Fahrenheit scales numerically equal?',
-			answer: '-40',
-			aliases: ['-40', 'minus 40', 'negative 40', '-40 degrees'],
-			hint: 'A bitterly cold reading far below freezing.'
+			question: 'At standard sea-level pressure, at what Celsius temperature does pure water boil?',
+			answer: '100',
+			aliases: ['100', '100c', '100 c', '100 degrees', 'one hundred'],
+			hint: 'Equals 212 degrees Fahrenheit.'
 		},
 		{
 			category: 'Geography',
-			question: 'Which dormant volcanic peak on Honshu Island is Japan’s tallest mountain?',
-			answer: 'Mount Fuji',
-			aliases: ['mount fuji', 'fuji', 'mt fuji', 'fujisan'],
-			hint: 'Famed for its symmetrical snow-capped cone.'
+			question: 'Which snow-capped dormant volcano in Tanzania is Africa’s highest mountain peak?',
+			answer: 'Mount Kilimanjaro',
+			aliases: ['mount kilimanjaro', 'kilimanjaro', 'mt kilimanjaro'],
+			hint: 'Contains three volcanic cones: Kibo, Mawenzi, and Shira.'
 		},
 		{
 			category: 'Indian Culture',
-			question: 'Which vibrant spring festival celebrated across India marks the season with clouds of colored powder called gulal?',
-			answer: 'Holi',
-			aliases: ['holi'],
-			hint: 'Often called the Festival of Colors.'
+			question: 'Which major autumn Hindu festival of lights celebrates the triumph of light over darkness with clay diyas?',
+			answer: 'Diwali',
+			aliases: ['diwali', 'deepavali', 'deepawali'],
+			hint: 'Often illuminates homes with intricate rangoli patterns.'
 		},
 		{
 			category: 'Biology',
-			question: 'What iron-containing protein inside red blood cells binds oxygen for transport from the lungs?',
-			answer: 'Hemoglobin',
-			aliases: ['hemoglobin', 'haemoglobin'],
-			hint: 'Gives oxygenated arterial blood its scarlet hue.'
+			question: 'What tough protein makes up human fingernails, hair, and the outer protective layer of skin?',
+			answer: 'Keratin',
+			aliases: ['keratin'],
+			hint: 'Also forms rhinoceros horns and bird feathers.'
 		},
 		{
 			category: 'World Capitals',
-			question: 'What is the capital city of Canada, situated where the Rideau Canal meets the Ottawa River?',
-			answer: 'Ottawa',
-			aliases: ['ottawa'],
-			hint: 'Sits in Ontario across the river from Gatineau, Quebec.'
+			question: 'What is the capital city of Australia, chosen as a planned compromise between Sydney and Melbourne?',
+			answer: 'Canberra',
+			aliases: ['canberra'],
+			hint: 'Sits inside the Australian Capital Territory.'
 		},
 		{
 			category: 'Botany',
-			question: 'Which woody tropical plant belonging to the grass family is the fastest-growing land plant on Earth?',
-			answer: 'Bamboo',
-			aliases: ['bamboo'],
-			hint: 'Forms the primary diet of the giant panda.'
+			question: 'Which massive evergreen redwood trees of California are the tallest living trees on Earth?',
+			answer: 'Coast redwood',
+			aliases: ['coast redwood', 'redwood', 'sequoia', 'sequoias', 'hyperion'],
+			hint: 'Individual specimens soar past 115 meters tall.'
 		},
 		{
 			category: 'Astronomy',
-			question: 'What is the term for a rapidly spinning neutron star that emits periodic beams of electromagnetic radiation?',
-			answer: 'Pulsar',
-			aliases: ['pulsar', 'pulsars'],
-			hint: 'Acts like a cosmic lighthouse sweeping past Earth.'
+			question: 'What astronomical term describes the brilliant exploding death of a massive star at the end of its lifecycle?',
+			answer: 'Supernova',
+			aliases: ['supernova', 'supernovae'],
+			hint: 'Can briefly outshine an entire host galaxy.'
 		}
 	];
 
@@ -766,7 +766,7 @@
 
 		setSuperQuestionSideStraps('SUPER QUESTION', catLabel, false);
 
-		// Play Lights Down music before revealing the Super Question; press [→] to reveal question + start Q15-Clean bed
+		// Play Lights Down music before revealing the Super Question; press [→] to reveal question + start Super Question bed
 		window.__lightsDownLightingTheme = null;
 		window.__lightsDownManual = false;
 		if (typeof window.setStudioLightsMilestonePulse === 'function') {
@@ -872,7 +872,7 @@
 			.html('<span>' + escapeHtmlSafe(rawVal) + '</span>')
 			.css('display', 'flex');
 
-		// Play Final Answer music on lock-in, cross-fading cleanly out of the Q15-Clean bed
+		// Play Final Answer music on lock-in, cross-fading cleanly out of the Super Question bed
 		if (typeof startLongActiveSound === 'function') {
 			startLongActiveSound('final_answer_5.mp3');
 		}

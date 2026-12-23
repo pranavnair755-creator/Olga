@@ -1,122 +1,122 @@
 <questions>
 	<question>
 		<category>World Wildlife</category>
-		<text>Which Australian marsupial sleeps up to 18 to 20 hours a day while feeding almost exclusively on eucalyptus leaves?</text>
-		<a correct="no">Wombat</a>
-		<b correct="yes">Koala</b>
-		<c correct="no">Quokka</c>
-		<d correct="no">Wallaby</d>
+		<text>Which African feline is the fastest land animal over short sprints, capable of exceeding 100 km/h?</text>
+		<a correct="no">Serval</a>
+		<b correct="no">Leopard</b>
+		<c correct="yes">Cheetah</c>
+		<d correct="no">Caracal</d>
 	</question>
 	<question>
 		<category>Earth Science</category>
-		<text>Which scale is most widely used by seismologists today to quantify the total energy released by large earthquakes?</text>
-		<a correct="no">Beaufort scale</a>
-		<b correct="no">Fujita scale</a>
-		<c correct="no">Saffir-Simpson scale</c>
-		<d correct="yes">Moment magnitude scale</d>
+		<text>What hard outer shell of Earth comprises the crust and the uppermost rigid portion of the mantle?</text>
+		<a correct="yes">Lithosphere</a>
+		<b correct="no">Asthenosphere</b>
+		<c correct="no">Ionosphere</c>
+		<d correct="no">Mesosphere</d>
 	</question>
 	<question>
 		<category>World Geography</category>
-		<text>Which long, narrow freshwater lake in eastern Africa is the second-deepest lake on Earth after Lake Baikal?</text>
-		<a correct="yes">Lake Tanganyika</a>
-		<b correct="no">Lake Victoria</a>
-		<c correct="no">Lake Chad</a>
-		<d correct="no">Lake Tana</d>
+		<text>Which towering mountain range separates Europe from Asia along much of western Russia?</text>
+		<a correct="no">Carpathians</a>
+		<b correct="yes">Ural Mountains</b>
+		<c correct="no">Dolomites</c>
+		<d correct="no">Pyrenees</d>
 	</question>
 	<question>
 		<category>Fine Art</category>
-		<text>Painted in 1665 by Dutch master Johannes Vermeer, "Girl with a Pearl Earring" resides in which Hague museum?</text>
-		<a correct="no">Rijksmuseum</a>
-		<b correct="no">Prado Museum</a>
-		<c correct="yes">Mauritshuis</c>
-		<d correct="no">Uffizi Gallery</d>
+		<text>Which Italian Renaissance master painted the frescoes covering the vaulted ceiling of the Sistine Chapel?</text>
+		<a correct="no">Raphael</a>
+		<b correct="no">Donatello</b>
+		<c correct="no">Botticelli</c>
+		<d correct="yes">Michelangelo</d>
 	</question>
 	<question>
 		<category>Sports</category>
-		<text>In figure skating, which jump is the only one that launches forward off the blade's outside edge?</text>
-		<a correct="no">Salchow</a>
-		<b correct="yes">Axel</a>
-		<c correct="no">Lutz</c>
-		<d correct="no">Rittberger</d>
+		<text>In golf, what term describes completing a single hole one stroke under par?</text>
+		<a correct="yes">Birdie</a>
+		<b correct="no">Eagle</b>
+		<c correct="no">Bogey</c>
+		<d correct="no">Albatross</d>
 	</question>
 	<question>
 		<category>Astronomy</category>
-		<text>What astronomical term describes the exact moment in orbit when Earth reaches its closest annual distance to the Sun?</text>
-		<a correct="no">Aphelion</a>
-		<b correct="no">Solstice</a>
-		<c correct="no">Equinox</c>
-		<d correct="yes">Perihelion</d>
+		<text>Which nearest star system to the Sun includes the red dwarf Proxima Centauri roughly 4.24 light-years away?</text>
+		<a correct="no">Sirius</a>
+		<b correct="no">Vega</b>
+		<c correct="yes">Alpha Centauri</c>
+		<d correct="no">Altair</d>
 	</question>
 	<question>
 		<category>Culinary Arts</category>
-		<text>Traditional Italian pesto alla Genovese combines pine nuts, garlic, olive oil, aged cheese, and which fragrant herb?</text>
-		<a correct="yes">Sweet basil</a>
-		<b correct="no">Oregano</a>
-		<c correct="no">Tarragon</c>
-		<d correct="no">Sage</d>
+		<text>Which delicate French sponge cookie shaped like a seashell is famously baked in small scalloped molds?</text>
+		<a correct="no">Macaron</a>
+		<b correct="yes">Madeleine</b>
+		<c correct="no">Financier</c>
+		<d correct="no">Canelé</d>
 	</question>
 	<question>
 		<category>World History</category>
-		<text>Signed in 1215 at Runnymede, which royal charter limited the power of England's King John?</text>
-		<a correct="no">Domesday Book</a>
-		<b correct="no">Treaty of Troyes</a>
-		<c correct="yes">Magna Carta</c>
-		<d correct="no">Statute of York</d>
+		<text>Which ancient trade empire centered in present-day Tunisia rivaled Rome across three Punic Wars?</text>
+		<a correct="no">Parthia</a>
+		<b correct="no">Assyria</b>
+		<c correct="no">Numidia</c>
+		<d correct="yes">Carthage</d>
 	</question>
 	<question>
 		<category>Computing</category>
-		<text>Which secure transport protocol encrypts web traffic behind URLs starting with "https://", replacing legacy SSL?</text>
-		<a correct="no">FTP</a>
-		<b correct="yes">TLS</b>
-		<c correct="no">SNMP</c>
-		<d correct="no">ICMP</d>
+		<text>Which version-control system originally written by Linus Torvalds in 2005 powers modern collaborative coding?</text>
+		<a correct="yes">Git</a>
+		<b correct="no">CVS</b>
+		<c correct="no">Subversion</c>
+		<d correct="no">Perforce</d>
 	</question>
 	<question>
 		<category>Oceanography</category>
-		<text>Which warm Atlantic ocean current flows northeast from the Gulf of Mexico and moderates Western Europe's winter climate?</text>
-		<a correct="yes">Gulf Stream</a>
-		<b correct="no">Humboldt Current</a>
-		<c correct="no">Benguela Current</a>
-		<d correct="no">Kuroshio Current</d>
+		<text>Which vast swirling circle of ocean currents in the North Atlantic borders the seaweed-rich Sargasso Sea?</text>
+		<a correct="no">Humboldt Gyre</a>
+		<b correct="no">Indian Ocean Gyre</b>
+		<c correct="yes">North Atlantic Gyre</c>
+		<d correct="no">Agulhas Gyre</d>
 	</question>
 	<question>
 		<category>Human Anatomy</category>
-		<text>Which small butterfly-shaped endocrine gland in the front of the neck regulates metabolism through hormones?</text>
-		<a correct="no">Pituitary gland</a>
-		<b correct="no">Adrenal gland</a>
-		<c correct="no">Pineal gland</c>
-		<d correct="yes">Thyroid gland</d>
+		<text>Which tiny bone inside the human middle ear is the smallest bone in the entire body?</text>
+		<a correct="no">Malleus</a>
+		<b correct="yes">Stapes</b>
+		<c correct="no">Incus</c>
+		<d correct="no">Hyoid</d>
 	</question>
 	<question>
 		<category>World Capitals</category>
-		<text>What is the capital city of Morocco, located along the Atlantic coast south of Tangier?</text>
-		<a correct="no">Marrakech</a>
-		<b correct="no">Casablanca</a>
-		<c correct="yes">Rabat</c>
-		<d correct="no">Fez</d>
+		<text>What is the capital city of Norway, resting at the northern end of the scenic Oslofjord?</text>
+		<a correct="no">Bergen</a>
+		<b correct="no">Stavanger</b>
+		<c correct="no">Trondheim</c>
+		<d correct="yes">Oslo</d>
 	</question>
 	<question>
 		<category>Literature</category>
-		<text>Which Colombian Nobel laureate authored the magical-realist masterpiece "One Hundred Years of Solitude"?</text>
-		<a correct="no">Mario Vargas Llosa</a>
-		<b correct="yes">Gabriel Garcia Marquez</a>
-		<c correct="no">Jorge Luis Borges</c>
-		<d correct="no">Julio Cortazar</d>
+		<text>Which Japanese novelist authored the dreamy surrealist works 'Kafka on the Shore' and 'Norwegian Wood'?</text>
+		<a correct="yes">Haruki Murakami</a>
+		<b correct="no">Kazuo Ishiguro</b>
+		<c correct="no">Yukio Mishima</c>
+		<d correct="no">Banana Yoshimoto</d>
 	</question>
 	<question>
 		<category>Chemistry</category>
-		<text>Which metallic element stays liquid at standard room temperature and was historically known as quicksilver?</text>
-		<a correct="yes">Mercury</a>
-		<b correct="no">Gallium</a>
-		<c correct="no">Cesium</c>
-		<d correct="no">Bromine</d>
+		<text>Which pale yellow nonmetal with atomic number 16 gives volcanic hot springs their pungent odor?</text>
+		<a correct="no">Phosphorus</a>
+		<b correct="yes">Sulfur</b>
+		<c correct="no">Selenium</c>
+		<d correct="no">Silicon</d>
 	</question>
 	<question>
 		<category>Mathematics</category>
-		<text>Which ancient Greek mathematician authored the thirteen-book geometry treatise "Elements"?</text>
-		<a correct="no">Pythagoras</a>
-		<b correct="no">Apollonius</a>
-		<c correct="yes">Euclid</c>
-		<d correct="no">Diophantus</d>
+		<text>What mathematical symbol denotes a product of all positive integers from 1 up to n, written as n!?</text>
+		<a correct="no">Integral</a>
+		<b correct="no">Determinant</b>
+		<c correct="yes">Factorial</c>
+		<d correct="no">Summation</d>
 	</question>
 </questions>

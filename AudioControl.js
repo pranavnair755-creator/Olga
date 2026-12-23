@@ -73,7 +73,10 @@ function getEffectiveMusicVolume(){
 
 window.TRACK_VOLUME_SCALE = {
 	'Q1-5_18fc82cd.mpeg': 0.42,
-	'Super_Question_b7099e2a.mpeg': 0.45
+	'Q15_Music_2fa1f24b.mp3': 0.52,
+	'Super_Question_b7099e2a.mpeg': 0.95,
+	'2x_Super_Power_a62b7bf8.mpeg': 0.55,
+	'Transition_When_2x_Super_Power_Activate_f072a2d3.mp3': 0.85
 };
 
 window.getTrackVolumeScale = function(audioOrSrc){
