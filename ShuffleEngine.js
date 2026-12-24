@@ -361,9 +361,6 @@
       if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
         window.RapidFireEngine.exitToSoloMode(false);
       }
-      if (window.GauntletEngine && window.GauntletEngine.isActive) {
-        window.GauntletEngine.exitToSoloMode(false);
-      }
       if (typeof window.resetSuperQuestionAndSuperpowerState === 'function') {
         window.resetSuperQuestionAndSuperpowerState();
       }
@@ -400,7 +397,6 @@
       $('#shuffleStageBanner, #shuffleCenterCard, #shuffleExplanationStrip, #shuffleSummaryOverlay, #shuffleAiExpandModal').stop(true, true).hide();
       $('#tournamentStageHUD, #tournamentStageBanner, #tournamentStageCoronation').stop(true, true).hide();
       $('#rapidFireStageHUD, #rapidFireStageBanner, #rapidFireSummaryOverlay').stop(true, true).hide();
-      $('#gauntletStageHUD, #gauntletStageBanner, #gauntletRoundIntroCard, #gauntletExplanationCard, #gauntletSummaryOverlay').stop(true, true).hide();
       $('#superQuestionStageOverlay, #stageRulesOverlay, #soloEndSummaryModal').stop(true, true).hide();
       $('.logoContainerDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
       $('.timerStrapDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();

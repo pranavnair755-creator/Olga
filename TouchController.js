@@ -34,7 +34,10 @@
 		'.hcp-neon-swatch',
 		'.sq-tpm-input-strap',
 		'.touch-action-btn',
-		'.welcome-mode-pane',
+		'.home-cta-primary',
+		'.home-cta-secondary',
+		'.home-row-btn',
+		'.home-util-btn',
 		'.moneyTreeCloseBtn',
 		'#soundEnableHint'
 	].join(',');
@@ -453,9 +456,6 @@
 				window.ShuffleEngine.advanceStep();
 			} else if (window.TournamentEngine && window.TournamentEngine.isActive) {
 				window.TournamentEngine.advanceStageStep();
-			} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
-				if (window.GauntletEngine.phase === 'summary') window.GauntletEngine.startGauntletGame();
-				else window.GauntletEngine.advanceStep();
 			} else if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 				if (window.RapidFireEngine.roundOver) window.RapidFireEngine.startRapidFireGame();
 			} else {
@@ -486,10 +486,9 @@
 		var isShuffle = !!(window.ShuffleEngine && window.ShuffleEngine.isActive);
 		var isTourney = !!(window.TournamentEngine && window.TournamentEngine.isActive);
 		var isRF = !!(window.RapidFireEngine && window.RapidFireEngine.isActive);
-		var isGauntlet = !!(window.GauntletEngine && window.GauntletEngine.isActive);
 		var isFFF = !!gv.IsPlayingFasestFinger;
 		var isSQ = !!gv.IsSuperQuestionOpen;
-		var isClassic = !isShuffle && !isTourney && !isRF && !isGauntlet && !isFFF && !isSQ;
+		var isClassic = !isShuffle && !isTourney && !isRF && !isFFF && !isSQ;
 
 		var showTree = isClassic || isShuffle;
 		setElDisplay('tabTreeBtn', showTree);
@@ -521,8 +520,6 @@
 			} else {
 				nextLabel = 'Next →';
 			}
-		} else if (isGauntlet && window.GauntletEngine && window.GauntletEngine.phase === 'summary') {
-			nextLabel = 'Replay ↻';
 		} else if (isClassic) {
 			if (gv.IsMoneyTreeShowing) nextLabel = 'Hide Tree';
 			else if (gv.QuestionSequenceCounter === 7 && gv.CurrentTargetAnswer) nextLabel = 'Reveal →';
@@ -649,9 +646,8 @@
 					var gv = window.GameVariables || {};
 					var isRF = !!(window.RapidFireEngine && window.RapidFireEngine.isActive);
 					var isTourney = !!(window.TournamentEngine && window.TournamentEngine.isActive);
-					var isGauntlet = !!(window.GauntletEngine && window.GauntletEngine.isActive);
 					var isShuffle = !!(window.ShuffleEngine && window.ShuffleEngine.isActive);
-					if (!isRF && !isTourney && !isGauntlet && !gv.IsPlayingFasestFinger && !gv.IsSuperQuestionOpen) {
+					if (!isRF && !isTourney && !gv.IsPlayingFasestFinger && !gv.IsSuperQuestionOpen) {
 						if (dx < 0 && !gv.IsMoneyTreeShowing) {
 							if (isShuffle) window.ShuffleEngine.showMoneyTree();
 							else if (typeof window.toggleMoneyTreeDisplay === 'function') window.toggleMoneyTreeDisplay();

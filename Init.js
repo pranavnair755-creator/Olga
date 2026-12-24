@@ -110,7 +110,7 @@ window.isSoloResetInFlight = function(){
 function getAllQuestionsForGame(){
 	var initRunId = window.GameVariables.SoloRunId;
 	fetchAndLoadQuestions(function(){
-		if(window.GameVariables.SoloRunId === initRunId && !window.GameVariables.QuestionInProgress && !window.__soloGameLaunched && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive) && (!window.ShuffleEngine || !window.ShuffleEngine.isActive)){
+		if(window.GameVariables.SoloRunId === initRunId && !window.GameVariables.QuestionInProgress && !window.__soloGameLaunched && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.ShuffleEngine || !window.ShuffleEngine.isActive)){
 			setQuestion(false);
 		}
 	});
@@ -348,9 +348,6 @@ function resetAndStartNewGame(onComplete, opts){
 	if(window.RapidFireEngine && window.RapidFireEngine.isActive){
 		window.RapidFireEngine.exitToSoloMode(false);
 	}
-	if(window.GauntletEngine && window.GauntletEngine.isActive){
-		window.GauntletEngine.exitToSoloMode(false);
-	}
 	if(window.ShuffleEngine && window.ShuffleEngine.isActive){
 		window.ShuffleEngine.exitToSoloMode(false);
 	}
@@ -473,7 +470,7 @@ function resetAndStartNewGame(onComplete, opts){
 		if(window.GameVariables.SoloRunId !== resetRunId){
 			return;
 		}
-		if((window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive) || (window.ShuffleEngine && window.ShuffleEngine.isActive)){
+		if((window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.ShuffleEngine && window.ShuffleEngine.isActive)){
 			return;
 		}
 		if(typeof window.launchSoloGame === 'function'){

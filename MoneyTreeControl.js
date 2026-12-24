@@ -128,7 +128,6 @@ function toggleMoneyTreeDisplay(){
 	}
 	if((window.TournamentEngine && window.TournamentEngine.isActive) ||
 	   (window.RapidFireEngine && window.RapidFireEngine.isActive) ||
-	   (window.GauntletEngine && window.GauntletEngine.isActive) ||
 	   (window.GameVariables && (window.GameVariables.IsSuperQuestionOpen || window.GameVariables.IsPlayingFasestFinger))){
 		if(typeof showToastNotification === 'function'){
 			showToastNotification("💰 Money Tree is only available in Classic Solo Hot Seat Mode.");
@@ -176,7 +175,6 @@ function setLevelOnMoneyTree(level){
 function scaleTreeLevels(level){
 	if((window.TournamentEngine && window.TournamentEngine.isActive) ||
 	   (window.RapidFireEngine && window.RapidFireEngine.isActive) ||
-	   (window.GauntletEngine && window.GauntletEngine.isActive) ||
 	   (window.ShuffleEngine && window.ShuffleEngine.isActive)){
 		clearTimeout(window.GameVariables.ScaleTreeTimeout);
 		return;

@@ -115,12 +115,9 @@
     },
 
     startRapidFireGame: function() {
-      // Exit Tournament & Gauntlet modes cleanly if active
+      // Exit Tournament mode cleanly if active
       if (window.TournamentEngine && window.TournamentEngine.isActive) {
         window.TournamentEngine.exitToSoloMode(false);
-      }
-      if (window.GauntletEngine && window.GauntletEngine.isActive) {
-        window.GauntletEngine.exitToSoloMode(false);
       }
       if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
         window.ShuffleEngine.exitToSoloMode(false);

@@ -60,7 +60,6 @@
   window.generateAIPictureQuestion = function() {
     if ((window.TournamentEngine && window.TournamentEngine.isActive) ||
         (window.RapidFireEngine && window.RapidFireEngine.isActive) ||
-        (window.GauntletEngine && window.GauntletEngine.isActive) ||
         (window.ShuffleEngine && window.ShuffleEngine.isActive) ||
         (window.GameVariables && (window.GameVariables.IsPlayingFasestFinger || window.GameVariables.IsSuperQuestionOpen))) {
       if (typeof showToastNotification === 'function') {
@@ -679,11 +678,10 @@
 
   var LB_NAME_STORAGE_KEY = 'wwtbam_player_display_name_v1';
   var LB_MODE_BESTS_KEY = 'wwtbam_mode_bests_v1';
-  var LB_VALID_MODES = ['classic', 'notimer', 'gauntlet', 'shuffle', 'rapidfire', 'tournament'];
+  var LB_VALID_MODES = ['classic', 'notimer', 'shuffle', 'rapidfire', 'tournament'];
   var LB_MODE_LABELS = {
     classic: 'Classic',
     notimer: 'No Timer',
-    gauntlet: 'Gauntlet',
     shuffle: 'Shuffle',
     rapidfire: 'Rapid Fire',
     tournament: 'Tournament'
@@ -751,7 +749,6 @@
   function formatModeScoreLabel(mode, entry) {
     var score = Number(entry && entry.score) || 0;
     var prize = Number(entry && entry.prize) || 0;
-    if (mode === 'gauntlet') return score.toLocaleString('en-US') + ' pts';
     if (mode === 'rapidfire') return score + ' streak';
     if (mode === 'tournament') return score + ' pts';
     var pVal = prize || score;
@@ -1057,7 +1054,6 @@
     var modeKey = isNoTimer ? 'notimer' : 'classic';
     if ((window.TournamentEngine && window.TournamentEngine.isActive) ||
         (window.RapidFireEngine && window.RapidFireEngine.isActive) ||
-        (window.GauntletEngine && window.GauntletEngine.isActive) ||
         (window.ShuffleEngine && window.ShuffleEngine.isActive)) {
       return;
     }
@@ -1218,7 +1214,7 @@
       var modeLabel = LB_MODE_LABELS[modeKey] || 'Classic';
       var prizeVal = Number(g.currentPrize) || 0;
       var resultStr = '';
-      if (modeKey === 'gauntlet' || modeKey === 'tournament') {
+      if (modeKey === 'tournament') {
         resultStr = (Number(g.score) || 0).toLocaleString('en-US') + ' pts';
       } else if (modeKey === 'rapidfire') {
         resultStr = (Number(g.score) || 0) + ' streak';

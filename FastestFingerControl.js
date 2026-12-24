@@ -324,9 +324,6 @@ function activateFastestFinger(){
 	if(window.TournamentEngine && window.TournamentEngine.isActive){
 		window.TournamentEngine.exitToSoloMode(false);
 	}
-	if(window.GauntletEngine && window.GauntletEngine.isActive){
-		window.GauntletEngine.exitToSoloMode(false);
-	}
 	if(typeof window.setActiveModeIndicator === 'function'){
 		window.setActiveModeIndicator('solo');
 	}

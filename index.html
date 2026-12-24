@@ -85,7 +85,6 @@
 		<script type="text/javascript" src="MillionaireFeatures.js"></script>
 		<script type="text/javascript" src="TournamentEngine.js"></script>
 		<script type="text/javascript" src="RapidFireEngine.js"></script>
-		<script type="text/javascript" src="GauntletEngine.js"></script>
 		<script type="text/javascript" src="ShuffleEngine.js"></script>
 		<script type="text/javascript" src="StudioLightingController.js"></script>
 		<script type="text/javascript" src="TouchController.js"></script>
@@ -1934,158 +1933,6 @@
 				font-variant-numeric: tabular-nums !important;
 			}
 
-			/* On-Stage THE GAUNTLET HUD, Banner, Intro/Explanation Cards & Summary Overlay (Reuses WWTBAM Theme) */
-			@keyframes gauntletHudSlideIn {
-				0% {
-					opacity: 0;
-					transform: translate3d(46px, 0, 0);
-				}
-				100% {
-					opacity: 1;
-					transform: translate3d(0, 0, 0);
-				}
-			}
-			@keyframes gauntletBannerSlideIn {
-				0% {
-					opacity: 0;
-					transform: translate3d(-46px, 0, 0);
-				}
-				100% {
-					opacity: 1;
-					transform: translate3d(0, 0, 0);
-				}
-			}
-			.gauntlet-hud {
-				position: absolute !important;
-				top: 132px;
-				right: 36px;
-				width: 410px;
-				z-index: 92;
-				background: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(251, 191, 36, 0.12) 0%, transparent 65%), linear-gradient(180deg, rgba(11, 19, 41, 0.95) 0%, rgba(3, 7, 18, 0.98) 100%) !important;
-				border: 1px solid rgba(251, 191, 36, 0.56) !important;
-				border-radius: 14px !important;
-				padding: 16px 18px !important;
-				box-shadow: 0 16px 40px rgba(0, 0, 0, 0.92), 0 0 28px rgba(245, 158, 11, 0.22), inset 0 1px 0 rgba(254, 240, 138, 0.16) !important;
-				font-family: system-ui, -apple-system, sans-serif !important;
-				color: #f8fafc !important;
-				font-variant-numeric: tabular-nums !important;
-			}
-			.gauntlet-hud.is-sliding-in {
-				animation: gauntletHudSlideIn 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
-			}
-			.gauntlet-hud *,
-			.gauntlet-banner *,
-			.gauntlet-center-card *,
-			.gauntlet-summary-overlay * {
-				position: relative !important;
-				box-sizing: border-box !important;
-				top: auto !important;
-				bottom: auto !important;
-				left: auto !important;
-				right: auto !important;
-				margin: 0;
-				letter-spacing: normal !important;
-			}
-			.gauntlet-hud p,
-			.gauntlet-center-card p,
-			.gauntlet-summary-overlay p {
-				margin: 0 !important;
-				width: auto !important;
-				font-family: system-ui, -apple-system, sans-serif !important;
-				text-shadow: none !important;
-			}
-			.gauntlet-banner {
-				position: absolute !important;
-				top: 132px;
-				left: 0px !important;
-				width: 504px;
-				z-index: 90;
-				background: transparent !important;
-				border: none !important;
-				padding: 0 !important;
-				box-shadow: none !important;
-				font-family: Verdana, system-ui, -apple-system, sans-serif !important;
-				color: #ffffff !important;
-			}
-			.gauntlet-banner.is-sliding-in {
-				animation: gauntletBannerSlideIn 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
-			}
-			@media (prefers-reduced-motion: reduce) {
-				.gauntlet-hud.is-sliding-in,
-				.gauntlet-banner.is-sliding-in {
-					animation: none !important;
-					opacity: 1 !important;
-					transform: none !important;
-				}
-			}
-			.gauntlet-center-card {
-				position: absolute !important;
-				left: 50% !important;
-				transform: translateX(-50%) !important;
-				width: 780px;
-				z-index: 94;
-				background: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(56, 189, 248, 0.14) 0%, transparent 65%), linear-gradient(180deg, rgba(11, 19, 41, 0.96) 0%, rgba(3, 7, 18, 0.98) 100%) !important;
-				border: 1px solid rgba(251, 191, 36, 0.65) !important;
-				border-radius: 18px !important;
-				padding: 26px 32px !important;
-				box-shadow: 0 24px 60px rgba(0, 0, 0, 0.94), 0 0 36px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(254, 240, 138, 0.18) !important;
-				text-align: center !important;
-				font-family: system-ui, -apple-system, sans-serif !important;
-				color: #f8fafc !important;
-			}
-			.gauntlet-center-card--intro {
-				top: 50% !important;
-				transform: translate(-50%, -50%) !important;
-				padding: 34px 38px !important;
-			}
-			.gauntlet-center-card--explanation {
-				top: 146px !important;
-				max-height: 492px;
-				overflow-y: auto;
-			}
-			.gauntlet-step-box {
-				flex: 1;
-				padding: 6px 4px !important;
-				border-radius: 6px;
-				text-align: center;
-				font-size: 10px;
-				font-weight: 800;
-				background: rgba(15, 23, 42, 0.85);
-				border: 1px solid rgba(148, 163, 184, 0.25);
-				color: #94a3b8;
-				transition: all 0.2s ease;
-			}
-			.gauntlet-step-box.is-current {
-				background: rgba(245, 158, 11, 0.22);
-				border-color: #fbbf24;
-				color: #fde68a;
-				box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
-			}
-			.gauntlet-step-box.is-complete {
-				background: rgba(16, 185, 129, 0.2);
-				border-color: #34d399;
-				color: #6ee7b7;
-			}
-			.gauntlet-step-box.is-eliminated {
-				background: rgba(239, 68, 68, 0.25);
-				border-color: #f87171;
-				color: #fecaca;
-			}
-			.gauntlet-strike-dot {
-				width: 14px;
-				height: 14px;
-				border-radius: 50%;
-				background: rgba(15, 23, 42, 0.9);
-				border: 1.5px solid rgba(248, 113, 113, 0.45);
-				display: inline-block;
-				transition: all 0.2s ease;
-			}
-			.gauntlet-strike-dot.is-strike {
-				background: #ef4444;
-				border-color: #fecaca;
-				box-shadow: 0 0 10px rgba(239, 68, 68, 0.85);
-			}
-
 			/* Fastest Finger First Contestant HUD — Slim Non-Blocking Top-Left Broadcast Bar */
 			.fff-contestant-hud {
 				position: absolute !important;
@@ -2528,75 +2375,6 @@
 					grid-template-columns: 1fr !important;
 				}
 			}
-			.gauntlet-summary-overlay {
-				position: absolute !important;
-				top: 50% !important;
-				left: 50% !important;
-				transform: translate(-50%, -50%) !important;
-				width: 820px;
-				max-height: 880px;
-				overflow-y: auto;
-				z-index: 95;
-				background: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(251, 191, 36, 0.14) 0%, transparent 65%), linear-gradient(180deg, rgba(11, 19, 41, 0.98) 0%, rgba(3, 7, 18, 0.99) 100%) !important;
-				border: 1px solid rgba(251, 191, 36, 0.68) !important;
-				border-radius: 18px !important;
-				padding: 30px 34px !important;
-				box-shadow: 0 28px 66px rgba(0, 0, 0, 0.95), 0 0 42px rgba(251, 191, 36, 0.3), inset 0 1px 0 rgba(254, 240, 138, 0.2) !important;
-				text-align: center !important;
-				font-family: system-ui, -apple-system, sans-serif !important;
-				color: #f8fafc !important;
-				font-variant-numeric: tabular-nums !important;
-			}
-			.gauntlet-summary-overlay table {
-				position: static !important;
-				width: 100% !important;
-				border-collapse: collapse !important;
-				font-size: 12.5px !important;
-				text-align: left !important;
-				table-layout: auto !important;
-			}
-			.gauntlet-summary-overlay thead,
-			.gauntlet-summary-overlay tbody {
-				display: table-row-group !important;
-				width: 100% !important;
-			}
-			.gauntlet-summary-overlay tr {
-				display: table-row !important;
-				position: static !important;
-				width: 100% !important;
-			}
-			.gauntlet-summary-overlay th,
-			.gauntlet-summary-overlay td {
-				display: table-cell !important;
-				position: static !important;
-				vertical-align: middle !important;
-				font-family: system-ui, -apple-system, sans-serif !important;
-				font-variant-numeric: tabular-nums !important;
-			}
-			.gauntlet-mode-grid {
-				display: grid !important;
-				grid-template-columns: 1fr 1fr !important;
-				gap: 20px !important;
-				width: 100% !important;
-				margin-bottom: 24px !important;
-				text-align: left !important;
-			}
-			.gauntlet-mode-card {
-				background: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(5, 11, 24, 0.95) 100%) !important;
-				border: 1.5px solid rgba(251, 191, 36, 0.38) !important;
-				border-radius: 14px !important;
-				padding: 22px 24px !important;
-				display: flex !important;
-				flex-direction: column !important;
-				justify-content: space-between !important;
-				gap: 14px !important;
-				box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55) !important;
-			}
-			.gauntlet-mode-card--gauntlet {
-				border-color: rgba(56, 189, 248, 0.52) !important;
-				background: linear-gradient(180deg, rgba(12, 24, 52, 0.9) 0%, rgba(4, 9, 22, 0.96) 100%) !important;
-			}
-
 			/* WWTBAM Shuffle Format (2010-2011) Styles */
 			.welcome-mode-pane--shuffle {
 				background: rgba(4, 22, 26, 0.56) !important;
@@ -3478,8 +3256,6 @@
 			html[data-perf-mode="lite"] #hostControlPanel,
 			html[data-perf-mode="lite"] .tourney-stage-hud,
 			html[data-perf-mode="lite"] .rapid-fire-hud,
-			html[data-perf-mode="lite"] .gauntlet-hud,
-			html[data-perf-mode="lite"] .gauntlet-center-card,
 			html[data-perf-mode="lite"] .fff-contestant-hud,
 			html[data-perf-mode="lite"] .shuffle-hud,
 			html[data-perf-mode="lite"] .shuffle-center-card,
@@ -3501,7 +3277,6 @@
 			}
 			html[data-perf-mode="lite"] .tourney-timer-pulse,
 			html[data-perf-mode="lite"] .rf-streak-flame,
-			html[data-perf-mode="lite"] .gauntlet-badge-pulse,
 			html[data-perf-mode="lite"] .shuffle-hud-pulse {
 				animation: none !important;
 			}
@@ -4068,13 +3843,13 @@
 			}
 			.welcome-modes-split {
 				display: grid !important;
-				grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-				gap: 18px !important;
+				grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+				gap: 16px !important;
 				width: 100% !important;
 				margin-bottom: 20px !important;
 				text-align: left !important;
 			}
-			@media (max-width: 1120px) and (min-width: 901px) {
+			@media (max-width: 1240px) and (min-width: 901px) {
 				.welcome-modes-split {
 					grid-template-columns: 1fr 1fr !important;
 				}
@@ -4099,16 +3874,6 @@
 				box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.26), 0 20px 44px rgba(0, 0, 0, 0.58) !important;
 				transform: translate3d(0, -2px, 0) !important;
 			}
-			.welcome-mode-pane--gauntlet {
-				background: rgba(4, 15, 36, 0.56) !important;
-				border-color: rgba(56, 189, 248, 0.48) !important;
-				box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.16), 0 14px 36px rgba(0, 0, 0, 0.46) !important;
-			}
-			.welcome-mode-pane--gauntlet:hover {
-				background: rgba(6, 22, 50, 0.68) !important;
-				border-color: rgba(56, 189, 248, 0.78) !important;
-				box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.24), 0 18px 42px rgba(0, 0, 0, 0.56) !important;
-			}
 			.welcome-mode-kicker {
 				font-size: 11px !important;
 				font-weight: 800 !important;
@@ -4117,9 +3882,6 @@
 				color: #fbbf24 !important;
 				margin-bottom: 5px !important;
 			}
-			.welcome-mode-pane--gauntlet .welcome-mode-kicker {
-				color: #38bdf8 !important;
-			}
 			.welcome-mode-title {
 				font-family: 'Copperplate31bc', 'Copperplate Gothic', serif !important;
 				font-size: 22px !important;
@@ -4127,9 +3889,6 @@
 				color: #fef3c7 !important;
 				line-height: 1.2 !important;
 				margin-bottom: 8px !important;
-			}
-			.welcome-mode-pane--gauntlet .welcome-mode-title {
-				color: #f0f9ff !important;
 			}
 			.welcome-mode-desc {
 				font-size: 13.5px !important;
@@ -4217,12 +3976,6 @@
 				color: #ffffff !important;
 				border: 1px solid rgba(110, 231, 183, 0.52) !important;
 				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 24px rgba(4, 120, 87, 0.42) !important;
-			}
-			.welcome-btn-gauntlet {
-				background: linear-gradient(135deg, #1d4ed8 0%, #0369a1 100%) !important;
-				color: #ffffff !important;
-				border: 1px solid rgba(125, 211, 252, 0.54) !important;
-				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 24px rgba(3, 105, 161, 0.44) !important;
 			}
 			.welcome-secondary-row {
 				display: flex !important;
@@ -4866,7 +4619,6 @@
 					border-radius: 14px !important;
 				}
 				.tourney-arena-grid,
-				.gauntlet-mode-grid,
 				.remix-card-grid,
 				.shortcuts-help-grid {
 					grid-template-columns: 1fr !important;
@@ -5013,187 +4765,153 @@
 
 		<div id="stageWingOverlay" aria-hidden="true"></div>
 
-		<!-- Minimal, Smooth Main Menu & Mode Selector Overlay -->
-		<div id="stageWelcomeOverlay">
-			<div class="welcome-studio-shell">
-				<div class="welcome-hero-header">
-					<div class="welcome-crest-wrap">
-						<div class="welcome-crest-halo" aria-hidden="true"></div>
-						<div class="welcome-crest-ring" aria-hidden="true"></div>
-						<svg class="xmas-welcome-wreath" viewBox="0 0 120 120" aria-hidden="true">
-							<g fill="none" stroke-linecap="round">
-								<path d="M60,102 C33,100 16,81 16,58 C16,38 29,21 48,17" stroke="#0d6e4e" stroke-width="5.5" opacity="0.9"/>
-								<path d="M60,102 C87,100 104,81 104,58 C104,38 91,21 72,17" stroke="#0d6e4e" stroke-width="5.5" opacity="0.9"/>
-								<path d="M60,99 C36,96 21,79 21,58 C21,41 32,26 48,22" stroke="#34d399" stroke-width="1.4" opacity="0.62"/>
-								<path d="M60,99 C84,96 99,79 99,58 C99,41 88,26 72,22" stroke="#34d399" stroke-width="1.4" opacity="0.62"/>
-							</g>
-							<g fill="#0b5d42" stroke="#6ee7b7" stroke-width="0.65" opacity="0.95">
-								<ellipse cx="22" cy="76" rx="7" ry="3.2" transform="rotate(-38 22 76)"/>
-								<ellipse cx="16" cy="59" rx="7" ry="3.2" transform="rotate(-82 16 59)"/>
-								<ellipse cx="22" cy="40" rx="7" ry="3.2" transform="rotate(-128 22 40)"/>
-								<ellipse cx="36" cy="24" rx="7" ry="3.2" transform="rotate(-155 36 24)"/>
-								<ellipse cx="98" cy="76" rx="7" ry="3.2" transform="rotate(38 98 76)"/>
-								<ellipse cx="104" cy="59" rx="7" ry="3.2" transform="rotate(82 104 59)"/>
-								<ellipse cx="98" cy="40" rx="7" ry="3.2" transform="rotate(128 98 40)"/>
-								<ellipse cx="84" cy="24" rx="7" ry="3.2" transform="rotate(155 84 24)"/>
-							</g>
-							<!-- Top bow -->
-							<path d="M60,16 L47,8 C43,6 42,15 49,18 Z" fill="#e11d48" stroke="#fda4af" stroke-width="0.7"/>
-							<path d="M60,16 L73,8 C77,6 78,15 71,18 Z" fill="#e11d48" stroke="#fda4af" stroke-width="0.7"/>
-							<circle cx="60" cy="16" r="3.4" fill="#fbbf24" stroke="#fef08a" stroke-width="0.7"/>
-							<!-- Ruby & gold berries -->
-							<circle cx="24" cy="68" r="2.6" fill="#f43f5e"/><circle cx="27" cy="72" r="2.1" fill="#fbbf24"/>
-							<circle cx="19" cy="49" r="2.6" fill="#f43f5e"/><circle cx="31" cy="31" r="2.5" fill="#fbbf24"/>
-							<circle cx="96" cy="68" r="2.6" fill="#f43f5e"/><circle cx="93" cy="72" r="2.1" fill="#fbbf24"/>
-							<circle cx="101" cy="49" r="2.6" fill="#f43f5e"/><circle cx="89" cy="31" r="2.5" fill="#fbbf24"/>
-							<circle cx="60" cy="102" r="3" fill="#e11d48"/><circle cx="55" cy="103" r="2.2" fill="#fbbf24"/><circle cx="65" cy="103" r="2.2" fill="#fbbf24"/>
-						</svg>
-						<span class="welcome-crest-img welcome-crest-video-clip" role="img" aria-label="Who Wants To Be A Millionaire Crest">
-							<video class="wwtbam-logo-video" src="/public/assets/aistudio/Win_Soundtrack_f321d79d.webm" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
-						</span>
-					</div>
-					<div class="xmas-welcome-kicker" aria-label="Christmas Holiday Special">Holiday Special</div>
-					<h1 class="welcome-main-title">WHO WANTS TO BE A MILLIONAIRE</h1>
-				</div>
-
-				<div class="welcome-modes-split">
-					<!-- Mode 1: Classic Hot Seat -->
-					<div class="welcome-mode-pane">
-						<div>
-							<div class="welcome-mode-kicker">Classic</div>
-							<h2 class="welcome-mode-title">Hot Seat ($1M)</h2>
-							<div class="welcome-spec-line">
-								<span>15 Questions</span>
-								<span class="welcome-spec-sep" aria-hidden="true">&middot;</span>
-								<span>4 Lifelines</span>
-								<span class="welcome-spec-sep" aria-hidden="true">&middot;</span>
-								<span>$1M Top Prize</span>
-							</div>
+		<!-- New Asymmetric Broadcast Home Screen & Mode Selector -->
+		<div id="stageWelcomeOverlay" class="home-stage">
+			<div class="welcome-studio-shell home-shell">
+				<header class="home-header">
+					<div class="home-brand-lockup">
+						<div class="welcome-crest-wrap home-crest-wrap">
+							<div class="welcome-crest-halo" aria-hidden="true"></div>
+							<div class="welcome-crest-ring" aria-hidden="true"></div>
+							<span class="welcome-crest-img welcome-crest-video-clip" role="img" aria-label="Who Wants To Be A Millionaire Crest">
+								<video class="wwtbam-logo-video" src="/public/assets/aistudio/Win_Soundtrack_f321d79d.webm" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+							</span>
 						</div>
-						<div class="welcome-cta-stack">
-							<button type="button" class="welcome-btn-primary welcome-btn-classic" onclick="window.dismissWelcomeOverlay(function(){ if(typeof window.switchToClassicSoloMode==='function'){window.switchToClassicSoloMode();}else{window.launchSoloGame();} });">
+						<div class="home-brand-copy">
+							<h1 class="home-title">Who Wants To Be A Millionaire</h1>
+							<p class="home-subtitle">Select a format to step onto the studio floor.</p>
+						</div>
+					</div>
+				</header>
+
+				<div class="home-main-grid">
+					<!-- Left Dominant Anchor: Classic Hot Seat -->
+					<section class="home-feature" aria-label="Classic Hot Seat">
+						<div class="home-feature-top">
+							<div class="home-section-label">Flagship format</div>
+							<h2 class="home-feature-title">Classic Hot Seat</h2>
+							<div class="home-feature-specs">
+								<span>15 Questions</span>
+								<span class="home-spec-sep" aria-hidden="true">&middot;</span>
+								<span>4 Lifelines</span>
+								<span class="home-spec-sep" aria-hidden="true">&middot;</span>
+								<span>$1,000,000 Top Prize</span>
+							</div>
+							<p class="home-feature-desc">Climb the fifteen-step ladder with Ask the Audience, 50:50, Phone a Friend, and Switch the Question.</p>
+						</div>
+
+						<div class="home-feature-actions">
+							<button type="button" class="home-cta-primary" onclick="window.dismissWelcomeOverlay(function(){ if(typeof window.switchToClassicSoloMode==='function'){window.switchToClassicSoloMode();}else{window.launchSoloGame();} });">
 								Play Classic Hot Seat
 							</button>
-							<button type="button" class="welcome-btn-secondary welcome-btn-notimer" onclick="window.dismissWelcomeOverlay(function(){ if(typeof window.switchToNoTimerMode==='function'){window.switchToNoTimerMode();} });">
+							<button type="button" class="home-cta-secondary" onclick="window.dismissWelcomeOverlay(function(){ if(typeof window.switchToNoTimerMode==='function'){window.switchToNoTimerMode();} });">
 								No Timer Mode ($100&ndash;$1M)
 							</button>
-							<div class="welcome-secondary-row">
-								<button type="button" class="welcome-btn-secondary welcome-btn-tournament" onclick="window.dismissWelcomeOverlay(function(){ if(window.TournamentEngine){TournamentEngine.startTournamentGame();} });">
-									Tournament (10P)
-								</button>
-								<button type="button" class="welcome-btn-secondary welcome-btn-rapid" onclick="window.dismissWelcomeOverlay(function(){ if(window.RapidFireEngine){RapidFireEngine.startRapidFireGame();} });">
-									Rapid Fire (100Q)
-								</button>
-							</div>
 						</div>
-					</div>
 
-					<!-- Mode 2: The Gauntlet -->
-					<div class="welcome-mode-pane welcome-mode-pane--gauntlet">
-						<div>
-							<div class="welcome-mode-kicker">5-Round Trial</div>
-							<h2 class="welcome-mode-title">The Gauntlet</h2>
-							<div class="welcome-spec-line" style="border-top-color:rgba(56,189,248,0.2);color:#7dd3fc;">
-								<span>21 Questions</span>
-								<span class="welcome-spec-sep" aria-hidden="true">&middot;</span>
-								<span>10s&ndash;30s Clocks</span>
-								<span class="welcome-spec-sep" aria-hidden="true">&middot;</span>
-								<span>3 Strikes Out</span>
+						<div class="home-feature-setup">
+							<div class="home-field">
+								<label for="introDifficultySelect">Difficulty</label>
+								<select id="introDifficultySelect" onchange="if(typeof window.updateDifficultyAndNotify==='function')window.updateDifficultyAndNotify(this.value);">
+									<option value="progressive">Progressive</option>
+									<option value="easy">Easy</option>
+									<option value="medium">Medium</option>
+									<option value="hard">Hard</option>
+									<option value="expert">Expert</option>
+								</select>
+							</div>
+							<div class="home-field home-field--topic">
+								<label for="introTopicSelect">Topic Pack</label>
+								<select id="introTopicSelect" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', this.value);">
+									<option value="all">All Topics (Mix)</option>
+									<option value="Science &amp; Space">Science &amp; Space</option>
+									<option value="History &amp; Myth">History &amp; Myth</option>
+									<option value="World Geography">World Geography</option>
+									<option value="Film, TV &amp; Music">Film, TV &amp; Music</option>
+									<option value="Literature &amp; Arts">Literature &amp; Arts</option>
+									<option value="Sports &amp; Games">Sports &amp; Games</option>
+									<option value="Technology &amp; AI">Technology &amp; AI</option>
+									<option value="Nature &amp; Animals">Nature &amp; Animals</option>
+									<option value="Food, Travel &amp; Culture">Food, Travel &amp; Culture</option>
+									<option value="custom">Custom Topic...</option>
+								</select>
+								<input id="introCustomTopicInput" type="text" maxlength="55" placeholder="e.g. 90s Cinema, Physics" style="display:none;margin-top:6px;width:100%;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', this.value, {silent:true});" />
 							</div>
 						</div>
-						<div class="welcome-cta-stack">
-							<button type="button" class="welcome-btn-primary welcome-btn-gauntlet" onclick="window.dismissWelcomeOverlay(function(){ if(window.GauntletEngine){GauntletEngine.startGauntletGame();} });">
-								Play The Gauntlet
-							</button>
-						</div>
-					</div>
+					</section>
 
-					<!-- Mode 3: Shuffle Format -->
-					<div class="welcome-mode-pane welcome-mode-pane--shuffle">
-						<div>
-							<div class="welcome-mode-kicker">2-Round Shuffle</div>
-							<h2 class="welcome-mode-title">Shuffle Format</h2>
-							<div class="welcome-spec-line" style="border-top-color:rgba(125,211,252,0.2);color:#a7f3d0;">
-								<span>14 Questions</span>
-								<span class="welcome-spec-sep" aria-hidden="true">&middot;</span>
-								<span>Hidden Prizes</span>
-								<span class="welcome-spec-sep" aria-hidden="true">&middot;</span>
-								<span>$1M Finale</span>
+					<!-- Right Editorial Mode Roster -->
+					<aside class="home-roster" aria-label="More game modes">
+						<div class="home-section-label">More formats</div>
+						<div class="home-roster-list">
+							<div class="home-roster-row">
+								<div class="home-roster-info">
+									<h3 class="home-roster-title">Shuffle Format</h3>
+									<div class="home-roster-meta">14 Questions &middot; Hidden Prizes &middot; $1M Finale</div>
+									<p class="home-roster-desc">Randomized values in Round 1 with two Jumps, then four escalating stakes to the million.</p>
+								</div>
+								<button type="button" class="home-row-btn" onclick="window.dismissWelcomeOverlay(function(){ if(window.ShuffleEngine){ShuffleEngine.startShuffleGame();} });">Play Shuffle</button>
+							</div>
+
+							<div class="home-roster-row">
+								<div class="home-roster-info">
+									<h3 class="home-roster-title">Tournament</h3>
+									<div class="home-roster-meta">10 Players &middot; Knockout Bracket</div>
+									<p class="home-roster-desc">Eliminate contenders round by round until one finalist stands for the 10-question summit.</p>
+								</div>
+								<button type="button" class="home-row-btn" onclick="window.dismissWelcomeOverlay(function(){ if(window.TournamentEngine){TournamentEngine.startTournamentGame();} });">Play Tournament</button>
+							</div>
+
+							<div class="home-roster-row">
+								<div class="home-roster-info">
+									<h3 class="home-roster-title">Rapid Fire</h3>
+									<div class="home-roster-meta">Up to 100 Questions &middot; Speed Streak</div>
+									<p class="home-roster-desc">Nonstop high-tempo trivia. Keep your streak alive with fast reads and zero lifelines.</p>
+								</div>
+								<button type="button" class="home-row-btn" onclick="window.dismissWelcomeOverlay(function(){ if(window.RapidFireEngine){RapidFireEngine.startRapidFireGame();} });">Play Rapid Fire</button>
 							</div>
 						</div>
-						<div class="welcome-cta-stack">
-							<button type="button" class="welcome-btn-primary welcome-btn-shuffle" onclick="window.dismissWelcomeOverlay(function(){ if(window.ShuffleEngine){ShuffleEngine.startShuffleGame();} });">
-								Play Shuffle Format
-							</button>
-						</div>
-					</div>
+					</aside>
 				</div>
 
-				<!-- Minimal Pre-Game Setup Bar (Optional Details Tucked Under Customize) -->
-				<div class="welcome-setup-bar">
-					<div class="welcome-setup-inputs">
-						<div class="welcome-setup-field">
-							<label for="introDifficultySelect">Difficulty</label>
-							<select id="introDifficultySelect" onchange="if(typeof window.updateDifficultyAndNotify==='function')window.updateDifficultyAndNotify(this.value);">
-								<option value="progressive">Progressive</option>
-								<option value="easy">Easy</option>
-								<option value="medium">Medium</option>
-								<option value="hard">Hard</option>
-								<option value="expert">Expert</option>
-							</select>
+				<!-- Quiet Bottom Utility Rail -->
+				<footer class="home-footer">
+					<div class="home-footer-bar">
+						<div id="welcomeBestSummary" class="home-best-summary" aria-live="polite"></div>
+						<div class="home-utility-actions">
+							<button type="button" class="home-util-btn" onclick="if(typeof window.openRankingsModal==='function'){window.openRankingsModal('rankings');}else{$('#gameHistoryModal').css('display','flex').hide().fadeIn(200);}" title="View shared group rankings and personal bests per mode">Rankings</button>
+							<button type="button" class="home-util-btn" onclick="if(typeof window.openRandomQuestionModal==='function')window.openRandomQuestionModal();" title="Generate a fresh random trivia question">Random Q</button>
+							<button type="button" class="home-util-btn" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.openModal();" title="Paste, import, or share a custom question deck">Import Qs<span id="welcomeImportBadge" class="cqi-active-badge" style="display:none;">0</span></button>
+							<button type="button" id="btnWelcomeCustomize" class="home-util-btn" aria-expanded="false" aria-controls="welcomeCustomizeDrawer" onclick="window.toggleWelcomeCustomize();">Customize</button>
+							<button type="button" class="home-util-btn" onclick="if(typeof window.openStudioSettingsDeck==='function')window.openStudioSettingsDeck();" title="Adjust timers, reveal rules, stage scale, and host controls">Settings</button>
 						</div>
-						<div class="welcome-setup-field">
-							<label for="introTopicSelect">Topic Pack</label>
-							<select id="introTopicSelect" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', this.value);">
-								<option value="all">All Topics (Mix)</option>
-								<option value="Science &amp; Space">Science &amp; Space</option>
-								<option value="History &amp; Myth">History &amp; Myth</option>
-								<option value="World Geography">World Geography</option>
-								<option value="Film, TV &amp; Music">Film, TV &amp; Music</option>
-								<option value="Literature &amp; Arts">Literature &amp; Arts</option>
-								<option value="Sports &amp; Games">Sports &amp; Games</option>
-								<option value="Technology &amp; AI">Technology &amp; AI</option>
-								<option value="Nature &amp; Animals">Nature &amp; Animals</option>
-								<option value="Food, Travel &amp; Culture">Food, Travel &amp; Culture</option>
-								<option value="custom">Custom Topic...</option>
-							</select>
-							<input id="introCustomTopicInput" type="text" maxlength="55" placeholder="e.g. 90s Cinema, Physics" style="display:none;margin-top:6px;width:170px;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', this.value, {silent:true});" />
-						</div>
-					</div>
-					<div class="welcome-setup-actions">
-						<button type="button" class="welcome-quick-btn" onclick="if(typeof window.openRankingsModal==='function'){window.openRankingsModal('rankings');}else{$('#gameHistoryModal').css('display','flex').hide().fadeIn(200);}" title="View shared group rankings and personal bests per mode">Rankings</button>
-						<button type="button" class="welcome-quick-btn" onclick="if(typeof window.openRandomQuestionModal==='function')window.openRandomQuestionModal();" title="Generate a fresh random trivia question">Random Q</button>
-						<button type="button" class="welcome-quick-btn" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.openModal();" title="Paste, import, or share a custom question deck">Import Qs<span id="welcomeImportBadge" class="cqi-active-badge" style="display:none;">0</span></button>
-						<button type="button" id="btnWelcomeCustomize" class="welcome-quick-btn" aria-expanded="false" aria-controls="welcomeCustomizeDrawer" onclick="window.toggleWelcomeCustomize();">Customize</button>
-						<button type="button" class="welcome-quick-btn" onclick="if(typeof window.openStudioSettingsDeck==='function')window.openStudioSettingsDeck();" title="Adjust timers, reveal rules, stage scale, and host controls">Settings</button>
 					</div>
 
 					<div id="welcomeCustomizeDrawer" class="welcome-setup-collapse" aria-hidden="true">
-						<div class="welcome-setup-collapse-inner">
-							<div class="welcome-setup-inputs">
-								<div class="welcome-setup-field">
+						<div class="welcome-setup-collapse-inner home-drawer-inner">
+							<div class="home-drawer-fields">
+								<div class="home-field">
 									<label for="introContestantNameInput">Contestant Name</label>
-									<input id="introContestantNameInput" type="text" maxlength="36" placeholder="Your Name" style="width:168px;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('fullName', this.value, {silent:true});" />
+									<input id="introContestantNameInput" type="text" maxlength="36" placeholder="Your Name" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('fullName', this.value, {silent:true});" />
 								</div>
-								<div class="welcome-setup-field">
+								<div class="home-field">
 									<label for="introContestantLocInput">City / Location</label>
-									<input id="introContestantLocInput" type="text" maxlength="32" placeholder="Studio City" style="width:150px;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('location', this.value, {silent:true});" />
+									<input id="introContestantLocInput" type="text" maxlength="32" placeholder="Studio City" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('location', this.value, {silent:true});" />
 								</div>
-								<div class="welcome-setup-field">
+								<div class="home-field home-field--volume">
 									<label for="introVolumeSlider">Volume (<span id="introVolumeVal">85%</span>)</label>
-									<div style="display:flex;align-items:center;gap:8px;min-height:40px;">
-										<input id="introVolumeSlider" type="range" min="0" max="1" step="0.05" value="0.85" style="width:96px;accent-color:#38bdf8;cursor:pointer;" oninput="if(typeof window.setRemixMasterVolume==='function')window.setRemixMasterVolume(this.value);" />
-										<button type="button" id="introMuteBtn" class="welcome-quick-btn" onclick="if(typeof window.toggleGameMute==='function')window.toggleGameMute();">Sound On</button>
+									<div class="home-volume-row">
+										<input id="introVolumeSlider" type="range" min="0" max="1" step="0.05" value="0.85" oninput="if(typeof window.setRemixMasterVolume==='function')window.setRemixMasterVolume(this.value);" />
+										<button type="button" id="introMuteBtn" class="home-util-btn" onclick="if(typeof window.toggleGameMute==='function')window.toggleGameMute();">Sound On</button>
 									</div>
 								</div>
 							</div>
-							<div class="welcome-setup-actions">
-								<button type="button" class="welcome-quick-btn" onclick="if(typeof window.toggleKeyboardHelpModal==='function')window.toggleKeyboardHelpModal();" title="View full keyboard shortcuts guide">Controls</button>
+							<div class="home-drawer-actions">
+								<button type="button" class="home-util-btn" onclick="if(typeof window.toggleKeyboardHelpModal==='function')window.toggleKeyboardHelpModal();" title="View full keyboard shortcuts guide">Controls</button>
 							</div>
 						</div>
 					</div>
-					<div id="welcomeBestSummary" class="welcome-best-line" aria-live="polite"></div>
-				</div>
+				</footer>
 			</div>
 		</div>
 
@@ -5550,173 +5268,6 @@
 				<div class="fff-roster-drawer">
 					<div class="fff-roster-title">CONTESTANTS</div>
 					<div id="fffHudRosterGrid" class="fff-roster-grid"></div>
-				</div>
-			</div>
-
-			<!-- THE GAUNTLET On-Stage Broadcast HUD (Right Side) -->
-			<div id="gauntletStageHUD" class="gauntlet-hud" style="display:none;">
-				<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(251,191,36,0.32);padding-bottom:10px;margin-bottom:12px;">
-					<div>
-						<div style="font-family:'Copperplate31bc', 'Copperplate Gothic', sans-serif;font-size:14px;font-weight:900;color:#fde68a;letter-spacing:0.8px;">THE GAUNTLET</div>
-						<div id="gauntletHudRoundName" style="font-size:11px;font-weight:700;color:#38bdf8;margin-top:2px;">R1/5 · WARM UP</div>
-					</div>
-					<div style="display:flex;gap:6px;">
-						<button onclick="GauntletEngine.returnToMainMenu();" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;padding:4px 9px;border-radius:5px;font-size:10.5px;font-weight:700;cursor:pointer;" title="Return to Main Menu">Menu</button>
-						<button onclick="GauntletEngine.exitToSoloMode();" style="background:rgba(239,68,68,0.18);border:1px solid rgba(239,68,68,0.45);color:#fca5a5;padding:4px 9px;border-radius:5px;font-size:10.5px;font-weight:700;cursor:pointer;" title="Exit to Classic WWTBAM">✕ Exit</button>
-					</div>
-				</div>
-
-				<div style="display:flex;align-items:stretch;gap:10px;margin-bottom:12px;">
-					<div style="flex:1;background:rgba(245,158,11,0.14);border:1px solid rgba(251,191,36,0.45);border-radius:10px;padding:10px 12px;text-align:center;">
-						<div style="font-size:10px;font-weight:800;color:#fde68a;text-transform:uppercase;">SCORE</div>
-						<div id="gauntletHudScore" style="font-size:26px;font-weight:900;color:#fff;margin-top:2px;">0 PTS</div>
-					</div>
-					<div style="flex:1;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.28);border-radius:10px;padding:10px 12px;text-align:center;">
-						<div style="font-size:10px;font-weight:800;color:#94a3b8;text-transform:uppercase;">ACCURACY</div>
-						<div id="gauntletHudAccuracy" style="font-size:17px;font-weight:800;color:#4ade80;margin-top:6px;">0 / 0 (0%)</div>
-					</div>
-				</div>
-
-				<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;">
-					<div style="background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.22);border-radius:8px;padding:6px 8px;text-align:center;">
-						<div style="font-size:9.5px;color:#94a3b8;font-weight:700;">QUESTION</div>
-						<div id="gauntletHudQProgress" style="font-size:13px;font-weight:800;color:#f8fafc;margin-top:2px;">1 / 5</div>
-					</div>
-					<div style="background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.22);border-radius:8px;padding:6px 8px;text-align:center;">
-						<div style="font-size:9.5px;color:#94a3b8;font-weight:700;">TIMER</div>
-						<div id="gauntletHudTimer" style="font-size:13px;font-weight:800;color:#38bdf8;margin-top:2px;">15s</div>
-					</div>
-					<div style="background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.22);border-radius:8px;padding:6px 8px;text-align:center;">
-						<div style="font-size:9.5px;color:#94a3b8;font-weight:700;">VALUE</div>
-						<div id="gauntletHudPointsValue" style="font-size:13px;font-weight:800;color:#fbbf24;margin-top:2px;">+100 PTS</div>
-					</div>
-				</div>
-
-				<div style="display:flex;gap:5px;margin-bottom:10px;">
-					<div id="gauntletStep1" class="gauntlet-step-box">R1<br/>100</div>
-					<div id="gauntletStep2" class="gauntlet-step-box">R2<br/>200</div>
-					<div id="gauntletStep3" class="gauntlet-step-box">R3<br/>300</div>
-					<div id="gauntletStep4" class="gauntlet-step-box">R4<br/>500</div>
-					<div id="gauntletStep5" class="gauntlet-step-box">R5<br/>1000</div>
-				</div>
-
-				<div id="gauntletEliminatorStrikes" style="display:none;background:rgba(127,29,29,0.35);border:1px solid rgba(248,113,113,0.5);border-radius:8px;padding:8px 12px;">
-					<div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
-						<span id="gauntletStrikesText" style="font-size:11px;font-weight:800;color:#fecaca;">0 / 3 WRONG</span>
-						<div style="display:flex;gap:6px;align-items:center;">
-							<span id="gauntletStrikeDot1" class="gauntlet-strike-dot"></span>
-							<span id="gauntletStrikeDot2" class="gauntlet-strike-dot"></span>
-							<span id="gauntletStrikeDot3" class="gauntlet-strike-dot"></span>
-						</div>
-					</div>
-				</div>
-			</div>
-
-			<!-- THE GAUNTLET Stage Interface: Left-Side Native WWTBAM Template Straps -->
-			<div id="gauntletStageBanner" class="gauntlet-banner" style="display:none;">
-				<div class="tourney-template-strap">
-					<span id="gauntletBannerRoundText" style="display:block;width:100%;font-size:10px;font-weight:800;color:#fde68a;text-transform:uppercase;text-shadow:1.5px 1.5px 0 #000;line-height:1.2;">
-						ROUND 1/5 · WARM UP
-					</span>
-				</div>
-				<div class="tourney-template-strap">
-					<span id="gauntletBannerCategoryText" style="display:block;width:100%;font-size:10.5px;font-weight:700;color:#ffffff;text-shadow:1.5px 1.5px 0 #000;line-height:1.2;">
-						GENERAL KNOWLEDGE · +100 PTS
-					</span>
-				</div>
-				<div class="tourney-template-strap">
-					<span id="gauntletBannerScoreText" style="display:block;width:100%;font-family:'Copperplate31bc', 'Copperplate Gothic', monospace;font-size:16px;font-weight:900;color:#fde047;text-shadow:2px 2px 0 #000;">
-						SCORE: 0 PTS
-					</span>
-				</div>
-				<button id="gauntletStageNextBtn" class="tourney-btn-lozenge" style="display:none;" onclick="GauntletEngine.advanceStep();">
-					Next Question →
-				</button>
-			</div>
-
-			<!-- THE GAUNTLET Round Intro Card (Center Stage) -->
-			<div id="gauntletRoundIntroCard" class="gauntlet-center-card gauntlet-center-card--intro" style="display:none;">
-				<div id="gauntletIntroBadge" style="display:inline-block;padding:4px 14px;border-radius:6px;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.5);color:#7dd3fc;font-size:11.5px;font-weight:800;text-transform:uppercase;margin-bottom:12px;">
-					ROUND 1 OF 5
-				</div>
-				<h2 id="gauntletIntroTitle" style="font-family:'Copperplate31bc', 'Copperplate Gothic', sans-serif;font-size:32px;font-weight:900;color:#fde68a;margin-bottom:10px;text-shadow:0 2px 16px rgba(245,158,11,0.4);">
-					WARM UP
-				</h2>
-				<div id="gauntletIntroMeta" style="font-size:15px;font-weight:700;color:#f8fafc;margin-bottom:10px;">
-					5 Qs · 15s · +100 pts
-				</div>
-				<p id="gauntletIntroDesc" style="font-size:13.5px;color:#cbd5e1;line-height:1.5;max-width:600px;margin:0 auto 20px !important;"></p>
-				<button id="gauntletIntroStartBtn" onclick="GauntletEngine.beginActiveRound();" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);color:#fff;border:1px solid rgba(125,211,252,0.6);padding:14px 32px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(2,132,199,0.45);">
-					Start Round 1 →
-				</button>
-			</div>
-
-			<!-- THE GAUNTLET Post-Answer Detailed Explanation Card (Above Question Lozenge) -->
-			<div id="gauntletExplanationCard" class="gauntlet-center-card gauntlet-center-card--explanation" style="display:none;">
-				<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px;">
-					<span id="gauntletExpOutcomeBadge" style="display:inline-block;padding:5px 14px;border-radius:6px;border:1px solid rgba(52,211,153,0.65);font-size:12.5px;font-weight:800;">
-						CORRECT! +100 PTS
-					</span>
-				</div>
-				<div id="gauntletExpAnswerSummary" style="font-size:14px;color:#e2e8f0;margin-bottom:12px;"></div>
-				<div id="gauntletExpStrikeNotice" style="display:none;padding:7px 12px;border-radius:8px;border:1px solid rgba(251,191,36,0.55);font-size:12px;font-weight:800;margin-bottom:12px;"></div>
-				<div style="background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.28);border-radius:10px;padding:14px 18px;text-align:left;margin-bottom:16px;">
-					<div style="font-size:10.5px;font-weight:800;color:#38bdf8;text-transform:uppercase;margin-bottom:6px;">EXPLANATION</div>
-					<p id="gauntletExpText" style="font-size:14px;color:#f8fafc;line-height:1.55;"></p>
-				</div>
-				<button id="gauntletExpNextBtn" onclick="GauntletEngine.advanceStep();" style="background:linear-gradient(135deg,#d97706,#b45309);color:#fffbeb;border:1px solid rgba(254,240,138,0.55);padding:12px 28px;border-radius:8px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(217,119,6,0.4);">
-					Next Question →
-				</button>
-			</div>
-
-			<!-- THE GAUNTLET Final Score, Accuracy & Performance Summary Overlay -->
-			<div id="gauntletSummaryOverlay" class="gauntlet-summary-overlay" style="display:none;">
-				<h2 id="gauntletSummaryTitle" style="font-family:'Copperplate31bc', 'Copperplate Gothic', sans-serif;font-size:28px;font-weight:900;color:#fde68a;margin-bottom:8px;">
-					THE GAUNTLET COMPLETE
-				</h2>
-				<p id="gauntletSummarySubtitle" style="font-size:14px;color:#cbd5e1;max-width:660px;margin:0 auto 20px !important;line-height:1.5;">
-				</p>
-
-				<div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:12px;margin-bottom:20px;">
-					<div style="background:rgba(245,158,11,0.14);border:1px solid rgba(251,191,36,0.45);border-radius:10px;padding:12px 10px;">
-						<div style="font-size:10px;font-weight:800;color:#fde68a;text-transform:uppercase;">FINAL SCORE</div>
-						<div id="gauntletSumScore" style="font-size:22px;font-weight:900;color:#fff;margin-top:4px;">0 PTS</div>
-					</div>
-					<div style="background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.42);border-radius:10px;padding:12px 10px;">
-						<div style="font-size:10px;font-weight:800;color:#6ee7b7;text-transform:uppercase;">ACCURACY</div>
-						<div id="gauntletSumAccuracy" style="font-size:19px;font-weight:900;color:#4ade80;margin-top:4px;">0%</div>
-					</div>
-					<div style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.42);border-radius:10px;padding:12px 10px;">
-						<div style="font-size:10px;font-weight:800;color:#7dd3fc;text-transform:uppercase;">ROUNDS CLEARED</div>
-						<div id="gauntletSumRounds" style="font-size:22px;font-weight:900;color:#38bdf8;margin-top:4px;">0 / 5</div>
-					</div>
-					<div style="background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.35);border-radius:10px;padding:12px 10px;">
-						<div style="font-size:10px;font-weight:800;color:#94a3b8;text-transform:uppercase;">PERFORMANCE</div>
-						<div id="gauntletSumRank" style="font-size:13.5px;font-weight:900;color:#fde047;margin-top:6px;">CHALLENGER</div>
-					</div>
-				</div>
-
-				<div style="background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.28);border-radius:10px;overflow:hidden;margin-bottom:22px;">
-					<table>
-						<thead>
-							<tr style="background:rgba(30,41,59,0.85);color:#94a3b8;border-bottom:1px solid rgba(148,163,184,0.2);">
-								<th style="padding:8px 10px;">Round</th>
-								<th style="padding:8px 10px;text-align:center;">Correct</th>
-								<th style="padding:8px 10px;text-align:right;">Points</th>
-								<th style="padding:8px 10px;text-align:right;">Status</th>
-							</tr>
-						</thead>
-						<tbody id="gauntletSummaryBreakdownBody"></tbody>
-					</table>
-				</div>
-
-				<div style="display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;">
-					<button onclick="GauntletEngine.startGauntletGame();" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);color:#fff;border:1px solid rgba(125,211,252,0.55);padding:13px 28px;border-radius:8px;cursor:pointer;font-weight:800;font-size:14.5px;box-shadow:0 0 22px rgba(2,132,199,0.5);">
-						Play Again
-					</button>
-					<button onclick="GauntletEngine.returnToMainMenu();" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.25);color:#fff;padding:13px 24px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">
-						Main Menu
-					</button>
 				</div>
 			</div>
 
@@ -6559,7 +6110,7 @@
 
 		<!-- Viewport-Docked Responsive Money Tree Div -->
 		<div class="moneyTreeDiv" role="region" aria-label="Money Tree">
-			<video id="moneyTreeBgVideo" class="moneyTreeBgVideo" src="/public/assets/aistudio/Who_Wants_To_Be_A_Millionaire__-_Background_Video_Loop__360p__youtube___online-video-cutter.com__991aad5e.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
+			<video id="moneyTreeBgVideo" class="moneyTreeBgVideo" src="/public/assets/aistudio/hotseat_au_background_843631da.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
 			<button type="button" class="moneyTreeCloseBtn" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.hideMoneyTree();}else{slideOutMoneyTree();}" title="Close Money Tree" aria-label="Close Money Tree">✕</button>
 			<div class="moneyTreeStageInner">
 				<div class="lifelineTreeHolderDiv pafLifeLine" style="top:96px;left:138px;transform:perspective(0px);cursor:pointer;" title="Phone A Friend" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.usePAF();}else if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 80}));}else{pafPulseLifeLine();startGeneralSound('lifeline_1_on.mp3');}">
@@ -6667,7 +6218,6 @@
 					<button id="btnTopNoTimer" class="topbar-mode-btn mode-inactive" title="Hot Seat — No Timer Mode ($100–$1M, no timer, no Super Question)">No Timer</button>
 					<button id="btnTopTournament" class="topbar-mode-btn mode-inactive">Tournament</button>
 					<button id="btnTopRapidFire" class="topbar-mode-btn mode-inactive">Rapid Fire</button>
-					<button id="btnTopGauntlet" class="topbar-mode-btn mode-inactive">Gauntlet</button>
 					<button id="btnTopShuffle" class="topbar-mode-btn mode-inactive">Shuffle</button>
 				</nav>
 
@@ -6802,7 +6352,6 @@
 									<button id="btnHostNoTimer" class="btn-primary" title="Launch Hot Seat No Timer Mode ($100–$1M, no timer, no Super Question)"><span class="btn-icon">∞</span><span class="btn-text">No Timer</span></button>
 									<button id="btnHostTournament" class="btn-gold" title="Launch 10-Player Knockout Tournament"><span class="btn-icon">⚡</span><span class="btn-text">Tournament</span></button>
 									<button id="btnHostRapidFire" class="btn-gold" title="Launch Rapid Fire Streak Mode (Max 100 Questions)"><span class="btn-icon">🔥</span><span class="btn-text">Rapid Fire</span></button>
-									<button id="btnHostGauntlet" class="btn-primary" title="Launch The Gauntlet (5 Progressive Rounds)"><span class="btn-icon">⚔️</span><span class="btn-text">Gauntlet</span></button>
 									<button id="btnHostShuffle" class="btn-gold" title="Launch WWTBAM Shuffle Format (2010-2011)"><span class="btn-icon">🔀</span><span class="btn-text">Shuffle</span></button>
 								</div>
 							</div>
@@ -7388,7 +6937,6 @@
 					<div class="lb-mode-pills" id="lbModeFilterPills">
 						<button type="button" class="lb-mode-pill is-active" data-lb-mode="classic" onclick="window.setLeaderboardModeFilter('classic');">Classic</button>
 						<button type="button" class="lb-mode-pill" data-lb-mode="notimer" onclick="window.setLeaderboardModeFilter('notimer');">No Timer</button>
-						<button type="button" class="lb-mode-pill" data-lb-mode="gauntlet" onclick="window.setLeaderboardModeFilter('gauntlet');">Gauntlet</button>
 						<button type="button" class="lb-mode-pill" data-lb-mode="shuffle" onclick="window.setLeaderboardModeFilter('shuffle');">Shuffle</button>
 						<button type="button" class="lb-mode-pill" data-lb-mode="rapidfire" onclick="window.setLeaderboardModeFilter('rapidfire');">Rapid Fire</button>
 						<button type="button" class="lb-mode-pill" data-lb-mode="tournament" onclick="window.setLeaderboardModeFilter('tournament');">Tournament</button>
@@ -7767,8 +7315,6 @@
 				if (!resolvedMode) {
 					if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
 						resolvedMode = 'shuffle';
-					} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
-						resolvedMode = 'gauntlet';
 					} else if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 						resolvedMode = 'rapidfire';
 					} else if (window.TournamentEngine && window.TournamentEngine.isActive) {
@@ -8585,12 +8131,6 @@
 						? options.shuffleRound
 						: (Number(window.ShuffleEngine.round) || 1);
 					key = (sRound === 2) ? 'shuffle-r2' : 'shuffle-r1';
-				} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
-					var gRound = (options && typeof options.gauntletRound === 'number')
-						? options.gauntletRound
-						: ((Number(window.GauntletEngine.roundIndex) || 0) + 1);
-					gRound = Math.max(1, Math.min(5, gRound));
-					key = 'gauntlet-r' + gRound;
 				} else if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 					key = 'rapidfire';
 				} else if (window.TournamentEngine && window.TournamentEngine.isActive) {
@@ -8793,66 +8333,6 @@
 						horizonSecondary: 'rgba(126, 34, 206, 0.38)',
 						ambient: 'rgba(190, 24, 93, 0.22)'
 					},
-					// The Gauntlet Round 1 (Warm Up): bright cyan and emerald
-					'gauntlet-r1': {
-						leftTop: 'rgba(34, 211, 238, 0.50)',
-						leftMid: 'rgba(8, 145, 178, 0.20)',
-						rightTop: 'rgba(16, 185, 129, 0.48)',
-						rightMid: 'rgba(5, 150, 105, 0.20)',
-						centerTop: 'rgba(103, 232, 249, 0.36)',
-						centerMid: 'rgba(52, 211, 153, 0.16)',
-						horizonPrimary: 'rgba(8, 145, 178, 0.46)',
-						horizonSecondary: 'rgba(16, 185, 129, 0.34)',
-						ambient: 'rgba(6, 182, 212, 0.20)'
-					},
-					// The Gauntlet Round 2 (Speed Round): bright amber orange and sky blue
-					'gauntlet-r2': {
-						leftTop: 'rgba(249, 115, 22, 0.52)',
-						leftMid: 'rgba(194, 65, 12, 0.22)',
-						rightTop: 'rgba(56, 189, 248, 0.50)',
-						rightMid: 'rgba(2, 132, 199, 0.20)',
-						centerTop: 'rgba(251, 146, 60, 0.36)',
-						centerMid: 'rgba(56, 189, 248, 0.16)',
-						horizonPrimary: 'rgba(234, 88, 12, 0.46)',
-						horizonSecondary: 'rgba(14, 165, 233, 0.34)',
-						ambient: 'rgba(249, 115, 22, 0.20)'
-					},
-					// The Gauntlet Round 3 (Brain Breaker): bright indigo and magenta
-					'gauntlet-r3': {
-						leftTop: 'rgba(99, 102, 241, 0.52)',
-						leftMid: 'rgba(67, 56, 202, 0.22)',
-						rightTop: 'rgba(236, 72, 153, 0.50)',
-						rightMid: 'rgba(190, 24, 93, 0.20)',
-						centerTop: 'rgba(129, 140, 248, 0.36)',
-						centerMid: 'rgba(244, 114, 182, 0.16)',
-						horizonPrimary: 'rgba(67, 56, 202, 0.46)',
-						horizonSecondary: 'rgba(219, 39, 119, 0.36)',
-						ambient: 'rgba(99, 102, 241, 0.22)'
-					},
-					// The Gauntlet Round 4 (The Eliminator): bright crimson red and molten gold
-					'gauntlet-r4': {
-						leftTop: 'rgba(239, 68, 68, 0.54)',
-						leftMid: 'rgba(153, 27, 27, 0.24)',
-						rightTop: 'rgba(245, 158, 11, 0.50)',
-						rightMid: 'rgba(180, 83, 9, 0.22)',
-						centerTop: 'rgba(248, 113, 113, 0.36)',
-						centerMid: 'rgba(251, 191, 36, 0.18)',
-						horizonPrimary: 'rgba(185, 28, 28, 0.50)',
-						horizonSecondary: 'rgba(217, 119, 6, 0.36)',
-						ambient: 'rgba(220, 38, 38, 0.22)'
-					},
-					// The Gauntlet Round 5 (Final Showdown): bright royal gold and violet
-					'gauntlet-r5': {
-						leftTop: 'rgba(250, 204, 21, 0.54)',
-						leftMid: 'rgba(202, 138, 4, 0.24)',
-						rightTop: 'rgba(168, 85, 247, 0.52)',
-						rightMid: 'rgba(107, 33, 168, 0.22)',
-						centerTop: 'rgba(254, 240, 138, 0.38)',
-						centerMid: 'rgba(192, 132, 252, 0.18)',
-						horizonPrimary: 'rgba(234, 179, 8, 0.48)',
-						horizonSecondary: 'rgba(147, 51, 234, 0.36)',
-						ambient: 'rgba(234, 179, 8, 0.22)'
-					},
 					// Shuffle Format Round 1: electric emerald and deep cobalt
 					'shuffle-r1': {
 						leftTop: 'rgba(16, 185, 129, 0.52)',
@@ -8900,13 +8380,11 @@
 				var $hostNoTimer = $('#btnHostNoTimer');
 				var $tourney = $('#btnTopTournament');
 				var $rf = $('#btnTopRapidFire');
-				var $gauntlet = $('#btnTopGauntlet');
 				var $shuffle = $('#btnTopShuffle');
 				$solo.removeClass('mode-active mode-inactive');
 				$noTimer.removeClass('mode-active mode-inactive');
 				$tourney.removeClass('mode-active mode-inactive');
 				$rf.removeClass('mode-active mode-inactive');
-				$gauntlet.removeClass('mode-active mode-inactive');
 				$shuffle.removeClass('mode-active mode-inactive');
 				$hostNoTimer.toggleClass('active', mode === 'notimer');
 				var visualMode = (mode === 'notimer') ? 'solo' : mode;
@@ -8923,21 +8401,12 @@
 					$solo.addClass('mode-inactive');
 					$noTimer.addClass('mode-inactive');
 					$rf.addClass('mode-inactive');
-					$gauntlet.addClass('mode-inactive');
 					$shuffle.addClass('mode-inactive');
 				} else if (mode === 'rapidfire') {
 					$rf.addClass('mode-active');
 					$solo.addClass('mode-inactive');
 					$noTimer.addClass('mode-inactive');
 					$tourney.addClass('mode-inactive');
-					$gauntlet.addClass('mode-inactive');
-					$shuffle.addClass('mode-inactive');
-				} else if (mode === 'gauntlet') {
-					$gauntlet.addClass('mode-active');
-					$solo.addClass('mode-inactive');
-					$noTimer.addClass('mode-inactive');
-					$tourney.addClass('mode-inactive');
-					$rf.addClass('mode-inactive');
 					$shuffle.addClass('mode-inactive');
 				} else if (mode === 'shuffle') {
 					$shuffle.addClass('mode-active');
@@ -8945,20 +8414,17 @@
 					$noTimer.addClass('mode-inactive');
 					$tourney.addClass('mode-inactive');
 					$rf.addClass('mode-inactive');
-					$gauntlet.addClass('mode-inactive');
 				} else if (mode === 'notimer') {
 					$noTimer.addClass('mode-active');
 					$solo.addClass('mode-inactive');
 					$tourney.addClass('mode-inactive');
 					$rf.addClass('mode-inactive');
-					$gauntlet.addClass('mode-inactive');
 					$shuffle.addClass('mode-inactive');
 				} else {
 					$solo.addClass('mode-active');
 					$noTimer.addClass('mode-inactive');
 					$tourney.addClass('mode-inactive');
 					$rf.addClass('mode-inactive');
-					$gauntlet.addClass('mode-inactive');
 					$shuffle.addClass('mode-inactive');
 				}
 
@@ -8974,9 +8440,6 @@
 				}
 				if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 					window.RapidFireEngine.exitToSoloMode(false);
-				}
-				if (window.GauntletEngine && window.GauntletEngine.isActive) {
-					window.GauntletEngine.exitToSoloMode(false);
 				}
 				if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
 					window.ShuffleEngine.exitToSoloMode(false);
@@ -9113,9 +8576,7 @@
 					{ sel: '#shuffleStageBanner .tourney-btn-lozenge', nativeH: 55, yCenter: 27.5, barH: 3, variant: 'side3', side: 'left', z: 90 },
 					{ sel: '#tourneyStageBanner .tourney-template-strap', nativeH: 55, yCenter: 27.5, barH: 3, variant: 'side3', side: 'left', z: 90, multi: true },
 					{ sel: '#tourneyStageBanner .tourney-btn-lozenge', nativeH: 55, yCenter: 27.5, barH: 3, variant: 'side3', side: 'left', z: 90 },
-					{ sel: '#rapidFireStageBanner .tourney-template-strap', nativeH: 55, yCenter: 27.5, barH: 3, variant: 'side3', side: 'left', z: 90, multi: true },
-					{ sel: '#gauntletStageBanner .tourney-template-strap', nativeH: 55, yCenter: 27.5, barH: 3, variant: 'side3', side: 'left', z: 90, multi: true },
-					{ sel: '#gauntletStageBanner .tourney-btn-lozenge', nativeH: 55, yCenter: 27.5, barH: 3, variant: 'side3', side: 'left', z: 90 }
+					{ sel: '#rapidFireStageBanner .tourney-template-strap', nativeH: 55, yCenter: 27.5, barH: 3, variant: 'side3', side: 'left', z: 90, multi: true }
 				];
 
 				var items = [];
@@ -9681,21 +9142,6 @@
 			var btnHostRF = document.getElementById('btnHostRapidFire');
 			if (btnHostRF) btnHostRF.addEventListener('click', toggleRapidFireMode);
 
-			// The Gauntlet Mode Listeners
-			function toggleGauntletMode() {
-				if (window.GauntletEngine) {
-					if (window.GauntletEngine.isActive) {
-						window.GauntletEngine.exitToSoloMode();
-					} else {
-						window.GauntletEngine.startGauntletGame();
-					}
-				}
-			}
-			var btnTopGauntlet = document.getElementById('btnTopGauntlet');
-			if (btnTopGauntlet) btnTopGauntlet.addEventListener('click', toggleGauntletMode);
-			var btnHostGauntlet = document.getElementById('btnHostGauntlet');
-			if (btnHostGauntlet) btnHostGauntlet.addEventListener('click', toggleGauntletMode);
-
 			// Shuffle Format Mode Listeners
 			function toggleShuffleMode() {
 				if (window.ShuffleEngine) {
@@ -9752,8 +9198,6 @@
 					window.TournamentEngine.handleStageAnswer('a');
 				} else if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 					window.RapidFireEngine.handleAnswer('a');
-				} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
-					window.GauntletEngine.handleAnswer('a');
 				} else if (window.GameVariables && window.GameVariables.IsPlayingFasestFinger && typeof window.handleFffOptionPick === 'function') {
 					window.handleFffOptionPick('a');
 				} else {
@@ -9767,8 +9211,6 @@
 					window.TournamentEngine.handleStageAnswer('b');
 				} else if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 					window.RapidFireEngine.handleAnswer('b');
-				} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
-					window.GauntletEngine.handleAnswer('b');
 				} else if (window.GameVariables && window.GameVariables.IsPlayingFasestFinger && typeof window.handleFffOptionPick === 'function') {
 					window.handleFffOptionPick('b');
 				} else {
@@ -9782,8 +9224,6 @@
 					window.TournamentEngine.handleStageAnswer('c');
 				} else if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 					window.RapidFireEngine.handleAnswer('c');
-				} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
-					window.GauntletEngine.handleAnswer('c');
 				} else if (window.GameVariables && window.GameVariables.IsPlayingFasestFinger && typeof window.handleFffOptionPick === 'function') {
 					window.handleFffOptionPick('c');
 				} else {
@@ -9797,8 +9237,6 @@
 					window.TournamentEngine.handleStageAnswer('d');
 				} else if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 					window.RapidFireEngine.handleAnswer('d');
-				} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
-					window.GauntletEngine.handleAnswer('d');
 				} else if (window.GameVariables && window.GameVariables.IsPlayingFasestFinger && typeof window.handleFffOptionPick === 'function') {
 					window.handleFffOptionPick('d');
 				} else {
@@ -9821,7 +9259,7 @@
 					unlockAudioEngine();
 				}
 				var clickedControlOrButton = !!(e && e.target && $(e.target).closest('button, a, input, select, label, #topAppBar, #hostControlPanel, #mobileTopDrawerBackdrop').length);
-				if (!clickedControlOrButton && !$('#stageWelcomeOverlay').data('dismissed') && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive) && (!window.ShuffleEngine || !window.ShuffleEngine.isActive) && $('#stageWelcomeOverlay').is(':visible') && window.GameVariables && window.GameVariables.IsInCommercial && (!window.GameVariables.GeneralSound || window.GameVariables.GeneralSound.paused)) {
+				if (!clickedControlOrButton && !$('#stageWelcomeOverlay').data('dismissed') && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.ShuffleEngine || !window.ShuffleEngine.isActive) && $('#stageWelcomeOverlay').is(':visible') && window.GameVariables && window.GameVariables.IsInCommercial && (!window.GameVariables.GeneralSound || window.GameVariables.GeneralSound.paused)) {
 					startGeneralSound("main_theme.mp3", true);
 				}
 			});
@@ -9858,7 +9296,7 @@
 					var fetchRunId = window.GameVariables.SoloRunId;
 					if (typeof fetchAndLoadQuestions === 'function') {
 						fetchAndLoadQuestions(function() {
-							if (window.GameVariables.SoloRunId !== fetchRunId || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive)) return;
+							if (window.GameVariables.SoloRunId !== fetchRunId || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive)) return;
 							window.presentNextSoloQuestion(opts);
 						});
 					}
@@ -9895,9 +9333,6 @@
 				if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 					window.RapidFireEngine.exitToSoloMode(false);
 				}
-				if (window.GauntletEngine && window.GauntletEngine.isActive) {
-					window.GauntletEngine.exitToSoloMode(false);
-				}
 				if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
 					window.ShuffleEngine.exitToSoloMode(false);
 				}
@@ -9908,7 +9343,6 @@
 				$('#rapidFireStageHUD').stop(true, true).hide();
 				$('#rapidFireStageBanner').stop(true, true).hide();
 				$('#rapidFireSummaryOverlay').stop(true, true).hide();
-				$('#gauntletStageHUD, #gauntletStageBanner, #gauntletRoundIntroCard, #gauntletExplanationCard, #gauntletSummaryOverlay').stop(true, true).hide();
 				$('#shuffleStageBanner, #shuffleCenterCard, #shuffleExplanationStrip, #shuffleSummaryOverlay').stop(true, true).hide();
 				$('.logoContainerDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
 
@@ -9986,7 +9420,7 @@
 				}
 				var isFastSolo = !!(window.GameVariables && window.GameVariables.ClassicFastMode);
 				$('.questionStrapDiv').transition({ perspective: 4096, bottom: '62px' }, 700, 'cubic-bezier(0.5, 2, 0.5, 1)', function() {
-					if (window.GameVariables.SoloRunId !== runIdRevealSolo || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive)) return;
+					if (window.GameVariables.SoloRunId !== runIdRevealSolo || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive)) return;
 					if (level < 11 && !window.GameVariables.IsSuperpowerActiveOnQuestion && !window.GameVariables.IsNoTimerMode) {
 						initTierTimerForLevel(level);
 						$('.timerStrapDiv').show().transition({ perspective: 0, opacity: 1, bottom: '241px' }, 500, 'linear');
@@ -10183,7 +9617,6 @@
 				var inSpecialEngine = !!(
 					(window.TournamentEngine && window.TournamentEngine.isActive) ||
 					(window.RapidFireEngine && window.RapidFireEngine.isActive) ||
-					(window.GauntletEngine && window.GauntletEngine.isActive) ||
 					(window.ShuffleEngine && window.ShuffleEngine.isActive)
 				);
 				var isAlreadyFreshNoTimer = !inSpecialEngine &&
@@ -10231,9 +9664,6 @@
 				if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 					window.RapidFireEngine.exitToSoloMode(false);
 				}
-				if (window.GauntletEngine && window.GauntletEngine.isActive) {
-					window.GauntletEngine.exitToSoloMode(false);
-				}
 				if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
 					window.ShuffleEngine.exitToSoloMode(false);
 				}
@@ -10260,7 +9690,6 @@
 				var inSpecialEngine = !!(
 					(window.TournamentEngine && window.TournamentEngine.isActive) ||
 					(window.RapidFireEngine && window.RapidFireEngine.isActive) ||
-					(window.GauntletEngine && window.GauntletEngine.isActive) ||
 					(window.ShuffleEngine && window.ShuffleEngine.isActive)
 				);
 				var isAlreadyFreshSolo = !inSpecialEngine &&
@@ -10307,9 +9736,6 @@
 				}
 				if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 					window.RapidFireEngine.exitToSoloMode(false);
-				}
-				if (window.GauntletEngine && window.GauntletEngine.isActive) {
-					window.GauntletEngine.exitToSoloMode(false);
 				}
 				if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
 					window.ShuffleEngine.exitToSoloMode(false);
@@ -10365,9 +9791,6 @@
 				}
 				if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 					window.RapidFireEngine.exitToSoloMode(false);
-				}
-				if (window.GauntletEngine && window.GauntletEngine.isActive) {
-					window.GauntletEngine.exitToSoloMode(false);
 				}
 				if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
 					window.ShuffleEngine.exitToSoloMode(false);
@@ -10425,7 +9848,7 @@
 					window.__soloLaunchInFlight = false;
 					if (!opts.skipFetchRetry && typeof fetchAndLoadQuestions === 'function') {
 						fetchAndLoadQuestions(function() {
-							if (window.GameVariables.SoloRunId !== launchRunId || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive) || (window.ShuffleEngine && window.ShuffleEngine.isActive)) return;
+							if (window.GameVariables.SoloRunId !== launchRunId || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.ShuffleEngine && window.ShuffleEngine.isActive)) return;
 							if (isLaunchingFinale && window.GameVariables) {
 								window.GameVariables._launchingTenQFinale = true;
 							}
@@ -10719,7 +10142,6 @@
 					if (!gv) return;
 					if ((window.TournamentEngine && window.TournamentEngine.isActive) ||
 						(window.RapidFireEngine && window.RapidFireEngine.isActive) ||
-						(window.GauntletEngine && window.GauntletEngine.isActive) ||
 						(window.ShuffleEngine && window.ShuffleEngine.isActive)) {
 						return;
 					}
@@ -10739,8 +10161,6 @@
 					window.ShuffleEngine.advanceStep();
 				} else if (window.TournamentEngine && window.TournamentEngine.isActive) {
 					window.TournamentEngine.advanceStageStep();
-				} else if (window.GauntletEngine && window.GauntletEngine.isActive) {
-					window.GauntletEngine.advanceStep();
 				} else {
 					pressKey(39);
 				}
@@ -10758,12 +10178,6 @@
 						window.ShuffleEngine.revealOptions();
 					} else if (window.ShuffleEngine.phase === 'await_value_reveal') {
 						window.ShuffleEngine.revealRound1Value();
-					}
-					return;
-				}
-				if (window.GauntletEngine && window.GauntletEngine.isActive) {
-					if (window.GauntletEngine.phase === 'question_prompt') {
-						window.GauntletEngine.revealOptions();
 					}
 					return;
 				}
@@ -10791,7 +10205,7 @@
 					}
 					return;
 				}
-				if (window.GameVariables && (window.GameVariables.QuestionSequenceCounter === 8 || window.GameVariables.QuestionSequenceCounter === 9) && !(window.TournamentEngine && window.TournamentEngine.isActive) && !(window.RapidFireEngine && window.RapidFireEngine.isActive) && !(window.GauntletEngine && window.GauntletEngine.isActive)) {
+				if (window.GameVariables && (window.GameVariables.QuestionSequenceCounter === 8 || window.GameVariables.QuestionSequenceCounter === 9) && !(window.TournamentEngine && window.TournamentEngine.isActive) && !(window.RapidFireEngine && window.RapidFireEngine.isActive)) {
 					pressKey(39);
 				}
 			});
@@ -11097,9 +10511,6 @@
 					if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
 						window.RapidFireEngine.exitToSoloMode(false);
 					}
-					if (window.GauntletEngine && window.GauntletEngine.isActive) {
-						window.GauntletEngine.exitToSoloMode(false);
-					}
 					if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
 						window.ShuffleEngine.exitToSoloMode(false);
 					}
@@ -11107,7 +10518,6 @@
 					$('#stageWelcomeOverlay').data('dismissed', true).stop(true, true).hide();
 					$('#tournamentStageHUD, #tournamentStageBanner, #tournamentStageCoronation').stop(true, true).hide();
 					$('#rapidFireStageHUD, #rapidFireStageBanner, #rapidFireSummaryOverlay').stop(true, true).hide();
-					$('#gauntletStageHUD, #gauntletStageBanner, #gauntletRoundIntroCard, #gauntletExplanationCard, #gauntletSummaryOverlay').stop(true, true).hide();
 					$('#shuffleStageBanner, #shuffleCenterCard, #shuffleExplanationStrip, #shuffleSummaryOverlay').stop(true, true).hide();
 					$('.logoContainerDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
 

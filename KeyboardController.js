@@ -124,46 +124,6 @@ $(document).ready(function(){
 			return;
 		}
 
-		// THE GAUNTLET MODE HOTKEY ROUTING (isolated from Solo handlers)
-		if(window.GauntletEngine && window.GauntletEngine.isActive) {
-			if(e.keyCode == 49 || e.keyCode == 97 || (!e.fromControlDeck && (e.key === 'a' || e.key === 'A'))) { // 1, Num1, keyboard A
-				window.GauntletEngine.handleAnswer('a');
-				return;
-			}
-			else if(e.keyCode == 50 || e.keyCode == 98 || (!e.fromControlDeck && (e.key === 'b' || e.key === 'B'))) { // 2, Num2, keyboard B
-				window.GauntletEngine.handleAnswer('b');
-				return;
-			}
-			else if(e.keyCode == 51 || e.keyCode == 99 || (!e.fromControlDeck && (e.key === 'c' || e.key === 'C'))) { // 3, Num3, keyboard C
-				window.GauntletEngine.handleAnswer('c');
-				return;
-			}
-			else if(e.keyCode == 52 || e.keyCode == 100 || (!e.fromControlDeck && (e.key === 'd' || e.key === 'D'))) { // 4, Num4, keyboard D
-				window.GauntletEngine.handleAnswer('d');
-				return;
-			}
-			else if(e.keyCode == 39 || ((e.keyCode == 13 || e.keyCode == 32) && !$(e.target).is('button, a, select'))) { // Right Arrow, Enter, Space
-				e.preventDefault();
-				if(window.GauntletEngine.phase === 'summary') {
-					window.GauntletEngine.startGauntletGame();
-				} else {
-					window.GauntletEngine.advanceStep();
-				}
-				return;
-			}
-			else if(e.keyCode == 27) { // Escape returns to Main Menu
-				window.GauntletEngine.returnToMainMenu();
-				return;
-			}
-			else if([37, 38, 40, 48, 65, 67, 69, 70, 71, 76, 77, 78, 80, 81, 83, 85, 87, 88].indexOf(e.keyCode) !== -1 || e.fromControlDeck) {
-				if(typeof showToastNotification === 'function') {
-					showToastNotification("⚔️ The Gauntlet Active: Press 1-4 / A-D to answer, →/Enter to advance, or Esc for Main Menu.");
-				}
-				return;
-			}
-			return;
-		}
-
 		// SHUFFLE FORMAT (2010-2011) HOTKEY ROUTING (isolated from Solo handlers)
 		if(window.ShuffleEngine && window.ShuffleEngine.isActive) {
 			if($('#shuffleAiExpandModal').is(':visible')) {
@@ -850,7 +810,7 @@ $(document).ready(function(){
 						}
 
 						setTimeout(function(){
-							if(window.GameVariables.SoloRunId !== runIdStep7 || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive) || (window.ShuffleEngine && window.ShuffleEngine.isActive)) return;
+							if(window.GameVariables.SoloRunId !== runIdStep7 || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.ShuffleEngine && window.ShuffleEngine.isActive)) return;
 							$('.answerGroupBDiv').transition({perspective:4096, 'bottom':'-412px'}, 300, 'linear');
 							$('.answerGroupADiv').transition({perspective:4096, 'bottom':'-412px'}, 300, 'linear');
 							$('.questionStrapDiv').transition({perspective:4096, 'bottom':'-192px'}, 300, 'linear', function(){
@@ -979,7 +939,7 @@ $(document).ready(function(){
 						window.StudioAnalytics.finishSoloRun('timeup', finalWonTimeUp, 2400);
 					}
 					setTimeout(function(){
-						if(window.GameVariables.SoloRunId !== runIdTimeUp || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive) || (window.ShuffleEngine && window.ShuffleEngine.isActive)) return;
+						if(window.GameVariables.SoloRunId !== runIdTimeUp || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.ShuffleEngine && window.ShuffleEngine.isActive)) return;
 						$('.answerGroupBDiv').transition({perspective:4096, 'bottom':'-412px'}, 400, 'linear');
 						$('.answerGroupADiv').transition({perspective:4096, 'bottom':'-412px'}, 400, 'linear');
 						$('.questionStrapDiv').transition({perspective:4096, 'bottom':'-290px'}, 400, 'linear', function(){
@@ -1163,7 +1123,7 @@ $(document).ready(function(){
 					setTimeout(stopLifelinePassiveSound, 200);
 					$('#ataPercentStrapA, #ataPercentStrapB, #ataPercentStrapC, #ataPercentStrapD').parent().transition({perspective:0, opacity:1}, 250, 'linear');
 					setTimeout(function(){
-						if(window.GameVariables.SoloRunId === runIdAtAtaReveal && window.GameVariables.QuestionInProgress && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive) && (!window.ShuffleEngine || !window.ShuffleEngine.isActive)){
+						if(window.GameVariables.SoloRunId === runIdAtAtaReveal && window.GameVariables.QuestionInProgress && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.ShuffleEngine || !window.ShuffleEngine.isActive)){
 							playBackgroundSound();
 						}
 					}, 400);
@@ -1344,7 +1304,7 @@ $(document).ready(function(){
 				setTimeout(stopLifelineActiveSound, 500);
 				var runIdGameOver = window.GameVariables.SoloRunId;
 				setTimeout(function(){
-					if(window.GameVariables.SoloRunId === runIdGameOver && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive) && (!window.ShuffleEngine || !window.ShuffleEngine.isActive)){
+					if(window.GameVariables.SoloRunId === runIdGameOver && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.ShuffleEngine || !window.ShuffleEngine.isActive)){
 						startShortPassiveSound("close_theme.mp3");
 					}
 				}, 2000);
@@ -1743,7 +1703,7 @@ $(document).ready(function(){
 
 	// Allow mouse right-click anywhere on stage/viewport to advance/reveal just like Right Arrow (→)
 	$(document).on('contextmenu', function(e){
-		if($(e.target).closest('input, textarea, button, a, #topAppBar, #hostControlPanel, #stageWelcomeOverlay, .custom-modal-overlay, #gauntletRoundIntroCard, #gauntletExplanationCard, #gauntletSummaryOverlay, #rapidFireSummaryOverlay, #tournamentStageCoronation, #superQuestionStageOverlay, #shuffleStageBanner, #shuffleCenterCard, #shuffleSummaryOverlay').length){
+		if($(e.target).closest('input, textarea, button, a, #topAppBar, #hostControlPanel, #stageWelcomeOverlay, .custom-modal-overlay, #rapidFireSummaryOverlay, #tournamentStageCoronation, #superQuestionStageOverlay, #shuffleStageBanner, #shuffleCenterCard, #shuffleSummaryOverlay').length){
 			return;
 		}
 		e.preventDefault();

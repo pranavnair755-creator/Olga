@@ -149,7 +149,7 @@ function triggerSoloTimeout(){
 	window.GameVariables.QuestionSequenceCounter = 10;
 	var runIdAtTimeout = window.GameVariables.SoloRunId;
 	setTimeout(function(){
-		if(window.GameVariables.SoloRunId === runIdAtTimeout && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive) && window.GameVariables.QuestionSequenceCounter == 10 && window.GameVariables.QuestionInProgress){
+		if(window.GameVariables.SoloRunId === runIdAtTimeout && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && window.GameVariables.QuestionSequenceCounter == 10 && window.GameVariables.QuestionInProgress){
 			$(document).trigger($.Event('keydown', { keyCode: 39, fromControlDeck: true }));
 		}
 	}, 600);
@@ -179,7 +179,7 @@ function subtractTimerBarSecond(){
 }
 
 function startTimer(){
-	if((window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.GauntletEngine && window.GauntletEngine.isActive)){
+	if((window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive)){
 		return;
 	}
 	if(window.GameVariables && (window.GameVariables.IsSuperpowerActiveOnQuestion || window.GameVariables.IsNoTimerMode)){

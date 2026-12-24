@@ -436,7 +436,6 @@
 
       if ((window.TournamentEngine && window.TournamentEngine.isActive) ||
           (window.RapidFireEngine && window.RapidFireEngine.isActive) ||
-          (window.GauntletEngine && window.GauntletEngine.isActive) ||
           (window.ShuffleEngine && window.ShuffleEngine.isActive)) {
         return;
       }
@@ -536,7 +535,6 @@
         if (!window.GameVariables || window.GameVariables.SoloRunId !== currentRunId) return;
         if ((window.TournamentEngine && window.TournamentEngine.isActive) ||
             (window.RapidFireEngine && window.RapidFireEngine.isActive) ||
-            (window.GauntletEngine && window.GauntletEngine.isActive) ||
             (window.ShuffleEngine && window.ShuffleEngine.isActive)) return;
         window.showSoloEndSummaryModal(summaryData);
       }, typeof delayMs === 'number' ? delayMs : 2200);

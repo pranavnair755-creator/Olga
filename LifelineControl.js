@@ -61,12 +61,10 @@ window.syncLifelineAvailabilityPulse = function(options){
 	var se = window.ShuffleEngine;
 	var te = window.TournamentEngine;
 	var rf = window.RapidFireEngine;
-	var ge = window.GauntletEngine;
 
 	var isShuffle = !!(se && se.isActive);
 	var isTournament = !!(te && te.isActive);
 	var isRapidFire = !!(rf && rf.isActive);
-	var isGauntlet = !!(ge && ge.isActive);
 
 	var next = { paf: false, ff: false, ata: false, stq: false, jump1: false, jump2: false };
 
@@ -80,7 +78,7 @@ window.syncLifelineAvailabilityPulse = function(options){
 		next.stq = false;
 		next.jump1 = canJump && !((se.jumpsUsed >= 1) || (se.jumpsRemaining <= 1));
 		next.jump2 = canJump && !((se.jumpsUsed >= 2) || (se.jumpsRemaining <= 0));
-	} else if(isTournament || isRapidFire || isGauntlet){
+	} else if(isTournament || isRapidFire){
 		// No classic/ATH lifeline pulse in these modes
 	} else {
 		var soloReady = !!(
@@ -352,7 +350,7 @@ function pafHideClock(silent){
 	
 	if(!silent){
 		setTimeout(function(){
-			if(window.GameVariables && window.GameVariables.QuestionInProgress && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive) && (!window.ShuffleEngine || !window.ShuffleEngine.isActive)){
+			if(window.GameVariables && window.GameVariables.QuestionInProgress && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.ShuffleEngine || !window.ShuffleEngine.isActive)){
 				playBackgroundSound();
 			}
 		}, 500);
@@ -622,7 +620,7 @@ window.closeATAOverlay = function () {
 	if (typeof window.syncLifelineBorderGlint === 'function') {
 		window.syncLifelineBorderGlint();
 	}
-	if (window.GameVariables && window.GameVariables.QuestionInProgress && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.GauntletEngine || !window.GauntletEngine.isActive) && (!window.ShuffleEngine || !window.ShuffleEngine.isActive)) {
+	if (window.GameVariables && window.GameVariables.QuestionInProgress && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.ShuffleEngine || !window.ShuffleEngine.isActive)) {
 		if (typeof playBackgroundSound === 'function') {
 			playBackgroundSound();
 		}

@@ -768,31 +768,6 @@
 			beamColorRight: '#f97316',
 			geometry: { spotX: 20, spotY: 0, spotTilt: 22, floorX: 7, floorY: 98, fTilt: 28, fTilt2: 42, centerX: 50, centerY: 0 }
 		},
-		gauntlet: {
-			label: 'Ultraviolet Fortress',
-			weight: 0.72,
-			baseTop: '#1c0933',
-			baseMid: '#0d041c',
-			baseEdge: '#04010a',
-			rimPrimary: '#6d28d9',
-			rimSecondary: '#e879f9',
-			archEdge: '#c084fc',
-			wallBand: '#7c3aed',
-			tierGlow: '#f0abfc',
-			ribGlow: '#d8b4fe',
-			rampGlow: '#9333ea',
-			trussGlow: '#fae8ff',
-			pillarFace: '#7c3aed',
-			floorAccent: '#c084fc',
-			floorGold: '#e879f9',
-			floorGoldHighlight: '#fdf4ff',
-			podTrim: '#f5d0fe',
-			screenRay: '#a855f7',
-			screenCore: '#4c1d95',
-			beamColorLeft: '#8b5cf6',
-			beamColorRight: '#ec4899',
-			geometry: { spotX: 16, spotY: 0, spotTilt: 14, floorX: 16, floorY: 98, fTilt: 12, fTilt2: 26, centerX: 50, centerY: 0 }
-		},
 		shuffle: {
 			label: 'Emerald Jade',
 			weight: 0.72,
@@ -2120,7 +2095,7 @@
 
 	/**
 	 * Difficulty-driven studio LED palettes shared across non-Solo modes
-	 * (Tournament, Shuffle, Gauntlet, Rapid Fire, 10Q Finale) so lights visibly
+	 * (Tournament, Shuffle, Rapid Fire, 10Q Finale) so lights visibly
 	 * escalate with answer difficulty in every mode.
 	 */
 	var DIFFICULTY_LED_THEMES = {
@@ -2165,7 +2140,6 @@
 		var gv = global.GameVariables || {};
 		if (gv.IsPlayingFasestFinger) return 'fff';
 		if (global.ShuffleEngine && global.ShuffleEngine.isActive) return 'shuffle';
-		if (global.GauntletEngine && global.GauntletEngine.isActive) return 'gauntlet';
 		if (global.RapidFireEngine && global.RapidFireEngine.isActive) return 'rapidfire';
 		if (global.TournamentEngine && global.TournamentEngine.isActive) return 'tournament';
 		if (gv.IsTenQuestionFormat || gv._isTournamentFinaleMode) return 'tournament';
@@ -2223,18 +2197,6 @@
 				return 'round_3';
 			}
 			return sQ <= 5 ? 'round_1' : 'round_2';
-		}
-
-		if (global.GauntletEngine && global.GauntletEngine.isActive) {
-			var ge = global.GauntletEngine;
-			if (ge.eliminated) return 'wrong_answer';
-			if (ge.finalShowdownWon && ge.phase === 'summary') return 'grand_win';
-			var gRound = (typeof opts.gauntletRound === 'number') ? opts.gauntletRound : ((Number(ge.roundIndex) || 0) + 1);
-			if (gRound <= 1) return 'round_1';
-			if (gRound === 2) return 'round_2';
-			if (gRound === 3) return 'round_3';
-			if (gRound === 4) return 'round_4';
-			return 'round_finale';
 		}
 
 		if (global.RapidFireEngine && global.RapidFireEngine.isActive) {
@@ -2300,13 +2262,11 @@
 		var locked = !!(
 			opts.locked ||
 			(gv.QuestionSequenceCounter === 7 && gv.CurrentTargetAnswer) ||
-			(se && se.isActive && se.phase === 'locked') ||
-			(global.GauntletEngine && global.GauntletEngine.isActive && global.GauntletEngine.phase === 'locked')
+			(se && se.isActive && se.phase === 'locked')
 		);
 		var superpower = !!(gv.IsSuperpowerActiveOnQuestion || opts.superpower);
 		var isSpecialEngine = !!(
 			(global.ShuffleEngine && global.ShuffleEngine.isActive) ||
-			(global.GauntletEngine && global.GauntletEngine.isActive) ||
 			(global.RapidFireEngine && global.RapidFireEngine.isActive) ||
 			(global.TournamentEngine && global.TournamentEngine.isActive)
 		);

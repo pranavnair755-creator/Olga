@@ -361,7 +361,6 @@
 		if (!window.GameVariables) return false;
 		if (window.TournamentEngine && window.TournamentEngine.isActive) return false;
 		if (window.RapidFireEngine && window.RapidFireEngine.isActive) return false;
-		if (window.GauntletEngine && window.GauntletEngine.isActive) return false;
 		if (window.ShuffleEngine && window.ShuffleEngine.isActive) return false;
 		if (window.GameVariables.IsTenQuestionFormat) return false;
 		if (window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length === 10) return false;

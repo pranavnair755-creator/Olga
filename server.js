@@ -297,8 +297,8 @@ function randomizeQuestionOptions(rawQ) {
   return newQ;
 }
 
-// Curated multi-round progressive pools with explanations for THE GAUNTLET (Refreshed Edition)
-const gauntletFallbackPools = {
+// Curated supplementary pools by difficulty tier (used for Easy/Medium/Hard/Expert filters)
+const extraDifficultyPools = {
   1: [
     { category: "Animal Kingdom", question: "Which black-and-orange striped big cat is native chiefly to forests across Asia?", a: "Cheetah", b: "Tiger", c: "Jaguar", d: "Lynx", correct: "b", explanation: "Tigers are the largest wild cat species and range across South, East, and Southeast Asia." },
     { category: "Geography", question: "Which iconic Japanese capital city stands beside Tokyo Bay on Honshu Island?", a: "Osaka", b: "Nagoya", c: "Tokyo", d: "Sapporo", correct: "c", explanation: "Tokyo became Japan's imperial capital in 1868 and anchors the world's most populous metro area." },
@@ -346,17 +346,6 @@ const gauntletFallbackPools = {
     { category: "Grand Finale", question: "Which ancient Sanskrit epic relates the great dynastic war of Kurukshetra and includes the Bhagavad Gita?", a: "Ramayana", b: "Mahabharata", c: "Panchatantra", d: "Arthashastra", correct: "b", explanation: "The Mahabharata is one of the longest epic poems in world literature." }
   ]
 };
-
-function normalizeGauntletQuestion(rawQ, roundNum, difficultyLabel) {
-  const shuffled = randomizeQuestionOptions(rawQ);
-  const answerText = shuffled[shuffled.correct] || '';
-  if (!shuffled.explanation) {
-    shuffled.explanation = `The correct answer is "${answerText}". This ${shuffled.category || 'general knowledge'} question belongs to Round ${roundNum} (${difficultyLabel}).`;
-  }
-  shuffled.round = roundNum;
-  shuffled.difficulty = difficultyLabel;
-  return shuffled;
-}
 
 const SHUFFLE_FALLBACK_POOL = {
   round1: [
@@ -612,13 +601,13 @@ function prioritizePoolByTopic(pool, topicFilter) {
 function getPoolByDifficulty(difficultyFilter, excludeSet = new Set(), topicFilter = 'all') {
   let rawPool = [];
   if (difficultyFilter === 'easy') {
-    rawPool = [...tier1Pool, ...gauntletFallbackPools[1], ...gauntletFallbackPools[2]];
+    rawPool = [...tier1Pool, ...extraDifficultyPools[1], ...extraDifficultyPools[2]];
   } else if (difficultyFilter === 'medium') {
-    rawPool = [...tier2Pool, ...switchPool, ...gauntletFallbackPools[3]];
+    rawPool = [...tier2Pool, ...switchPool, ...extraDifficultyPools[3]];
   } else if (difficultyFilter === 'hard') {
-    rawPool = [...tier3Pool, ...gauntletFallbackPools[4], ...gauntletFallbackPools[5]];
+    rawPool = [...tier3Pool, ...extraDifficultyPools[4], ...extraDifficultyPools[5]];
   } else if (difficultyFilter === 'expert') {
-    rawPool = [...gauntletFallbackPools[5], ...tier3Pool, ...gauntletFallbackPools[4]];
+    rawPool = [...extraDifficultyPools[5], ...tier3Pool, ...extraDifficultyPools[4]];
   }
   const filtered = dedupeQuestionsList(rawPool, excludeSet);
   const base = filtered.length > 0 ? filtered : dedupeQuestionsList(rawPool);
@@ -647,17 +636,6 @@ function generateDynamicGameQuestions(mode = 'solo', batchSize = 50, excludeSet 
         questions,
         switchQuestions: switchQuestions.length >= 10 ? switchQuestions : pickNonRepeating(pool, 10, topic)
       };
-    }
-    if (mode === 'gauntlet') {
-      const picked = pickNonRepeating(pool, 21, topic);
-      const r1 = picked.slice(0, 5).map(q => normalizeGauntletQuestion(q, 1, 'warm_up'));
-      const r2 = picked.slice(5, 10).map(q => normalizeGauntletQuestion(q, 2, 'speed'));
-      const r3 = picked.slice(10, 15).map(q => normalizeGauntletQuestion(q, 3, 'brain_breaker'));
-      const r4 = picked.slice(15, 20).map(q => normalizeGauntletQuestion(q, 4, 'eliminator'));
-      const r5 = picked.slice(20, 21).map(q => normalizeGauntletQuestion(q, 5, 'final_showdown'));
-      const questions = [...r1, ...r2, ...r3, ...r4, ...r5];
-      recordRecentQuestions(questions);
-      return { questions, switchQuestions: [] };
     }
     // solo (15+15) or tournament_finale (10+10) with fixed difficulty filter
     const targetLen = mode === 'tournament_finale' ? 10 : 15;
@@ -701,29 +679,6 @@ function generateDynamicGameQuestions(mode = 'solo', batchSize = 50, excludeSet 
     return {
       questions,
       switchQuestions: pickNonRepeating(tier3Pool, 10, topic)
-    };
-  }
-  if (mode === 'gauntlet') {
-    const normalizedExclude = new Set();
-    for (const ex of excludeSet) {
-      const fp = normalizeQuestionFingerprint(ex);
-      if (fp) normalizedExclude.add(fp);
-    }
-    const pickRound = (pool, count, roundNum, diffLabel) => {
-      const filtered = pool.filter(q => !normalizedExclude.has(normalizeQuestionFingerprint(q.question)));
-      const picked = pickNonRepeating(filtered.length >= count ? filtered : pool, count, topic);
-      return picked.map(q => normalizeGauntletQuestion(q, roundNum, diffLabel));
-    };
-    const r1 = pickRound(gauntletFallbackPools[1], 5, 1, 'warm_up');
-    const r2 = pickRound(gauntletFallbackPools[2], 5, 2, 'speed');
-    const r3 = pickRound(gauntletFallbackPools[3], 5, 3, 'brain_breaker');
-    const r4 = pickRound(gauntletFallbackPools[4], 5, 4, 'eliminator');
-    const r5 = pickRound(gauntletFallbackPools[5], 1, 5, 'final_showdown');
-    const questions = [...r1, ...r2, ...r3, ...r4, ...r5];
-    recordRecentQuestions(questions);
-    return {
-      questions,
-      switchQuestions: []
     };
   }
   if (mode === 'shuffle') {
@@ -793,23 +748,6 @@ const questionItemSchema = {
     correct: { type: Type.STRING, description: "Correct option letter: 'a', 'b', 'c', or 'd'." },
   },
   required: ["category", "question", "a", "b", "c", "d", "correct"],
-};
-
-const gauntletQuestionItemSchema = {
-  type: Type.OBJECT,
-  properties: {
-    category: { type: Type.STRING, description: "Knowledge category name (e.g. Science, History, Geography, Literature, Astronomy, Technology, Arts, Sports)." },
-    question: { type: Type.STRING, description: "Clear, factual, unambiguous multiple-choice question." },
-    a: { type: Type.STRING, description: "Option A text." },
-    b: { type: Type.STRING, description: "Option B text." },
-    c: { type: Type.STRING, description: "Option C text." },
-    d: { type: Type.STRING, description: "Option D text." },
-    correct: { type: Type.STRING, description: "Correct option letter: 'a', 'b', 'c', or 'd'." },
-    round: { type: Type.INTEGER, description: "Gauntlet round number 1 to 5." },
-    difficulty: { type: Type.STRING, description: "Difficulty tag: warm_up, speed, brain_breaker, eliminator, or final_showdown." },
-    explanation: { type: Type.STRING, description: "Concise 1-2 sentence factual explanation clarifying why the correct answer is right." },
-  },
-  required: ["category", "question", "a", "b", "c", "d", "correct", "round", "difficulty", "explanation"],
 };
 
 const shuffleQuestionItemSchema = {
@@ -982,34 +920,6 @@ async function generateLiveOpenTdbQuestions(mode = 'solo', batchSize = 50, exclu
             switchQuestions: pickNonRepeating(getPoolByDifficulty(diff, excludeSet, topicFilter), 10, topicFilter),
           };
         }
-      } else if (mode === 'gauntlet') {
-        const rawBatch = await fetchOpenTdbBatch(25, diff, topicCatId);
-        const nichePattern = /video games|anime|manga|musicals|board games|comics|cartoon/i;
-        const cleanMainstream = rawBatch.filter(q => !excludeSet.has((q.question || '').trim()) && !nichePattern.test(q.category || ''));
-        const usable = cleanMainstream.length >= 21 ? cleanMainstream : rawBatch.filter(q => !excludeSet.has((q.question || '').trim()));
-        if (usable.length >= 10) {
-          const fallbackDiffPool = getPoolByDifficulty(diff, excludeSet, topicFilter);
-          const merged = [...usable];
-          for (const fq of fallbackDiffPool) {
-            if (merged.length >= 21) break;
-            if (!merged.some(m => m.question === fq.question)) {
-              merged.push(fq);
-            }
-          }
-          const r1 = merged.slice(0, 5).map(q => normalizeGauntletQuestion(q, 1, 'warm_up'));
-          const remaining = merged.slice(5);
-          const speedRaw = [...remaining].sort((a, b) => (a.question || '').length - (b.question || '').length).slice(0, 5);
-          const rest = remaining.filter(q => !speedRaw.includes(q));
-          const r2 = speedRaw.map(q => normalizeGauntletQuestion(q, 2, 'speed'));
-          const r3 = rest.slice(0, 5).map(q => normalizeGauntletQuestion(q, 3, 'brain_breaker'));
-          const r4 = rest.slice(5, 10).map(q => normalizeGauntletQuestion(q, 4, 'eliminator'));
-          const r5 = rest.slice(10, 11).map(q => normalizeGauntletQuestion(q, 5, 'final_showdown'));
-          const combined = [...r1, ...r2, ...r3, ...r4, ...r5];
-          if (combined.length >= 21) {
-            recordRecentQuestions(combined);
-            return { questions: combined, switchQuestions: [] };
-          }
-        }
       } else if (mode === 'shuffle') {
         const [mixedBatch, hardBatch, swBatch] = await Promise.all([
           fetchOpenTdbBatch(12, diff, topicCatId),
@@ -1116,57 +1026,6 @@ async function generateLiveOpenTdbQuestions(mode = 'solo', batchSize = 50, exclu
         return {
           questions: combined.slice(0, 10),
           switchQuestions: pickNonRepeating(switchPool, 10, topicFilter),
-        };
-      }
-    } else if (mode === 'gauntlet') {
-      // The Gauntlet: Balanced & accessible 5-round progression (mainstream knowledge categories, short Speed Round prompts)
-      const [easy, medium, hard] = await Promise.all([
-        fetchOpenTdbBatch(25, 'easy'),
-        fetchOpenTdbBatch(25, 'medium'),
-        fetchOpenTdbBatch(10, 'hard'),
-      ]);
-      const nichePattern = /video games|anime|manga|musicals|board games|comics|cartoon/i;
-      const filterMainstream = (list) => {
-        const filtered = list.filter(q => !excludeSet.has((q.question || '').trim()) && !nichePattern.test(q.category || ''));
-        return filtered.length > 0 ? filtered : list.filter(q => !excludeSet.has((q.question || '').trim()));
-      };
-      const cleanEasy = filterMainstream(easy);
-      const cleanMed = filterMainstream(medium);
-      const cleanHard = filterMainstream(hard);
-
-      const r1Raw = cleanEasy.length >= 5 ? cleanEasy.slice(0, 5) : pickNonRepeating(gauntletFallbackPools[1], 5);
-      // Speed Round (10s timer): choose concise remaining easy (or shortest medium) questions so players can read quickly
-      const remainingEasy = cleanEasy.slice(5);
-      const speedCandidates = remainingEasy.length >= 5
-        ? [...remainingEasy].sort((a, b) => (a.question || '').length - (b.question || '').length).slice(0, 5)
-        : (cleanEasy.length + cleanMed.length >= 10
-          ? [...remainingEasy, ...[...cleanMed].sort((a, b) => (a.question || '').length - (b.question || '').length)].slice(0, 5)
-          : pickNonRepeating(gauntletFallbackPools[2], 5));
-
-      const availMed = cleanMed.filter(q => !speedCandidates.includes(q));
-      const r3Raw = availMed.length >= 5 ? availMed.slice(0, 5) : pickNonRepeating(gauntletFallbackPools[3], 5);
-      const r4Med = availMed.slice(5);
-      const r4Raw = r4Med.length >= 5
-        ? r4Med.slice(0, 5)
-        : (r4Med.length + cleanHard.length >= 5 && cleanHard.length > 0
-          ? [...r4Med, ...cleanHard.slice(0, 5 - r4Med.length)]
-          : pickNonRepeating(gauntletFallbackPools[4], 5));
-      const unusedHard = cleanHard.filter(q => !r4Raw.includes(q));
-      const r5Raw = unusedHard.length >= 1
-        ? unusedHard.slice(0, 1)
-        : (availMed.length > 5 + r4Med.length ? availMed.slice(5 + r4Med.length, 6 + r4Med.length) : pickNonRepeating(gauntletFallbackPools[5], 1));
-
-      const r1 = r1Raw.map(q => normalizeGauntletQuestion(q, 1, 'warm_up'));
-      const r2 = speedCandidates.map(q => normalizeGauntletQuestion(q, 2, 'speed'));
-      const r3 = r3Raw.map(q => normalizeGauntletQuestion(q, 3, 'brain_breaker'));
-      const r4 = r4Raw.map(q => normalizeGauntletQuestion(q, 4, 'eliminator'));
-      const r5 = r5Raw.map(q => normalizeGauntletQuestion(q, 5, 'final_showdown'));
-      if (easy.length >= 3 || medium.length >= 3) {
-        const combined = [...r1, ...r2, ...r3, ...r4, ...r5];
-        recordRecentQuestions(combined);
-        return {
-          questions: combined,
-          switchQuestions: [],
         };
       }
     } else if (mode === 'shuffle') {
@@ -1320,19 +1179,6 @@ STRICTLY ESCALATING GRANDMASTER DIFFICULTY:
 - Q7 to Q8 ($100,000 – $250,000): Elite championship difficulty requiring deep academic/encyclopedic knowledge.
 - Q9 to Q10 ($500,000 – $1 MILLION): Grandmaster / $1 MILLION finale difficulty — genuinely formidable, obscure-yet-unambiguous facts.${topicDirective}${diffDirective}${avoidInstruction}
 Return a JSON object with "questions" (exactly 10 items) and "switchQuestions" (exactly 10 items).`;
-        } else if (mode === 'gauntlet') {
-          expectedMin = 21;
-          needSwitch = false;
-          prompt = `Round Session ID: ${roundNonce}
-Generate a BRAND NEW, non-repeating set of 21 enjoyable, mainstream general-knowledge questions for THE GAUNTLET mode of Who Wants To Be A Millionaire, spanning well-known categories (Science, History, Geography, Literature, Space, Everyday Technology, Arts & Music, Nature, Sports).
-Avoid obscure specialist minutiae, hyper-niche pop-culture dates, or PhD-level trivia—questions should feel fair, rewarding, and progressively challenging:
-- Items 1–5 (round: 1, difficulty: "warm_up"): 5 VERY EASY household general knowledge warm-up questions (famous landmarks, everyday science, well-known geography/animals; 15s timer).
-- Items 6–10 (round: 2, difficulty: "speed"): 5 EASY-to-LIGHT-MODERATE, very short 1-line quick-recall questions ideal for a fast 10-second speed round.
-- Items 11–15 (round: 3, difficulty: "brain_breaker"): 5 FAIR MODERATE trivia questions (high-school science, well-known history, world capitals, classic books/art; 20s timer).
-- Items 16–20 (round: 4, difficulty: "eliminator"): 5 SOLID UPPER-MODERATE general knowledge questions—solvable by well-read players without obscure trivia (15s timer).
-- Item 21 (round: 5, difficulty: "final_showdown"): 1 challenging yet fair championship question on a famous historical milestone, scientific discovery, or classic work (30s timer).
-Every question MUST be factually verified, have 4 unambiguous options (a, b, c, d), and include a clear 1–2 sentence "explanation" clarifying why the correct answer is right.${topicDirective}${diffDirective}${avoidInstruction}
-Return a JSON object with a "questions" array of exactly 21 items.`;
         } else if (mode === 'shuffle') {
           expectedMin = 14;
           needSwitch = true;
@@ -1365,9 +1211,7 @@ STRICTLY ESCALATING DIFFICULTY as the player climbs the money tree:
 Return a JSON object with "questions" (15 items) and "switchQuestions" (15 items).`;
         }
 
-        const itemSchema = mode === 'gauntlet'
-          ? gauntletQuestionItemSchema
-          : (mode === 'shuffle' ? shuffleQuestionItemSchema : questionItemSchema);
+        const itemSchema = mode === 'shuffle' ? shuffleQuestionItemSchema : questionItemSchema;
         const schemaProperties = {
           questions: {
             type: Type.ARRAY,
@@ -1464,16 +1308,9 @@ Return a JSON object with "questions" (15 items) and "switchQuestions" (15 items
             });
           }
 
-          const sliceLimit = mode === 'rapid_fire' ? requestedBatchSize : ((mode === 'tournament_elimination' || mode === 'tournament_finale') ? 10 : (mode === 'gauntlet' ? 21 : 15));
+          const sliceLimit = mode === 'rapid_fire' ? requestedBatchSize : ((mode === 'tournament_elimination' || mode === 'tournament_finale') ? 10 : 15);
           const switchLimit = mode === 'tournament_finale' ? 10 : 15;
-          const finalQuestions = parsed.questions.slice(0, sliceLimit).map((q, idx) => {
-            if (mode === 'gauntlet') {
-              const rNum = idx < 5 ? 1 : idx < 10 ? 2 : idx < 15 ? 3 : idx < 20 ? 4 : 5;
-              const dMap = { 1: 'warm_up', 2: 'speed', 3: 'brain_breaker', 4: 'eliminator', 5: 'final_showdown' };
-              return normalizeGauntletQuestion(q, rNum, dMap[rNum]);
-            }
-            return randomizeQuestionOptions(q);
-          });
+          const finalQuestions = parsed.questions.slice(0, sliceLimit).map(randomizeQuestionOptions);
           recordRecentQuestions(finalQuestions);
           const finalSwitch = !needSwitch ? [] : (Array.isArray(parsed.switchQuestions) && parsed.switchQuestions.length >= 10)
             ? parsed.switchQuestions.slice(0, switchLimit).map(randomizeQuestionOptions)

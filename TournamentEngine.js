@@ -148,9 +148,6 @@
       if (window.RapidFireEngine && window.RapidFireEngine.isActive) {
         window.RapidFireEngine.exitToSoloMode(false);
       }
-      if (window.GauntletEngine && window.GauntletEngine.isActive) {
-        window.GauntletEngine.exitToSoloMode(false);
-      }
       if (window.ShuffleEngine && window.ShuffleEngine.isActive) {
         window.ShuffleEngine.exitToSoloMode(false);
       }

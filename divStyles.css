@@ -919,15 +919,14 @@ div {
 
 .moneyTreeDiv {
 	position:fixed;
-	background-color:#020a1f;
+	background-color:#09031c;
 	background-image:
-		radial-gradient(ellipse 90% 45% at 50% 0%, rgba(56, 189, 248, 0.24) 0%, rgba(29, 78, 216, 0.14) 45%, transparent 78%),
-		linear-gradient(180deg, rgba(2, 10, 32, 0.72) 0%, rgba(4, 14, 44, 0.86) 50%, rgba(1, 6, 20, 0.94) 100%),
-		url('/money_tree_background.png');
+		radial-gradient(ellipse 90% 55% at 88% 45%, rgba(126, 34, 206, 0.36) 0%, rgba(46, 16, 101, 0.24) 48%, transparent 80%),
+		linear-gradient(180deg, rgba(11, 5, 32, 0.90) 0%, rgba(7, 3, 24, 0.94) 100%);
 	background-size:cover;
 	background-position:center center;
 	background-repeat:no-repeat;
-	border-left:1.5px solid rgba(125, 211, 252, 0.42);
+	border-left:1.5px solid rgba(196, 181, 253, 0.45);
 	box-shadow:-22px 0 60px rgba(0, 0, 0, 0.82), inset 1px 0 0 rgba(186, 230, 253, 0.22);
 	top:var(--mt-top, 48px);
 	right:0px;
@@ -1036,6 +1035,18 @@ div {
 	transform:scale(0.95);
 }
 
+.moneyTreeDiv::after {
+	content:"";
+	position:absolute;
+	inset:0;
+	margin:0;
+	pointer-events:none;
+	z-index:1;
+	background:
+		radial-gradient(ellipse 85% 60% at 88% 50%, rgba(88, 28, 135, 0.10) 0%, rgba(8, 3, 24, 0.22) 72%, rgba(4, 2, 14, 0.36) 100%),
+		linear-gradient(180deg, rgba(6, 3, 20, 0.24) 0%, rgba(6, 3, 20, 0.12) 48%, rgba(4, 2, 16, 0.32) 100%);
+}
+
 .moneyTreeBgVideo {
 	position:absolute;
 	top:0px;
@@ -1044,9 +1055,10 @@ div {
 	width:100%;
 	height:100%;
 	object-fit:cover;
+	object-position:center center;
 	pointer-events:none;
-	opacity:0.08;
-	filter:saturate(0.9) hue-rotate(-25deg);
+	opacity:0.95;
+	filter:none;
 	z-index:0;
 }
 
@@ -5644,19 +5656,6 @@ html[data-seasonal-theme="christmas"] .welcome-mode-pane:hover {
 	box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.34), 0 20px 44px rgba(0, 0, 0, 0.56), 0 0 28px rgba(251, 191, 36, 0.18) !important;
 }
 
-html[data-seasonal-theme="christmas"] .welcome-mode-pane--gauntlet {
-	background: linear-gradient(160deg, rgba(32, 8, 22, 0.62) 0%, rgba(8, 16, 36, 0.62) 100%) !important;
-	border-color: rgba(251, 113, 133, 0.52) !important;
-}
-
-html[data-seasonal-theme="christmas"] .welcome-mode-pane--gauntlet:hover {
-	border-color: rgba(253, 164, 175, 0.86) !important;
-}
-
-html[data-seasonal-theme="christmas"] .welcome-mode-pane--gauntlet .welcome-mode-kicker {
-	color: #fda4af !important;
-}
-
 html[data-seasonal-theme="christmas"] .welcome-mode-pane--shuffle {
 	background: linear-gradient(160deg, rgba(6, 30, 32, 0.62) 0%, rgba(12, 16, 38, 0.62) 100%) !important;
 	border-color: rgba(52, 211, 153, 0.52) !important;
@@ -5680,12 +5679,6 @@ html[data-seasonal-theme="christmas"] .welcome-btn-notimer {
 html[data-seasonal-theme="christmas"] .welcome-btn-notimer:hover {
 	background: linear-gradient(135deg, rgba(14, 116, 144, 0.44) 0%, rgba(15, 118, 110, 0.5) 100%) !important;
 	border-color: rgba(253, 224, 71, 0.68) !important;
-}
-
-html[data-seasonal-theme="christmas"] .welcome-btn-gauntlet {
-	background: linear-gradient(135deg, #9f1239 0%, #be123c 55%, #b45309 100%) !important;
-	border-color: rgba(253, 224, 71, 0.52) !important;
-	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 24px rgba(159, 18, 57, 0.44) !important;
 }
 
 html[data-seasonal-theme="christmas"] .welcome-btn-shuffle {
@@ -6948,7 +6941,6 @@ html[data-perf-mode="lite"] .answerStrapDiv {
 /* Subtle polish on side-mode answer options */
 .tourney-option,
 .rf-option,
-.gauntlet-option,
 .shuffle-option {
 	transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease, box-shadow 0.22s ease, background-color 0.22s ease, border-color 0.22s ease;
 }
@@ -7993,4 +7985,580 @@ html[data-perf-mode="lite"] .answer-reveal-pop {
 	}
 }
 
+/* ============================================================================
+   ASYMMETRIC BROADCAST HOME SCREEN (#stageWelcomeOverlay.home-stage)
+   ============================================================================ */
+#stageWelcomeOverlay.home-stage {
+	position: fixed !important;
+	top: 48px !important;
+	left: 0 !important;
+	right: 0 !important;
+	bottom: 0 !important;
+	width: 100% !important;
+	height: auto !important;
+	display: flex;
+	flex-direction: column !important;
+	align-items: center !important;
+	justify-content: flex-start !important;
+	overflow-y: auto !important;
+	-webkit-overflow-scrolling: touch;
+	padding: 20px 24px 28px !important;
+	background:
+		radial-gradient(ellipse 88% 82% at 50% 48%, rgba(2, 6, 18, 0.0) 0%, rgba(2, 6, 18, 0.16) 72%, rgba(1, 3, 12, 0.34) 100%) !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-shell {
+	width: 100% !important;
+	max-width: 1120px !important;
+	margin: auto !important;
+	padding: 4px 0 6px !important;
+	display: flex !important;
+	flex-direction: column !important;
+	gap: 18px !important;
+	text-align: left !important;
+}
+
+/* Header */
+#stageWelcomeOverlay.home-stage .home-header {
+	display: flex !important;
+	align-items: center !important;
+	justify-content: space-between !important;
+	gap: 16px !important;
+	padding-bottom: 14px !important;
+	border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-brand-lockup {
+	display: flex !important;
+	align-items: center !important;
+	gap: 16px !important;
+	min-width: 0 !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-crest-wrap {
+	width: 60px !important;
+	height: 60px !important;
+	flex: 0 0 60px !important;
+	margin: 0 !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-crest-wrap .welcome-crest-img {
+	width: 56px !important;
+	height: 56px !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-crest-wrap .welcome-crest-halo {
+	position: absolute !important;
+	top: -10px !important;
+	right: -10px !important;
+	bottom: -10px !important;
+	left: -10px !important;
+	border-radius: 50% !important;
+	background: radial-gradient(circle, rgba(251, 191, 36, 0.22) 0%, rgba(56, 189, 248, 0.14) 52%, transparent 74%) !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-crest-wrap .welcome-crest-ring {
+	position: absolute !important;
+	top: -4px !important;
+	right: -4px !important;
+	bottom: -4px !important;
+	left: -4px !important;
+	border-radius: 50% !important;
+	border: 1px solid rgba(251, 191, 36, 0.34) !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-brand-copy {
+	display: flex !important;
+	flex-direction: column !important;
+	gap: 3px !important;
+	min-width: 0 !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-title {
+	font-family: "Copperplate31bc", Georgia, "Times New Roman", serif !important;
+	font-size: clamp(22px, 2.5vw, 31px) !important;
+	font-weight: 700 !important;
+	line-height: 1.12 !important;
+	letter-spacing: 0.04em !important;
+	color: #f8fafc !important;
+	text-wrap: balance;
+	text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55) !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-subtitle {
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+	font-size: 13.5px !important;
+	font-weight: 400 !important;
+	line-height: 1.35 !important;
+	color: #94a3b8 !important;
+	width: auto !important;
+	text-shadow: none !important;
+}
+
+/* Main Asymmetric Two-Zone Grid */
+#stageWelcomeOverlay.home-stage .home-main-grid {
+	display: grid !important;
+	grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr) !important;
+	gap: 20px !important;
+	align-items: stretch !important;
+	width: 100% !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-section-label {
+	font-size: 11px !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.14em !important;
+	text-transform: uppercase !important;
+	color: #fbbf24 !important;
+	margin-bottom: 10px !important;
+}
+
+/* Left Flagship Spotlight: Classic Hot Seat */
+#stageWelcomeOverlay.home-stage .home-feature {
+	display: flex !important;
+	flex-direction: column !important;
+	justify-content: space-between !important;
+	gap: 22px !important;
+	padding: 28px 30px 24px !important;
+	border-radius: 16px !important;
+	background:
+		radial-gradient(ellipse 90% 70% at 18% 0%, rgba(251, 191, 36, 0.12) 0%, transparent 62%),
+		linear-gradient(160deg, rgba(8, 18, 44, 0.62) 0%, rgba(4, 9, 24, 0.72) 100%) !important;
+	border: 1px solid rgba(251, 191, 36, 0.34) !important;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 22px 48px rgba(0, 0, 0, 0.44) !important;
+	backdrop-filter: blur(12px) saturate(1.15);
+	-webkit-backdrop-filter: blur(12px) saturate(1.15);
+}
+
+#stageWelcomeOverlay.home-stage .home-feature-top {
+	display: flex !important;
+	flex-direction: column !important;
+	gap: 10px !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-feature-top .home-section-label {
+	margin-bottom: 2px !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-feature-title {
+	font-family: "Copperplate31bc", Georgia, "Times New Roman", serif !important;
+	font-size: clamp(28px, 3.2vw, 40px) !important;
+	font-weight: 700 !important;
+	line-height: 1.06 !important;
+	letter-spacing: 0.03em !important;
+	color: #ffffff !important;
+	text-wrap: balance;
+}
+
+#stageWelcomeOverlay.home-stage .home-feature-specs {
+	display: flex !important;
+	flex-wrap: wrap !important;
+	align-items: center !important;
+	gap: 6px 10px !important;
+	font-size: 13px !important;
+	font-weight: 600 !important;
+	color: #e2e8f0 !important;
+	font-variant-numeric: tabular-nums !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-spec-sep {
+	color: rgba(251, 191, 36, 0.72) !important;
+	font-weight: 700 !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-feature-desc {
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+	font-size: 14.5px !important;
+	line-height: 1.55 !important;
+	color: #cbd5e1 !important;
+	max-width: 52ch !important;
+	width: auto !important;
+	margin-top: 2px !important;
+	text-shadow: none !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-feature-actions {
+	display: flex !important;
+	flex-wrap: wrap !important;
+	align-items: center !important;
+	gap: 10px !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-cta-primary,
+#stageWelcomeOverlay.home-stage .home-cta-secondary,
+#stageWelcomeOverlay.home-stage .home-row-btn,
+#stageWelcomeOverlay.home-stage .home-util-btn {
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+	white-space: nowrap !important;
+	cursor: pointer !important;
+	border-radius: 10px !important;
+	transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease, box-shadow 160ms ease !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-cta-primary {
+	min-height: 46px !important;
+	padding: 0 24px !important;
+	font-size: 14.5px !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.01em !important;
+	color: #0b1120 !important;
+	background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%) !important;
+	border: 1px solid rgba(254, 243, 199, 0.72) !important;
+	box-shadow: 0 8px 22px rgba(245, 158, 11, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-cta-primary:hover {
+	background: linear-gradient(180deg, #fde68a 0%, #fbbf24 100%) !important;
+	box-shadow: 0 10px 26px rgba(245, 158, 11, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-cta-secondary {
+	min-height: 46px !important;
+	padding: 0 18px !important;
+	font-size: 13.5px !important;
+	font-weight: 600 !important;
+	color: #e2e8f0 !important;
+	background: rgba(15, 23, 42, 0.72) !important;
+	border: 1px solid rgba(148, 163, 184, 0.32) !important;
+	box-shadow: none !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-cta-secondary:hover {
+	background: rgba(30, 41, 59, 0.88) !important;
+	border-color: rgba(226, 232, 240, 0.52) !important;
+	color: #ffffff !important;
+}
+
+/* Integrated Difficulty & Topic Setup inside Flagship Anchor */
+#stageWelcomeOverlay.home-stage .home-feature-setup {
+	display: grid !important;
+	grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr) !important;
+	gap: 14px !important;
+	padding-top: 18px !important;
+	border-top: 1px solid rgba(148, 163, 184, 0.16) !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-field {
+	display: flex !important;
+	flex-direction: column !important;
+	gap: 6px !important;
+	min-width: 0 !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-field label {
+	font-size: 11px !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.09em !important;
+	text-transform: uppercase !important;
+	color: #94a3b8 !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-field select,
+#stageWelcomeOverlay.home-stage .home-field input[type="text"] {
+	width: 100% !important;
+	min-height: 40px !important;
+	padding: 0 12px !important;
+	font-size: 13.5px !important;
+	font-weight: 500 !important;
+	color: #f1f5f9 !important;
+	background: rgba(2, 6, 20, 0.72) !important;
+	border: 1px solid rgba(148, 163, 184, 0.24) !important;
+	border-radius: 9px !important;
+	box-shadow: none !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-field select:hover,
+#stageWelcomeOverlay.home-stage .home-field input[type="text"]:hover {
+	border-color: rgba(148, 163, 184, 0.44) !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-field select:focus,
+#stageWelcomeOverlay.home-stage .home-field input[type="text"]:focus {
+	outline: none !important;
+	border-color: rgba(251, 191, 36, 0.70) !important;
+	box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.16) !important;
+}
+
+/* Right Editorial Mode Roster (Hairline-Divided Rows, Zero Nested Cards) */
+#stageWelcomeOverlay.home-stage .home-roster {
+	display: flex !important;
+	flex-direction: column !important;
+	justify-content: flex-start !important;
+	padding: 24px 26px 14px !important;
+	border-radius: 16px !important;
+	background: linear-gradient(175deg, rgba(7, 14, 36, 0.58) 0%, rgba(4, 9, 24, 0.68) 100%) !important;
+	border: 1px solid rgba(148, 163, 184, 0.26) !important;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 20px 44px rgba(0, 0, 0, 0.38) !important;
+	backdrop-filter: blur(12px) saturate(1.15);
+	-webkit-backdrop-filter: blur(12px) saturate(1.15);
+}
+
+#stageWelcomeOverlay.home-stage .home-roster .home-section-label {
+	color: #94a3b8 !important;
+	margin-bottom: 6px !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-roster-list {
+	display: flex !important;
+	flex-direction: column !important;
+	flex: 1 1 auto !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-roster-row {
+	display: flex !important;
+	align-items: center !important;
+	justify-content: space-between !important;
+	gap: 16px !important;
+	padding: 16px 0 !important;
+	border-top: 1px solid rgba(148, 163, 184, 0.14) !important;
+	flex: 1 1 auto !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-roster-row:first-child {
+	border-top: none !important;
+	padding-top: 10px !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-roster-info {
+	display: flex !important;
+	flex-direction: column !important;
+	gap: 4px !important;
+	min-width: 0 !important;
+	flex: 1 1 auto !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-roster-title {
+	font-family: "Copperplate31bc", Georgia, "Times New Roman", serif !important;
+	font-size: 19px !important;
+	font-weight: 700 !important;
+	line-height: 1.16 !important;
+	letter-spacing: 0.03em !important;
+	color: #f8fafc !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-roster-meta {
+	font-size: 11.5px !important;
+	font-weight: 600 !important;
+	color: #93c5fd !important;
+	font-variant-numeric: tabular-nums !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-roster-desc {
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+	font-size: 12.5px !important;
+	line-height: 1.45 !important;
+	color: #94a3b8 !important;
+	width: auto !important;
+	text-shadow: none !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-row-btn {
+	flex: 0 0 auto !important;
+	min-height: 40px !important;
+	padding: 0 15px !important;
+	font-size: 12.5px !important;
+	font-weight: 600 !important;
+	color: #f1f5f9 !important;
+	background: rgba(15, 23, 42, 0.78) !important;
+	border: 1px solid rgba(148, 163, 184, 0.30) !important;
+	box-shadow: none !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-row-btn:hover {
+	background: rgba(30, 58, 138, 0.44) !important;
+	border-color: rgba(147, 197, 253, 0.62) !important;
+	color: #ffffff !important;
+}
+
+/* Quiet Bottom Utility Rail */
+#stageWelcomeOverlay.home-stage .home-footer {
+	display: flex !important;
+	flex-direction: column !important;
+	padding-top: 14px !important;
+	border-top: 1px solid rgba(148, 163, 184, 0.16) !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-footer-bar {
+	display: flex !important;
+	flex-wrap: wrap !important;
+	align-items: center !important;
+	justify-content: space-between !important;
+	gap: 12px 18px !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-best-summary {
+	font-size: 12.5px !important;
+	font-weight: 500 !important;
+	color: #94a3b8 !important;
+	font-variant-numeric: tabular-nums !important;
+	min-height: 18px !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-utility-actions {
+	display: flex !important;
+	flex-wrap: wrap !important;
+	align-items: center !important;
+	gap: 8px !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-util-btn {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	gap: 6px !important;
+	min-height: 40px !important;
+	padding: 0 13px !important;
+	font-size: 12.5px !important;
+	font-weight: 600 !important;
+	color: #cbd5e1 !important;
+	background: rgba(15, 23, 42, 0.56) !important;
+	border: 1px solid rgba(148, 163, 184, 0.22) !important;
+	box-shadow: none !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-util-btn:hover {
+	color: #f8fafc !important;
+	background: rgba(30, 41, 59, 0.78) !important;
+	border-color: rgba(148, 163, 184, 0.44) !important;
+}
+
+#stageWelcomeOverlay.home-stage #btnWelcomeCustomize.is-open {
+	color: #fde68a !important;
+	background: rgba(251, 191, 36, 0.14) !important;
+	border-color: rgba(251, 191, 36, 0.48) !important;
+}
+
+/* Customize Drawer */
+#stageWelcomeOverlay.home-stage .home-drawer-inner {
+	display: flex !important;
+	flex-wrap: wrap !important;
+	align-items: flex-end !important;
+	justify-content: space-between !important;
+	gap: 14px 18px !important;
+	padding: 14px 18px !important;
+	border-radius: 12px !important;
+	background: rgba(6, 13, 32, 0.68) !important;
+	border: 1px solid rgba(148, 163, 184, 0.24) !important;
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+}
+
+#stageWelcomeOverlay.home-stage .home-drawer-fields {
+	display: grid !important;
+	grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+	gap: 14px !important;
+	flex: 1 1 560px !important;
+	align-items: end !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-volume-row {
+	display: flex !important;
+	align-items: center !important;
+	gap: 10px !important;
+	min-height: 40px !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-volume-row input[type="range"] {
+	flex: 1 1 auto !important;
+	min-width: 90px !important;
+	accent-color: #fbbf24 !important;
+	cursor: pointer !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-drawer-actions {
+	display: flex !important;
+	align-items: center !important;
+	gap: 8px !important;
+}
+
+#stageWelcomeOverlay.home-stage button:focus-visible {
+	outline: 2px solid #fbbf24 !important;
+	outline-offset: 2px !important;
+}
+
+html[data-perf-mode="lite"] #stageWelcomeOverlay.home-stage .home-feature,
+html[data-perf-mode="lite"] #stageWelcomeOverlay.home-stage .home-roster {
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+}
+
+@media (max-width: 960px) {
+	#stageWelcomeOverlay.home-stage .home-main-grid {
+		grid-template-columns: 1fr !important;
+		gap: 16px !important;
+	}
+	#stageWelcomeOverlay.home-stage .home-drawer-fields {
+		grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+	}
+}
+
+@media (max-width: 900px) {
+	#stageWelcomeOverlay.home-stage {
+		top: 54px !important;
+		padding: 16px 16px 26px !important;
+	}
+}
+
+@media (max-width: 640px) {
+	#stageWelcomeOverlay.home-stage {
+		padding: 14px 12px 24px !important;
+	}
+	#stageWelcomeOverlay.home-stage .home-shell {
+		gap: 14px !important;
+	}
+	#stageWelcomeOverlay.home-stage .home-crest-wrap {
+		width: 48px !important;
+		height: 48px !important;
+		flex: 0 0 48px !important;
+	}
+	#stageWelcomeOverlay.home-stage .home-crest-wrap .welcome-crest-img {
+		width: 44px !important;
+		height: 44px !important;
+	}
+	#stageWelcomeOverlay.home-stage .home-brand-lockup {
+		gap: 12px !important;
+	}
+	#stageWelcomeOverlay.home-stage .home-feature {
+		padding: 20px 18px 18px !important;
+		gap: 18px !important;
+	}
+	#stageWelcomeOverlay.home-stage .home-feature-actions {
+		flex-direction: column !important;
+		align-items: stretch !important;
+	}
+	#stageWelcomeOverlay.home-stage .home-cta-primary,
+	#stageWelcomeOverlay.home-stage .home-cta-secondary,
+	#stageWelcomeOverlay.home-stage .home-row-btn,
+	#stageWelcomeOverlay.home-stage .home-util-btn {
+		min-height: 44px !important;
+	}
+	#stageWelcomeOverlay.home-stage .home-feature-setup {
+		grid-template-columns: 1fr !important;
+		gap: 12px !important;
+	}
+	#stageWelcomeOverlay.home-stage .home-roster {
+		padding: 18px 18px 10px !important;
+	}
+	#stageWelcomeOverlay.home-stage .home-roster-row {
+		flex-direction: column !important;
+		align-items: stretch !important;
+		gap: 10px !important;
+		padding: 14px 0 !important;
+	}
+	#stageWelcomeOverlay.home-stage .home-row-btn {
+		width: 100% !important;
+	}
+	#stageWelcomeOverlay.home-stage .home-footer-bar {
+		flex-direction: column !important;
+		align-items: stretch !important;
+	}
+	#stageWelcomeOverlay.home-stage .home-utility-actions {
+		width: 100% !important;
+		justify-content: flex-start !important;
+	}
+	#stageWelcomeOverlay.home-stage .home-drawer-fields {
+		grid-template-columns: 1fr !important;
+		flex: 1 1 100% !important;
+	}
+}
 
