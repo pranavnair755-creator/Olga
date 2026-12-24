@@ -178,6 +178,127 @@
         playTone(392.00, 0.24, 'sine', 0.09, 0);
         playTone(349.23, 0.36, 'sine', 0.09, 0.14);
       }
+    },
+    finalLockConfirm: function() {
+      playTone(196.00, 0.16, 'triangle', 0.09, 0, 146.83);
+      playTone(293.66, 0.22, 'sine', 0.06, 0.02, 261.63);
+    },
+    correctRevealChime: function(level) {
+      var lv = Number(level) || 1;
+      if (lv >= 11) {
+        playTone(523.25, 0.24, 'triangle', 0.10, 0);
+        playTone(659.25, 0.26, 'triangle', 0.10, 0.06);
+        playTone(783.99, 0.30, 'sine', 0.11, 0.12);
+        playTone(1046.5, 0.56, 'sine', 0.12, 0.18);
+      } else if (lv >= 6) {
+        playTone(493.88, 0.20, 'triangle', 0.08, 0);
+        playTone(659.25, 0.26, 'sine', 0.09, 0.07);
+        playTone(987.77, 0.38, 'sine', 0.08, 0.14);
+      } else {
+        playTone(523.25, 0.18, 'sine', 0.07, 0);
+        playTone(783.99, 0.28, 'sine', 0.07, 0.06);
+      }
+    },
+    wrongRevealThud: function() {
+      playTone(120, 0.42, 'sine', 0.11, 0, 52);
+      playNoiseBurst('lowpass', 480, 140, 1.4, 0.26, 0.04, 0);
+    },
+    leaderboardFanfare: function() {
+      playTone(587.33, 0.18, 'triangle', 0.09, 0);
+      playTone(739.99, 0.18, 'triangle', 0.09, 0.08);
+      playTone(880.00, 0.24, 'triangle', 0.10, 0.16);
+      playTone(1174.66, 0.52, 'sine', 0.11, 0.24);
+    },
+    deckSharedChime: function() {
+      playTone(659.25, 0.14, 'sine', 0.08, 0);
+      playTone(987.77, 0.24, 'triangle', 0.08, 0.07);
+    }
+  };
+
+  /* =========================================================================
+   * 1B. RECENT QUESTION MEMORY (Prevents repeated questions across games)
+   * ========================================================================= */
+  var RECENT_QS_KEY = 'wwtbam_recent_questions_v1';
+  var MAX_RECENT_QS = 250;
+
+  function normalizeQuestionStem(raw) {
+    var text = '';
+    if (typeof raw === 'string') text = raw;
+    else if (raw && typeof raw === 'object') text = raw.question || raw.Question || raw.q || raw.text || '';
+    return String(text || '')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/&[a-z#0-9]+;/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase()
+      .slice(0, 120);
+  }
+
+  function readRecentQuestions() {
+    try {
+      var raw = window.localStorage ? window.localStorage.getItem(RECENT_QS_KEY) : null;
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeRecentQuestions(list) {
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(RECENT_QS_KEY, JSON.stringify((list || []).slice(-MAX_RECENT_QS)));
+      }
+    } catch (e) {}
+  }
+
+  window.QuestionMemory = {
+    remember: function(itemOrList) {
+      var items = Array.isArray(itemOrList) ? itemOrList : [itemOrList];
+      if (!items.length) return;
+      var store = readRecentQuestions();
+      var changed = false;
+      for (var i = 0; i < items.length; i++) {
+        var stem = normalizeQuestionStem(items[i]);
+        if (!stem || stem.length < 8) continue;
+        var existingIdx = store.indexOf(stem);
+        if (existingIdx !== -1) store.splice(existingIdx, 1);
+        store.push(stem);
+        changed = true;
+      }
+      if (changed) writeRecentQuestions(store);
+    },
+    hasSeen: function(item) {
+      var stem = normalizeQuestionStem(item);
+      if (!stem) return false;
+      return readRecentQuestions().indexOf(stem) !== -1;
+    },
+    filterFresh: function(list, minKeep) {
+      var src = Array.isArray(list) ? list : [];
+      if (!src.length) return [];
+      var store = readRecentQuestions();
+      var seenSet = {};
+      for (var s = 0; s < store.length; s++) seenSet[store[s]] = true;
+      var fresh = [];
+      var stale = [];
+      for (var i = 0; i < src.length; i++) {
+        var stem = normalizeQuestionStem(src[i]);
+        if (stem && seenSet[stem]) stale.push(src[i]);
+        else fresh.push(src[i]);
+      }
+      var keep = Math.max(1, Number(minKeep) || src.length);
+      return fresh.length >= keep ? fresh : fresh.concat(stale);
+    },
+    getExcludeList: function(maxCount) {
+      var limit = Math.max(10, Math.min(100, Number(maxCount) || 80));
+      return readRecentQuestions().slice(-limit);
+    },
+    count: function() {
+      return readRecentQuestions().length;
+    },
+    clear: function() {
+      writeRecentQuestions([]);
     }
   };
 
@@ -207,6 +328,13 @@
 
   window.getLocalGameplayHistory = function() {
     return readLocalHistory();
+  };
+
+  window.appendLocalHistoryRecord = function(record) {
+    if (!record) return;
+    var existing = readLocalHistory();
+    existing.unshift(record);
+    writeLocalHistory(existing);
   };
 
   window.computeCareerStats = function(records) {

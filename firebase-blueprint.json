@@ -9,7 +9,7 @@
         "displayName": { "type": "string", "maxLength": 100 },
         "email": { "type": "string", "maxLength": 100 },
         "photoURL": { "type": "string", "maxLength": 500 },
-        "createdAt": { "type": "string" },
+        "createdAt": { "type": "string", "maxLength": 40 },
         "gamesPlayed": { "type": "number" },
         "highestPrize": { "type": "number" }
       },
@@ -22,25 +22,70 @@
       "properties": {
         "userId": { "type": "string", "maxLength": 128 },
         "userName": { "type": "string", "maxLength": 100 },
+        "mode": { "type": "string", "maxLength": 32 },
         "currentQuestionIndex": { "type": "number" },
         "currentPrize": { "type": "number" },
         "isGameOver": { "type": "boolean" },
         "isWalkAway": { "type": "boolean" },
         "score": { "type": "number" },
-        "createdAt": { "type": "string" },
-        "updatedAt": { "type": "string" }
+        "secondaryStat": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
       },
       "required": ["userId", "currentQuestionIndex", "currentPrize", "isGameOver"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public per-user, per-mode best score for the shared group leaderboard (no PII)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 48 },
+        "mode": {
+          "type": "string",
+          "enum": ["classic", "notimer", "gauntlet", "shuffle", "rapidfire", "tournament"]
+        },
+        "score": { "type": "number" },
+        "prize": { "type": "number" },
+        "level": { "type": "number" },
+        "secondaryStat": { "type": "string", "maxLength": 64 },
+        "outcome": { "type": "string", "maxLength": 32 },
+        "isGoogleUser": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["userId", "displayName", "mode", "score", "prize", "level", "outcome", "updatedAt"]
+    },
+    "SharedDeck": {
+      "title": "SharedDeck",
+      "description": "Shareable custom trivia question deck accessible via direct link ID",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 60 },
+        "authorName": { "type": "string", "maxLength": 48 },
+        "questionsCount": { "type": "number" },
+        "questionsJson": { "type": "string", "maxLength": 180000 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "name", "questionsCount", "questionsJson", "createdAt"]
     }
   },
   "firestore": {
     "/users/{userId}": {
       "schema": "UserProfile",
-      "description": "User profiles indexed by userId"
+      "description": "Private user profiles indexed by userId"
     },
     "/games/{gameId}": {
       "schema": "GameSession",
-      "description": "Recorded games indexed by gameId"
+      "description": "Recorded player game sessions indexed by gameId"
+    },
+    "/leaderboard/{entryId}": {
+      "schema": "LeaderboardEntry",
+      "description": "Shared group leaderboard bests (one document per user per mode, no PII)"
+    },
+    "/sharedDecks/{deckId}": {
+      "schema": "SharedDeck",
+      "description": "Shareable custom question decks fetched by direct link ID"
     }
   }
 }

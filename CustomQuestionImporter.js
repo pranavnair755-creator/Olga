@@ -313,6 +313,15 @@
         }
         renderSavedDecks();
       };
+      var shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.className = 'cqi-share-btn';
+      shareBtn.textContent = 'Share';
+      shareBtn.title = 'Upload deck to cloud and get a shareable link';
+      shareBtn.onclick = function (ev) {
+        ev.stopPropagation();
+        shareDeckToCloud(deck);
+      };
       var del = document.createElement('button');
       del.type = 'button';
       del.textContent = '×';
@@ -327,6 +336,7 @@
         notify('Deleted deck: ' + deck.name);
       };
       chip.appendChild(label);
+      chip.appendChild(shareBtn);
       chip.appendChild(del);
       host.appendChild(chip);
     });
@@ -473,6 +483,190 @@
     notify('Returned to standard question pool.');
   }
 
+  var _sharedUrlChecked = false;
+
+  function extractDeckIdFromInput(raw) {
+    var s = sanitizeText(raw);
+    if (!s) return '';
+    var match = s.match(/[?&]deck=([a-zA-Z0-9_\-]{3,80})/);
+    if (match) return match[1];
+    if (/^[a-zA-Z0-9_\-]{3,80}$/.test(s)) return s;
+    return '';
+  }
+
+  function showShareBox(url) {
+    var box = document.getElementById('cqiShareBox');
+    var input = document.getElementById('cqiShareUrlInput');
+    if (input) input.value = url;
+    if (box) box.classList.add('is-open');
+  }
+
+  function copyShareUrl() {
+    var input = document.getElementById('cqiShareUrlInput');
+    if (!input || !input.value) return;
+    var url = input.value;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(url).then(function () {
+        notify('Share link copied to clipboard!');
+      }).catch(function () {
+        input.select();
+        notify('Link ready — press Ctrl+C / Copy.');
+      });
+    } else {
+      input.select();
+      try { document.execCommand('copy'); notify('Share link copied!'); } catch (e) { notify('Select and copy the link.'); }
+    }
+  }
+
+  async function shareDeckToCloud(deck) {
+    if (!deck || !Array.isArray(deck.questions) || !deck.questions.length) {
+      notify('Deck has no questions to share.');
+      return;
+    }
+    var fb = global.MillionaireFeatures && global.MillionaireFeatures.firebase;
+    if (!fb || !fb.isReady || !fb.db || !fb.user) {
+      notify('Cloud connection not ready yet — try again in a second.');
+      return;
+    }
+
+    var safeQuestions = deck.questions.slice(0, 60);
+    var jsonStr = JSON.stringify(safeQuestions);
+    if (jsonStr.length > 175000) {
+      notify('Deck is too large to share (max 60 questions).');
+      return;
+    }
+
+    var deckId = (deck.cloudId && /^sd_[a-zA-Z0-9_\-]+$/.test(deck.cloudId))
+      ? deck.cloudId
+      : ('sd_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8));
+    var author = (typeof global.getResolvedPlayerName === 'function') ? global.getResolvedPlayerName() : 'Player';
+
+    try {
+      var mod = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+      var ref = mod.doc(fb.db, 'sharedDecks', deckId);
+      await mod.setDoc(ref, {
+        ownerId: fb.user.uid,
+        name: sanitizeText(deck.name || 'Shared Deck').slice(0, 60),
+        authorName: sanitizeText(author).slice(0, 48),
+        questionsCount: safeQuestions.length,
+        questionsJson: jsonStr,
+        createdAt: new Date().toISOString()
+      });
+
+      // Remember cloudId locally so future updates reuse the same link
+      var all = loadStore().map(function (d) {
+        if (d.id === deck.id) return Object.assign({}, d, { cloudId: deckId });
+        return d;
+      });
+      saveStore(all);
+
+      var shareUrl = window.location.origin + window.location.pathname + '?deck=' + encodeURIComponent(deckId);
+      showShareBox(shareUrl);
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(shareUrl).catch(function () {});
+      }
+      if (global.StudioSFX && typeof global.StudioSFX.deckSharedChime === 'function') {
+        global.StudioSFX.deckSharedChime();
+      }
+      notify('Cloud deck link ready & copied! Share it with your group.');
+    } catch (err) {
+      if (typeof global.handleFirestoreError === 'function') {
+        global.handleFirestoreError(err, 'create', 'sharedDecks/' + deckId);
+      }
+      notify('Could not share deck right now — please try again.');
+    }
+  }
+
+  async function importSharedDeckById(rawId, opts) {
+    opts = opts || {};
+    var deckId = extractDeckIdFromInput(rawId);
+    if (!deckId) {
+      if (!opts.silent) notify('Enter a valid shared deck link or code.');
+      return false;
+    }
+    var fb = global.MillionaireFeatures && global.MillionaireFeatures.firebase;
+    if (!fb || !fb.isReady || !fb.db || !fb.user) {
+      if (!opts.silent) notify('Cloud connection not ready yet — try again in a second.');
+      return false;
+    }
+    try {
+      var mod = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+      var snap = await mod.getDoc(mod.doc(fb.db, 'sharedDecks', deckId));
+      if (!snap.exists()) {
+        if (!opts.silent) notify('Shared deck not found.');
+        return false;
+      }
+      var data = snap.data() || {};
+      var parsed = safeParseJson(data.questionsJson || '[]');
+      if (!Array.isArray(parsed) || !parsed.length) {
+        if (!opts.silent) notify('Shared deck contains no valid questions.');
+        return false;
+      }
+      var normalized = [];
+      for (var i = 0; i < parsed.length; i++) {
+        var n = normalizeItem(parsed[i]);
+        if (n) normalized.push(n);
+      }
+      if (!normalized.length) {
+        if (!opts.silent) notify('Shared deck could not be parsed.');
+        return false;
+      }
+
+      var decks = loadStore().filter(function (d) { return d.cloudId !== deckId; });
+      var localId = 'deck_' + Date.now();
+      var deckName = sanitizeText(data.name || 'Shared Deck').slice(0, 40);
+      decks.unshift({
+        id: localId,
+        cloudId: deckId,
+        name: deckName,
+        authorName: sanitizeText(data.authorName || ''),
+        createdAt: Date.now(),
+        questions: normalized.slice(0, 60)
+      });
+      saveStore(decks.slice(0, 12));
+      setActiveDeckId(localId);
+      applyActiveDeckToSoloIfIdle();
+      renderSavedDecks();
+      if (global.StudioSFX && typeof global.StudioSFX.deckSharedChime === 'function') {
+        global.StudioSFX.deckSharedChime();
+      }
+      notify('Loaded shared deck: "' + deckName + '" (' + normalized.length + ' Qs)!');
+      return true;
+    } catch (err) {
+      if (typeof global.handleFirestoreError === 'function') {
+        global.handleFirestoreError(err, 'get', 'sharedDecks/' + deckId);
+      }
+      if (!opts.silent) notify('Could not load shared deck.');
+      return false;
+    }
+  }
+
+  function importFromLinkInput() {
+    var input = document.getElementById('cqiImportLinkInput');
+    if (!input) return;
+    importSharedDeckById(input.value, { silent: false }).then(function (ok) {
+      if (ok) input.value = '';
+    });
+  }
+
+  function checkUrlForSharedDeck() {
+    if (_sharedUrlChecked) return;
+    _sharedUrlChecked = true;
+    try {
+      var params = new URLSearchParams(window.location.search || '');
+      var deckParam = params.get('deck');
+      if (!deckParam) return;
+      importSharedDeckById(deckParam, { silent: false }).then(function () {
+        try {
+          params.delete('deck');
+          var nextQuery = params.toString();
+          var nextUrl = window.location.pathname + (nextQuery ? ('?' + nextQuery) : '') + window.location.hash;
+          window.history.replaceState({}, document.title, nextUrl);
+        } catch (e) {}
+      });
+    } catch (e) {}
+  }
+
   global.CustomQuestionDeck = {
     getActiveDeck: getActiveDeck,
     getActiveQuestions: getActiveQuestions,
@@ -485,6 +679,11 @@
     handleFileUpload: handleFileUpload,
     saveAndActivate: saveAndActivate,
     deactivateCurrent: deactivateCurrent,
+    shareDeckToCloud: shareDeckToCloud,
+    copyShareUrl: copyShareUrl,
+    importSharedDeckById: importSharedDeckById,
+    importFromLinkInput: importFromLinkInput,
+    checkUrlForSharedDeck: checkUrlForSharedDeck,
     updateBadges: updateBadges,
     parseRawText: parseRawText
   };

@@ -132,6 +132,11 @@
 		}
 		var hostPanel = document.getElementById('hostControlPanel');
 		if (hostPanel && !hostPanel.classList.contains('minimized')) return false;
+		var openModals = ['gameHistoryModal', 'customQuestionImporterModal', 'soloEndSummaryModal'];
+		for (var m = 0; m < openModals.length; m++) {
+			var modalEl = document.getElementById(openModals[m]);
+			if (modalEl && modalEl.style.display && modalEl.style.display !== 'none') return false;
+		}
 		return true;
 	}
 

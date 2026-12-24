@@ -206,6 +206,9 @@ function playWrongAnswerSound(){
 	}
 
 	// Play wrong answer sound strictly once (never loop)
+	if(window.StudioSFX && typeof window.StudioSFX.wrongRevealThud === 'function'){
+		window.StudioSFX.wrongRevealThud();
+	}
 	startGeneralSound(soundFile, false);
 	if(window.GameVariables && window.GameVariables.GeneralSound){
 		window.GameVariables.GeneralSound.loop = false;

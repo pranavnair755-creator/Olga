@@ -919,16 +919,16 @@ div {
 
 .moneyTreeDiv {
 	position:fixed;
-	background-color:#041219;
+	background-color:#020a1f;
 	background-image:
-		linear-gradient(90deg, rgba(2, 10, 16, 0.22) 0%, rgba(3, 14, 22, 0.68) 12%, rgba(3, 16, 24, 0.78) 50%, rgba(3, 14, 22, 0.68) 88%, rgba(2, 10, 16, 0.22) 100%),
-		linear-gradient(180deg, rgba(4, 14, 20, 0.34) 0%, rgba(2, 12, 18, 0.14) 18%, rgba(2, 12, 18, 0.14) 82%, rgba(4, 14, 20, 0.42) 100%),
-		url('/src/assets/images/christmas_moneytree_bg_1797855233927.jpg');
+		radial-gradient(ellipse 90% 45% at 50% 0%, rgba(56, 189, 248, 0.24) 0%, rgba(29, 78, 216, 0.14) 45%, transparent 78%),
+		linear-gradient(180deg, rgba(2, 10, 32, 0.72) 0%, rgba(4, 14, 44, 0.86) 50%, rgba(1, 6, 20, 0.94) 100%),
+		url('/money_tree_background.png');
 	background-size:cover;
 	background-position:center center;
 	background-repeat:no-repeat;
-	border-left:1.5px solid rgba(253, 224, 71, 0.48);
-	box-shadow:-22px 0 60px rgba(0, 0, 0, 0.82), inset 1px 0 0 rgba(254, 240, 138, 0.28);
+	border-left:1.5px solid rgba(125, 211, 252, 0.42);
+	box-shadow:-22px 0 60px rgba(0, 0, 0, 0.82), inset 1px 0 0 rgba(186, 230, 253, 0.22);
 	top:var(--mt-top, 48px);
 	right:0px;
 	bottom:auto;
@@ -5036,10 +5036,10 @@ html[data-perf-mode="lite"] .stageContainerDiv[data-game-mode="shuffle"] .winStr
 }
 
 html[data-perf-mode="lite"] .moneyTreeDiv {
-	background-color:#041219 !important;
+	background-color:#020a1f !important;
 	background-image:
-		linear-gradient(90deg, rgba(2, 10, 16, 0.25) 0%, rgba(3, 14, 22, 0.72) 12%, rgba(3, 16, 24, 0.82) 50%, rgba(3, 14, 22, 0.72) 88%, rgba(2, 10, 16, 0.25) 100%),
-		url('/src/assets/images/christmas_moneytree_bg_1797855233927.jpg') !important;
+		linear-gradient(180deg, rgba(2, 10, 32, 0.82) 0%, rgba(4, 14, 44, 0.90) 50%, rgba(1, 6, 20, 0.96) 100%),
+		url('/money_tree_background.png') !important;
 	background-size:cover !important;
 	background-position:center center !important;
 }
@@ -5531,11 +5531,19 @@ html[data-perf-mode="lite"] .studio-floor-wave {
    Respects prefers-reduced-motion and html[data-perf-mode="lite"].
    ============================================================================ */
 
-/* Keep full-arena holiday overlays hidden when default studio theme is active (Money Tree & all lozenges stay Christmas-themed) */
-html:not([data-seasonal-theme="christmas"]) .xmas-ambient-glow,
-html:not([data-seasonal-theme="christmas"]) .xmas-garland-svg,
-html:not([data-seasonal-theme="christmas"]) .xmas-welcome-wreath,
-html:not([data-seasonal-theme="christmas"]) .xmas-welcome-kicker {
+/* Hide all seasonal Christmas overlays for Classic Broadcast appearance */
+.xmas-ambient-glow,
+.xmas-garland-svg,
+.xmas-welcome-wreath,
+.xmas-welcome-kicker,
+.xmas-lozenge-holly,
+.xmas-tpm-holly,
+.xmas-answer-flake,
+.xmas-side-holly,
+.xmas-clock-holly,
+.xmas-mt-star,
+.xmas-mt-garland,
+.xmas-mt-bulb {
 	display:none !important;
 }
 
@@ -5946,11 +5954,11 @@ html[data-perf-mode="lite"] .xmas-mt-star {
 	max-width: 680px;
 	max-height: calc(100dvh - 40px);
 	overflow-y: auto;
-	background: linear-gradient(165deg, rgba(7, 26, 28, 0.97) 0%, rgba(10, 14, 34, 0.98) 60%, rgba(28, 10, 22, 0.98) 100%);
-	border: 1px solid rgba(253, 224, 71, 0.45);
+	background: linear-gradient(165deg, rgba(8, 20, 52, 0.97) 0%, rgba(4, 12, 34, 0.98) 60%, rgba(2, 8, 24, 0.99) 100%);
+	border: 1px solid rgba(56, 189, 248, 0.42);
 	border-radius: 16px;
 	padding: 22px 24px 20px;
-	box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(254, 240, 138, 0.2);
+	box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(125, 211, 252, 0.2);
 	color: #f8fafc;
 }
 
@@ -7567,4 +7575,422 @@ html[data-perf-mode="lite"] #touchActionBar {
 		transition: none !important;
 	}
 }
+
+/* ============================================================================
+   CLASSIC BROADCAST RESTORATION: Crisp Sapphire & Royal Blue Studio Polish
+   ============================================================================ */
+.questionStrapDiv,
+#superQuestionStageOverlay .sq-question-strap {
+	filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.68)) drop-shadow(0 0 18px rgba(56, 189, 248, 0.20));
+}
+.currentLevelStrapDiv,
+.currentCategoryStrapDiv,
+.superpowerPromptSideStrap {
+	filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.54)) drop-shadow(0 0 10px rgba(56, 189, 248, 0.16));
+}
+.totalPrizeMoneyDiv,
+.millionaireWinnerTitleDiv,
+#superQuestionStageOverlay .sq-tpm-input-strap {
+	filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.66)) drop-shadow(0 0 18px rgba(56, 189, 248, 0.22));
+}
+.winStrapDiv {
+	filter: drop-shadow(0 14px 32px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 24px rgba(56, 189, 248, 0.30));
+}
+.moneyTreeStageInner > img[src*="tree_seperator"] {
+	opacity: 0.78;
+	filter: none;
+}
+
+/* Crisp Answer Lock & Reveal Micro-Animations */
+@keyframes classicLockPulse {
+	0% { filter: brightness(1.0); }
+	45% { filter: brightness(1.22) drop-shadow(0 0 14px rgba(251, 191, 36, 0.55)); }
+	100% { filter: brightness(1.06); }
+}
+@keyframes classicCorrectPop {
+	0% { filter: brightness(1.0); transform: scale(1); }
+	40% { filter: brightness(1.26) drop-shadow(0 0 18px rgba(74, 222, 128, 0.65)); transform: scale(1.015); }
+	100% { filter: brightness(1.04); transform: scale(1); }
+}
+.answer-lock-pop {
+	animation: classicLockPulse 0.32s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+.answer-reveal-pop {
+	animation: classicCorrectPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+	.answer-lock-pop,
+	.answer-reveal-pop {
+		animation: none !important;
+	}
+}
+html[data-perf-mode="lite"] .answer-lock-pop,
+html[data-perf-mode="lite"] .answer-reveal-pop {
+	animation: none !important;
+}
+
+/* ============================================================================
+   SHARED CLOUD LEADERBOARD, PERSONAL BESTS & HISTORY TABS
+   ============================================================================ */
+.lb-tabs {
+	display: flex;
+	gap: 6px;
+	margin-bottom: 12px;
+	border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+	padding-bottom: 8px;
+}
+.lb-tab-btn {
+	flex: 1 1 0;
+	min-height: 36px;
+	padding: 6px 10px;
+	border-radius: 8px;
+	border: 1px solid rgba(148, 163, 184, 0.24);
+	background: rgba(15, 23, 42, 0.6);
+	color: #cbd5e1;
+	font-size: 12px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.lb-tab-btn:hover {
+	background: rgba(30, 58, 138, 0.45);
+	color: #f8fafc;
+}
+.lb-tab-btn.is-active {
+	background: linear-gradient(180deg, rgba(2, 132, 199, 0.42) 0%, rgba(29, 78, 216, 0.38) 100%);
+	border-color: rgba(125, 211, 252, 0.72);
+	color: #f0f9ff;
+}
+.lb-mode-pills {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-bottom: 10px;
+}
+.lb-mode-pill {
+	min-height: 30px;
+	padding: 4px 10px;
+	border-radius: 999px;
+	border: 1px solid rgba(148, 163, 184, 0.28);
+	background: rgba(15, 23, 42, 0.65);
+	color: #cbd5e1;
+	font-size: 11px;
+	font-weight: 700;
+	cursor: pointer;
+	white-space: nowrap;
+}
+.lb-mode-pill.is-active {
+	background: rgba(56, 189, 248, 0.24);
+	border-color: rgba(125, 211, 252, 0.85);
+	color: #e0f2fe;
+}
+.lb-table-wrap {
+	max-height: 290px;
+	overflow-y: auto;
+	border: 1px solid rgba(148, 163, 184, 0.22);
+	border-radius: 10px;
+	background: rgba(2, 8, 23, 0.55);
+}
+.lb-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 12px;
+	text-align: left;
+}
+.lb-table thead tr {
+	background: rgba(15, 23, 42, 0.92);
+	color: #94a3b8;
+	border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+	position: sticky;
+	top: 0;
+	z-index: 2;
+}
+.lb-table th, .lb-table td {
+	padding: 8px 10px;
+	font-variant-numeric: tabular-nums;
+}
+.lb-table tbody tr {
+	border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+}
+.lb-table tbody tr.lb-you-row {
+	background: rgba(2, 132, 199, 0.2);
+	box-shadow: inset 3px 0 0 #38bdf8;
+}
+.lb-rank-badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 24px;
+	height: 22px;
+	padding: 0 5px;
+	border-radius: 6px;
+	font-weight: 800;
+	font-size: 11px;
+	color: #e2e8f0;
+	background: rgba(30, 41, 59, 0.85);
+}
+.lb-rank-badge.rank-1 { background: linear-gradient(135deg, #f59e0b, #fde047); color: #0f172a; }
+.lb-rank-badge.rank-2 { background: linear-gradient(135deg, #94a3b8, #e2e8f0); color: #0f172a; }
+.lb-rank-badge.rank-3 { background: linear-gradient(135deg, #b45309, #fb923c); color: #0f172a; }
+.lb-best-grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 8px;
+}
+.lb-best-card {
+	background: linear-gradient(160deg, rgba(15, 23, 42, 0.88) 0%, rgba(7, 17, 40, 0.92) 100%);
+	border: 1px solid rgba(56, 189, 248, 0.24);
+	border-radius: 10px;
+	padding: 11px 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+.lb-best-mode {
+	font-size: 10.5px;
+	font-weight: 800;
+	letter-spacing: 0.7px;
+	text-transform: uppercase;
+	color: #7dd3fc;
+}
+.lb-best-val {
+	font-size: 17px;
+	font-weight: 800;
+	color: #fde047;
+	font-variant-numeric: tabular-nums;
+}
+.lb-best-meta {
+	font-size: 11px;
+	color: #94a3b8;
+}
+.lb-name-bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	background: rgba(15, 23, 42, 0.6);
+	border: 1px solid rgba(148, 163, 184, 0.22);
+	border-radius: 8px;
+	padding: 8px 12px;
+	margin-bottom: 12px;
+}
+.lb-name-input {
+	flex: 1 1 140px;
+	min-height: 32px;
+	padding: 4px 10px;
+	border-radius: 6px;
+	border: 1px solid rgba(148, 163, 184, 0.35);
+	background: rgba(2, 6, 23, 0.85);
+	color: #f8fafc;
+	font-size: 12.5px;
+}
+.cqi-share-btn {
+	border: 1px solid rgba(56, 189, 248, 0.45);
+	background: rgba(2, 132, 199, 0.22);
+	color: #bae6fd;
+	border-radius: 5px;
+	padding: 2px 6px;
+	font-size: 11px;
+	font-weight: 700;
+	cursor: pointer;
+	margin-left: 4px;
+}
+.cqi-share-btn:hover {
+	background: rgba(2, 132, 199, 0.42);
+	color: #f0f9ff;
+}
+.cqi-share-box {
+	display: none;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 10px;
+	border-radius: 8px;
+	border: 1px solid rgba(56, 189, 248, 0.42);
+	background: rgba(2, 16, 40, 0.92);
+	font-size: 12px;
+}
+.cqi-share-box.is-open {
+	display: flex;
+	flex-wrap: wrap;
+}
+.cqi-share-url {
+	flex: 1 1 200px;
+	padding: 6px 9px;
+	border-radius: 6px;
+	border: 1px solid rgba(148, 163, 184, 0.3);
+	background: rgba(15, 23, 42, 0.9);
+	color: #7dd3fc;
+	font-size: 11.5px;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ============================================================================
+   STREAMLINED MOBILE & TOUCH LAYOUT POLISH
+   ============================================================================ */
+.leftAnswerDiv,
+.rightAnswerDiv,
+.questionStrapDiv,
+.winStrapDiv,
+.lifelineStrapHolderDiv,
+.lifelineTreeHolderDiv,
+.touch-action-btn,
+.topbar-action-btn,
+.welcome-btn-primary,
+.welcome-btn-secondary,
+.welcome-quick-btn {
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+
+#touchActionBar {
+	padding-bottom: max(6px, env(safe-area-inset-bottom)) !important;
+}
+
+@media (max-width: 720px) {
+	.lb-best-grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+	#gameHistoryModal .custom-modal-card,
+	#customQuestionImporterModal .cqi-card,
+	#soloEndSummaryModal .custom-modal-card,
+	#keyboardHelpModal .custom-modal-card {
+		width: calc(100vw - 16px) !important;
+		max-width: calc(100vw - 16px) !important;
+		max-height: calc(100dvh - 20px) !important;
+		padding: 14px 14px 16px !important;
+		border-radius: 14px !important;
+	}
+	.lb-tab-btn {
+		min-height: 40px;
+		font-size: 11.5px;
+		padding: 6px 6px;
+	}
+	.lb-mode-pill {
+		min-height: 34px;
+		padding: 5px 11px;
+		font-size: 11.5px;
+	}
+	.lb-table th, .lb-table td {
+		padding: 7px 6px;
+		font-size: 11.2px;
+	}
+	#stageWelcomeOverlay {
+		padding: 12px 10px max(18px, env(safe-area-inset-bottom)) !important;
+		align-items: flex-start !important;
+		overflow-y: auto !important;
+	}
+	#stageWelcomeOverlay .welcome-studio-shell {
+		gap: 10px !important;
+		padding: 14px 12px !important;
+		margin: 4px auto 16px !important;
+	}
+	#stageWelcomeOverlay .welcome-hero-header {
+		gap: 4px !important;
+	}
+	#stageWelcomeOverlay .welcome-main-title {
+		font-size: clamp(19px, 5.4vw, 25px) !important;
+		letter-spacing: 0.04em !important;
+	}
+	#stageWelcomeOverlay .welcome-modes-split {
+		grid-template-columns: 1fr !important;
+		gap: 10px !important;
+	}
+	#stageWelcomeOverlay .welcome-mode-pane {
+		padding: 14px 14px !important;
+		gap: 10px !important;
+	}
+	#stageWelcomeOverlay .welcome-btn-primary,
+	#stageWelcomeOverlay .welcome-btn-secondary,
+	#stageWelcomeOverlay .welcome-quick-btn {
+		min-height: 44px !important;
+		font-size: 13px !important;
+	}
+	#stageWelcomeOverlay .welcome-setup-bar {
+		padding: 10px 12px !important;
+		gap: 8px !important;
+	}
+	#stageWelcomeOverlay .welcome-setup-inputs {
+		width: 100%;
+		display: grid !important;
+		grid-template-columns: 1fr 1fr;
+		gap: 8px !important;
+	}
+	#stageWelcomeOverlay .welcome-setup-field select,
+	#stageWelcomeOverlay .welcome-setup-field input {
+		width: 100% !important;
+		min-height: 42px !important;
+		font-size: 13px !important;
+	}
+	#stageWelcomeOverlay .welcome-setup-actions {
+		width: 100%;
+		display: grid !important;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 6px !important;
+	}
+	.topbar-mobile-quick {
+		gap: 4px !important;
+	}
+	.topbar-mobile-quick .topbar-action-btn {
+		min-height: 36px !important;
+		padding: 0 8px !important;
+		font-size: 11.5px !important;
+	}
+	.touch-action-btn {
+		min-height: 44px !important;
+		min-width: 48px !important;
+		padding: 0 11px !important;
+		font-size: 12px !important;
+	}
+	.touch-btn-next {
+		min-width: 88px !important;
+		padding: 0 15px !important;
+		font-size: 13px !important;
+	}
+	.shortcuts-help-grid {
+		grid-template-columns: 1fr !important;
+	}
+	.cqi-footer,
+	.cqi-row {
+		gap: 8px !important;
+	}
+	.cqi-btn {
+		min-height: 42px !important;
+	}
+}
+
+@media (max-width: 420px) {
+	.lb-best-grid {
+		grid-template-columns: 1fr;
+	}
+	#stageWelcomeOverlay .welcome-setup-inputs {
+		grid-template-columns: 1fr !important;
+	}
+	#btnMobileTouchMode {
+		padding: 0 6px !important;
+		font-size: 11px !important;
+	}
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+	#stageWelcomeOverlay {
+		align-items: flex-start !important;
+		overflow-y: auto !important;
+		padding: 8px 12px !important;
+	}
+	#stageWelcomeOverlay .welcome-crest-wrap {
+		width: 56px !important;
+		height: 56px !important;
+	}
+	#stageWelcomeOverlay .welcome-studio-shell {
+		padding: 10px 14px !important;
+		gap: 8px !important;
+	}
+	#touchActionBar {
+		padding: 4px 8px max(4px, env(safe-area-inset-bottom)) !important;
+	}
+	.touch-action-btn {
+		min-height: 36px !important;
+	}
+}
+
 

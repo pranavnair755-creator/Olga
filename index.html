@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-seasonal-theme="christmas">
+<html lang="en">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -5161,8 +5161,9 @@
 						</div>
 					</div>
 					<div class="welcome-setup-actions">
+						<button type="button" class="welcome-quick-btn" onclick="if(typeof window.openRankingsModal==='function'){window.openRankingsModal('rankings');}else{$('#gameHistoryModal').css('display','flex').hide().fadeIn(200);}" title="View shared group rankings and personal bests per mode">Rankings</button>
 						<button type="button" class="welcome-quick-btn" onclick="if(typeof window.openRandomQuestionModal==='function')window.openRandomQuestionModal();" title="Generate a fresh random trivia question">Random Q</button>
-						<button type="button" class="welcome-quick-btn" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.openModal();" title="Paste or import a custom question list for any mode">Import Qs<span id="welcomeImportBadge" class="cqi-active-badge" style="display:none;">0</span></button>
+						<button type="button" class="welcome-quick-btn" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.openModal();" title="Paste, import, or share a custom question deck">Import Qs<span id="welcomeImportBadge" class="cqi-active-badge" style="display:none;">0</span></button>
 						<button type="button" id="btnWelcomeCustomize" class="welcome-quick-btn" aria-expanded="false" aria-controls="welcomeCustomizeDrawer" onclick="window.toggleWelcomeCustomize();">Customize</button>
 						<button type="button" class="welcome-quick-btn" onclick="if(typeof window.openStudioSettingsDeck==='function')window.openStudioSettingsDeck();" title="Adjust timers, reveal rules, stage scale, and host controls">Settings</button>
 					</div>
@@ -6717,7 +6718,7 @@
 								<span class="topbar-tools-heading">Game &amp; Help</span>
 								<button id="btnTopNewGame" class="topbar-action-btn" onclick="if(typeof resetAndStartNewGame==='function')resetAndStartNewGame();" title="Start a fresh game">New Game</button>
 								<button id="btnTopRandomQuestion" class="topbar-action-btn" onclick="if(typeof window.openRandomQuestionModal==='function')window.openRandomQuestionModal();" title="Open Random Question Generator">Random Q</button>
-								<button id="btnOpenHistory" class="topbar-action-btn" title="View game records">Records</button>
+								<button id="btnOpenHistory" class="topbar-action-btn" title="View group rankings, personal bests &amp; history">Rankings</button>
 								<button id="btnFullscreenToggle" class="topbar-action-btn" title="Toggle fullscreen view">Fullscreen</button>
 								<button id="btnOpenShortcuts" class="topbar-action-btn" title="Keyboard shortcuts guide (?)">Shortcuts (?)</button>
 							</div>
@@ -7356,61 +7357,106 @@
 			</div>
 		</div>
 
-		<!-- Cloud Gameplay History Modal -->
-		<div id="gameHistoryModal" class="custom-modal-overlay">
-			<div class="custom-modal-card" style="max-width:700px;">
-				<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:12px;margin-bottom:16px;">
+		<!-- Shared Cloud Leaderboard, Personal Bests & History Modal -->
+		<div id="gameHistoryModal" class="custom-modal-overlay" onclick="if(event.target===this)$(this).fadeOut(200);">
+			<div class="custom-modal-card" style="max-width:740px;">
+				<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:10px;margin-bottom:12px;">
 					<div style="display:flex;align-items:center;gap:8px;">
-						<span style="font-size:22px;">🏆</span>
+						<span style="font-size:21px;">🏆</span>
 						<div>
-							<h3 style="margin:0;font-size:17px;color:#f8fafc;font-weight:700;">Records &amp; History</h3>
+							<h3 style="margin:0;font-size:16.5px;color:#f8fafc;font-weight:800;letter-spacing:0.3px;">Rankings &amp; Career Records</h3>
 						</div>
 					</div>
-					<button onclick="$('#gameHistoryModal').fadeOut(200);" style="background:transparent;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
+					<button onclick="$('#gameHistoryModal').fadeOut(200);" style="background:transparent;border:none;color:#94a3b8;font-size:20px;cursor:pointer;min-width:34px;min-height:34px;">✕</button>
 				</div>
 
-				<div style="background:rgba(30,41,59,0.5);border:1px solid rgba(148,163,184,0.2);border-radius:8px;padding:10px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;">
-					<div style="font-size:13px;font-weight:700;color:#f8fafc;">Cloud Sync: <span style="color:#10b981;">Active</span></div>
-					<button onclick="MillionaireFeatures.loginWithGoogle();" style="background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-weight:600;font-size:11.5px;">Google Account</button>
+				<div class="lb-name-bar">
+					<span style="font-size:11.5px;font-weight:700;color:#93c5fd;">Player Name:</span>
+					<input id="lbDisplayNameInput" type="text" maxlength="40" class="lb-name-input" placeholder="Your leaderboard name" onchange="if(typeof window.saveLeaderboardDisplayName==='function')window.saveLeaderboardDisplayName(this.value);" />
+					<button type="button" onclick="if(typeof window.saveLeaderboardDisplayName==='function')window.saveLeaderboardDisplayName($('#lbDisplayNameInput').val(), true);" style="background:rgba(56,189,248,0.2);border:1px solid rgba(56,189,248,0.45);color:#e0f2fe;padding:5px 10px;border-radius:6px;cursor:pointer;font-weight:700;font-size:11.5px;min-height:32px;">Save</button>
+					<button type="button" onclick="MillionaireFeatures.loginWithGoogle();" style="background:#2563eb;color:#fff;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:700;font-size:11.5px;min-height:32px;">Google</button>
 				</div>
 
-				<div class="career-stats-strip">
-					<div class="career-stat-box">
-						<span class="career-stat-kicker">Games Completed</span>
-						<span id="careerStatPlayed" class="career-stat-val">0</span>
+				<div class="lb-tabs" role="tablist">
+					<button type="button" class="lb-tab-btn is-active" id="lbTabRankings" onclick="if(typeof window.switchRecordsTab==='function')window.switchRecordsTab('rankings');">Group Rankings</button>
+					<button type="button" class="lb-tab-btn" id="lbTabBests" onclick="if(typeof window.switchRecordsTab==='function')window.switchRecordsTab('bests');">Personal Bests</button>
+					<button type="button" class="lb-tab-btn" id="lbTabHistory" onclick="if(typeof window.switchRecordsTab==='function')window.switchRecordsTab('history');">Recent Games</button>
+				</div>
+
+				<!-- Tab 1: Shared Group Rankings -->
+				<div id="lbPanelRankings">
+					<div class="lb-mode-pills" id="lbModeFilterPills">
+						<button type="button" class="lb-mode-pill is-active" data-lb-mode="classic" onclick="window.setLeaderboardModeFilter('classic');">Classic</button>
+						<button type="button" class="lb-mode-pill" data-lb-mode="notimer" onclick="window.setLeaderboardModeFilter('notimer');">No Timer</button>
+						<button type="button" class="lb-mode-pill" data-lb-mode="gauntlet" onclick="window.setLeaderboardModeFilter('gauntlet');">Gauntlet</button>
+						<button type="button" class="lb-mode-pill" data-lb-mode="shuffle" onclick="window.setLeaderboardModeFilter('shuffle');">Shuffle</button>
+						<button type="button" class="lb-mode-pill" data-lb-mode="rapidfire" onclick="window.setLeaderboardModeFilter('rapidfire');">Rapid Fire</button>
+						<button type="button" class="lb-mode-pill" data-lb-mode="tournament" onclick="window.setLeaderboardModeFilter('tournament');">Tournament</button>
 					</div>
-					<div class="career-stat-box">
-						<span class="career-stat-kicker">Best Payout</span>
-						<span id="careerStatBest" class="career-stat-val" style="color:#fde047;">$0</span>
-					</div>
-					<div class="career-stat-box">
-						<span class="career-stat-kicker">$1M Crowns</span>
-						<span id="careerStatMillionaires" class="career-stat-val" style="color:#4ade80;">0</span>
-					</div>
-					<div class="career-stat-box">
-						<span class="career-stat-kicker">Highest Level</span>
-						<span id="careerStatBestQ" class="career-stat-val">—</span>
+					<div class="lb-table-wrap">
+						<table class="lb-table">
+							<thead>
+								<tr>
+									<th style="width:52px;">Rank</th>
+									<th>Player</th>
+									<th style="text-align:right;">Score / Prize</th>
+									<th>Detail</th>
+									<th style="text-align:right;">Date</th>
+								</tr>
+							</thead>
+							<tbody id="lbRankingsTableBody">
+								<tr><td colspan="5" style="text-align:center;padding:18px;color:#94a3b8;">Loading rankings...</td></tr>
+							</tbody>
+						</table>
 					</div>
 				</div>
 
-				<div style="max-height:260px;overflow-y:auto;border:1px solid rgba(148,163,184,0.2);border-radius:8px;">
-					<table style="width:100%;border-collapse:collapse;font-size:12px;text-align:left;">
-						<thead>
-							<tr style="background:rgba(30,41,59,0.8);color:#94a3b8;border-bottom:1px solid rgba(148,163,184,0.2);">
-								<th style="padding:8px 12px;">#</th>
-								<th style="padding:8px 12px;">Prize Won</th>
-								<th style="padding:8px 12px;">Level Reached</th>
-								<th style="padding:8px 12px;">Date</th>
-							</tr>
-						</thead>
-						<tbody id="historyTableBody">
-							<tr><td colspan="4" style="text-align:center;padding:16px;color:#94a3b8;">Loading stored gameplay records...</td></tr>
-						</tbody>
-					</table>
+				<!-- Tab 2: Personal Bests Across All Modes -->
+				<div id="lbPanelBests" style="display:none;">
+					<div class="career-stats-strip" style="margin-bottom:10px;">
+						<div class="career-stat-box">
+							<span class="career-stat-kicker">Games</span>
+							<span id="careerStatPlayed" class="career-stat-val">0</span>
+						</div>
+						<div class="career-stat-box">
+							<span class="career-stat-kicker">Best Payout</span>
+							<span id="careerStatBest" class="career-stat-val" style="color:#fde047;">$0</span>
+						</div>
+						<div class="career-stat-box">
+							<span class="career-stat-kicker">$1M Crowns</span>
+							<span id="careerStatMillionaires" class="career-stat-val" style="color:#4ade80;">0</span>
+						</div>
+						<div class="career-stat-box">
+							<span class="career-stat-kicker">Peak Level</span>
+							<span id="careerStatBestQ" class="career-stat-val">—</span>
+						</div>
+					</div>
+					<div id="lbPersonalBestsGrid" class="lb-best-grid"></div>
 				</div>
 
-				<div style="display:flex;justify-content:flex-end;margin-top:16px;">
-					<button onclick="$('#gameHistoryModal').fadeOut(200);" style="background:#0284c7;color:#fff;border:none;padding:8px 18px;border-radius:6px;cursor:pointer;font-weight:700;font-size:12px;">Close</button>
+				<!-- Tab 3: Recent Games Ledger -->
+				<div id="lbPanelHistory" style="display:none;">
+					<div class="lb-table-wrap">
+						<table class="lb-table">
+							<thead>
+								<tr>
+									<th style="width:40px;">#</th>
+									<th>Mode</th>
+									<th>Result</th>
+									<th>Level</th>
+									<th style="text-align:right;">Date</th>
+								</tr>
+							</thead>
+							<tbody id="historyTableBody">
+								<tr><td colspan="5" style="text-align:center;padding:16px;color:#94a3b8;">No stored games yet. Play now to save your record!</td></tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap;">
+					<button type="button" onclick="if(typeof window.refreshCloudLeaderboard==='function')window.refreshCloudLeaderboard(true);" style="background:rgba(30,41,59,0.85);border:1px solid rgba(148,163,184,0.3);color:#cbd5e1;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:700;font-size:12px;min-height:38px;">↻ Refresh Rankings</button>
+					<button onclick="$('#gameHistoryModal').fadeOut(200);" style="background:#0284c7;color:#fff;border:none;padding:8px 20px;border-radius:6px;cursor:pointer;font-weight:700;font-size:12px;min-height:38px;">Close</button>
 				</div>
 			</div>
 		</div>
@@ -7707,7 +7753,7 @@
 				</div>
 
 				<div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:6px;">
-					<button type="button" onclick="$('#soloEndSummaryModal').hide(); if(typeof window.refreshMergedHistoryTable==='function')window.refreshMergedHistoryTable(); $('#gameHistoryModal').css('display','flex').hide().fadeIn(200);" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.35);color:#f8fafc;padding:9px 16px;border-radius:7px;cursor:pointer;font-weight:700;font-size:12.5px;">Career Records</button>
+					<button type="button" onclick="$('#soloEndSummaryModal').hide(); if(typeof window.openRankingsModal==='function'){window.openRankingsModal('rankings');}else{if(typeof window.refreshMergedHistoryTable==='function')window.refreshMergedHistoryTable(); $('#gameHistoryModal').css('display','flex').hide().fadeIn(200);}" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.35);color:#f8fafc;padding:9px 16px;border-radius:7px;cursor:pointer;font-weight:700;font-size:12.5px;">Career Records</button>
 					<button type="button" onclick="$('#soloEndSummaryModal').hide(); if(typeof window.showMainMenu==='function')window.showMainMenu();" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.35);color:#f8fafc;padding:9px 16px;border-radius:7px;cursor:pointer;font-weight:700;font-size:12.5px;">Main Menu</button>
 					<button type="button" onclick="$('#soloEndSummaryModal').hide(); if(typeof window.resetAndStartNewGame==='function')window.resetAndStartNewGame();" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);border:1px solid rgba(125,211,252,0.5);color:#fff;padding:9px 20px;border-radius:7px;cursor:pointer;font-weight:800;font-size:12.5px;box-shadow:0 6px 18px rgba(2,132,199,0.38);">Play Again</button>
 				</div>
@@ -9588,15 +9634,18 @@
 			});
 
 			document.getElementById('btnOpenHistory').addEventListener('click', function() {
-				if (typeof window.refreshMergedHistoryTable === 'function') {
-					window.refreshMergedHistoryTable();
+				if (typeof window.openRankingsModal === 'function') {
+					window.openRankingsModal('rankings');
+				} else {
+					if (typeof window.refreshMergedHistoryTable === 'function') window.refreshMergedHistoryTable();
+					$('#gameHistoryModal').css('display', 'flex').hide().fadeIn(200);
 				}
-				$('#gameHistoryModal').css('display', 'flex').hide().fadeIn(200);
 			});
 
 			document.getElementById('userAuthBtn').addEventListener('click', function() {
 				if (window.MillionaireFeatures && window.MillionaireFeatures.firebase && window.MillionaireFeatures.firebase.user && !window.MillionaireFeatures.firebase.user.isAnonymous) {
-					$('#gameHistoryModal').css('display', 'flex').hide().fadeIn(200);
+					if (typeof window.openRankingsModal === 'function') window.openRankingsModal('bests');
+					else $('#gameHistoryModal').css('display', 'flex').hide().fadeIn(200);
 				} else if (typeof loginWithGoogle === 'function') {
 					loginWithGoogle();
 				}
@@ -10764,26 +10813,9 @@
 			});
 		</script>
 		<script>
-			// Christmas Gala Twinkling Fairy Bulbs
+			// Classic Broadcast mode — seasonal Christmas decor disabled
 			(function initChristmasDecor() {
-				// Always populate the Christmas-themed Money Tree vertical twinkling lights
-				var mtGarland = document.getElementById('christmasMtGarland');
-				if (mtGarland && !mtGarland.childNodes.length) {
-					var mtColors = ['#fde047', '#fb7185', '#34d399', '#e0f2fe'];
-					for (var m = 0; m < 18; m++) {
-						var dot = document.createElement('span');
-						dot.className = 'xmas-mt-bulb';
-						var col = mtColors[m % mtColors.length];
-						dot.style.top = (42 + m * 57) + 'px';
-						dot.style.left = (m % 2 === 0 ? '4px' : '11px');
-						dot.style.background = col;
-						dot.style.boxShadow = '0 0 9px ' + col + ', 0 0 16px ' + col;
-						dot.style.animationDelay = ((m * 0.42) % 3.6).toFixed(2) + 's';
-						mtGarland.appendChild(dot);
-					}
-				}
-
-				if (document.documentElement.getAttribute('data-seasonal-theme') !== 'christmas') return;
+				return;
 				var ns = 'http://www.w3.org/2000/svg';
 
 				// 1. Top Garland Fairy Bulbs
@@ -11366,11 +11398,20 @@
 						</label>
 						<button type="button" class="cqi-btn" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.loadSample();">Sample</button>
 					</div>
+					<div class="cqi-row">
+						<input id="cqiImportLinkInput" type="text" class="cqi-input" maxlength="240" placeholder="Paste a shared deck link or code (e.g. ?deck=sd_...)" />
+						<button type="button" class="cqi-btn cqi-btn--cyan" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.importFromLinkInput();">Load Shared Deck</button>
+					</div>
 					<textarea id="cqiTextInput" class="cqi-textarea" placeholder="Paste JSON, CSV, pipe list (Question | A | B | C | D | C | Category | Note), or Q:/A)/B)/C)/D)/Answer: blocks..." oninput="if(window.CustomQuestionDeck)window.CustomQuestionDeck.previewCurrentInput();"></textarea>
 					<div id="cqiStatusText" class="cqi-status">Supports JSON, CSV, Pipe list, or Q:/A)–D)/Answer: blocks.</div>
 					<div id="cqiPreviewBox" class="cqi-preview" style="display:none;"></div>
+					<div id="cqiShareBox" class="cqi-share-box">
+						<span style="color:#7dd3fc;font-weight:700;">Share Link:</span>
+						<input id="cqiShareUrlInput" type="text" class="cqi-share-url" readonly onclick="this.select();" />
+						<button type="button" class="cqi-btn cqi-btn--cyan" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.copyShareUrl();">Copy</button>
+					</div>
 					<div style="display:flex;flex-direction:column;gap:6px;">
-						<span class="cqi-status" style="color:#fde68a;">Saved Decks (click to toggle active across all modes)</span>
+						<span class="cqi-status" style="color:#7dd3fc;">Saved Decks (click to toggle active across all modes · click Share for a cloud link)</span>
 						<div id="cqiSavedDecks" class="cqi-deck-list"></div>
 					</div>
 				</div>

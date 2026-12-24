@@ -468,7 +468,11 @@
       var self = this;
       var diffFilter = (window.GameVariables && window.GameVariables.QuestionDifficultyFilter) || 'progressive';
       var topicFilter = (window.GameVariables && window.GameVariables.QuestionTopicFilter) || 'all';
-      var excludeList = Array.isArray(window.__shuffleRecentStems) ? window.__shuffleRecentStems.slice(-56) : [];
+      var localRecent = Array.isArray(window.__shuffleRecentStems) ? window.__shuffleRecentStems.slice(-40) : [];
+      var globalRecent = (window.QuestionMemory && typeof window.QuestionMemory.getExcludeList === 'function')
+        ? window.QuestionMemory.getExcludeList(55)
+        : [];
+      var excludeList = localRecent.concat(globalRecent).slice(-90);
 
       $.ajax({
         type: 'POST',
@@ -485,6 +489,9 @@
         timeout: 12000,
         success: function(data) {
           if (!self.isActive || self._runId !== runId) return;
+          if (data && Array.isArray(data.questions) && window.QuestionMemory && typeof window.QuestionMemory.remember === 'function' && !(window.CustomQuestionDeck && window.CustomQuestionDeck.hasActiveDeck())) {
+            window.QuestionMemory.remember(data.questions);
+          }
           self.populateQuestions(data && data.questions, data && data.switchQuestions);
           self.showRound1Intro();
         },
@@ -2834,6 +2841,15 @@
       $('#shuffleSumCorrect').text(this.correctCount + ' / 14');
       $('#shuffleSumMilestone').text(this.highestMilestone);
       $('#shuffleSumSubtitle').text(subtitle);
+      if (typeof window.submitModeLeaderboardScore === 'function') {
+        window.submitModeLeaderboardScore('shuffle', {
+          score: this.finalPrize || 0,
+          prize: this.finalPrize || 0,
+          level: this.correctCount || 0,
+          secondaryStat: this.correctCount + '/14 Qs · R' + (this.round || 1),
+          outcome: this.outcome || 'completed'
+        });
+      }
 
       var rowsHtml = '';
       for (var i = 0; i < this.questionResults.length; i++) {

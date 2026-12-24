@@ -623,9 +623,14 @@
       onAuthStateChanged(auth, function(user) {
         window.MillionaireFeatures.firebase.user = user;
         updateUserUI(user);
+        syncLeaderboardNameInput();
         if (user) {
           syncUserProfile(user);
           loadUserGameHistory(user.uid);
+          refreshCloudLeaderboard(false);
+          if (window.CustomQuestionDeck && typeof window.CustomQuestionDeck.checkUrlForSharedDeck === 'function') {
+            window.CustomQuestionDeck.checkUrlForSharedDeck();
+          }
         }
       });
 
@@ -639,6 +644,389 @@
     }
   };
 
+  var OperationType = {
+    CREATE: 'create',
+    UPDATE: 'update',
+    DELETE: 'delete',
+    LIST: 'list',
+    GET: 'get',
+    WRITE: 'write'
+  };
+
+  function handleFirestoreError(error, operationType, path) {
+    var auth = window.MillionaireFeatures && window.MillionaireFeatures.firebase ? window.MillionaireFeatures.firebase.auth : null;
+    var u = auth ? auth.currentUser : null;
+    var errInfo = {
+      error: error instanceof Error ? error.message : String(error),
+      authInfo: {
+        userId: u ? u.uid : null,
+        email: u ? u.email : null,
+        emailVerified: u ? u.emailVerified : null,
+        isAnonymous: u ? u.isAnonymous : null,
+        tenantId: u ? u.tenantId : null,
+        providerInfo: (u && Array.isArray(u.providerData)) ? u.providerData.map(function(p) {
+          return { providerId: p.providerId, email: p.email };
+        }) : []
+      },
+      operationType: operationType,
+      path: path || null
+    };
+    console.error('Firestore Error: ', JSON.stringify(errInfo));
+    return errInfo;
+  }
+  window.handleFirestoreError = handleFirestoreError;
+  window.FirestoreOperationType = OperationType;
+
+  var LB_NAME_STORAGE_KEY = 'wwtbam_player_display_name_v1';
+  var LB_MODE_BESTS_KEY = 'wwtbam_mode_bests_v1';
+  var LB_VALID_MODES = ['classic', 'notimer', 'gauntlet', 'shuffle', 'rapidfire', 'tournament'];
+  var LB_MODE_LABELS = {
+    classic: 'Classic',
+    notimer: 'No Timer',
+    gauntlet: 'Gauntlet',
+    shuffle: 'Shuffle',
+    rapidfire: 'Rapid Fire',
+    tournament: 'Tournament'
+  };
+  var _activeLbMode = 'classic';
+  var _cachedLbEntries = [];
+  var _lastLbFetchMs = 0;
+
+  function getResolvedPlayerName() {
+    var fbUser = window.MillionaireFeatures && window.MillionaireFeatures.firebase ? window.MillionaireFeatures.firebase.user : null;
+    if (fbUser && fbUser.displayName && !fbUser.isAnonymous) {
+      return String(fbUser.displayName).trim().slice(0, 48);
+    }
+    try {
+      var saved = localStorage.getItem(LB_NAME_STORAGE_KEY);
+      if (saved && saved.trim()) return saved.trim().slice(0, 48);
+    } catch (e) {}
+    var gv = window.GameVariables || {};
+    var full = ((gv.ContestantFirstName || '') + ' ' + (gv.ContestantLastName || '')).trim();
+    if (full && full.toLowerCase() !== 'contestant') return full.slice(0, 48);
+    return 'Guest Player';
+  }
+  window.getResolvedPlayerName = getResolvedPlayerName;
+
+  function syncLeaderboardNameInput() {
+    var el = document.getElementById('lbDisplayNameInput');
+    if (el && document.activeElement !== el) {
+      el.value = getResolvedPlayerName();
+    }
+  }
+
+  window.saveLeaderboardDisplayName = function(rawName, notifyUser) {
+    var cleaned = String(rawName || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!cleaned) cleaned = 'Guest Player';
+    try { localStorage.setItem(LB_NAME_STORAGE_KEY, cleaned); } catch (e) {}
+    if (window.GameVariables) {
+      var parts = cleaned.split(' ');
+      window.GameVariables.ContestantFirstName = parts[0] || cleaned;
+      window.GameVariables.ContestantLastName = parts.slice(1).join(' ');
+    }
+    var introInput = document.getElementById('introContestantNameInput');
+    if (introInput && !introInput.value.trim()) introInput.value = cleaned;
+    syncLeaderboardNameInput();
+    if (notifyUser && typeof showToastNotification === 'function') {
+      showToastNotification('Leaderboard name saved: ' + cleaned);
+    }
+  };
+
+  function readLocalModeBests() {
+    try {
+      var raw = localStorage.getItem(LB_MODE_BESTS_KEY);
+      var obj = raw ? JSON.parse(raw) : {};
+      return (obj && typeof obj === 'object') ? obj : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function writeLocalModeBests(map) {
+    try {
+      localStorage.setItem(LB_MODE_BESTS_KEY, JSON.stringify(map || {}));
+    } catch (e) {}
+  }
+
+  function formatModeScoreLabel(mode, entry) {
+    var score = Number(entry && entry.score) || 0;
+    var prize = Number(entry && entry.prize) || 0;
+    if (mode === 'gauntlet') return score.toLocaleString('en-US') + ' pts';
+    if (mode === 'rapidfire') return score + ' streak';
+    if (mode === 'tournament') return score + ' pts';
+    var pVal = prize || score;
+    return pVal >= 1000000 ? '$1,000,000' : ('$' + pVal.toLocaleString('en-US'));
+  }
+
+  window.submitModeLeaderboardScore = async function(mode, opts) {
+    opts = opts || {};
+    var safeMode = String(mode || 'classic').toLowerCase();
+    if (LB_VALID_MODES.indexOf(safeMode) === -1) safeMode = 'classic';
+
+    var score = Math.max(0, Math.min(10000000, Number(opts.score) || 0));
+    var prize = Math.max(0, Math.min(10000000, Number(opts.prize) || 0));
+    var level = Math.max(0, Math.min(200, Number(opts.level) || 1));
+    var secondaryStat = String(opts.secondaryStat || '').slice(0, 64);
+    var outcome = String(opts.outcome || 'finished').slice(0, 32);
+    var nowIso = new Date().toISOString();
+    var displayName = getResolvedPlayerName();
+
+    // Always update local per-mode best immediately (works offline!)
+    var localBests = readLocalModeBests();
+    var prevLocal = localBests[safeMode];
+    var isNewLocalBest = !prevLocal || score > (Number(prevLocal.score) || 0) || (score === (Number(prevLocal.score) || 0) && prize > (Number(prevLocal.prize) || 0));
+    if (isNewLocalBest) {
+      localBests[safeMode] = {
+        mode: safeMode,
+        displayName: displayName,
+        score: score,
+        prize: prize,
+        level: level,
+        secondaryStat: secondaryStat,
+        outcome: outcome,
+        updatedAt: nowIso
+      };
+      writeLocalModeBests(localBests);
+      if (score > 0 && window.StudioSFX && typeof window.StudioSFX.leaderboardFanfare === 'function') {
+        window.StudioSFX.leaderboardFanfare();
+      }
+      if (score > 0 && typeof showToastNotification === 'function') {
+        showToastNotification('🏆 New ' + (LB_MODE_LABELS[safeMode] || safeMode) + ' Best: ' + formatModeScoreLabel(safeMode, localBests[safeMode]));
+      }
+    }
+
+    // Record local history ledger entry for non-solo modes too
+    if (safeMode !== 'classic' && safeMode !== 'notimer' && typeof window.appendLocalHistoryRecord === 'function') {
+      window.appendLocalHistoryRecord({
+        id: 'local_' + safeMode + '_' + Date.now(),
+        userName: displayName,
+        mode: safeMode,
+        currentQuestionIndex: level,
+        currentPrize: prize,
+        score: score,
+        secondaryStat: secondaryStat,
+        isGameOver: true,
+        isWalkAway: outcome === 'walked',
+        outcome: outcome,
+        updatedAt: nowIso
+      });
+    }
+
+    renderPersonalBestsGrid();
+
+    var fb = window.MillionaireFeatures && window.MillionaireFeatures.firebase;
+    if (!fb || !fb.isReady || !fb.db || !fb.user) return;
+
+    var user = fb.user;
+    var db = fb.db;
+    var entryId = 'lb_' + user.uid + '_' + safeMode;
+
+    try {
+      var { doc, getDoc, setDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+      var entryRef = doc(db, 'leaderboard', entryId);
+      var existingSnap = null;
+      try {
+        existingSnap = await getDoc(entryRef);
+      } catch (getErr) {
+        // Entry may not exist yet
+      }
+
+      var shouldWrite = true;
+      if (existingSnap && existingSnap.exists()) {
+        var prev = existingSnap.data();
+        var prevScore = Number(prev.score) || 0;
+        var prevPrize = Number(prev.prize) || 0;
+        shouldWrite = score > prevScore || (score === prevScore && prize > prevPrize) || prev.displayName !== displayName;
+      }
+
+      if (shouldWrite) {
+        var payload = {
+          userId: user.uid,
+          displayName: displayName.slice(0, 48),
+          mode: safeMode,
+          score: score,
+          prize: prize,
+          level: level,
+          secondaryStat: secondaryStat,
+          outcome: outcome,
+          isGoogleUser: !user.isAnonymous,
+          updatedAt: nowIso
+        };
+        await setDoc(entryRef, payload, { merge: true });
+      }
+
+      // Also save session record in /games/{gameId} for personal cloud history
+      if (safeMode !== 'classic' && safeMode !== 'notimer') {
+        var gameId = 'game_' + user.uid + '_' + safeMode + '_' + Date.now();
+        await setDoc(doc(db, 'games', gameId), {
+          userId: user.uid,
+          userName: displayName.slice(0, 100),
+          mode: safeMode,
+          currentQuestionIndex: level,
+          currentPrize: prize,
+          isGameOver: true,
+          isWalkAway: outcome === 'walked',
+          score: score,
+          secondaryStat: secondaryStat,
+          createdAt: nowIso,
+          updatedAt: nowIso
+        }, { merge: true });
+      }
+
+      if (shouldWrite) {
+        _lastLbFetchMs = 0;
+        refreshCloudLeaderboard(false);
+      }
+    } catch (lbErr) {
+      handleFirestoreError(lbErr, OperationType.WRITE, 'leaderboard/' + entryId);
+    }
+  };
+
+  window.refreshCloudLeaderboard = async function(force) {
+    var fb = window.MillionaireFeatures && window.MillionaireFeatures.firebase;
+    if (!fb || !fb.isReady || !fb.db || !fb.user) {
+      renderLeaderboardTable();
+      renderPersonalBestsGrid();
+      return;
+    }
+    var now = Date.now();
+    if (!force && _cachedLbEntries.length && (now - _lastLbFetchMs) < 25000) {
+      renderLeaderboardTable();
+      renderPersonalBestsGrid();
+      return;
+    }
+    try {
+      var { collection, query, where, limit, getDocs } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+      var lbRef = collection(fb.db, 'leaderboard');
+      var q = query(lbRef, where('mode', 'in', LB_VALID_MODES), limit(200));
+      var snap = await getDocs(q);
+      var rows = [];
+      snap.forEach(function(d) {
+        rows.push(d.data());
+      });
+      _cachedLbEntries = rows;
+      _lastLbFetchMs = now;
+      renderLeaderboardTable();
+      renderPersonalBestsGrid();
+    } catch (err) {
+      handleFirestoreError(err, OperationType.LIST, 'leaderboard');
+      renderLeaderboardTable();
+      renderPersonalBestsGrid();
+    }
+  };
+
+  window.setLeaderboardModeFilter = function(mode) {
+    var safeMode = LB_VALID_MODES.indexOf(mode) !== -1 ? mode : 'classic';
+    _activeLbMode = safeMode;
+    $('#lbModeFilterPills .lb-mode-pill').each(function() {
+      $(this).toggleClass('is-active', $(this).attr('data-lb-mode') === safeMode);
+    });
+    renderLeaderboardTable();
+  };
+
+  window.switchRecordsTab = function(tab) {
+    var t = (tab === 'bests' || tab === 'history') ? tab : 'rankings';
+    $('#lbTabRankings').toggleClass('is-active', t === 'rankings');
+    $('#lbTabBests').toggleClass('is-active', t === 'bests');
+    $('#lbTabHistory').toggleClass('is-active', t === 'history');
+    $('#lbPanelRankings').toggle(t === 'rankings');
+    $('#lbPanelBests').toggle(t === 'bests');
+    $('#lbPanelHistory').toggle(t === 'history');
+    if (t === 'rankings') renderLeaderboardTable();
+    else if (t === 'bests') renderPersonalBestsGrid();
+    else renderHistoryTable(_lastCloudGames);
+  };
+
+  window.openRankingsModal = function(tab) {
+    syncLeaderboardNameInput();
+    window.switchRecordsTab(tab || 'rankings');
+    window.refreshCloudLeaderboard(false);
+    $('#gameHistoryModal').css('display', 'flex').hide().fadeIn(180);
+  };
+
+  function renderLeaderboardTable() {
+    var $tbody = $('#lbRankingsTableBody');
+    if (!$tbody.length) return;
+    $tbody.empty();
+
+    var fbUser = window.MillionaireFeatures && window.MillionaireFeatures.firebase ? window.MillionaireFeatures.firebase.user : null;
+    var myUid = fbUser ? fbUser.uid : '';
+
+    var rows = _cachedLbEntries.filter(function(r) { return r && r.mode === _activeLbMode; });
+    var localBest = readLocalModeBests()[_activeLbMode];
+    var haveMine = myUid && rows.some(function(r) { return r.userId === myUid; });
+    if (!haveMine && localBest) {
+      rows.push(Object.assign({ userId: myUid || 'local_me', _isLocalOnly: true }, localBest));
+    }
+
+    if (!rows.length) {
+      $tbody.append('<tr><td colspan="5" style="text-align:center;padding:20px;color:#94a3b8;">No scores posted for <strong>' + escHtmlSafe(LB_MODE_LABELS[_activeLbMode] || _activeLbMode) + '</strong> yet. Play a round to claim #1!</td></tr>');
+      return;
+    }
+
+    rows.sort(function(a, b) {
+      var diffScore = (Number(b.score) || 0) - (Number(a.score) || 0);
+      if (diffScore !== 0) return diffScore;
+      var diffPrize = (Number(b.prize) || 0) - (Number(a.prize) || 0);
+      if (diffPrize !== 0) return diffPrize;
+      return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
+    });
+
+    rows.slice(0, 30).forEach(function(r, idx) {
+      var rank = idx + 1;
+      var isYou = (myUid && r.userId === myUid) || r._isLocalOnly;
+      var rankCls = rank <= 3 ? (' rank-' + rank) : '';
+      var scoreText = formatModeScoreLabel(_activeLbMode, r);
+      var detail = r.secondaryStat ? r.secondaryStat : ('Q' + (Number(r.level) || 1));
+      var dateStr = r.updatedAt ? new Date(r.updatedAt).toLocaleDateString() : 'Today';
+      var nameHtml = escHtmlSafe(r.displayName || 'Player') + (isYou ? ' <span style="font-size:10px;color:#38bdf8;font-weight:800;">(YOU)</span>' : '') + (r.isGoogleUser ? ' <span title="Verified Google Player" style="font-size:10px;color:#4ade80;">✓</span>' : '');
+
+      $tbody.append(
+        '<tr class="' + (isYou ? 'lb-you-row' : '') + '">' +
+          '<td><span class="lb-rank-badge' + rankCls + '">#' + rank + '</span></td>' +
+          '<td style="color:#f8fafc;font-weight:700;">' + nameHtml + '</td>' +
+          '<td style="text-align:right;color:#fde047;font-weight:800;">' + escHtmlSafe(scoreText) + '</td>' +
+          '<td style="color:#cbd5e1;font-size:11.5px;">' + escHtmlSafe(detail) + '</td>' +
+          '<td style="text-align:right;color:#94a3b8;font-size:11px;">' + escHtmlSafe(dateStr) + '</td>' +
+        '</tr>'
+      );
+    });
+  }
+
+  function renderPersonalBestsGrid() {
+    var $grid = $('#lbPersonalBestsGrid');
+    if (!$grid.length) return;
+    $grid.empty();
+
+    var localBests = readLocalModeBests();
+    var fbUser = window.MillionaireFeatures && window.MillionaireFeatures.firebase ? window.MillionaireFeatures.firebase.user : null;
+    var myUid = fbUser ? fbUser.uid : '';
+
+    LB_VALID_MODES.forEach(function(mode) {
+      var best = localBests[mode] || null;
+      var cloudMine = myUid ? _cachedLbEntries.find(function(r) { return r.mode === mode && r.userId === myUid; }) : null;
+      if (cloudMine && (!best || (Number(cloudMine.score) || 0) >= (Number(best.score) || 0))) {
+        best = cloudMine;
+      }
+      var valStr = best ? formatModeScoreLabel(mode, best) : '—';
+      var metaStr = best ? (best.secondaryStat || ('Level Q' + (Number(best.level) || 1))) : 'Not played yet';
+      var modeRows = _cachedLbEntries.filter(function(r) { return r.mode === mode; });
+      if (myUid && modeRows.length) {
+        modeRows.sort(function(a, b) { return (Number(b.score) || 0) - (Number(a.score) || 0); });
+        var myIdx = modeRows.findIndex(function(r) { return r.userId === myUid; });
+        if (myIdx !== -1) metaStr += ' · Rank #' + (myIdx + 1);
+      }
+
+      $grid.append(
+        '<div class="lb-best-card">' +
+          '<span class="lb-best-mode">' + escHtmlSafe(LB_MODE_LABELS[mode] || mode) + '</span>' +
+          '<span class="lb-best-val">' + escHtmlSafe(valStr) + '</span>' +
+          '<span class="lb-best-meta">' + escHtmlSafe(metaStr) + '</span>' +
+        '</div>'
+      );
+    });
+  }
+
   async function syncUserProfile(user) {
     if (!window.MillionaireFeatures.firebase.db || !user) return;
     var { doc, getDoc, setDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
@@ -650,30 +1038,30 @@
       if (!snap.exists()) {
         await setDoc(userRef, {
           userId: user.uid,
-          displayName: user.displayName || 'Champion Contestant',
-          email: user.email || '',
-          photoURL: user.photoURL || '',
+          displayName: (user.displayName || getResolvedPlayerName()).slice(0, 100),
+          email: (user.email || '').slice(0, 100),
+          photoURL: (user.photoURL || '').slice(0, 500),
           createdAt: new Date().toISOString(),
           gamesPlayed: 0,
           highestPrize: 0
         });
       }
     } catch (e) {
-      console.warn("User profile sync notice:", e);
+      handleFirestoreError(e, OperationType.WRITE, 'users/' + user.uid);
     }
   }
 
   window.saveGameplaySession = async function(isFinished, isWalkAway) {
-    if (!window.MillionaireFeatures.firebase.isReady || !window.MillionaireFeatures.firebase.user) return;
+    var gv = window.GameVariables || {};
+    var isNoTimer = !!(gv.IsNoTimerMode || gv.IsTimerDisabled);
+    var modeKey = isNoTimer ? 'notimer' : 'classic';
     if ((window.TournamentEngine && window.TournamentEngine.isActive) ||
         (window.RapidFireEngine && window.RapidFireEngine.isActive) ||
         (window.GauntletEngine && window.GauntletEngine.isActive) ||
         (window.ShuffleEngine && window.ShuffleEngine.isActive)) {
       return;
     }
-    var user = window.MillionaireFeatures.firebase.user;
-    var db = window.MillionaireFeatures.firebase.db;
-    var gv = window.GameVariables || {};
+
     var level = gv.QuestionLevel || 1;
     var amounts = Array.isArray(gv.PrizeAmounts) ? gv.PrizeAmounts : [];
     var maxQ = gv.TopPrizeQuestionNumber || amounts.length || 15;
@@ -692,6 +1080,21 @@
       prize = (level >= 1 && amounts.length) ? ((amounts[level - 1] || 0) + (gv.SuperpowerEarnedOnLevel === level ? earnedBonus : 0)) : 0;
     }
 
+    if (isFinished) {
+      var clearedCount = isWalkAway ? Math.max(0, level - 1) : (level === maxQ ? maxQ : Math.max(0, level - 1));
+      window.submitModeLeaderboardScore(modeKey, {
+        score: prize || 0,
+        prize: prize || 0,
+        level: level,
+        secondaryStat: clearedCount + '/' + maxQ + ' Qs',
+        outcome: (prize >= 1000000 && !isWalkAway) ? 'millionaire' : (isWalkAway ? 'walked' : 'wrong')
+      });
+    }
+
+    if (!window.MillionaireFeatures.firebase.isReady || !window.MillionaireFeatures.firebase.user) return;
+    var user = window.MillionaireFeatures.firebase.user;
+    var db = window.MillionaireFeatures.firebase.db;
+
     try {
       var { doc, setDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
       var gameId = 'game_' + user.uid + '_' + (isFinished ? Date.now() : 'active');
@@ -699,12 +1102,13 @@
 
       var payload = {
         userId: user.uid,
-        userName: user.displayName || 'Contestant',
+        userName: getResolvedPlayerName().slice(0, 100),
+        mode: modeKey,
         currentQuestionIndex: level,
         currentPrize: prize || 0,
         isGameOver: !!isFinished,
         isWalkAway: !!isWalkAway,
-        score: isFinished ? (isWalkAway ? Math.max(0, level - 1) : (level === maxQ ? maxQ : Math.max(0, level - 1))) : level,
+        score: isFinished ? (prize || 0) : level,
         updatedAt: new Date().toISOString()
       };
 
@@ -718,7 +1122,7 @@
         updateUserStatsOnFinish(user.uid, prize);
       }
     } catch (saveErr) {
-      console.warn("Gameplay session save notice:", saveErr);
+      handleFirestoreError(saveErr, OperationType.WRITE, 'games');
     }
   };
 
@@ -736,7 +1140,7 @@
         await setDoc(userRef, { gamesPlayed: played, highestPrize: highest }, { merge: true });
       }
     } catch (e) {
-      console.warn("User stats update notice:", e);
+      handleFirestoreError(e, OperationType.UPDATE, 'users/' + userId);
     }
   }
 
@@ -744,6 +1148,8 @@
 
   window.refreshMergedHistoryTable = function() {
     renderHistoryTable(_lastCloudGames);
+    renderPersonalBestsGrid();
+    renderLeaderboardTable();
   };
 
   async function loadUserGameHistory(userId) {
@@ -752,10 +1158,10 @@
       return;
     }
     try {
-      var { collection, query, where, getDocs } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+      var { collection, query, where, limit, getDocs } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
       var db = window.MillionaireFeatures.firebase.db;
       var gamesRef = collection(db, 'games');
-      var q = query(gamesRef, where('userId', '==', userId));
+      var q = query(gamesRef, where('userId', '==', userId), limit(50));
       var snap = await getDocs(q);
 
       var list = [];
@@ -766,7 +1172,7 @@
       _lastCloudGames = list;
       renderHistoryTable(list);
     } catch (e) {
-      console.warn("Load history notice:", e);
+      handleFirestoreError(e, OperationType.LIST, 'games');
       renderHistoryTable(_lastCloudGames);
     }
   }
@@ -783,7 +1189,7 @@
     (Array.isArray(cloudGames) ? cloudGames : []).concat(localGames).forEach(function(g) {
       if (!g) return;
       var stamp = String(g.updatedAt || '').slice(0, 19);
-      var key = stamp + '|' + (Number(g.currentPrize) || 0) + '|' + (Number(g.currentQuestionIndex) || 1);
+      var key = stamp + '|' + (g.mode || 'classic') + '|' + (Number(g.currentPrize) || 0) + '|' + (Number(g.currentQuestionIndex) || 1);
       if (!seenKeys[key]) {
         seenKeys[key] = true;
         combined.push(g);
@@ -799,7 +1205,7 @@
     }
 
     if (!combined.length) {
-      $tbody.append('<tr><td colspan="4" style="text-align:center;padding:16px;color:#94a3b8;">No stored games yet. Play now to save your record!</td></tr>');
+      $tbody.append('<tr><td colspan="5" style="text-align:center;padding:16px;color:#94a3b8;">No stored games yet. Play now to save your record!</td></tr>');
       return;
     }
 
@@ -807,19 +1213,29 @@
       return (b.updatedAt || '').localeCompare(a.updatedAt || '');
     });
 
-    combined.slice(0, 15).forEach(function(g, idx) {
+    combined.slice(0, 20).forEach(function(g, idx) {
+      var modeKey = g.mode || 'classic';
+      var modeLabel = LB_MODE_LABELS[modeKey] || 'Classic';
       var prizeVal = Number(g.currentPrize) || 0;
-      var prizeStr = prizeVal >= 1000000 ? '$1 MILLION' : '$' + prizeVal.toLocaleString('en-US');
-      var statusStr = prizeVal >= 1000000 ? '🏆 MILLIONAIRE' : (g.isWalkAway ? '🚶 Walked Away' : (g.isGameOver ? '❌ Game Over' : '⏳ In Progress'));
+      var resultStr = '';
+      if (modeKey === 'gauntlet' || modeKey === 'tournament') {
+        resultStr = (Number(g.score) || 0).toLocaleString('en-US') + ' pts';
+      } else if (modeKey === 'rapidfire') {
+        resultStr = (Number(g.score) || 0) + ' streak';
+      } else {
+        resultStr = prizeVal >= 1000000 ? '$1 MILLION' : '$' + prizeVal.toLocaleString('en-US');
+      }
+      var statusStr = prizeVal >= 1000000 ? '🏆' : (g.isWalkAway ? 'Walked' : (g.isGameOver ? (g.secondaryStat || 'Done') : 'Active'));
       var dateStr = g.updatedAt ? new Date(g.updatedAt).toLocaleDateString() : 'Today';
       var qNum = Number(g.currentQuestionIndex) || 1;
 
       $tbody.append(
         '<tr>' +
-          '<td style="padding:8px 12px;color:#f8fafc;font-weight:600;font-variant-numeric:tabular-nums;">' + (idx + 1) + '</td>' +
-          '<td style="padding:8px 12px;color:#fbbf24;font-weight:700;font-variant-numeric:tabular-nums;">' + escHtmlSafe(prizeStr) + '</td>' +
-          '<td style="padding:8px 12px;color:#cbd5e1;">Q' + qNum + ' (' + escHtmlSafe(statusStr) + ')</td>' +
-          '<td style="padding:8px 12px;color:#94a3b8;font-size:11px;">' + escHtmlSafe(dateStr) + '</td>' +
+          '<td style="color:#94a3b8;font-weight:600;">' + (idx + 1) + '</td>' +
+          '<td style="color:#7dd3fc;font-weight:700;font-size:11px;">' + escHtmlSafe(modeLabel) + '</td>' +
+          '<td style="color:#fbbf24;font-weight:700;">' + escHtmlSafe(resultStr) + '</td>' +
+          '<td style="color:#cbd5e1;">Q' + qNum + ' · ' + escHtmlSafe(statusStr) + '</td>' +
+          '<td style="text-align:right;color:#94a3b8;font-size:11px;">' + escHtmlSafe(dateStr) + '</td>' +
         '</tr>'
       );
     });
@@ -832,7 +1248,7 @@
     try {
       await signInWithPopup(window.MillionaireFeatures.firebase.auth, provider);
       if (typeof showToastNotification === 'function') {
-        showToastNotification("✅ Signed in with Google! Cloud gameplay syncing is active.");
+        showToastNotification("✅ Signed in with Google! Group rankings & cloud sync active.");
       }
     } catch (err) {
       console.warn("Google sign-in popup notice:", err.message);
@@ -861,11 +1277,11 @@
     if (user && !user.isAnonymous) {
       var safePhoto = escHtmlSafe(user.photoURL || 'follower.png');
       var safeName = escHtmlSafe(user.displayName || 'Player');
-      $('#userAuthBtn').html('<img src="' + safePhoto + '" class="user-avatar-mini" /> ' + safeName).attr('title', 'Click to view Cloud History & Sign Out');
+      $('#userAuthBtn').html('<img src="' + safePhoto + '" class="user-avatar-mini" /> ' + safeName).attr('title', 'Click to view Rankings & Sign Out');
       $('#userStatusText').text('Cloud Saved ☁️');
       $('#userStatusBadge').addClass('synced');
     } else {
-      $('#userAuthBtn').html('🔑 Sign In').attr('title', 'Sign in with Google to sync gameplay history');
+      $('#userAuthBtn').html('🔑 Sign In').attr('title', 'Sign in with Google to sync rankings & history');
       $('#userStatusText').text('Guest Mode');
       $('#userStatusBadge').removeClass('synced');
     }
@@ -873,6 +1289,8 @@
 
   $(document).ready(function() {
     renderHistoryTable([]);
+    renderPersonalBestsGrid();
+    renderLeaderboardTable();
     window.initFirebaseServices();
   });
 

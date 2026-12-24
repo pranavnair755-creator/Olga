@@ -248,7 +248,10 @@
       this.isFetchingMore = true;
 
       var self = this;
-      var excludeList = Object.keys(this.seenQuestionTexts);
+      var globalExclude = (window.QuestionMemory && typeof window.QuestionMemory.getExcludeList === 'function')
+        ? window.QuestionMemory.getExcludeList(60)
+        : [];
+      var excludeList = Object.keys(this.seenQuestionTexts).concat(globalExclude).slice(-95);
 
       var diffFilter = (window.GameVariables && window.GameVariables.QuestionDifficultyFilter) || 'progressive';
       var topicFilter = (window.GameVariables && window.GameVariables.QuestionTopicFilter) || 'all';
@@ -274,6 +277,8 @@
           var rfList = (data && Array.isArray(data.questions)) ? data.questions.slice() : [];
           if (isInitial && window.CustomQuestionDeck && window.CustomQuestionDeck.hasActiveDeck()) {
             rfList = window.CustomQuestionDeck.mergeWithBaseQuestions(rfList, self.maxQuestions);
+          } else if (window.QuestionMemory && typeof window.QuestionMemory.filterFresh === 'function') {
+            rfList = window.QuestionMemory.filterFresh(rfList, Math.min(15, rfList.length));
           }
           if (rfList.length > 0) {
             for (var i = 0; i < rfList.length; i++) {
@@ -282,6 +287,9 @@
               if (mapped.rawText && !self.seenQuestionTexts[mapped.rawText]) {
                 self.seenQuestionTexts[mapped.rawText] = true;
                 self.questions.push(mapped);
+                if (window.QuestionMemory && typeof window.QuestionMemory.remember === 'function') {
+                  window.QuestionMemory.remember(mapped.rawText);
+                }
                 added++;
               }
             }
@@ -593,6 +601,15 @@
       $('#rfSummaryBest').text(this.bestStreak + ' / ' + this.maxQuestions);
       $('#rfSummaryTier').text(tier.label).css('color', tier.color);
       $('#rfSummaryTime').text(elapsedSec + 's');
+      if (typeof window.submitModeLeaderboardScore === 'function') {
+        window.submitModeLeaderboardScore('rapidfire', {
+          score: this.streak || 0,
+          prize: isPerfect100 ? 1000000 : 0,
+          level: Math.min(this.maxQuestions || 100, (this.currentIndex || 0) + 1),
+          secondaryStat: tier.label + ' · ' + elapsedSec + 's',
+          outcome: isPerfect100 ? 'perfect' : 'ended'
+        });
+      }
 
       if (!isPerfect100 && lastQuestion) {
         var cLetter = (lastQuestion.correct || 'a').toLowerCase();

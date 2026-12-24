@@ -143,6 +143,9 @@ function fetchAndLoadQuestions(callback, opts){
 		}
 	}
 
+	var excludeRecent = (window.QuestionMemory && typeof window.QuestionMemory.getExcludeList === 'function')
+		? window.QuestionMemory.getExcludeList(80)
+		: [];
 	var myXhr = $.ajax({
 		type: "POST",
 		url: "/api/generate-questions?t=" + new Date().getTime(),
@@ -154,6 +157,7 @@ function fetchAndLoadQuestions(callback, opts){
 			difficulty: isTenQ ? "hard" : "standard",
 			difficultyFilter: diffFilter,
 			topic: topicFilter,
+			excludeQuestions: excludeRecent,
 			roundId: Date.now()
 		}),
 		dataType: "json",
@@ -168,6 +172,8 @@ function fetchAndLoadQuestions(callback, opts){
 					if (allCustom.length > targetCount) {
 						data.switchQuestions = allCustom.slice(targetCount).concat(Array.isArray(data.switchQuestions) ? data.switchQuestions : []);
 					}
+				} else if (window.QuestionMemory && typeof window.QuestionMemory.remember === 'function') {
+					window.QuestionMemory.remember(mainQuestionsRaw);
 				}
 				window.GameVariables.QuestionsAndAnswers = mainQuestionsRaw.map(function(q){
 					var qAndA = new QuestionAndAnswer();

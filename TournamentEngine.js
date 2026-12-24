@@ -308,11 +308,14 @@
       var runId = this._tourneyRunId;
       var diffFilter = (window.GameVariables && window.GameVariables.QuestionDifficultyFilter) || 'progressive';
       var topicFilter = (window.GameVariables && window.GameVariables.QuestionTopicFilter) || 'all';
+      var excludeRecent = (window.QuestionMemory && typeof window.QuestionMemory.getExcludeList === 'function')
+        ? window.QuestionMemory.getExcludeList(80)
+        : [];
       $.ajax({
         type: "POST",
         url: "/api/generate-questions?t=" + new Date().getTime(),
         contentType: "application/json; charset=utf-8",
-        data: JSON.stringify({ mode: "tournament_elimination", format: "10q", difficultyFilter: diffFilter, topic: topicFilter, roundId: Date.now() }),
+        data: JSON.stringify({ mode: "tournament_elimination", format: "10q", difficultyFilter: diffFilter, topic: topicFilter, excludeQuestions: excludeRecent, roundId: Date.now() }),
         dataType: "json",
         timeout: 12000,
         success: function(data) {
@@ -321,6 +324,9 @@
             var tSource = (window.CustomQuestionDeck && window.CustomQuestionDeck.hasActiveDeck())
               ? window.CustomQuestionDeck.mergeWithBaseQuestions(data.questions, TOURNAMENT_TOTAL_QUESTIONS)
               : data.questions;
+            if (window.QuestionMemory && typeof window.QuestionMemory.remember === 'function' && !(window.CustomQuestionDeck && window.CustomQuestionDeck.hasActiveDeck())) {
+              window.QuestionMemory.remember(tSource.slice(0, TOURNAMENT_TOTAL_QUESTIONS));
+            }
             self.activeQuestions = tSource.slice(0, TOURNAMENT_TOTAL_QUESTIONS).map(function(item) {
               return {
                 q: (item.question || "").replace(/\\n/g, "<br />"),
@@ -961,6 +967,15 @@
       var isUserWinner = !!(winner && winner.isUser);
       var userMadeTop4 = !!(userPlayer && !userPlayer.isEliminated && userRank <= 4);
       this.userQualifiedForFinale = userMadeTop4;
+      if (userPlayer && typeof window.submitModeLeaderboardScore === 'function') {
+        window.submitModeLeaderboardScore('tournament', {
+          score: Math.max(0, Number(userPlayer.score) || 0),
+          prize: 0,
+          level: 10,
+          secondaryStat: '#' + userRank + '/' + allSorted.length + ' · ' + (Number(userPlayer.totalTime) || 0).toFixed(1) + 's',
+          outcome: isUserWinner ? 'winner' : (userMadeTop4 ? 'top4' : 'eliminated')
+        });
+      }
 
       $('#tournamentStageBanner').hide();
       var $coronation = $('#tournamentStageCoronation');

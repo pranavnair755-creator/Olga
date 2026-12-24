@@ -600,16 +600,22 @@
       var self = this;
       var diffFilter = (window.GameVariables && window.GameVariables.QuestionDifficultyFilter) || 'progressive';
       var topicFilter = (window.GameVariables && window.GameVariables.QuestionTopicFilter) || 'all';
+      var excludeRecent = (window.QuestionMemory && typeof window.QuestionMemory.getExcludeList === 'function')
+        ? window.QuestionMemory.getExcludeList(80)
+        : [];
       $.ajax({
         type: "POST",
         url: "/api/generate-questions?t=" + Date.now(),
         contentType: "application/json; charset=utf-8",
-        data: JSON.stringify({ mode: "gauntlet", difficultyFilter: diffFilter, topic: topicFilter, roundId: Date.now() }),
+        data: JSON.stringify({ mode: "gauntlet", difficultyFilter: diffFilter, topic: topicFilter, excludeQuestions: excludeRecent, roundId: Date.now() }),
         dataType: "json",
         timeout: 12000,
         success: function(data) {
           if (!self.isActive || self._runId !== runId) return;
           var list = (data && Array.isArray(data.questions)) ? data.questions : [];
+          if (window.QuestionMemory && typeof window.QuestionMemory.remember === 'function' && !(window.CustomQuestionDeck && window.CustomQuestionDeck.hasActiveDeck())) {
+            window.QuestionMemory.remember(list);
+          }
           self.populateRoundsFromList(list);
           self.showRoundIntro(0);
         },
@@ -1328,6 +1334,15 @@
       $('#gauntletSumScore').text(formatGauntletPoints(this.totalScore) + ' PTS');
       $('#gauntletSumAccuracy').text(accuracyPct + '% (' + this.totalCorrect + '/' + this.totalAnswered + ')');
       $('#gauntletSumRounds').text(roundsCleared + ' / 5');
+      if (typeof window.submitModeLeaderboardScore === 'function') {
+        window.submitModeLeaderboardScore('gauntlet', {
+          score: this.totalScore || 0,
+          prize: this.finalShowdownWon ? 1000000 : 0,
+          level: roundsCleared,
+          secondaryStat: accuracyPct + '% · ' + roundsCleared + '/5 Rds',
+          outcome: this.finalShowdownWon ? 'conquered' : (this.eliminated ? 'eliminated' : 'completed')
+        });
+      }
       $('#gauntletSumRank').text(rank.title).css('color', rank.tierColor);
 
       var rowsHtml = '';

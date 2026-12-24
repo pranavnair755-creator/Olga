@@ -19,45 +19,99 @@ service cloud.firestore {
     }
 
     function isValidId(id) {
-      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidMode(mode) {
+      return mode is string && mode in ['classic', 'notimer', 'gauntlet', 'shuffle', 'rapidfire', 'tournament'];
     }
 
     function isValidUserProfile(data) {
       return data.keys().hasAll(['userId', 'displayName']) &&
              data.keys().hasOnly(['userId', 'displayName', 'email', 'photoURL', 'createdAt', 'gamesPlayed', 'highestPrize']) &&
              data.userId == request.auth.uid &&
-             data.displayName is string && data.displayName.size() <= 100 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
              (!('email' in data) || (data.email is string && data.email.size() <= 100)) &&
              (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500)) &&
-             (!('gamesPlayed' in data) || data.gamesPlayed is number) &&
-             (!('highestPrize' in data) || data.highestPrize is number);
+             (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 40)) &&
+             (!('gamesPlayed' in data) || (data.gamesPlayed is number && data.gamesPlayed >= 0 && data.gamesPlayed <= 100000)) &&
+             (!('highestPrize' in data) || (data.highestPrize is number && data.highestPrize >= 0 && data.highestPrize <= 10000000));
     }
 
     function isValidGameSession(data) {
       return data.keys().hasAll(['userId', 'currentQuestionIndex', 'currentPrize', 'isGameOver']) &&
-             data.keys().hasOnly(['userId', 'userName', 'currentQuestionIndex', 'currentPrize', 'isGameOver', 'isWalkAway', 'score', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['userId', 'userName', 'mode', 'currentQuestionIndex', 'currentPrize', 'isGameOver', 'isWalkAway', 'score', 'secondaryStat', 'createdAt', 'updatedAt']) &&
              data.userId == request.auth.uid &&
              (!('userName' in data) || (data.userName is string && data.userName.size() <= 100)) &&
-             data.currentQuestionIndex is number &&
-             data.currentPrize is number &&
+             (!('mode' in data) || isValidMode(data.mode)) &&
+             data.currentQuestionIndex is number && data.currentQuestionIndex >= 0 && data.currentQuestionIndex <= 200 &&
+             data.currentPrize is number && data.currentPrize >= 0 && data.currentPrize <= 10000000 &&
              data.isGameOver is bool &&
              (!('isWalkAway' in data) || data.isWalkAway is bool) &&
-             (!('score' in data) || data.score is number);
+             (!('score' in data) || (data.score is number && data.score >= 0 && data.score <= 10000000)) &&
+             (!('secondaryStat' in data) || (data.secondaryStat is string && data.secondaryStat.size() <= 64)) &&
+             (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 40)) &&
+             (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 40));
     }
 
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll(['userId', 'displayName', 'mode', 'score', 'prize', 'level', 'outcome', 'updatedAt']) &&
+             data.keys().hasOnly(['userId', 'displayName', 'mode', 'score', 'prize', 'level', 'secondaryStat', 'outcome', 'isGoogleUser', 'updatedAt']) &&
+             data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 48 &&
+             isValidMode(data.mode) &&
+             data.score is number && data.score >= 0 && data.score <= 10000000 &&
+             data.prize is number && data.prize >= 0 && data.prize <= 10000000 &&
+             data.level is number && data.level >= 0 && data.level <= 200 &&
+             (!('secondaryStat' in data) || (data.secondaryStat is string && data.secondaryStat.size() <= 64)) &&
+             data.outcome is string && data.outcome.size() >= 1 && data.outcome.size() <= 32 &&
+             (!('isGoogleUser' in data) || data.isGoogleUser is bool) &&
+             data.updatedAt is string && data.updatedAt.size() <= 40;
+    }
+
+    function isValidSharedDeck(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'questionsCount', 'questionsJson', 'createdAt']) &&
+             data.keys().hasOnly(['ownerId', 'name', 'authorName', 'questionsCount', 'questionsJson', 'createdAt']) &&
+             data.ownerId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             (!('authorName' in data) || (data.authorName is string && data.authorName.size() <= 48)) &&
+             data.questionsCount is number && data.questionsCount >= 1 && data.questionsCount <= 60 &&
+             data.questionsJson is string && data.questionsJson.size() >= 2 && data.questionsJson.size() <= 180000 &&
+             data.createdAt is string && data.createdAt.size() <= 40;
+    }
+
+    // Private User Profiles (contains email — strictly owner-only)
     match /users/{userId} {
-      allow get: if isSignedIn() && request.auth.uid == userId;
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
       allow create: if isSignedIn() && isValidId(userId) && request.auth.uid == userId && isValidUserProfile(incoming());
-      allow update: if isSignedIn() && isValidId(userId) && request.auth.uid == userId && isValidUserProfile(incoming()) && incoming().userId == existing().userId;
+      allow update: if isSignedIn() && isValidId(userId) && request.auth.uid == userId && isValidUserProfile(incoming()) && incoming().userId == existing().userId && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'gamesPlayed', 'highestPrize']);
       allow delete: if false;
     }
 
+    // Personal Gameplay History Sessions (owner-only)
     match /games/{gameId} {
-      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && isValidId(gameId) && resource.data.userId == request.auth.uid;
       allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
       allow create: if isSignedIn() && isValidId(gameId) && isValidGameSession(incoming()) && incoming().userId == request.auth.uid;
-      allow update: if isSignedIn() && isValidId(gameId) && isValidGameSession(incoming()) && incoming().userId == request.auth.uid && incoming().userId == existing().userId;
-      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn() && isValidId(gameId) && isValidGameSession(incoming()) && incoming().userId == request.auth.uid && incoming().userId == existing().userId && incoming().diff(existing()).affectedKeys().hasOnly(['userName', 'mode', 'currentQuestionIndex', 'currentPrize', 'isGameOver', 'isWalkAway', 'score', 'secondaryStat', 'createdAt', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(gameId) && resource.data.userId == request.auth.uid;
+    }
+
+    // Shared Group Leaderboard (NO PII — one best-score doc per user per mode)
+    match /leaderboard/{entryId} {
+      allow get: if isSignedIn() && isValidId(entryId);
+      allow list: if isSignedIn() && isValidMode(resource.data.mode) && resource.data.score is number && resource.data.score >= 0;
+      allow create: if isSignedIn() && isValidId(entryId) && isValidLeaderboardEntry(incoming()) && entryId == ('lb_' + request.auth.uid + '_' + incoming().mode);
+      allow update: if isSignedIn() && isValidId(entryId) && isValidLeaderboardEntry(incoming()) && existing().userId == request.auth.uid && incoming().userId == existing().userId && incoming().mode == existing().mode && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'score', 'prize', 'level', 'secondaryStat', 'outcome', 'isGoogleUser', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(entryId) && existing().userId == request.auth.uid;
+    }
+
+    // Shareable Custom Question Decks (fetchable by direct link ID only — no public listing)
+    match /sharedDecks/{deckId} {
+      allow get: if isSignedIn() && isValidId(deckId);
+      allow create: if isSignedIn() && isValidId(deckId) && isValidSharedDeck(incoming()) && incoming().ownerId == request.auth.uid;
+      allow update: if isSignedIn() && isValidId(deckId) && isValidSharedDeck(incoming()) && existing().ownerId == request.auth.uid && incoming().ownerId == existing().ownerId && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'authorName', 'questionsCount', 'questionsJson']);
+      allow delete: if isSignedIn() && isValidId(deckId) && existing().ownerId == request.auth.uid;
     }
   }
 }
