@@ -24,8 +24,15 @@
 
   var SHUFFLE_AUDIO = {
     lightsDown: '/public/assets/aistudio/ShuffleLightsDownAll_8f643107.ogg',
-    r1Bed: '/public/assets/aistudio/Shuffle1-10_86349ca0.ogg',
-    r2Bed: '/public/assets/aistudio/q10_bed_ccd7eaa8.mp3',
+    r1Bed: '/public/assets/aistudio/Q1-10_Shuffle_9617f7e9.ogg',
+    r2Beds: [
+      '/public/assets/aistudio/Q11_Shuffle_db5ae03a.ogg',
+      '/public/assets/aistudio/Q12_Shuffle_40cd8a0f.ogg',
+      '/public/assets/aistudio/Q13_Shuffle_4fc129bb.ogg',
+      '/public/assets/aistudio/Q14_Shuffle_a0258aa9.ogg'
+    ],
+    walkAwayR1: '/public/assets/aistudio/Q1-10_Walk_Away_b55a9b7f.ogg',
+    walkAwayR2: '/public/assets/aistudio/Q11-14_Shuffle_Walk_Away_a6a69fd0.ogg',
     finalAnswer: '/public/assets/aistudio/ShuffleFinal_066d91ce.ogg',
     r1RightAnswer: '/public/assets/aistudio/Q1-9_Correct_Shuffle_4d286969.ogg',
     rightAnswer: '/public/assets/aistudio/ShuffleRightAnswerAll_067fd884.ogg',
@@ -38,6 +45,7 @@
     wrongAnswer: '/public/assets/aistudio/ShuffleWrong_61459be3.ogg',
     ataStart: '/public/assets/aistudio/ATA_Start_8fe1c680.ogg',
     ataVoting: '/public/assets/aistudio/ATA_Voting_0212b268.ogg',
+    ataResult: '/public/assets/aistudio/Audience_Result_2_seconds_before_reveal._0b051e4d.ogg',
     stqActivate: '/public/assets/aistudio/SwtichActivate_3a14cb9b.ogg',
     stqAnswerReveal: '/public/assets/aistudio/SwitchAnswerReveal_27f587c6.ogg',
     stqQuestionGone: '/public/assets/aistudio/SwitchQuestionGone_64faec97.ogg',
@@ -259,8 +267,9 @@
     _qToken: 0,
     _timeouts: [],
     _intervals: [],
-    _ataStep: 0, // 0=idle, 1=ready, 2=voting, 3=revealed
+    _ataStep: 0, // 0=idle, 1=ready, 2=voting, 2.5=revealing_sting, 3=revealed
     _ataVoteTimeout: null,
+    _ataRevealTimeout: null,
     _ataData: null,
     _pafStep: 0, // 0=idle, 1=connected, 2=ticking
     _pafTimerId: null,
@@ -286,6 +295,8 @@
       this._intervals = [];
       clearTimeout(this._ataVoteTimeout);
       this._ataVoteTimeout = null;
+      clearTimeout(this._ataRevealTimeout);
+      this._ataRevealTimeout = null;
       if (this._pafTimerId) {
         clearInterval(this._pafTimerId);
         this._pafTimerId = null;
@@ -833,10 +844,18 @@
       this.syncLifelineButtons();
     },
 
+    getCurrentQuestionBed: function() {
+      if (this.round === 2 || this.qIndex >= 10) {
+        var r2Idx = Math.max(0, Math.min(SHUFFLE_AUDIO.r2Beds.length - 1, this.qIndex - 10));
+        return SHUFFLE_AUDIO.r2Beds[r2Idx];
+      }
+      return SHUFFLE_AUDIO.r1Bed;
+    },
+
     resumeQuestionBed: function() {
       if (!this.isActive) return;
       if (typeof stopLongActiveSound === 'function') stopLongActiveSound();
-      var targetBed = this.round === 2 ? SHUFFLE_AUDIO.r2Bed : SHUFFLE_AUDIO.r1Bed;
+      var targetBed = this.getCurrentQuestionBed();
       var lps = window.GameVariables && window.GameVariables.LongPassiveSound;
       var curSrc = (lps && lps.src) || '';
       var filenamePart = targetBed.split('/').pop();
@@ -1419,7 +1438,7 @@
       }
 
       stopAudioLayer();
-      playCueSound(this.round === 1 ? 'walk_away_small.mp3' : 'walk_away_large.mp3', false);
+      playCueSound(this.round === 1 ? SHUFFLE_AUDIO.walkAwayR1 : SHUFFLE_AUDIO.walkAwayR2, false);
       if (typeof window.triggerWalkAwayLighting === 'function') {
         window.triggerWalkAwayLighting();
       }
@@ -1860,6 +1879,8 @@
 
       clearTimeout(this._ataVoteTimeout);
       this._ataVoteTimeout = null;
+      clearTimeout(this._ataRevealTimeout);
+      this._ataRevealTimeout = null;
       if (typeof window.stopATAVotingSimulation === 'function') {
         window.stopATAVotingSimulation();
       }
@@ -1985,8 +2006,35 @@
       } else if (this._ataStep === 2) {
         clearTimeout(this._ataVoteTimeout);
         this._ataVoteTimeout = null;
+        clearTimeout(this._ataRevealTimeout);
+        this._ataRevealTimeout = null;
+        this._ataStep = 2.5;
+        if (typeof stopLifelinePassiveSound === 'function') stopLifelinePassiveSound();
+        if (typeof startLifelineActiveSound === 'function') {
+          startLifelineActiveSound(SHUFFLE_AUDIO.ataResult);
+        }
+        $('#ataOverlayStatusBadge').text('RESULTS IN');
+        $('#ataOverlaySummary').text('Locking in audience vote...');
+        $('#ataOverlayActionBtn').text('Reveal Now');
+        var selfReveal = this;
+        var rIdReveal = this._runId;
+        var qTokReveal = this._qToken;
+        this._ataRevealTimeout = setTimeout(function() {
+          selfReveal._ataRevealTimeout = null;
+          if (!selfReveal.isActive || selfReveal._runId !== rIdReveal || selfReveal._qToken !== qTokReveal || selfReveal._ataStep !== 2.5) {
+            return;
+          }
+          selfReveal._ataStep = 3;
+          if (typeof window.setStudioLightsAudienceVotingPulse === 'function') {
+            window.setStudioLightsAudienceVotingPulse(false);
+          }
+          selfReveal.renderATAResults();
+        }, 2000);
+        return true;
+      } else if (this._ataStep === 2.5) {
+        clearTimeout(this._ataRevealTimeout);
+        this._ataRevealTimeout = null;
         this._ataStep = 3;
-        if (typeof startLifelineActiveSound === 'function') startLifelineActiveSound('ata_end.mp3');
         if (typeof window.setStudioLightsAudienceVotingPulse === 'function') {
           window.setStudioLightsAudienceVotingPulse(false);
         }
@@ -2065,6 +2113,8 @@
     closeATA: function() {
       clearTimeout(this._ataVoteTimeout);
       this._ataVoteTimeout = null;
+      clearTimeout(this._ataRevealTimeout);
+      this._ataRevealTimeout = null;
       if (typeof window.stopATAVotingSimulation === 'function') {
         window.stopATAVotingSimulation();
       }
