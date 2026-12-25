@@ -2158,16 +2158,16 @@
       $('.pafLifeLine').stop(true, true).hide();
       $('.ffLifeLine').stop(true, true).hide();
       $('.stqLifeLine').stop(true, true).hide();
-      $('.ataLifeLine').stop(true, true).show().css({ left: '138px', opacity: 1 });
+      $('.ataLifeLine').stop(true, true).show().css({ left: '143px', opacity: 1 });
       $('.ataLifeLine .lifelineUsedImg').css('opacity', this.usedLifelines.ata ? 1 : 0);
 
       var jump1Used = (this.jumpsUsed >= 1) || (this.jumpsRemaining <= 1);
       var jump2Used = (this.jumpsUsed >= 2) || (this.jumpsRemaining <= 0);
       var $j1 = $('.jumpLifeLine1');
       var $j2 = $('.jumpLifeLine2');
-      $j1.stop(true, true).show().css({ left: '318px', opacity: 1 }).toggleClass('is-used', jump1Used);
+      $j1.stop(true, true).show().css({ left: '323px', opacity: 1 }).toggleClass('is-used', jump1Used);
       $j1.find('.lifelineUsedImg').css('opacity', jump1Used ? 1 : 0);
-      $j2.stop(true, true).show().css({ left: '498px', opacity: 1 }).toggleClass('is-used', jump2Used);
+      $j2.stop(true, true).show().css({ left: '503px', opacity: 1 }).toggleClass('is-used', jump2Used);
       $j2.find('.lifelineUsedImg').css('opacity', jump2Used ? 1 : 0);
     },
 
@@ -2917,9 +2917,9 @@
       $('#shuffleTreeHeaderBanner, #shuffleR2TreeFooter').hide();
       $('.jumpTreeLifeLine').stop(true, true).hide().removeClass('is-used lifeline-available lifeline-just-unlocked');
       $('.jumpTreeLifeLine .lifelineUsedImg').css('opacity', 0);
-      $('.pafLifeLine').css('left', '138px').show();
-      $('.ffLifeLine').css('left', '318px').show();
-      $('.ataLifeLine').css('left', '498px').show();
+      $('.pafLifeLine').css('left', '143px').show();
+      $('.ffLifeLine').css('left', '323px').show();
+      $('.ataLifeLine').css('left', '503px').show();
       $('.stqLifeLine').show();
       $('.lifelineTreeHolderDiv .lifelineUsedImg').css('opacity', 0);
       $('#shuffleBtnMoneyTree').removeClass('is-tree-open').show();

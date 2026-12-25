@@ -813,10 +813,10 @@ function stqLifeLineSlideIn(){
 
 function stqLifeLineSlideOut(){
 	window.GameVariables.LifeLineAnimationCounter = 0;
-	// 3 Lifelines evenly spaced and centered across the 760px Money Tree (margins 138px/139px, gaps 57px)
-	$('.pafLifeLine').transition({perspective:0, 'left':'138px'}, 500, 'linear');
-	$('.ffLifeLine').transition({perspective:0, 'left':'318px'}, 500, 'linear');
-	$('.ataLifeLine').transition({perspective:0, 'left':'498px'}, 500, 'linear');
+	// 3 Lifelines evenly spaced and centered inside the 750px usable Money Tree area (x=10..760, center=385)
+	$('.pafLifeLine').transition({perspective:0, 'left':'143px'}, 500, 'linear');
+	$('.ffLifeLine').transition({perspective:0, 'left':'323px'}, 500, 'linear');
+	$('.ataLifeLine').transition({perspective:0, 'left':'503px'}, 500, 'linear');
 	$('.stqLifeLine').transition({perspective:0, opacity: 0, 'left':'760px'}, 500, 'linear');
 	
 	$('.ffStrapLifeLine').transition({perspective:0, 'left':'745px'}, 500);

@@ -546,11 +546,10 @@
 				border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
 			}
 			.group-label {
-				font-size: 9.5px;
-				font-weight: 800;
-				letter-spacing: 0.8px;
+				font-size: 11px;
+				font-weight: 700;
+				letter-spacing: 0.02em;
 				color: #94a3b8;
-				text-transform: uppercase;
 			}
 			.group-buttons {
 				display: flex !important;
@@ -562,27 +561,38 @@
 				position: relative !important;
 				margin: 0 !important;
 				background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-				border: 1px solid rgba(148, 163, 184, 0.35);
+				border: 1px solid rgba(148, 163, 184, 0.3);
 				color: #f1f5f9;
-				padding: 6px 11px;
-				border-radius: 6px;
+				padding: 7px 12px;
+				min-height: 36px;
+				border-radius: 7px;
 				cursor: pointer;
 				font-weight: 600;
-				font-size: 11.5px;
+				font-size: 12px;
 				display: inline-flex !important;
 				align-items: center !important;
 				justify-content: center !important;
-				gap: 5px;
-				transition: all 0.15s ease;
+				gap: 6px;
+				transition: border-color 0.14s ease, background 0.14s ease, opacity 0.14s ease;
 				user-select: none;
 				white-space: nowrap;
+			}
+			@media (max-width: 720px) {
+				#hostControlPanel button {
+					min-height: 42px;
+					padding: 8px 12px;
+				}
+				.hcp-live-grid {
+					grid-template-columns: 1fr !important;
+				}
+				.hcp-gameplay-grid {
+					grid-template-columns: 1fr !important;
+				}
 			}
 			#hostControlPanel button:hover {
 				background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
 				border-color: #38bdf8;
 				color: #fff;
-				transform: translateY(-1px);
-				box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
 			}
 			#hostControlPanel button:active {
 				transform: translateY(1px);
@@ -4732,35 +4742,6 @@
 				<div class="studio-horizon-glow"></div>
 			</div>
 			<div class="studio-vignette-layer"></div>
-			<!-- Christmas Gala Ambient Layers (GPU-only, pointer-events: none) -->
-			<div id="christmasAmbientGlow" class="xmas-ambient-glow" aria-hidden="true"></div>
-			<svg id="christmasGarland" class="xmas-garland-svg" viewBox="0 0 1920 96" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-				<defs>
-					<radialGradient id="xmasBulbGold" cx="50%" cy="45%" r="55%">
-						<stop offset="0%" stop-color="#fffbeb" stop-opacity="1"/>
-						<stop offset="45%" stop-color="#fde047" stop-opacity="0.95"/>
-						<stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
-					</radialGradient>
-					<radialGradient id="xmasBulbRuby" cx="50%" cy="45%" r="55%">
-						<stop offset="0%" stop-color="#ffe4e6" stop-opacity="1"/>
-						<stop offset="45%" stop-color="#fb7185" stop-opacity="0.95"/>
-						<stop offset="100%" stop-color="#e11d48" stop-opacity="0"/>
-					</radialGradient>
-					<radialGradient id="xmasBulbEmerald" cx="50%" cy="45%" r="55%">
-						<stop offset="0%" stop-color="#ecfdf5" stop-opacity="1"/>
-						<stop offset="45%" stop-color="#34d399" stop-opacity="0.95"/>
-						<stop offset="100%" stop-color="#059669" stop-opacity="0"/>
-					</radialGradient>
-					<radialGradient id="xmasBulbIce" cx="50%" cy="45%" r="55%">
-						<stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
-						<stop offset="45%" stop-color="#bae6fd" stop-opacity="0.92"/>
-						<stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
-					</radialGradient>
-				</defs>
-				<path d="M-20,6 Q160,54 320,10 Q480,58 640,12 Q800,56 960,10 Q1120,56 1280,12 Q1440,58 1600,10 Q1760,54 1940,6" fill="none" stroke="rgba(14,56,42,0.82)" stroke-width="3.2" stroke-linecap="round"/>
-				<path d="M-20,9 Q160,64 320,14 Q480,68 640,16 Q800,66 960,14 Q1120,66 1280,16 Q1440,68 1600,14 Q1760,64 1940,9" fill="none" stroke="rgba(251,191,36,0.28)" stroke-width="1.2" stroke-linecap="round"/>
-				<g id="christmasGarlandBulbs"></g>
-			</svg>
 		</div>
 
 		<div id="stageWingOverlay" aria-hidden="true"></div>
@@ -4990,18 +4971,6 @@
 					<img src="Images/timer/bar/clockbar2.png" id="timerBar2Img" style="transform:translate(832px, -60px);opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 					<img src="Images/timer/bar/clockbar1.png" id="timerBar1Img" style="transform:translate(832px, -60px);opacity:0;-moz-opacity:0;-webkit-opacity:0;"/>
 					<img src="Images/timer/timer_base_gradient.png" class="timerBarBaseGradientImg"/>
-					<svg class="xmas-clock-holly xmas-clock-holly--left" viewBox="0 0 36 28" aria-hidden="true">
-						<path d="M22,22 C12,24 6,18 4,10 C11,11 18,14 22,22 Z" fill="#0d6e4e" stroke="#6ee7b7" stroke-width="0.9"/>
-						<path d="M24,22 C22,12 27,6 34,5 C31,12 29,18 24,22 Z" fill="#0a5a40" stroke="#6ee7b7" stroke-width="0.9"/>
-						<circle cx="22" cy="21" r="3.4" fill="#e11d48" stroke="#fecdd3" stroke-width="0.7"/>
-						<circle cx="26.5" cy="22.5" r="2.7" fill="#fbbf24" stroke="#fef08a" stroke-width="0.6"/>
-					</svg>
-					<svg class="xmas-clock-holly xmas-clock-holly--right" viewBox="0 0 36 28" aria-hidden="true">
-						<path d="M14,22 C24,24 30,18 32,10 C25,11 18,14 14,22 Z" fill="#0d6e4e" stroke="#6ee7b7" stroke-width="0.9"/>
-						<path d="M12,22 C14,12 9,6 2,5 C5,12 7,18 12,22 Z" fill="#0a5a40" stroke="#6ee7b7" stroke-width="0.9"/>
-						<circle cx="14" cy="21" r="3.4" fill="#e11d48" stroke="#fecdd3" stroke-width="0.7"/>
-						<circle cx="9.5" cy="22.5" r="2.7" fill="#fbbf24" stroke="#fef08a" stroke-width="0.6"/>
-					</svg>
 				</div>
 				<div class="timerBarDiv"></div>
 				<div class="timerBarFillDiv"></div>
@@ -5382,22 +5351,6 @@
 				<img src="Images/Large_Strap_Gradient.png" />
 				<div class="questionJumpBlackWipe" aria-hidden="true"></div>
 				<div class="questionLozengeGlint"><div class="questionLozengeGlintMask"><div class="questionLozengeGlintBeam"></div></div></div>
-				<svg class="xmas-lozenge-holly xmas-lozenge-holly--left" viewBox="0 0 54 34" aria-hidden="true">
-					<path d="M27,22 C15,24 7,17 4,8 C13,9 21,13 27,22 Z" fill="#0d6e4e" stroke="#86efac" stroke-width="1"/>
-					<path d="M29,22 C31,10 39,4 49,5 C44,14 37,19 29,22 Z" fill="#0b5d42" stroke="#86efac" stroke-width="1"/>
-					<path d="M24,23 C18,30 10,32 5,28 C12,24 18,22 24,23 Z" fill="#065f46" stroke="#a7f3d0" stroke-width="0.8"/>
-					<circle cx="27" cy="21" r="4.2" fill="#e11d48" stroke="#fecdd3" stroke-width="0.8"/>
-					<circle cx="33" cy="24" r="3.4" fill="#f43f5e" stroke="#fecdd3" stroke-width="0.7"/>
-					<circle cx="22.5" cy="25" r="3.1" fill="#fbbf24" stroke="#fef08a" stroke-width="0.7"/>
-				</svg>
-				<svg class="xmas-lozenge-holly xmas-lozenge-holly--right" viewBox="0 0 54 34" aria-hidden="true">
-					<path d="M27,22 C39,24 47,17 50,8 C41,9 33,13 27,22 Z" fill="#0d6e4e" stroke="#86efac" stroke-width="1"/>
-					<path d="M25,22 C23,10 15,4 5,5 C10,14 17,19 25,22 Z" fill="#0b5d42" stroke="#86efac" stroke-width="1"/>
-					<path d="M30,23 C36,30 44,32 49,28 C42,24 36,22 30,23 Z" fill="#065f46" stroke="#a7f3d0" stroke-width="0.8"/>
-					<circle cx="27" cy="21" r="4.2" fill="#e11d48" stroke="#fecdd3" stroke-width="0.8"/>
-					<circle cx="21" cy="24" r="3.4" fill="#f43f5e" stroke="#fecdd3" stroke-width="0.7"/>
-					<circle cx="31.5" cy="25" r="3.1" fill="#fbbf24" stroke="#fef08a" stroke-width="0.7"/>
-				</svg>
 				<table class="questionTable">
 					<tr>
 						<td class="questionTd">
@@ -5436,8 +5389,6 @@
 					</div>
 					<div class="answerRowGlint"><div class="answerRowGlintMask"><div class="answerRowGlintBeam"></div></div></div>
 					<img src="Images/Full_Answer_Strap_Gradient.png" />
-					<svg class="xmas-answer-flake xmas-answer-flake--left" viewBox="0 0 24 24" aria-hidden="true"><g stroke="#fde68a" stroke-width="1.4" stroke-linecap="round" fill="none"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/><line x1="19.1" y1="4.9" x2="4.9" y2="19.1"/></g><circle cx="12" cy="12" r="2.2" fill="#e11d48"/></svg>
-					<svg class="xmas-answer-flake xmas-answer-flake--right" viewBox="0 0 24 24" aria-hidden="true"><g stroke="#fde68a" stroke-width="1.4" stroke-linecap="round" fill="none"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/><line x1="19.1" y1="4.9" x2="4.9" y2="19.1"/></g><circle cx="12" cy="12" r="2.2" fill="#e11d48"/></svg>
 				</div>
 			</div>
 			
@@ -5470,8 +5421,6 @@
 					</div>
 					<div class="answerRowGlint"><div class="answerRowGlintMask"><div class="answerRowGlintBeam"></div></div></div>
 					<img src="Images/Full_Answer_Strap_Gradient.png" />
-					<svg class="xmas-answer-flake xmas-answer-flake--left" viewBox="0 0 24 24" aria-hidden="true"><g stroke="#fde68a" stroke-width="1.4" stroke-linecap="round" fill="none"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/><line x1="19.1" y1="4.9" x2="4.9" y2="19.1"/></g><circle cx="12" cy="12" r="2.2" fill="#e11d48"/></svg>
-					<svg class="xmas-answer-flake xmas-answer-flake--right" viewBox="0 0 24 24" aria-hidden="true"><g stroke="#fde68a" stroke-width="1.4" stroke-linecap="round" fill="none"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/><line x1="19.1" y1="4.9" x2="4.9" y2="19.1"/></g><circle cx="12" cy="12" r="2.2" fill="#e11d48"/></svg>
 				</div>
 			</div>
 			
@@ -5498,18 +5447,6 @@
 				</div>
 				<p class="winningsP">$250,000</p>
 				<div id="winStrapBonusBadge" class="winStrapBonusBadge" style="display:none;"></div>
-				<svg class="xmas-lozenge-holly xmas-lozenge-holly--left" viewBox="0 0 54 34" aria-hidden="true">
-					<path d="M27,22 C15,24 7,17 4,8 C13,9 21,13 27,22 Z" fill="#0d6e4e" stroke="#86efac" stroke-width="1"/>
-					<path d="M29,22 C31,10 39,4 49,5 C44,14 37,19 29,22 Z" fill="#0b5d42" stroke="#86efac" stroke-width="1"/>
-					<circle cx="27" cy="21" r="4.2" fill="#e11d48" stroke="#fecdd3" stroke-width="0.8"/>
-					<circle cx="33" cy="24" r="3.4" fill="#fbbf24" stroke="#fef08a" stroke-width="0.7"/>
-				</svg>
-				<svg class="xmas-lozenge-holly xmas-lozenge-holly--right" viewBox="0 0 54 34" aria-hidden="true">
-					<path d="M27,22 C39,24 47,17 50,8 C41,9 33,13 27,22 Z" fill="#0d6e4e" stroke="#86efac" stroke-width="1"/>
-					<path d="M25,22 C23,10 15,4 5,5 C10,14 17,19 25,22 Z" fill="#0b5d42" stroke="#86efac" stroke-width="1"/>
-					<circle cx="27" cy="21" r="4.2" fill="#e11d48" stroke="#fecdd3" stroke-width="0.8"/>
-					<circle cx="21" cy="24" r="3.4" fill="#fbbf24" stroke="#fef08a" stroke-width="0.7"/>
-				</svg>
 			</div>
 			
 			<!-- Fastest Finger Contestants Div -->
@@ -5947,18 +5884,6 @@
 				<img src="Images/Small_TPM_Strap_Gradient.png" style="top:87px;"/>
 				<img src="Images/white_diagonal.png" style="top:240px;left:468px;"/>
 				<img src="Images/white_diagonal.png" style="top:240px;right:468px;"/>
-				<svg class="xmas-tpm-holly xmas-tpm-holly--left" viewBox="0 0 54 34" aria-hidden="true">
-					<path d="M27,22 C15,24 7,17 4,8 C13,9 21,13 27,22 Z" fill="#0d6e4e" stroke="#86efac" stroke-width="1"/>
-					<path d="M29,22 C31,10 39,4 49,5 C44,14 37,19 29,22 Z" fill="#0b5d42" stroke="#86efac" stroke-width="1"/>
-					<circle cx="27" cy="21" r="4.2" fill="#e11d48" stroke="#fecdd3" stroke-width="0.8"/>
-					<circle cx="33" cy="24" r="3.4" fill="#fbbf24" stroke="#fef08a" stroke-width="0.7"/>
-				</svg>
-				<svg class="xmas-tpm-holly xmas-tpm-holly--right" viewBox="0 0 54 34" aria-hidden="true">
-					<path d="M27,22 C39,24 47,17 50,8 C41,9 33,13 27,22 Z" fill="#0d6e4e" stroke="#86efac" stroke-width="1"/>
-					<path d="M25,22 C23,10 15,4 5,5 C10,14 17,19 25,22 Z" fill="#0b5d42" stroke="#86efac" stroke-width="1"/>
-					<circle cx="27" cy="21" r="4.2" fill="#e11d48" stroke="#fecdd3" stroke-width="0.8"/>
-					<circle cx="21" cy="24" r="3.4" fill="#fbbf24" stroke="#fef08a" stroke-width="0.7"/>
-				</svg>
 				<div class="millionaireWinnerNameDiv">Unnamed Player</div>
 				<div class="millionaireWinnerDiv">MILLIONAIRE</div>
 			</div>
@@ -5976,18 +5901,6 @@
 				<canvas id="tpmGoldParticleCanvas" class="tpm-gold-particle-canvas" width="1920" height="387" aria-hidden="true"></canvas>
 				<img src="Images/white_diagonal.png" class="tpm-diag-left" style="top:240px;left:468px;"/>
 				<img src="Images/white_diagonal.png" class="tpm-diag-right" style="top:240px;right:468px;"/>
-				<svg class="xmas-tpm-holly xmas-tpm-holly--left" viewBox="0 0 54 34" aria-hidden="true">
-					<path d="M27,22 C15,24 7,17 4,8 C13,9 21,13 27,22 Z" fill="#0d6e4e" stroke="#86efac" stroke-width="1"/>
-					<path d="M29,22 C31,10 39,4 49,5 C44,14 37,19 29,22 Z" fill="#0b5d42" stroke="#86efac" stroke-width="1"/>
-					<circle cx="27" cy="21" r="4.2" fill="#e11d48" stroke="#fecdd3" stroke-width="0.8"/>
-					<circle cx="33" cy="24" r="3.4" fill="#fbbf24" stroke="#fef08a" stroke-width="0.7"/>
-				</svg>
-				<svg class="xmas-tpm-holly xmas-tpm-holly--right" viewBox="0 0 54 34" aria-hidden="true">
-					<path d="M27,22 C39,24 47,17 50,8 C41,9 33,13 27,22 Z" fill="#0d6e4e" stroke="#86efac" stroke-width="1"/>
-					<path d="M25,22 C23,10 15,4 5,5 C10,14 17,19 25,22 Z" fill="#0b5d42" stroke="#86efac" stroke-width="1"/>
-					<circle cx="27" cy="21" r="4.2" fill="#e11d48" stroke="#fecdd3" stroke-width="0.8"/>
-					<circle cx="21" cy="24" r="3.4" fill="#fbbf24" stroke="#fef08a" stroke-width="0.7"/>
-				</svg>
 				<div class="totalPrizeDiv">TOTAL PRIZE</div>
 				<div class="totalPrizeMoneyWonDiv">$0</div>
 			</div>
@@ -5997,12 +5910,6 @@
 				<img src="Images/small_side_strap.png" />
 				<img src="Images/small_side_strap_gold.png" class="sideStrapGoldImg"/>
 				<img src="Images/small_side_strap_gold_fill.png" class="sideStrapGoldFillImg"/>
-				<svg class="xmas-side-holly" viewBox="0 0 24 24" aria-hidden="true">
-					<path d="M12,13 C6,14 3,10 2,5 C7,6 10,9 12,13 Z" fill="#0d6e4e" stroke="#86efac" stroke-width="0.8"/>
-					<path d="M13,13 C15,7 19,4 22,5 C20,10 17,12 13,13 Z" fill="#0a5a40" stroke="#86efac" stroke-width="0.8"/>
-					<circle cx="12" cy="14" r="2.7" fill="#e11d48" stroke="#fecdd3" stroke-width="0.6"/>
-					<circle cx="15.5" cy="16" r="2.2" fill="#fbbf24"/>
-				</svg>
 				<div class="currentLevelStrapAmountDiv">
 					$1 MILLION
 				</div>
@@ -6013,10 +5920,6 @@
 				<img src="Images/small_side_strap.png" />
 				<img src="Images/small_side_strap_gold.png" class="sideStrapGoldImg"/>
 				<img src="Images/small_side_strap_gold_fill.png" class="sideStrapGoldFillImg"/>
-				<svg class="xmas-side-holly" viewBox="0 0 24 24" aria-hidden="true">
-					<g stroke="#fde68a" stroke-width="1.3" stroke-linecap="round" fill="none"><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/><line x1="18.4" y1="5.6" x2="5.6" y2="18.4"/></g>
-					<circle cx="12" cy="12" r="2.2" fill="#e11d48"/>
-				</svg>
 				<div class="currentCategoryStrapTextDiv">
 					GENERAL KNOWLEDGE
 				</div>
@@ -6033,12 +5936,6 @@
 						PRESS B TO ACTIVATE<br/>SUPER POWER
 					</div>
 				</div>
-				<svg class="xmas-side-holly xmas-side-holly--right" viewBox="0 0 24 24" aria-hidden="true">
-					<path d="M12,13 C6,14 3,10 2,5 C7,6 10,9 12,13 Z" fill="#0d6e4e" stroke="#86efac" stroke-width="0.8"/>
-					<path d="M13,13 C15,7 19,4 22,5 C20,10 17,12 13,13 Z" fill="#0a5a40" stroke="#86efac" stroke-width="0.8"/>
-					<circle cx="12" cy="14" r="2.7" fill="#e11d48" stroke="#fecdd3" stroke-width="0.6"/>
-					<circle cx="15.5" cy="16" r="2.2" fill="#fbbf24"/>
-				</svg>
 			</div>
 
 			<!-- Super Question Broadcast Stage Overlay (Uses native question lozenge + Large TPM typing strap) -->
@@ -6046,22 +5943,6 @@
 				<div id="sqQuestionStrap" class="sq-question-strap">
 					<img src="Images/Large_Strap_Gradient.png" class="sq-q-grad-img" />
 					<div class="questionLozengeGlint"><div class="questionLozengeGlintMask"><div class="questionLozengeGlintBeam"></div></div></div>
-					<svg class="xmas-lozenge-holly xmas-lozenge-holly--left" viewBox="0 0 54 34" aria-hidden="true">
-						<path d="M27,22 C15,24 7,17 4,8 C13,9 21,13 27,22 Z" fill="#0d6e4e" stroke="#86efac" stroke-width="1"/>
-						<path d="M29,22 C31,10 39,4 49,5 C44,14 37,19 29,22 Z" fill="#0b5d42" stroke="#86efac" stroke-width="1"/>
-						<path d="M24,23 C18,30 10,32 5,28 C12,24 18,22 24,23 Z" fill="#065f46" stroke="#a7f3d0" stroke-width="0.8"/>
-						<circle cx="27" cy="21" r="4.2" fill="#e11d48" stroke="#fecdd3" stroke-width="0.8"/>
-						<circle cx="33" cy="24" r="3.4" fill="#f43f5e" stroke="#fecdd3" stroke-width="0.7"/>
-						<circle cx="22.5" cy="25" r="3.1" fill="#fbbf24" stroke="#fef08a" stroke-width="0.7"/>
-					</svg>
-					<svg class="xmas-lozenge-holly xmas-lozenge-holly--right" viewBox="0 0 54 34" aria-hidden="true">
-						<path d="M27,22 C39,24 47,17 50,8 C41,9 33,13 27,22 Z" fill="#0d6e4e" stroke="#86efac" stroke-width="1"/>
-						<path d="M25,22 C23,10 15,4 5,5 C10,14 17,19 25,22 Z" fill="#0b5d42" stroke="#86efac" stroke-width="1"/>
-						<path d="M30,23 C36,30 44,32 49,28 C42,24 36,22 30,23 Z" fill="#065f46" stroke="#a7f3d0" stroke-width="0.8"/>
-						<circle cx="27" cy="21" r="4.2" fill="#e11d48" stroke="#fecdd3" stroke-width="0.8"/>
-						<circle cx="21" cy="24" r="3.4" fill="#f43f5e" stroke="#fecdd3" stroke-width="0.7"/>
-						<circle cx="31.5" cy="25" r="3.1" fill="#fbbf24" stroke="#fef08a" stroke-width="0.7"/>
-					</svg>
 					<table class="questionTable">
 						<tr>
 							<td id="sqQuestionText" class="questionTd">
@@ -6080,8 +5961,6 @@
 					<img src="Images/Large_TPM_Strap_Gradient.png" class="sq-tpm-grad-img" />
 					<img src="Images/white_diagonal.png" class="sq-tpm-diag sq-tpm-diag-left" />
 					<img src="Images/white_diagonal.png" class="sq-tpm-diag sq-tpm-diag-right" />
-					<svg class="xmas-answer-flake xmas-answer-flake--left" viewBox="0 0 24 24" aria-hidden="true"><g stroke="#fde68a" stroke-width="1.4" stroke-linecap="round" fill="none"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/><line x1="19.1" y1="4.9" x2="4.9" y2="19.1"/></g><circle cx="12" cy="12" r="2.2" fill="#e11d48"/></svg>
-					<svg class="xmas-answer-flake xmas-answer-flake--right" viewBox="0 0 24 24" aria-hidden="true"><g stroke="#fde68a" stroke-width="1.4" stroke-linecap="round" fill="none"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/><line x1="19.1" y1="4.9" x2="4.9" y2="19.1"/></g><circle cx="12" cy="12" r="2.2" fill="#e11d48"/></svg>
 					<div class="sq-bottom-slot">
 						<input
 							id="sqAnswerInput"
@@ -6110,24 +5989,24 @@
 
 		<!-- Viewport-Docked Responsive Money Tree Div -->
 		<div class="moneyTreeDiv" role="region" aria-label="Money Tree">
-			<video id="moneyTreeBgVideo" class="moneyTreeBgVideo" src="/public/assets/aistudio/hotseat_au_background_843631da.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+			<video id="moneyTreeBgVideo" class="moneyTreeBgVideo" src="/public/assets/aistudio/hotseat_au_background_843631da.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
 			<button type="button" class="moneyTreeCloseBtn" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.hideMoneyTree();}else{slideOutMoneyTree();}" title="Close Money Tree" aria-label="Close Money Tree">✕</button>
 			<div class="moneyTreeStageInner">
-				<div class="lifelineTreeHolderDiv pafLifeLine" style="top:96px;left:138px;transform:perspective(0px);cursor:pointer;" title="Phone A Friend" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.usePAF();}else if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 80}));}else{pafPulseLifeLine();startGeneralSound('lifeline_1_on.mp3');}">
+				<div class="lifelineTreeHolderDiv pafLifeLine" style="top:96px;left:143px;transform:perspective(0px);cursor:pointer;" title="Phone A Friend" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.usePAF();}else if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 80}));}else{pafPulseLifeLine();startGeneralSound('lifeline_1_on.mp3');}">
 					<div class="lifelineTreeDiv">
 						<img src="Images/paf.png" class="lifelineTreeImg"/>
 						<img src="Images/paf_yellow.png" class="lifelineYellowTreeImg"/>
 						<img src="Images/lifeline_used.png" class="lifelineUsedImg"/>
 					</div>
 				</div>
-				<div class="lifelineTreeHolderDiv ffLifeLine" style="top:96px;left:318px;cursor:pointer;" title="50:50 Lifeline" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.use5050();}else if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 70}));}else{ffPulseLifeLine();startGeneralSound('lifeline_2_on.mp3');}">
+				<div class="lifelineTreeHolderDiv ffLifeLine" style="top:96px;left:323px;cursor:pointer;" title="50:50 Lifeline" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.use5050();}else if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 70}));}else{ffPulseLifeLine();startGeneralSound('lifeline_2_on.mp3');}">
 					<div class="lifelineTreeDiv" style="transform:perspective(0px);">
 						<img src="Images/5050.png" class="lifelineTreeImg"/>
 						<img src="Images/5050_yellow.png" class="lifelineYellowTreeImg"/>
 						<img src="Images/lifeline_used.png" class="lifelineUsedImg"/>
 					</div>
 				</div>
-				<div class="lifelineTreeHolderDiv ataLifeLine" style="top:96px;left:498px;cursor:pointer;" title="Ask The Audience" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.useATA();}else if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 65}));}else{ataPulseLifeLine();startGeneralSound('lifeline_3_on.mp3');}">
+				<div class="lifelineTreeHolderDiv ataLifeLine" style="top:96px;left:503px;cursor:pointer;" title="Ask The Audience" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.useATA();}else if(window.GameVariables.QuestionInProgress){$(document).trigger($.Event('keydown', {keyCode: 65}));}else{ataPulseLifeLine();startGeneralSound('lifeline_3_on.mp3');}">
 					<div class="lifelineTreeDiv" style="transform:perspective(0px);">
 						<img src="Images/ata.png" class="lifelineTreeImg"/>
 						<img src="Images/ata_yellow.png" class="lifelineYellowTreeImg"/>
@@ -6141,7 +6020,7 @@
 						<img src="Images/lifeline_used.png" class="lifelineUsedImg"/>
 					</div>
 				</div>
-				<div class="lifelineTreeHolderDiv jumpTreeLifeLine jumpLifeLine1" id="treeJumpLifeLine1" data-jump-slot="1" style="top:96px;left:318px;display:none;cursor:pointer;" title="Jump the Question #1 (Key: J)" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.useJump();}">
+				<div class="lifelineTreeHolderDiv jumpTreeLifeLine jumpLifeLine1" id="treeJumpLifeLine1" data-jump-slot="1" style="top:96px;left:323px;display:none;cursor:pointer;" title="Jump the Question #1 (Key: J)" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.useJump();}">
 					<div class="lifelineTreeDiv" style="transform:perspective(0px);">
 						<span class="jump-tree-icon-wrap" aria-hidden="true">
 							<img src="/public/assets/aistudio/image_3fcde8f3.png" class="lifelineTreeImg jump-tree-icon" alt="Jump the Question 1"/>
@@ -6149,7 +6028,7 @@
 						<img src="Images/lifeline_used.png" class="lifelineUsedImg" alt="Used"/>
 					</div>
 				</div>
-				<div class="lifelineTreeHolderDiv jumpTreeLifeLine jumpLifeLine2" id="treeJumpLifeLine2" data-jump-slot="2" style="top:96px;left:498px;display:none;cursor:pointer;" title="Jump the Question #2 (Key: J)" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.useJump();}">
+				<div class="lifelineTreeHolderDiv jumpTreeLifeLine jumpLifeLine2" id="treeJumpLifeLine2" data-jump-slot="2" style="top:96px;left:503px;display:none;cursor:pointer;" title="Jump the Question #2 (Key: J)" onclick="if(window.ShuffleEngine && window.ShuffleEngine.isActive){ShuffleEngine.useJump();}">
 					<div class="lifelineTreeDiv" style="transform:perspective(0px);">
 						<span class="jump-tree-icon-wrap" aria-hidden="true">
 							<img src="/public/assets/aistudio/image_3fcde8f3.png" class="lifelineTreeImg jump-tree-icon" alt="Jump the Question 2"/>
@@ -6164,19 +6043,6 @@
 				</table>
 				<div id="shuffleR2TreeFooter" class="shuffle-r2-tree-footer" style="display:none;"></div>
 				<img src="Images/tree_seperator.png" />
-				<svg class="xmas-mt-star" width="54" height="54" viewBox="0 0 64 64" aria-hidden="true">
-					<defs>
-						<radialGradient id="xmasStarGlow" cx="50%" cy="50%" r="50%">
-							<stop offset="0%" stop-color="#fef08a" stop-opacity="0.9"/>
-							<stop offset="55%" stop-color="#f59e0b" stop-opacity="0.35"/>
-							<stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
-						</radialGradient>
-					</defs>
-					<circle cx="32" cy="32" r="28" fill="url(#xmasStarGlow)"/>
-					<path d="M32,8 L37.8,24.4 L55,24.6 L41,34.8 L46.4,51.4 L32,41.4 L17.6,51.4 L23,34.8 L9,24.6 L26.2,24.4 Z" fill="#fde047" stroke="#fef9c3" stroke-width="1.4" stroke-linejoin="round"/>
-					<circle cx="32" cy="32" r="4.5" fill="#fffbeb"/>
-				</svg>
-				<div id="christmasMtGarland" class="xmas-mt-garland" aria-hidden="true"></div>
 			</div>
 		</div>
 
@@ -6305,7 +6171,7 @@
 						<div class="hcp-gameplay-grid">
 							<!-- Top Priority Row: Next, Lock Answers, Core Stage Controls -->
 							<div class="hcp-group hcp-group-wide">
-								<span class="group-label">LIVE FLOW &amp; LOCK</span>
+								<span class="group-label">Run &amp; Lock Answer</span>
 								<div class="group-buttons">
 									<button id="btnNext" class="btn-primary" title="Advance question sequence (Key: Right Arrow)">
 										<span class="btn-key">→</span>
@@ -6317,14 +6183,14 @@
 									<button id="btnAnsD" title="Lock in Option D (Key: 4)"><span class="btn-key">4</span><span class="btn-opt">D</span></button>
 									<button id="btnTree" title="Show or hide money tree (Key: Left Arrow)"><span class="btn-key">←</span><span class="btn-text">Tree</span></button>
 									<button id="btnTimer" title="Pause or resume timer (Key: 0)"><span class="btn-key">0</span><span class="btn-text">Timer</span></button>
-									<button id="btnLightsDown" title="Trigger Lights Down &amp; shift studio light colours"><span class="btn-icon">💡</span><span class="btn-text">Lights Down</span></button>
+									<button id="btnLightsDown" title="Trigger Lights Down &amp; shift studio light colours"><span class="btn-text">Lights Down</span></button>
 									<button id="btnTPM" class="btn-winnings" title="Total prize money strap (Key: Down Arrow)"><span class="btn-key">↓</span><span class="btn-text">Winnings</span></button>
 								</div>
 							</div>
 
 							<!-- Column 1: Lifelines -->
 							<div class="hcp-group">
-								<span class="group-label">LIFELINES</span>
+								<span class="group-label">Lifelines</span>
 								<div class="group-buttons">
 									<button id="btn5050" class="btn-gold" title="50:50 Lifeline (Key: F)"><span class="btn-key">F</span><span class="btn-text">50:50</span></button>
 									<button id="btnPAF" class="btn-gold" title="Phone-A-Friend (Key: P)"><span class="btn-key">P</span><span class="btn-text">PAF</span></button>
@@ -6336,7 +6202,7 @@
 
 							<!-- Column 2: Modes & Setup -->
 							<div class="hcp-group">
-								<span class="group-label">MODES &amp; SETUP</span>
+								<span class="group-label">Modes &amp; Pool</span>
 								<div class="group-buttons">
 									<div class="hcp-diff-wrap" title="Filter the question pool before starting a new game">
 										<label for="hostDifficultySelect">Pool</label>
@@ -6348,24 +6214,24 @@
 											<option value="expert">Expert</option>
 										</select>
 									</div>
-									<button id="btnNewGame" class="btn-gold" title="Start a fresh game with the selected Difficulty pool"><span class="btn-icon">🔄</span><span class="btn-text">New Game</span></button>
-									<button id="btnHostNoTimer" class="btn-primary" title="Launch Hot Seat No Timer Mode ($100–$1M, no timer, no Super Question)"><span class="btn-icon">∞</span><span class="btn-text">No Timer</span></button>
-									<button id="btnHostTournament" class="btn-gold" title="Launch 10-Player Knockout Tournament"><span class="btn-icon">⚡</span><span class="btn-text">Tournament</span></button>
-									<button id="btnHostRapidFire" class="btn-gold" title="Launch Rapid Fire Streak Mode (Max 100 Questions)"><span class="btn-icon">🔥</span><span class="btn-text">Rapid Fire</span></button>
-									<button id="btnHostShuffle" class="btn-gold" title="Launch WWTBAM Shuffle Format (2010-2011)"><span class="btn-icon">🔀</span><span class="btn-text">Shuffle</span></button>
+									<button id="btnNewGame" class="btn-gold" title="Start a fresh game with the selected Difficulty pool"><span class="btn-text">New Game</span></button>
+									<button id="btnHostNoTimer" class="btn-primary" title="Launch Hot Seat No Timer Mode ($100–$1M, no timer, no Super Question)"><span class="btn-text">No Timer</span></button>
+									<button id="btnHostTournament" class="btn-gold" title="Launch 10-Player Knockout Tournament"><span class="btn-text">Tournament</span></button>
+									<button id="btnHostRapidFire" class="btn-gold" title="Launch Rapid Fire Streak Mode (Max 100 Questions)"><span class="btn-text">Rapid Fire</span></button>
+									<button id="btnHostShuffle" class="btn-gold" title="Launch WWTBAM Shuffle Format (2010-2011)"><span class="btn-text">Shuffle</span></button>
 								</div>
 							</div>
 
 							<!-- Column 3: Stage Tools -->
 							<div class="hcp-group">
-								<span class="group-label">STAGE TOOLS</span>
+								<span class="group-label">Stage Tools</span>
 								<div class="group-buttons">
 									<button id="btnStudioLightsPicker" onclick="if(typeof window.openStudioLightPickerModal==='function')window.openStudioLightPickerModal();" title="Choose any of the 100 Studio Light Pairs (Press H to cycle)"><span class="btn-key">H</span><span class="btn-text">Lights <span id="hostLightsCounterBadge" style="opacity:0.8;font-size:10px;">(Auto)</span></span></button>
 									<button id="btnFastestFinger" title="Activate or Step Fastest Finger First (Key: X)"><span class="btn-key">X</span><span class="btn-text">FFF</span></button>
 									<button id="btnComm" title="Toggle commercial break (Key: C)"><span class="btn-key">C</span><span class="btn-text">Break</span></button>
-									<button id="btnVoiceAnswer" title="Speak to answer or command"><span class="btn-icon">🎙️</span><span class="btn-text">Voice</span></button>
-									<button id="btnAIPictureQ" class="btn-cyan" title="Generate Picture Question"><span class="btn-icon">🖼️</span><span class="btn-text">Picture Q</span></button>
-									<button id="btnHostImportQs" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.openModal();" title="Paste or import a custom question list"><span class="btn-icon">📋</span><span class="btn-text">Import Qs<span id="hostImportBadge" class="cqi-active-badge" style="display:none;">0</span></span></button>
+									<button id="btnVoiceAnswer" title="Speak to answer or command"><span class="btn-text">Voice</span></button>
+									<button id="btnAIPictureQ" class="btn-cyan" title="Generate Picture Question"><span class="btn-text">Picture Q</span></button>
+									<button id="btnHostImportQs" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.openModal();" title="Open Custom Deck Studio to build, generate, or import questions"><span class="btn-text">Decks<span id="hostImportBadge" class="cqi-active-badge" style="display:none;">0</span></span></button>
 								</div>
 							</div>
 						</div>
@@ -6384,7 +6250,6 @@
 								<span class="btn-text">Audience: On</span>
 							</button>
 							<button type="button" id="btnPlayTheme" class="btn-primary" title="Play or loop Main Theme Music">
-								<span class="btn-icon">🎵</span>
 								<span class="btn-text">Theme</span>
 							</button>
 						</div>
@@ -6392,7 +6257,6 @@
 							<label class="hcp-setting-label" for="hcpLiveVolumeSlider">Vol <span id="hcpLiveVolumeVal">85%</span></label>
 							<input id="hcpLiveVolumeSlider" type="range" min="0" max="1" step="0.05" value="0.85" style="width:110px;accent-color:#38bdf8;cursor:pointer;" oninput="if(typeof window.setRemixMasterVolume==='function')window.setRemixMasterVolume(this.value);" />
 							<button type="button" id="btnOpenRemixStudio" class="btn-primary" title="Open Soundtrack Remix Studio &amp; Jukebox">
-								<span class="btn-icon">🎧</span>
 								<span class="btn-text">Remix</span>
 							</button>
 						</div>
@@ -6909,14 +6773,11 @@
 		<!-- Shared Cloud Leaderboard, Personal Bests & History Modal -->
 		<div id="gameHistoryModal" class="custom-modal-overlay" onclick="if(event.target===this)$(this).fadeOut(200);">
 			<div class="custom-modal-card" style="max-width:740px;">
-				<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:10px;margin-bottom:12px;">
-					<div style="display:flex;align-items:center;gap:8px;">
-						<span style="font-size:21px;">🏆</span>
-						<div>
-							<h3 style="margin:0;font-size:16.5px;color:#f8fafc;font-weight:800;letter-spacing:0.3px;">Rankings &amp; Career Records</h3>
-						</div>
+				<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(148,163,184,0.18);padding-bottom:11px;margin-bottom:12px;">
+					<div>
+						<h3 style="margin:0;font-size:17px;color:#f8fafc;font-weight:700;letter-spacing:0.01em;">Rankings &amp; Career Records</h3>
 					</div>
-					<button onclick="$('#gameHistoryModal').fadeOut(200);" style="background:transparent;border:none;color:#94a3b8;font-size:20px;cursor:pointer;min-width:34px;min-height:34px;">✕</button>
+					<button onclick="$('#gameHistoryModal').fadeOut(200);" aria-label="Close rankings" style="background:transparent;border:none;color:#94a3b8;font-size:20px;cursor:pointer;min-width:38px;min-height:38px;">×</button>
 				</div>
 
 				<div class="lb-name-bar">
@@ -7259,51 +7120,66 @@
 		<!-- Solo End-of-Run Performance Summary Modal -->
 		<div id="soloEndSummaryModal" class="custom-modal-overlay" onclick="$(this).fadeOut(200);">
 			<div class="custom-modal-card" style="max-width:640px;" onclick="event.stopPropagation();">
-				<div style="display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid rgba(148,163,184,0.22);padding-bottom:14px;margin-bottom:16px;gap:12px;">
+				<div style="display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid rgba(148,163,184,0.18);padding-bottom:14px;margin-bottom:14px;gap:12px;">
 					<div style="display:flex;flex-direction:column;gap:4px;">
-						<span id="soloEndOutcomeKicker" style="font-size:11px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:#38bdf8;">FINAL RUN COMPLETE</span>
-						<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-							<div id="soloEndPrizeValue">$0</div>
-							<span id="soloEndPersonalBest" style="display:none;background:rgba(250,204,21,0.16);border:1px solid rgba(250,204,21,0.55);color:#fef08a;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;">NEW PERSONAL BEST</span>
+						<span id="soloEndOutcomeKicker" style="font-size:12px;font-weight:700;color:#38bdf8;">Final Run Complete</span>
+						<span id="soloEndMetaLine" style="font-size:12px;color:#94a3b8;font-weight:500;">Contestant · Classic 15Q · Progressive</span>
+						<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px;">
+							<div id="soloEndPrizeValue" style="font-variant-numeric:tabular-nums;">$0</div>
+							<span id="soloEndPersonalBest" style="display:none;background:rgba(250,204,21,0.16);border:1px solid rgba(250,204,21,0.48);color:#fef08a;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;">New Personal Best</span>
 						</div>
 					</div>
-					<button onclick="$('#soloEndSummaryModal').fadeOut(200);" style="background:transparent;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
+					<button onclick="$('#soloEndSummaryModal').fadeOut(200);" aria-label="Close summary" style="background:transparent;border:none;color:#94a3b8;font-size:20px;cursor:pointer;min-width:36px;min-height:36px;">×</button>
+				</div>
+
+				<div class="summary-progress-track" aria-label="Questions cleared progress">
+					<div id="soloEndProgressFill" class="summary-progress-fill" style="transform:scaleX(0);"></div>
 				</div>
 
 				<div class="summary-stats-grid">
 					<div class="summary-stat-box">
 						<span class="summary-stat-kicker">Cleared</span>
-						<span id="soloEndClearedStat" class="summary-stat-val">0 / 15</span>
+						<span id="soloEndClearedStat" class="summary-stat-val" style="font-variant-numeric:tabular-nums;">0 / 15</span>
 					</div>
 					<div class="summary-stat-box">
 						<span class="summary-stat-kicker">Avg Answer</span>
-						<span id="soloEndAvgSpeedStat" class="summary-stat-val">—</span>
+						<span id="soloEndAvgSpeedStat" class="summary-stat-val" style="font-variant-numeric:tabular-nums;">—</span>
 					</div>
 					<div class="summary-stat-box">
 						<span class="summary-stat-kicker">Fastest</span>
-						<span id="soloEndFastestStat" class="summary-stat-val" style="color:#4ade80;">—</span>
+						<span id="soloEndFastestStat" class="summary-stat-val" style="color:#4ade80;font-variant-numeric:tabular-nums;">—</span>
 					</div>
 					<div class="summary-stat-box">
 						<span class="summary-stat-kicker">2× Bonus</span>
-						<span id="soloEndBonusStat" class="summary-stat-val" style="color:#fde047;">$0</span>
+						<span id="soloEndBonusStat" class="summary-stat-val" style="color:#fde047;font-variant-numeric:tabular-nums;">$0</span>
 					</div>
 				</div>
 
-				<div style="background:rgba(30,41,59,0.52);border:1px solid rgba(148,163,184,0.22);border-radius:9px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-					<span style="font-size:11px;font-weight:700;letter-spacing:0.7px;text-transform:uppercase;color:#94a3b8;">Lifelines Used</span>
-					<span id="soloEndLifelinesStat" style="font-size:12.5px;font-weight:700;color:#e2e8f0;">None Used</span>
+				<div style="border-top:1px solid rgba(148,163,184,0.14);border-bottom:1px solid rgba(148,163,184,0.14);padding:10px 2px;margin-bottom:14px;display:flex;flex-direction:column;gap:6px;">
+					<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+						<span style="font-size:11.5px;font-weight:600;color:#94a3b8;">Lifelines used</span>
+						<span id="soloEndLifelinesStat" style="font-size:12.5px;font-weight:600;color:#e2e8f0;">None used</span>
+					</div>
+					<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+						<span style="font-size:11.5px;font-weight:600;color:#94a3b8;">Lifelines left</span>
+						<span id="soloEndLifelinesLeftStat" style="font-size:12.5px;font-weight:600;color:#93c5fd;">50:50 · Phone-A-Friend · Ask The Audience · Switch</span>
+					</div>
 				</div>
 
-				<div id="soloEndRecapBox" style="display:none;background:rgba(15,23,42,0.82);border:1px solid rgba(56,189,248,0.28);border-radius:10px;padding:12px 14px;margin-bottom:14px;">
-					<div style="font-size:10.5px;font-weight:800;letter-spacing:0.9px;text-transform:uppercase;color:#38bdf8;margin-bottom:5px;">Question Recap</div>
+				<div id="soloEndRecapBox" style="display:none;background:rgba(15,23,42,0.78);border:1px solid rgba(148,163,184,0.2);border-radius:8px;padding:12px 14px;margin-bottom:14px;">
+					<div style="font-size:11.5px;font-weight:700;color:#38bdf8;margin-bottom:5px;">Question recap</div>
 					<div id="soloEndRecapQuestion" style="font-size:13px;color:#f8fafc;line-height:1.45;margin-bottom:6px;"></div>
 					<div id="soloEndRecapAnswer" style="font-size:12.5px;font-weight:700;color:#4ade80;"></div>
+					<div id="soloEndRecapExplanation" style="display:none;font-size:12px;color:#cbd5e1;line-height:1.45;margin-top:6px;"></div>
 				</div>
 
-				<div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:6px;">
-					<button type="button" onclick="$('#soloEndSummaryModal').hide(); if(typeof window.openRankingsModal==='function'){window.openRankingsModal('rankings');}else{if(typeof window.refreshMergedHistoryTable==='function')window.refreshMergedHistoryTable(); $('#gameHistoryModal').css('display','flex').hide().fadeIn(200);}" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.35);color:#f8fafc;padding:9px 16px;border-radius:7px;cursor:pointer;font-weight:700;font-size:12.5px;">Career Records</button>
-					<button type="button" onclick="$('#soloEndSummaryModal').hide(); if(typeof window.showMainMenu==='function')window.showMainMenu();" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.35);color:#f8fafc;padding:9px 16px;border-radius:7px;cursor:pointer;font-weight:700;font-size:12.5px;">Main Menu</button>
-					<button type="button" onclick="$('#soloEndSummaryModal').hide(); if(typeof window.resetAndStartNewGame==='function')window.resetAndStartNewGame();" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);border:1px solid rgba(125,211,252,0.5);color:#fff;padding:9px 20px;border-radius:7px;cursor:pointer;font-weight:800;font-size:12.5px;box-shadow:0 6px 18px rgba(2,132,199,0.38);">Play Again</button>
+				<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;">
+					<button type="button" id="soloEndCopyBtn" onclick="if(typeof window.copySoloEndRecap==='function')window.copySoloEndRecap();" style="background:rgba(30,41,59,0.85);border:1px solid rgba(148,163,184,0.3);color:#e2e8f0;padding:9px 14px;border-radius:7px;cursor:pointer;font-weight:600;font-size:12.5px;min-height:40px;">Copy Recap</button>
+					<div style="display:flex;gap:8px;flex-wrap:wrap;">
+						<button type="button" onclick="$('#soloEndSummaryModal').hide(); if(typeof window.openRankingsModal==='function'){window.openRankingsModal('rankings');}else{if(typeof window.refreshMergedHistoryTable==='function')window.refreshMergedHistoryTable(); $('#gameHistoryModal').css('display','flex').hide().fadeIn(200);}" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.32);color:#f8fafc;padding:9px 14px;border-radius:7px;cursor:pointer;font-weight:600;font-size:12.5px;min-height:40px;">Rankings</button>
+						<button type="button" onclick="$('#soloEndSummaryModal').hide(); if(typeof window.showMainMenu==='function')window.showMainMenu();" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.32);color:#f8fafc;padding:9px 14px;border-radius:7px;cursor:pointer;font-weight:600;font-size:12.5px;min-height:40px;">Main Menu</button>
+						<button type="button" onclick="$('#soloEndSummaryModal').hide(); if(typeof window.resetAndStartNewGame==='function')window.resetAndStartNewGame();" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);border:1px solid rgba(125,211,252,0.48);color:#fff;padding:9px 18px;border-radius:7px;cursor:pointer;font-weight:700;font-size:12.5px;min-height:40px;">Play Again</button>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -10226,60 +10102,6 @@
 				}
 			});
 		</script>
-		<script>
-			// Classic Broadcast mode — seasonal Christmas decor disabled
-			(function initChristmasDecor() {
-				return;
-				var ns = 'http://www.w3.org/2000/svg';
-
-				// 1. Top Garland Fairy Bulbs
-				var bulbGroup = document.getElementById('christmasGarlandBulbs');
-				if (bulbGroup && !bulbGroup.childNodes.length) {
-					var palette = [
-						{ grad: 'url(#xmasBulbGold)', core: '#fffbeb', color: '#fde047' },
-						{ grad: 'url(#xmasBulbRuby)', core: '#ffe4e6', color: '#fb7185' },
-						{ grad: 'url(#xmasBulbEmerald)', core: '#ecfdf5', color: '#34d399' },
-						{ grad: 'url(#xmasBulbIce)', core: '#ffffff', color: '#bae6fd' }
-					];
-					var totalBulbs = 38;
-					for (var i = 0; i <= totalBulbs; i++) {
-						var x = Math.round((i / totalBulbs) * 1920);
-						var seg = ((x % 320) / 320);
-						var y = Math.round(12 + Math.sin(seg * Math.PI) * 34);
-						var p = palette[i % palette.length];
-						var g = document.createElementNS(ns, 'g');
-						g.setAttribute('class', 'xmas-fairy-bulb');
-						g.style.animationDelay = ((i * 0.37) % 4.2).toFixed(2) + 's';
-						g.style.animationDuration = (2.8 + (i % 5) * 0.45).toFixed(2) + 's';
-
-						var halo = document.createElementNS(ns, 'circle');
-						halo.setAttribute('cx', String(x));
-						halo.setAttribute('cy', String(y + 4));
-						halo.setAttribute('r', '13');
-						halo.setAttribute('fill', p.grad);
-						g.appendChild(halo);
-
-						var core = document.createElementNS(ns, 'circle');
-						core.setAttribute('cx', String(x));
-						core.setAttribute('cy', String(y + 4));
-						core.setAttribute('r', '3.1');
-						core.setAttribute('fill', p.core);
-						g.appendChild(core);
-
-						var cap = document.createElementNS(ns, 'rect');
-						cap.setAttribute('x', String(x - 1.5));
-						cap.setAttribute('y', String(y - 2));
-						cap.setAttribute('width', '3');
-						cap.setAttribute('height', '4');
-						cap.setAttribute('rx', '1');
-						cap.setAttribute('fill', '#1f2937');
-						g.appendChild(cap);
-
-						bulbGroup.appendChild(g);
-					}
-				}
-			})();
-		</script>
 
 		<!-- Random Question Generator Modal -->
 		<div id="randomQuestionModal" role="dialog" aria-modal="true" aria-labelledby="rqgModalTitle" aria-hidden="true" onclick="if(event.target===this && typeof window.closeRandomQuestionModal==='function')window.closeRandomQuestionModal();">
@@ -10307,7 +10129,6 @@
 						<label for="rqgTopicSelect">Topic</label>
 						<select id="rqgTopicSelect">
 							<option value="all">All Topics (Random)</option>
-							<option value="Christmas &amp; Winter">Christmas &amp; Winter</option>
 							<option value="Science &amp; Space">Science &amp; Space</option>
 							<option value="History &amp; Myth">History &amp; Myth</option>
 							<option value="World Geography">World Geography</option>
@@ -10335,6 +10156,7 @@
 				<div class="rqg-footer">
 					<div class="rqg-footer-group">
 						<button type="button" id="rqgLoadStageBtn" class="rqg-load-stage-btn" onclick="window.loadRandomQuestionOntoStage();" disabled>Load to Stage</button>
+						<button type="button" id="rqgSaveDeckBtn" class="rqg-secondary-btn" onclick="window.saveRandomQuestionToDeck();" disabled>+ Save to Deck</button>
 						<button type="button" id="rqgRevealBtn" class="rqg-secondary-btn" onclick="window.revealRandomQuestionAnswer();" disabled>Reveal Answer</button>
 						<button type="button" id="rqgCopyBtn" class="rqg-secondary-btn" onclick="window.copyRandomQuestion();" disabled>Copy Question</button>
 					</div>
@@ -10383,6 +10205,8 @@
 					if (revBtn) revBtn.disabled = false;
 					if (copyBtn) copyBtn.disabled = false;
 					if (loadBtn) loadBtn.disabled = false;
+					var saveDeckBtn = document.getElementById('rqgSaveDeckBtn');
+					if (saveDeckBtn) saveDeckBtn.disabled = false;
 
 					gridEl.innerHTML = '';
 					['a', 'b', 'c', 'd'].forEach(function(letter) {
@@ -10403,6 +10227,17 @@
 						gridEl.appendChild(btn);
 					});
 				}
+
+				window.saveRandomQuestionToDeck = function() {
+					if (!currentQ) return;
+					var statusEl = document.getElementById('rqgCopyStatus');
+					if (window.CustomQuestionDeck && typeof window.CustomQuestionDeck.addQuestionToActiveDeck === 'function') {
+						var ok = window.CustomQuestionDeck.addQuestionToActiveDeck(currentQ);
+						if (statusEl) statusEl.textContent = ok ? 'Saved to deck' : 'Could not save';
+					} else if (statusEl) {
+						statusEl.textContent = 'Deck studio unavailable';
+					}
+				};
 
 				window.revealRandomQuestionAnswer = function(selectedLetter) {
 					if (!currentQ || revealed) return;
@@ -10792,45 +10627,156 @@
 			})();
 		</script>
 
-		<!-- Custom Question List Importer Modal -->
+		<!-- Custom Deck Studio Modal (Build & Edit · AI Generate · Import & Share) -->
 		<div id="customQuestionImporterModal" aria-hidden="true" role="dialog" aria-labelledby="cqiModalTitle" onclick="if(event.target===this && window.CustomQuestionDeck)window.CustomQuestionDeck.closeModal();">
 			<div class="cqi-card">
 				<div class="cqi-header">
-					<span id="cqiModalTitle" class="cqi-title">Import Custom Questions</span>
-					<button type="button" class="cqi-close-btn" aria-label="Close importer" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.closeModal();">×</button>
+					<div>
+						<span id="cqiModalTitle" class="cqi-title">Custom Deck Studio</span>
+						<span id="cqiModalSubtitle" class="cqi-subtitle">Using standard question pool · build, generate, or import custom decks</span>
+					</div>
+					<button type="button" class="cqi-close-btn" aria-label="Close Custom Deck Studio" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.closeModal();">×</button>
 				</div>
+
+				<div class="cqi-tabs" role="tablist">
+					<button type="button" id="cqiTabBtn_build" class="cqi-tab-btn is-active" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.switchTab('build');">Build &amp; Edit</button>
+					<button type="button" id="cqiTabBtn_ai" class="cqi-tab-btn" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.switchTab('ai');">AI Generate</button>
+					<button type="button" id="cqiTabBtn_import" class="cqi-tab-btn" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.switchTab('import');">Import &amp; Share</button>
+				</div>
+
 				<div class="cqi-body">
-					<div class="cqi-row">
-						<input id="cqiDeckNameInput" type="text" class="cqi-input" maxlength="40" placeholder="Deck name (e.g. Friday Trivia Night)" />
-						<label class="cqi-btn cqi-btn--cyan" style="cursor:pointer;">
-							Upload File
-							<input type="file" accept=".json,.csv,.txt" style="display:none;" onchange="if(window.CustomQuestionDeck)window.CustomQuestionDeck.handleFileUpload(this);" />
-						</label>
-						<button type="button" class="cqi-btn" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.loadSample();">Sample</button>
+					<!-- Tab 1: Build & Edit -->
+					<div id="cqiPane_build" class="cqi-pane is-active">
+						<div class="cqi-row">
+							<select id="cqiBuilderDeckSelect" class="cqi-select" aria-label="Select saved deck" onchange="if(window.CustomQuestionDeck)window.CustomQuestionDeck.selectBuilderDeck(this.value);"></select>
+							<button type="button" class="cqi-btn cqi-btn--cyan cqi-btn--sm" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.createNewDeck();">+ New Deck</button>
+							<button type="button" id="cqiBuilderToggleActiveBtn" class="cqi-btn cqi-btn--gold cqi-btn--sm" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.toggleBuilderDeckActive();">Set Active</button>
+						</div>
+
+						<div class="cqi-row">
+							<input id="cqiBuilderRenameInput" type="text" class="cqi-input" maxlength="40" placeholder="Deck name (e.g. Friday Trivia Night)" />
+							<button type="button" class="cqi-btn cqi-btn--sm" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.renameCurrentDeck();">Rename</button>
+							<button type="button" id="cqiBuilderExportBtn" class="cqi-btn cqi-btn--sm" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.exportCurrentDeckJson();">Export JSON</button>
+							<button type="button" id="cqiBuilderShareBtn" class="cqi-btn cqi-btn--sm" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.shareBuilderDeck();">Share</button>
+							<button type="button" id="cqiBuilderDeleteDeckBtn" class="cqi-btn cqi-btn--danger cqi-btn--sm" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.deleteBuilderDeck();">Delete</button>
+						</div>
+
+						<div class="cqi-divider-label">
+							<span>Questions in Deck</span>
+							<span id="cqiBuilderCountLabel" style="font-variant-numeric:tabular-nums;">0 questions</span>
+						</div>
+
+						<div id="cqiBuilderQuestionList" class="cqi-q-list"></div>
+
+						<div class="cqi-editor-form">
+							<div class="cqi-divider-label" style="border-bottom:none;padding-bottom:0;">
+								<span id="cqiFormHeading" style="color:#fde68a;">Add Question</span>
+								<button type="button" id="cqiFormCancelBtn" class="cqi-btn cqi-btn--sm" style="display:none;" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.clearQuestionForm();">Cancel Edit</button>
+							</div>
+							<input id="cqiFormQuestion" type="text" class="cqi-input" maxlength="240" placeholder="Question prompt..." />
+							<div class="cqi-field-grid">
+								<input id="cqiFormOptA" type="text" class="cqi-input" maxlength="120" placeholder="Option A" />
+								<input id="cqiFormOptB" type="text" class="cqi-input" maxlength="120" placeholder="Option B" />
+								<input id="cqiFormOptC" type="text" class="cqi-input" maxlength="120" placeholder="Option C" />
+								<input id="cqiFormOptD" type="text" class="cqi-input" maxlength="120" placeholder="Option D" />
+							</div>
+							<div class="cqi-field-grid">
+								<select id="cqiFormCorrect" class="cqi-select" aria-label="Correct answer">
+									<option value="a">Correct: Option A</option>
+									<option value="b">Correct: Option B</option>
+									<option value="c">Correct: Option C</option>
+									<option value="d">Correct: Option D</option>
+								</select>
+								<input id="cqiFormCategory" type="text" class="cqi-input" maxlength="40" placeholder="Category (optional)" />
+							</div>
+							<div class="cqi-row">
+								<input id="cqiFormExplanation" type="text" class="cqi-input" maxlength="220" placeholder="Short host note / explanation (optional)" />
+								<button type="button" id="cqiFormSaveBtn" class="cqi-btn cqi-btn--gold" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.saveQuestionForm();">Add to Deck</button>
+							</div>
+						</div>
+						<div id="cqiBuilderStatus" class="cqi-status">Tip: Save questions directly from the Random Question Generator using + Save to Deck.</div>
 					</div>
-					<div class="cqi-row">
-						<input id="cqiImportLinkInput" type="text" class="cqi-input" maxlength="240" placeholder="Paste a shared deck link or code (e.g. ?deck=sd_...)" />
-						<button type="button" class="cqi-btn cqi-btn--cyan" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.importFromLinkInput();">Load Shared Deck</button>
+
+					<!-- Tab 2: AI Generate -->
+					<div id="cqiPane_ai" class="cqi-pane">
+						<div class="cqi-status">Generate a fresh trivia deck for any theme and difficulty. It opens right in Build &amp; Edit so you can review, reorder, or customize every question before hosting.</div>
+						<div class="cqi-ai-grid">
+							<div class="cqi-field-col">
+								<label for="cqiAiTopicInput">Topic or theme</label>
+								<input id="cqiAiTopicInput" type="text" class="cqi-input" maxlength="60" placeholder="e.g. 90s Cinema, Space, World Food" />
+							</div>
+							<div class="cqi-field-col">
+								<label for="cqiAiDiffSelect">Difficulty</label>
+								<select id="cqiAiDiffSelect" class="cqi-select">
+									<option value="progressive">Progressive</option>
+									<option value="easy">Easy</option>
+									<option value="medium">Medium</option>
+									<option value="hard">Hard</option>
+									<option value="expert">Expert</option>
+								</select>
+							</div>
+							<div class="cqi-field-col">
+								<label for="cqiAiCountSelect">Questions</label>
+								<select id="cqiAiCountSelect" class="cqi-select">
+									<option value="5">5</option>
+									<option value="10">10</option>
+									<option value="15" selected>15</option>
+								</select>
+							</div>
+						</div>
+						<div class="cqi-field-grid">
+							<div class="cqi-field-col">
+								<label for="cqiAiDeckNameInput">Deck name (optional)</label>
+								<input id="cqiAiDeckNameInput" type="text" class="cqi-input" maxlength="40" placeholder="Auto-named from topic if blank" />
+							</div>
+							<div class="cqi-field-col">
+								<label for="cqiAiTargetSelect">Destination</label>
+								<select id="cqiAiTargetSelect" class="cqi-select">
+									<option value="new">Create new deck &amp; activate</option>
+									<option value="append">Append to current deck</option>
+								</select>
+							</div>
+						</div>
+						<div class="cqi-row">
+							<button type="button" id="cqiAiGenerateBtn" class="cqi-btn cqi-btn--gold" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.generateAiDeck();">Generate Deck</button>
+							<span id="cqiAiStatus" class="cqi-status">Ready to generate.</span>
+						</div>
 					</div>
-					<textarea id="cqiTextInput" class="cqi-textarea" placeholder="Paste JSON, CSV, pipe list (Question | A | B | C | D | C | Category | Note), or Q:/A)/B)/C)/D)/Answer: blocks..." oninput="if(window.CustomQuestionDeck)window.CustomQuestionDeck.previewCurrentInput();"></textarea>
-					<div id="cqiStatusText" class="cqi-status">Supports JSON, CSV, Pipe list, or Q:/A)–D)/Answer: blocks.</div>
-					<div id="cqiPreviewBox" class="cqi-preview" style="display:none;"></div>
-					<div id="cqiShareBox" class="cqi-share-box">
-						<span style="color:#7dd3fc;font-weight:700;">Share Link:</span>
-						<input id="cqiShareUrlInput" type="text" class="cqi-share-url" readonly onclick="this.select();" />
-						<button type="button" class="cqi-btn cqi-btn--cyan" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.copyShareUrl();">Copy</button>
-					</div>
-					<div style="display:flex;flex-direction:column;gap:6px;">
-						<span class="cqi-status" style="color:#7dd3fc;">Saved Decks (click to toggle active across all modes · click Share for a cloud link)</span>
+
+					<!-- Tab 3: Import & Share -->
+					<div id="cqiPane_import" class="cqi-pane">
+						<div class="cqi-row">
+							<input id="cqiDeckNameInput" type="text" class="cqi-input" maxlength="40" placeholder="Deck name (e.g. Friday Trivia Night)" />
+							<label class="cqi-btn cqi-btn--cyan" style="cursor:pointer;">
+								Upload File
+								<input type="file" accept=".json,.csv,.txt" style="display:none;" onchange="if(window.CustomQuestionDeck)window.CustomQuestionDeck.handleFileUpload(this);" />
+							</label>
+							<button type="button" class="cqi-btn" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.loadSample();">Sample</button>
+						</div>
+						<div class="cqi-row">
+							<input id="cqiImportLinkInput" type="text" class="cqi-input" maxlength="240" placeholder="Paste a shared deck link or code (e.g. ?deck=sd_...)" />
+							<button type="button" class="cqi-btn cqi-btn--cyan" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.importFromLinkInput();">Load Shared Deck</button>
+						</div>
+						<textarea id="cqiTextInput" class="cqi-textarea" placeholder="Paste JSON, CSV, pipe list (Question | A | B | C | D | C | Category | Note), or Q:/A)/B)/C)/D)/Answer: blocks..." oninput="if(window.CustomQuestionDeck)window.CustomQuestionDeck.previewCurrentInput();"></textarea>
+						<div id="cqiStatusText" class="cqi-status">Supports JSON, CSV, Pipe list, or Q:/A)–D)/Answer: blocks.</div>
+						<div id="cqiPreviewBox" class="cqi-preview" style="display:none;"></div>
+						<div class="cqi-row">
+							<button type="button" class="cqi-btn" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.previewCurrentInput();">Preview</button>
+							<button type="button" class="cqi-btn cqi-btn--gold" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.saveAndActivate();">Save &amp; Activate</button>
+						</div>
+						<div id="cqiShareBox" class="cqi-share-box">
+							<span style="color:#7dd3fc;font-weight:700;">Share Link:</span>
+							<input id="cqiShareUrlInput" type="text" class="cqi-share-url" readonly onclick="this.select();" />
+							<button type="button" class="cqi-btn cqi-btn--cyan cqi-btn--sm" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.copyShareUrl();">Copy</button>
+						</div>
+						<div class="cqi-divider-label"><span>Saved Decks</span></div>
 						<div id="cqiSavedDecks" class="cqi-deck-list"></div>
 					</div>
 				</div>
+
 				<div class="cqi-footer">
 					<button type="button" class="cqi-btn cqi-btn--danger" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.deactivateCurrent();">Use Standard Pool</button>
-					<div class="cqi-row">
-						<button type="button" class="cqi-btn" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.previewCurrentInput();">Preview</button>
-						<button type="button" class="cqi-btn cqi-btn--gold" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.saveAndActivate();">Save &amp; Activate</button>
-					</div>
+					<button type="button" class="cqi-btn" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.closeModal();">Done</button>
 				</div>
 			</div>
 		</div>

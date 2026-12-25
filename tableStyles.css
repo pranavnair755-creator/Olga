@@ -7,7 +7,7 @@ table {
 .moneyTreeTable {
 	line-height: 1;
 	font-size: 0;
-	left: 42px;
+	left: 47px;
 	right: auto;
 	width: 676px;
 	bottom: 100px;
@@ -115,7 +115,7 @@ table {
 
 /* 10-Question Finale Money Tree Typography & Spacing */
 .moneyTreeTable.tree-10q {
-	left: 42px;
+	left: 47px;
 	width: 676px;
 	bottom: 128px;
 }
@@ -256,7 +256,7 @@ table {
 
 /* Shuffle Format Round 1 (Q1-Q10) 10-Level Category Money Tree */
 .moneyTreeTable.tree-shuffle-r1 {
-	left: 42px;
+	left: 47px;
 	width: 676px;
 	bottom: 128px;
 }
@@ -296,7 +296,7 @@ table {
 .moneyTreeTable.tree-shuffle-r2 {
 	top: 294px;
 	bottom: auto;
-	left: 42px;
+	left: 47px;
 	width: 676px;
 	table-layout: fixed;
 	border-collapse: separate;
@@ -448,7 +448,7 @@ table {
 .shuffle-tree-header {
 	position: absolute;
 	top: 214px;
-	left: 42px;
+	left: 47px;
 	width: 676px;
 	z-index: 4;
 	text-align: center;
@@ -467,7 +467,7 @@ table {
 .shuffle-r2-tree-footer {
 	position: absolute;
 	top: 734px;
-	left: 42px;
+	left: 47px;
 	width: 676px;
 	z-index: 4;
 	pointer-events: none;

@@ -511,8 +511,22 @@
         window.refreshLocalCareerDisplay();
       }
 
+      var remainingLifelines = [];
+      var usedSet = {};
+      _state.lifelinesUsed.forEach(function(lbl) { usedSet[lbl] = true; });
+      ['50:50', 'Phone-A-Friend', 'Ask The Audience', 'Switch'].forEach(function(lbl) {
+        if (!usedSet[lbl]) remainingLifelines.push(lbl);
+      });
+      var rawName = ((gv.ContestantFirstName || '') + ' ' + (gv.ContestantLastName || '')).trim() || 'Contestant';
+      var diffRaw = String(gv.QuestionDifficultyFilter || 'progressive');
+      var diffLabel = diffRaw.charAt(0).toUpperCase() + diffRaw.slice(1);
+      var recapExplanation = qObj ? String(qObj.Explanation || qObj.explanation || '').trim() : '';
+
       var summaryData = {
         outcome: outcome,
+        contestantName: rawName,
+        modeLabel: gv.IsTenQuestionFormat ? '10-Question' : 'Classic 15Q',
+        difficultyLabel: diffLabel,
         numericPrize: numericPrize,
         prizeFormatted: numericPrize >= 1000000 ? '$1,000,000' : formatMoneyShort(numericPrize),
         clearedCount: clearedCount,
@@ -522,12 +536,14 @@
         fastestSec: fastestSec,
         superpowerBonus: earnedBonus,
         lifelinesUsed: _state.lifelinesUsed.slice(),
+        lifelinesRemaining: remainingLifelines,
         isPersonalBest: isPersonalBest,
         questionText: qObj ? String(qObj.Question || '').replace(/<br\s*\/?>/gi, ' ') : '',
         correctOptionLetter: correctKey ? correctKey.toUpperCase() : '',
         correctOptionText: correctAnswerText,
+        explanation: recapExplanation,
         topic: gv.QuestionTopicFilter || 'all',
-        difficulty: gv.QuestionDifficultyFilter || 'progressive'
+        difficulty: diffRaw
       };
 
       clearTimeout(_state.summaryTimeout);
@@ -811,24 +827,62 @@
   /* =========================================================================
    * 5. END-OF-RUN SUMMARY MODAL & CAREER RECORDS UI
    * ========================================================================= */
+  var _lastSummaryData = null;
+
+  window.copySoloEndRecap = function() {
+    if (!_lastSummaryData) return;
+    var d = _lastSummaryData;
+    var lines = [
+      (d.contestantName || 'Contestant') + ' — ' + (d.prizeFormatted || '$0'),
+      (d.modeLabel || 'Classic 15Q') + ' · ' + (d.difficultyLabel || 'Progressive') + ' · Cleared ' + d.clearedCount + '/' + d.maxQ,
+      'Avg: ' + (d.avgSec > 0 ? d.avgSec + 's' : '—') + ' · Fastest: ' + (d.fastestSec > 0 ? d.fastestSec + 's' : '—'),
+      'Lifelines Used: ' + (d.lifelinesUsed && d.lifelinesUsed.length ? d.lifelinesUsed.join(', ') : 'None')
+    ];
+    if (d.questionText && d.correctOptionLetter && d.outcome !== 'millionaire') {
+      lines.push('Missed Q' + d.levelReached + ': ' + d.correctOptionLetter + (d.correctOptionText ? (' — ' + d.correctOptionText) : ''));
+    }
+    var txt = lines.join('\n');
+    var btn = document.getElementById('soloEndCopyBtn');
+    var markCopied = function(label) {
+      if (!btn) return;
+      btn.textContent = label;
+      setTimeout(function() { if (btn) btn.textContent = 'Copy Recap'; }, 1800);
+    };
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(txt).then(function() { markCopied('Copied'); }).catch(function() { markCopied('Copy Failed'); });
+    } else {
+      markCopied('Unavailable');
+    }
+  };
+
   window.showSoloEndSummaryModal = function(data) {
     var $modal = $('#soloEndSummaryModal');
     if (!$modal.length || !data) return;
+    _lastSummaryData = data;
 
     var isWin = data.outcome === 'millionaire';
     var isWalk = data.outcome === 'walked';
     window.StudioSFX.summaryStinger(isWin || isWalk);
 
     var titleMap = {
-      millionaire: 'MILLIONAIRE CHAMPION!',
-      walked: 'WALKED AWAY WITH BANKED WINNINGS',
-      timeup: 'TIME EXPIRED IN THE HOT SEAT',
-      wrong: 'FINAL RUN COMPLETE'
+      millionaire: 'Millionaire Champion',
+      walked: 'Walked Away with Banked Winnings',
+      timeup: 'Time Expired in the Hot Seat',
+      wrong: 'Final Run Complete'
     };
-    $('#soloEndOutcomeKicker').text(titleMap[data.outcome] || 'RUN SUMMARY');
+    $('#soloEndOutcomeKicker').text(titleMap[data.outcome] || 'Run Summary');
+    $('#soloEndMetaLine').text(
+      (data.contestantName || 'Contestant') + ' · ' +
+      (data.modeLabel || 'Classic 15Q') + ' · ' +
+      (data.difficultyLabel || 'Progressive') +
+      (data.topic && data.topic !== 'all' ? (' · ' + data.topic) : '')
+    );
     $('#soloEndPrizeValue').text(data.prizeFormatted || '$0')
       .toggleClass('is-million', isWin)
       .toggleClass('is-zero', data.numericPrize === 0);
+
+    var pct = data.maxQ > 0 ? Math.max(0, Math.min(1, data.clearedCount / data.maxQ)) : 0;
+    $('#soloEndProgressFill').css('transform', 'scaleX(' + pct.toFixed(3) + ')');
 
     var pbBadge = document.getElementById('soloEndPersonalBest');
     if (pbBadge) {
@@ -842,19 +896,36 @@
 
     var lifelinesText = (data.lifelinesUsed && data.lifelinesUsed.length)
       ? data.lifelinesUsed.join(' · ')
-      : 'None Used';
+      : 'None used';
     $('#soloEndLifelinesStat').text(lifelinesText);
+
+    var remainingText = (data.lifelinesRemaining && data.lifelinesRemaining.length)
+      ? data.lifelinesRemaining.join(' · ')
+      : 'None left';
+    $('#soloEndLifelinesLeftStat').text(remainingText);
 
     var recapBox = document.getElementById('soloEndRecapBox');
     if (recapBox) {
       if (!isWin && data.questionText && data.correctOptionLetter) {
         $('#soloEndRecapQuestion').text('Q' + data.levelReached + ': ' + data.questionText);
         $('#soloEndRecapAnswer').text('Correct Answer: ' + data.correctOptionLetter + (data.correctOptionText ? (' — ' + data.correctOptionText) : ''));
+        var expEl = document.getElementById('soloEndRecapExplanation');
+        if (expEl) {
+          if (data.explanation) {
+            expEl.textContent = data.explanation;
+            expEl.style.display = 'block';
+          } else {
+            expEl.style.display = 'none';
+          }
+        }
         recapBox.style.display = 'block';
       } else {
         recapBox.style.display = 'none';
       }
     }
+
+    var copyBtn = document.getElementById('soloEndCopyBtn');
+    if (copyBtn) copyBtn.textContent = 'Copy Recap';
 
     $modal.css('display', 'flex').hide().fadeIn(220);
   };

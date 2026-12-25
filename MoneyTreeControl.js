@@ -36,9 +36,9 @@ function renderMoneyTreeTable(){
 	$('#shuffleTreeHeaderBanner, #shuffleR2TreeFooter').hide();
 	$('.jumpTreeLifeLine').stop(true, true).hide().removeClass('is-used lifeline-available lifeline-just-unlocked');
 	$('.jumpTreeLifeLine .lifelineUsedImg').css('opacity', 0);
-	$('.pafLifeLine').css('left', '138px').show();
-	$('.ffLifeLine').css('left', '318px').show();
-	$('.ataLifeLine').css('left', '498px').show();
+	$('.pafLifeLine').css('left', '143px').show();
+	$('.ffLifeLine').css('left', '323px').show();
+	$('.ataLifeLine').css('left', '503px').show();
 }
 
 function playMoneyTreeBgVideo(){
