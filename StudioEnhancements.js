@@ -383,8 +383,11 @@
   var _seUsFormatter = new Intl.NumberFormat('en-US');
   function formatMoneyShort(num) {
     var n = Number(num) || 0;
-    if (n >= 1000000) return '$1,000,000';
-    return '$' + _seUsFormatter.format(n);
+    if (typeof window.formatMoneyForLanguage === 'function') {
+      return window.formatMoneyForLanguage(n);
+    }
+    if (n >= 1000000) return 'Pts 1,000,000';
+    return 'Pts ' + _seUsFormatter.format(n);
   }
 
   window.StudioAnalytics = {
@@ -528,7 +531,7 @@
         modeLabel: gv.IsTenQuestionFormat ? '10-Question' : 'Classic 15Q',
         difficultyLabel: diffLabel,
         numericPrize: numericPrize,
-        prizeFormatted: numericPrize >= 1000000 ? '$1,000,000' : formatMoneyShort(numericPrize),
+        prizeFormatted: formatMoneyShort(numericPrize),
         clearedCount: clearedCount,
         maxQ: maxQ,
         levelReached: level,
@@ -833,7 +836,7 @@
     if (!_lastSummaryData) return;
     var d = _lastSummaryData;
     var lines = [
-      (d.contestantName || 'Contestant') + ' — ' + (d.prizeFormatted || '$0'),
+      (d.contestantName || 'Contestant') + ' — ' + (d.prizeFormatted || 'Pts 0'),
       (d.modeLabel || 'Classic 15Q') + ' · ' + (d.difficultyLabel || 'Progressive') + ' · Cleared ' + d.clearedCount + '/' + d.maxQ,
       'Avg: ' + (d.avgSec > 0 ? d.avgSec + 's' : '—') + ' · Fastest: ' + (d.fastestSec > 0 ? d.fastestSec + 's' : '—'),
       'Lifelines Used: ' + (d.lifelinesUsed && d.lifelinesUsed.length ? d.lifelinesUsed.join(', ') : 'None')
@@ -877,7 +880,7 @@
       (data.difficultyLabel || 'Progressive') +
       (data.topic && data.topic !== 'all' ? (' · ' + data.topic) : '')
     );
-    $('#soloEndPrizeValue').text(data.prizeFormatted || '$0')
+    $('#soloEndPrizeValue').text(data.prizeFormatted || formatMoneyShort(0))
       .toggleClass('is-million', isWin)
       .toggleClass('is-zero', data.numericPrize === 0);
 
@@ -892,7 +895,7 @@
     $('#soloEndClearedStat').text(data.clearedCount + ' / ' + data.maxQ);
     $('#soloEndAvgSpeedStat').text(data.avgSec > 0 ? (data.avgSec + 's') : '—');
     $('#soloEndFastestStat').text(data.fastestSec > 0 ? (data.fastestSec + 's') : '—');
-    $('#soloEndBonusStat').text(data.superpowerBonus > 0 ? ('+' + formatMoneyShort(data.superpowerBonus)) : '$0');
+    $('#soloEndBonusStat').text(data.superpowerBonus > 0 ? ('+' + formatMoneyShort(data.superpowerBonus)) : formatMoneyShort(0));
 
     var lifelinesText = (data.lifelinesUsed && data.lifelinesUsed.length)
       ? data.lifelinesUsed.join(' · ')
@@ -934,7 +937,10 @@
     var localList = readLocalHistory();
     var stats = window.computeCareerStats(localList);
     $('#careerStatPlayed').text(stats.gamesPlayed);
-    $('#careerStatBest').text(stats.bestPrize >= 1000000 ? '$1M' : formatMoneyShort(stats.bestPrize));
+    var _bestLbl = (typeof window.formatMoneyForLanguage === 'function' && stats.bestPrize >= 1000000)
+      ? window.formatMoneyForLanguage(stats.bestPrize, undefined, { compact: true })
+      : (stats.bestPrize >= 1000000 ? 'Pts 1M' : formatMoneyShort(stats.bestPrize));
+    $('#careerStatBest').text(_bestLbl);
     $('#careerStatMillionaires').text(stats.millionaires);
     $('#careerStatBestQ').text(stats.bestLevel > 0 ? ('Q' + stats.bestLevel) : '—');
   };

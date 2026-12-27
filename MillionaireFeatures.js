@@ -263,17 +263,17 @@
    * 2b. QUESTION SUSPENSE BEDS & LIVE CUES SOUNDBOARD (Q1 – Q10 / FINALE)
    * ========================================================================= */
   var questionBeds = [
-    { level: 1, file: '/public/assets/aistudio/Q1-5_18fc82cd.mpeg', prize: '$500 – $2,500', tier: 'Q1–Q5 Continuous Flow (60s)', desc: 'Uninterrupted Tier 1 flow bed across Q1 to Q5 — no lights down breaks.' },
-    { level: 6, file: '/public/assets/aistudio/Q6_Music_7b82beac.mp3', prize: '$5,000', tier: 'Q6 • Tier 2 Entry (90s)', desc: 'Authentic Q6 suspense bed as Tier 2 begins.' },
-    { level: 7, file: '/public/assets/aistudio/Q7_Music_55ceb6e4.mp3', prize: '$10,000', tier: 'Q7 • Tier 2 (90s)', desc: 'Authentic Q7 suspense bed with deepening tension.' },
-    { level: 8, file: '/public/assets/aistudio/Q8_Music_a6b6e892.mp3', prize: '$20,000', tier: 'Q8 • Tier 2 (90s)', desc: 'Authentic Q8 rising suspense bed.' },
-    { level: 9, file: '/public/assets/aistudio/Q9_Music_8f62c081.mp3', prize: '$30,000', tier: 'Q9 • Pre-Milestone (90s)', desc: 'One step from the $50,000 safe haven.' },
-    { level: 10, file: '/public/assets/aistudio/Q10_Music_197eae2e.mp3', prize: '$50,000', tier: 'Q10 • Safety Net 2 (90s)', desc: 'Authentic Q10 milestone suspense bed.' },
-    { level: 11, file: '/public/assets/aistudio/Q11_Music_398c6ac4.mp3', prize: '$75,000', tier: 'Q11 • Tier 3 High Stakes', desc: 'Authentic Q11 high-stakes suspense bed.' },
-    { level: 12, file: '/public/assets/aistudio/Q12_Music_db052bc3.mp3', prize: '$125,000', tier: 'Q12 • Tier 3', desc: 'Authentic Q12 intense suspense bed.' },
-    { level: 13, file: '/public/assets/aistudio/Q13_Music_d3bc119c.mp3', prize: '$250,000', tier: 'Q13 • Quarter-Million', desc: 'Authentic Q13 quarter-million tension bed.' },
-    { level: 14, file: '/public/assets/aistudio/Q14_Music_21900ae7.mp3', prize: '$500,000', tier: 'Q14 • Penultimate Climax', desc: 'Authentic Q14 $500,000 climax bed.' },
-    { level: 15, file: '/public/assets/aistudio/Q15_Music_2fa1f24b.mp3', prize: '$1 MILLION', tier: 'Q15 • $1 Million Grand Finale', desc: 'Authentic Q15 ultimate $1 Million suspense bed.' }
+    { level: 1, file: '/public/assets/aistudio/Q1-5_18fc82cd.mpeg', prize: 'Pts 500 – 2,500', tier: 'Q1–Q5 Continuous Flow (60s)', desc: 'Uninterrupted Tier 1 flow bed across Q1 to Q5 — no lights down breaks.' },
+    { level: 6, file: '/public/assets/aistudio/Q6_Music_7b82beac.mp3', prize: 'Pts 5,000', tier: 'Q6 • Tier 2 Entry (90s)', desc: 'Authentic Q6 suspense bed as Tier 2 begins.' },
+    { level: 7, file: '/public/assets/aistudio/Q7_Music_55ceb6e4.mp3', prize: 'Pts 10,000', tier: 'Q7 • Tier 2 (90s)', desc: 'Authentic Q7 suspense bed with deepening tension.' },
+    { level: 8, file: '/public/assets/aistudio/Q8_Music_a6b6e892.mp3', prize: 'Pts 20,000', tier: 'Q8 • Tier 2 (90s)', desc: 'Authentic Q8 rising suspense bed.' },
+    { level: 9, file: '/public/assets/aistudio/Q9_Music_8f62c081.mp3', prize: 'Pts 30,000', tier: 'Q9 • Pre-Milestone (90s)', desc: 'One step from the Pts 50,000 safe haven.' },
+    { level: 10, file: '/public/assets/aistudio/Q10_Music_197eae2e.mp3', prize: 'Pts 50,000', tier: 'Q10 • Safety Net 2 (90s)', desc: 'Authentic Q10 milestone suspense bed.' },
+    { level: 11, file: '/public/assets/aistudio/Q11_Music_398c6ac4.mp3', prize: 'Pts 75,000', tier: 'Q11 • Tier 3 High Stakes', desc: 'Authentic Q11 high-stakes suspense bed.' },
+    { level: 12, file: '/public/assets/aistudio/Q12_Music_db052bc3.mp3', prize: 'Pts 125,000', tier: 'Q12 • Tier 3', desc: 'Authentic Q12 intense suspense bed.' },
+    { level: 13, file: '/public/assets/aistudio/Q13_Music_d3bc119c.mp3', prize: 'Pts 250,000', tier: 'Q13 • Quarter-Million', desc: 'Authentic Q13 quarter-million tension bed.' },
+    { level: 14, file: '/public/assets/aistudio/Q14_Music_21900ae7.mp3', prize: 'Pts 500,000', tier: 'Q14 • Penultimate Climax', desc: 'Authentic Q14 Pts 500,000 climax bed.' },
+    { level: 15, file: '/public/assets/aistudio/Q15_Music_2fa1f24b.mp3', prize: 'Pts 1 MILLION', tier: 'Q15 • Pts 1 Million Grand Finale', desc: 'Authentic Q15 ultimate Pts 1 Million suspense bed.' }
   ];
 
   window.playQuestionBed = function(level) {
@@ -752,7 +752,10 @@
     if (mode === 'rapidfire') return score + ' streak';
     if (mode === 'tournament') return score + ' pts';
     var pVal = prize || score;
-    return pVal >= 1000000 ? '$1,000,000' : ('$' + pVal.toLocaleString('en-US'));
+    if (typeof window.formatMoneyForLanguage === 'function') {
+      return window.formatMoneyForLanguage(pVal);
+    }
+    return pVal >= 1000000 ? 'Pts 1,000,000' : ('Pts ' + pVal.toLocaleString('en-US'));
   }
 
   window.submitModeLeaderboardScore = async function(mode, opts) {
@@ -1195,7 +1198,10 @@
     if (typeof window.computeCareerStats === 'function') {
       var stats = window.computeCareerStats(combined);
       $('#careerStatPlayed').text(stats.gamesPlayed);
-      $('#careerStatBest').text(stats.bestPrize >= 1000000 ? '$1M' : ('$' + (Number(stats.bestPrize) || 0).toLocaleString('en-US')));
+      var _mfBest = (typeof window.formatMoneyForLanguage === 'function')
+        ? window.formatMoneyForLanguage(stats.bestPrize, undefined, { compact: stats.bestPrize >= 1000000 })
+        : (stats.bestPrize >= 1000000 ? 'Pts 1M' : ('Pts ' + (Number(stats.bestPrize) || 0).toLocaleString('en-US')));
+      $('#careerStatBest').text(_mfBest);
       $('#careerStatMillionaires').text(stats.millionaires);
       $('#careerStatBestQ').text(stats.bestLevel > 0 ? ('Q' + stats.bestLevel) : '—');
     }
@@ -1219,7 +1225,9 @@
       } else if (modeKey === 'rapidfire') {
         resultStr = (Number(g.score) || 0) + ' streak';
       } else {
-        resultStr = prizeVal >= 1000000 ? '$1 MILLION' : '$' + prizeVal.toLocaleString('en-US');
+        resultStr = (typeof window.formatMoneyForLanguage === 'function')
+          ? window.formatMoneyForLanguage(prizeVal, undefined, { allowTopLabel: true })
+          : (prizeVal >= 1000000 ? 'Pts 1 MILLION' : 'Pts ' + prizeVal.toLocaleString('en-US'));
       }
       var statusStr = prizeVal >= 1000000 ? '🏆' : (g.isWalkAway ? 'Walked' : (g.isGameOver ? (g.secondaryStat || 'Done') : 'Active'));
       var dateStr = g.updatedAt ? new Date(g.updatedAt).toLocaleDateString() : 'Today';

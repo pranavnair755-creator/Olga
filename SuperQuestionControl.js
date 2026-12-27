@@ -288,9 +288,12 @@
 	var _sqUsFormatter = new Intl.NumberFormat('en-US');
 	function formatDollars(amount) {
 		var val = Number(amount) || 0;
-		var prefix = (window.GameVariables && window.GameVariables.NumberPrefix) ? window.GameVariables.NumberPrefix : '$';
+		if (typeof window.formatMoneyForLanguage === 'function') {
+			return window.formatMoneyForLanguage(val, undefined, { allowTopLabel: val === 1000000 });
+		}
+		var prefix = (window.GameVariables && window.GameVariables.NumberPrefix) ? window.GameVariables.NumberPrefix : 'Pts ';
 		if (val >= 1000000 && (val % 1000000 === 0)) {
-			return (val === 1000000) ? '$1 MILLION' : (prefix + _sqUsFormatter.format(val));
+			return (val === 1000000) ? 'Pts 1 MILLION' : (prefix + _sqUsFormatter.format(val));
 		}
 		return prefix + _sqUsFormatter.format(val);
 	}

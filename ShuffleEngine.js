@@ -94,12 +94,18 @@
   }
 
   var _shuffleDollarFmt = new Intl.NumberFormat('en-US');
-  function formatDollars(amount) {
+  function formatDollars(amount, opts) {
+    if (typeof window.formatMoneyForLanguage === 'function') {
+      return window.formatMoneyForLanguage(amount, undefined, opts);
+    }
     var num = Math.max(0, Math.floor(Number(amount) || 0));
     var formatted = (typeof window.formatStudioNumber === 'function')
       ? window.formatStudioNumber(num, 'en-US')
       : _shuffleDollarFmt.format(num);
-    return '$' + formatted;
+    return 'Pts ' + formatted;
+  }
+  function formatTopPrize() {
+    return formatDollars(1000000, { allowTopLabel: true });
   }
 
   function escapeHtml(str) {
@@ -129,12 +135,13 @@
       optSet[k] = true;
     }
 
-    // Randomize answer option positions so correct letter is uniformly distributed
+    // Randomize answer option positions so correct letter is uniformly distributed (preserving synchronized en pair if present)
+    var hasEn = !!(raw.en && typeof raw.en === 'object' && raw.en.question && raw.en.a && raw.en.b && raw.en.c && raw.en.d);
     var paired = shuffleArray([
-      { text: aText, isCorrect: corrRaw === 'a' },
-      { text: bText, isCorrect: corrRaw === 'b' },
-      { text: cText, isCorrect: corrRaw === 'c' },
-      { text: dText, isCorrect: corrRaw === 'd' }
+      { text: aText, enText: hasEn ? String(raw.en.a).trim() : null, isCorrect: corrRaw === 'a' },
+      { text: bText, enText: hasEn ? String(raw.en.b).trim() : null, isCorrect: corrRaw === 'b' },
+      { text: cText, enText: hasEn ? String(raw.en.c).trim() : null, isCorrect: corrRaw === 'c' },
+      { text: dText, enText: hasEn ? String(raw.en.d).trim() : null, isCorrect: corrRaw === 'd' }
     ]);
     var letters = ['a', 'b', 'c', 'd'];
     var out = {
@@ -150,6 +157,16 @@
       difficulty: String(raw.difficulty || fallbackDiff || 'mixed'),
       explanation: String(raw.explanation || '').trim()
     };
+    if (hasEn) {
+      out.en = {
+        category: String(raw.en.category || out.category).trim(),
+        question: String(raw.en.question).trim(),
+        a: paired[0].enText,
+        b: paired[1].enText,
+        c: paired[2].enText,
+        d: paired[3].enText
+      };
+    }
     for (var idx = 0; idx < paired.length; idx++) {
       if (paired[idx].isCorrect) {
         out.correct = letters[idx];
@@ -360,7 +377,7 @@
       this._pafStep = 0;
       this._pafSecondsLeft = 30;
       this._pafHintData = null;
-      $('.totalPrizeMoneyWonDiv').text('$0');
+      $('.totalPrizeMoneyWonDiv').text(formatDollars(0));
       $('.stageContainerDiv').removeClass('shuffle-jump-active');
       $('.questionStrapDiv, .answerStrapDiv').removeClass('jump-huge-glint');
     },
@@ -462,6 +479,18 @@
       $('#btnHostShuffle').addClass('active').html('<span class="btn-icon">🔀</span><span class="btn-text">Shuffle: ON</span>');
       $('#btn5050, #btnPAF').hide();
 
+      var self = this;
+      var langCode = (typeof window.getPreGameLanguage === 'function')
+        ? window.getPreGameLanguage()
+        : ((typeof window.getGameLanguage === 'function') ? window.getGameLanguage() : ((window.GameVariables && window.GameVariables.SelectedLanguage) || 'en'));
+      if (typeof window.snapshotPreGameLanguage === 'function') {
+        window.snapshotPreGameLanguage(langCode);
+      }
+      this._activeLangCode = langCode;
+      if (window.GameVariables) {
+        window.GameVariables._loadedQuestionLang = langCode;
+      }
+
       $('#shuffleSummaryOverlay').stop(true, true).hide();
       $('#shuffleStageBanner').stop(true, true).show();
       $('.moneyTreeDiv').addClass('is-shuffle-tree');
@@ -472,7 +501,7 @@
       this.updateHUD();
       this.syncLifelineButtons();
 
-      var self = this;
+      var hasLocalLang = (langCode !== 'en' && typeof window.hasLocalizedQuestionBank === 'function' && window.hasLocalizedQuestionBank(langCode));
       var diffFilter = (window.GameVariables && window.GameVariables.QuestionDifficultyFilter) || 'progressive';
       var topicFilter = (window.GameVariables && window.GameVariables.QuestionTopicFilter) || 'all';
       var localRecent = Array.isArray(window.__shuffleRecentStems) ? window.__shuffleRecentStems.slice(-40) : [];
@@ -480,6 +509,19 @@
         ? window.QuestionMemory.getExcludeList(55)
         : [];
       var excludeList = localRecent.concat(globalRecent).slice(-90);
+
+      function applyShuffleFallback() {
+        if (hasLocalLang && !(window.CustomQuestionDeck && window.CustomQuestionDeck.hasActiveDeck()) && typeof window.getLocalizedShufflePack === 'function') {
+          var localPack = window.getLocalizedShufflePack(langCode);
+          if (localPack && Array.isArray(localPack.questions) && localPack.questions.length >= 14) {
+            self.populateQuestions(localPack.questions, localPack.switchQuestions, { useAiPack: false });
+            self.showRound1Intro();
+            return;
+          }
+        }
+        self.populateQuestions([], []);
+        self.showRound1Intro();
+      }
 
       $.ajax({
         type: 'POST',
@@ -489,23 +531,27 @@
           mode: 'shuffle',
           difficultyFilter: diffFilter,
           topic: topicFilter,
+          language: langCode,
           excludeQuestions: excludeList,
-          roundId: Date.now()
+          roundId: Date.now() + '-' + Math.floor(Math.random() * 1e6)
         }),
         dataType: 'json',
-        timeout: 12000,
+        timeout: 35000,
         success: function(data) {
           if (!self.isActive || self._runId !== runId) return;
-          if (data && Array.isArray(data.questions) && window.QuestionMemory && typeof window.QuestionMemory.remember === 'function' && !(window.CustomQuestionDeck && window.CustomQuestionDeck.hasActiveDeck())) {
+          if (!data || data.success === false || !Array.isArray(data.questions) || data.questions.length < 14) {
+            applyShuffleFallback();
+            return;
+          }
+          if (window.QuestionMemory && typeof window.QuestionMemory.remember === 'function' && !(window.CustomQuestionDeck && window.CustomQuestionDeck.hasActiveDeck())) {
             window.QuestionMemory.remember(data.questions);
           }
-          self.populateQuestions(data && data.questions, data && data.switchQuestions);
+          self.populateQuestions(data.questions, data.switchQuestions, { useAiPack: !hasLocalLang });
           self.showRound1Intro();
         },
         error: function() {
           if (!self.isActive || self._runId !== runId) return;
-          self.populateQuestions([], []);
-          self.showRound1Intro();
+          applyShuffleFallback();
         }
       });
     },
@@ -773,6 +819,20 @@
       $('#answerB .answerP').html(q.b);
       $('#answerC .answerP').html(q.c);
       $('#answerD .answerP').html(q.d);
+      if (typeof window.registerActiveQuestionText === 'function') {
+        window.registerActiveQuestionText({
+          question: q.q, a: q.a, b: q.b, c: q.c, d: q.d,
+          category: resolvedCat, sourceLang: this._activeLangCode || 'en',
+          en: q.en || null
+        });
+      }
+      var activeLangS = (typeof window.getGameLanguage === 'function') ? window.getGameLanguage() : (this._activeLangCode || 'en');
+      if (activeLangS !== (this._activeLangCode || 'en') && typeof window.applyLiveLozengeLanguage === 'function') {
+        window.applyLiveLozengeLanguage(activeLangS, { silent: true });
+      }
+      if (typeof window.fitLozengeTextForLanguage === 'function') {
+        window.fitLozengeTextForLanguage();
+      }
 
       // Lights Down on Q1 and Round 2 Q11–Q14; Q2–Q10 move directly into the question music bed without Lights Down
       var needsLightsDown = (idx === 0 || idx >= 10);
@@ -1040,9 +1100,10 @@
               if (r2Idx === 3) {
                 self.finalPrize = 1000000;
                 self.outcome = 'millionaire';
-                $('.totalPrizeMoneyWonDiv').text('$1 MILLION');
+                var topPrizeStr = formatTopPrize();
+                $('.totalPrizeMoneyWonDiv').text(topPrizeStr);
                 if (typeof showTotalPrizeMoneyStrap === 'function') {
-                  showTotalPrizeMoneyStrap('$1 MILLION');
+                  showTotalPrizeMoneyStrap(topPrizeStr);
                 }
               } else {
                 self.flipInLozengeWithAmount(milestoneVal, 'ROUND 2 MILESTONE SECURED');
@@ -1111,7 +1172,7 @@
     },
 
     flipInLozengeWithAmount: function(val, badgeText) {
-      var text = val >= 1000000 ? '$1 MILLION' : formatDollars(val);
+      var text = val >= 1000000 ? formatTopPrize() : formatDollars(val);
       $('.winningsP').html(text);
       if (badgeText) {
         $('#winStrapBonusBadge').text(badgeText).show();
@@ -1170,7 +1231,8 @@
         if (typeof window.stopShuffleLozengeParticleBurst === 'function') {
           window.stopShuffleLozengeParticleBurst();
         }
-        $('.winningsP').html('$---');
+        var curCfgS = (typeof window.getCurrencyConfig === 'function') ? window.getCurrencyConfig() : { prefix: 'Pts ', suffix: '' };
+        $('.winningsP').html(curCfgS.prefix + '---' + curCfgS.suffix);
         $('#winStrapBonusBadge').text('RANDOMIZING QUESTION ' + (slotIdx + 1) + ' VALUE...').show();
         $win.stop(true, true).transition({ perspective: 4096, bottom: '145px', rotateX: '90deg' }, 0).css('opacity', 1);
         $win.transition({ perspective: 4096, bottom: '71px', rotateX: '0deg' }, 280, 'ease-out');
@@ -1282,13 +1344,11 @@
       var $strip = $('#shuffleExplanationStrip');
       if (!$strip.length) return;
       var nextLbl = (opts && opts.nextLabel) || 'Continue →';
-      var kicker = (opts && opts.kicker) || 'EXPLANATION';
+      var kicker = (opts && opts.kicker) || 'READY';
       var kickerColor = (opts && opts.kickerColor) || '#38bdf8';
-      var expText = (opts && opts.message) ? opts.message : ((q && q.explanation) ? q.explanation : '');
       var html = ''
         + '<div style="text-align:left;flex:1;min-width:0;">'
-        + '  <div style="font-size:10px;font-weight:800;color:' + kickerColor + ';text-transform:uppercase;margin-bottom:3px;">' + escapeHtml(kicker) + '</div>'
-        + '  <div style="font-size:13.5px;color:#f8fafc;line-height:1.45;">' + escapeHtml(expText) + '</div>'
+        + '  <div style="font-size:11px;font-weight:800;color:' + kickerColor + ';text-transform:uppercase;">' + escapeHtml(kicker) + '</div>'
         + '</div>'
         + '<button type="button" class="shuffle-cta-btn shuffle-cta-btn--gold" style="flex-shrink:0;" onclick="ShuffleEngine.advanceStep();">' + escapeHtml(nextLbl) + '</button>';
       $strip.html(html).stop(true, true).fadeIn(220);
@@ -1304,14 +1364,14 @@
       var $treeHdr = $('#shuffleTreeHeaderBanner');
       var $tpmWon = $('.totalPrizeMoneyWonDiv');
       var applyBankLabel = function(v) {
-        var fmt = v >= 1000000 ? '$1 MILLION' : formatDollars(v);
+        var fmt = v >= 1000000 ? formatTopPrize() : formatDollars(v);
         $bannerBank.text('BANK: ' + fmt);
         if (!self.outcome) {
           $tpmWon.text(fmt);
         }
         var hdr = self.round === 1
           ? ('SHUFFLE TREE (Q1–Q10) · BANK: ' + fmt)
-          : ('MILLION-DOLLAR TREE (Q11–Q14) · BANK: ' + fmt);
+          : (formatTopPrize() + ' TREE (Q11–Q14) · BANK: ' + fmt);
         $treeHdr.text(hdr);
       };
       var isLite = (typeof window.isLitePerformanceMode === 'function' && window.isLitePerformanceMode());
@@ -1512,7 +1572,7 @@
     toggleTotalPrizeMoney: function() {
       if (!this.isActive) return false;
       var displayAmount = (this.outcome === 'millionaire')
-        ? '$1 MILLION'
+        ? formatTopPrize()
         : ((this.outcome === 'walked' || this.outcome === 'wrong_r1' || this.outcome === 'wrong_r2')
           ? formatDollars(this.finalPrize || 0)
           : formatDollars(this.bank || 0));
@@ -1525,7 +1585,7 @@
     },
 
     showJumpedLozenge: function(val, badgeText) {
-      var text = val >= 1000000 ? '$1 MILLION' : formatDollars(val);
+      var text = val >= 1000000 ? formatTopPrize() : formatDollars(val);
       $('.winningsP').html(text);
       if (badgeText) {
         $('#winStrapBonusBadge').text(badgeText).show();
@@ -1563,7 +1623,7 @@
         }
         if (this.qIndex >= 13) {
           if (typeof showToastNotification === 'function') {
-            showToastNotification('Jump the Question cannot be used on the $1,000,000 question.');
+            showToastNotification('Jump the Question cannot be used on the ' + formatDollars(1000000) + ' question.');
           }
           return false;
         }
@@ -1841,6 +1901,20 @@
         $('#answerB .answerP').html(nextQ.b);
         $('#answerC .answerP').html(nextQ.c);
         $('#answerD .answerP').html(nextQ.d);
+        if (typeof window.registerActiveQuestionText === 'function') {
+          window.registerActiveQuestionText({
+            question: nextQ.q, a: nextQ.a, b: nextQ.b, c: nextQ.c, d: nextQ.d,
+            category: nextQ.category || 'General Knowledge', sourceLang: this._activeLangCode || 'en',
+            en: nextQ.en || null
+          });
+        }
+        var activeLangJ = (typeof window.getGameLanguage === 'function') ? window.getGameLanguage() : (this._activeLangCode || 'en');
+        if (activeLangJ !== (this._activeLangCode || 'en') && typeof window.applyLiveLozengeLanguage === 'function') {
+          window.applyLiveLozengeLanguage(activeLangJ, { silent: true });
+        }
+        if (typeof window.fitLozengeTextForLanguage === 'function') {
+          window.fitLozengeTextForLanguage();
+        }
 
         if (typeof revealQuestionAndAnswerStraps === 'function') {
           revealQuestionAndAnswerStraps();
@@ -2298,8 +2372,8 @@
           $jumpBtn.attr('title', 'Jump the Question — No charges remaining');
         } else if (isMillionQ) {
           $jumpLabel.text('Jump Question');
-          $jumpCount.text('$1M LOCKED');
-          $jumpBtn.attr('title', 'Jump the Question cannot be used on the $1,000,000 question');
+          $jumpCount.text(formatDollars(1000000, { compact: true }) + ' LOCKED');
+          $jumpBtn.attr('title', 'Jump the Question cannot be used on the ' + formatDollars(1000000) + ' question');
         } else {
           $jumpLabel.text('Jump Question');
           $jumpCount.text(this.jumpsRemaining + ' LEFT');
@@ -2331,7 +2405,7 @@
       if (!this.outcome) {
         $('.totalPrizeMoneyWonDiv').text(formatDollars(this.bank));
       } else if (this.outcome === 'millionaire') {
-        $('.totalPrizeMoneyWonDiv').text('$1 MILLION');
+        $('.totalPrizeMoneyWonDiv').text(formatTopPrize());
       } else {
         $('.totalPrizeMoneyWonDiv').text(formatDollars(this.finalPrize || 0));
       }
@@ -2385,9 +2459,9 @@
           if (this.round1Revealed[r] !== null) revealedCount++;
         }
         var leftCount = Math.max(0, 10 - revealedCount);
-        $('#shuffleHudSafetyNote').text('Q' + Math.min(qNum, 10) + '/10 · ' + leftCount + ' Left · Wrong: $1K · Walk: 50%');
+        $('#shuffleHudSafetyNote').text('Q' + Math.min(qNum, 10) + '/10 · ' + leftCount + ' Left · Wrong: ' + formatDollars(1000, { compact: true }) + ' · Walk: 50%');
       } else {
-        $('#shuffleHudSafetyNote').text('Q' + qNum + '/14 · Wrong: $25K · Walk: 100%');
+        $('#shuffleHudSafetyNote').text('Q' + qNum + '/14 · Wrong: ' + formatDollars(25000, { compact: true }) + ' · Walk: 100%');
       }
 
       var isRound2 = (this.round === 2 || this.qIndex >= 10);
@@ -2442,15 +2516,15 @@
       $('#shufflePoolRemainingBadge').text(remaining + ' LEFT');
 
       var existingChips = $grid.children('.shuffle-pool-chip');
-      if (existingChips.length !== ROUND1_VALUE_POOL.length) {
+      var curCodeNow = (typeof window.getGameLanguage === 'function') ? window.getGameLanguage() : 'en';
+      if (existingChips.length !== ROUND1_VALUE_POOL.length || $grid.attr('data-currency-lang') !== curCodeNow) {
         var html = '';
         for (var p = 0; p < ROUND1_VALUE_POOL.length; p++) {
           var v = ROUND1_VALUE_POOL[p];
-          var label = v >= 1000 ? ('$' + (v / 1000) + (v % 1000 === 0 ? 'K' : ('.' + Math.round((v % 1000) / 100) + 'K'))) : ('$' + v);
-          if (v === 7500) label = '$7.5K';
+          var label = formatDollars(v, { compact: true });
           html += '<button type="button" class="shuffle-pool-chip" data-pool-val="' + v + '" title="Mark ' + formatDollars(v) + ' as target value" onclick="ShuffleEngine.togglePoolChipSelection(' + v + ');">' + label + '</button>';
         }
-        $grid.html(html);
+        $grid.attr('data-currency-lang', curCodeNow).html(html);
         existingChips = $grid.children('.shuffle-pool-chip');
       }
 
@@ -2476,6 +2550,15 @@
           : (isClaimed ? (formatDollars(chipVal) + ' — Won') : ('Mark ' + formatDollars(chipVal) + ' as target value')));
         $chip.prop('disabled', isResolved);
       });
+    },
+
+    refreshCurrencyUI: function() {
+      if (!this.isActive) return;
+      try {
+        this.updateHUD();
+        if (typeof this.renderRound1PoolChips === 'function') this.renderRound1PoolChips();
+        if (typeof this.renderShuffleMoneyTree === 'function') this.renderShuffleMoneyTree();
+      } catch (e) {}
     },
 
     updateAiPackHud: function() {
@@ -2770,13 +2853,13 @@
         html = ''
           + '<div class="shuffle-card-kicker">ROUND 1 OF 2 · THE SHUFFLE ROUND</div>'
           + '<h2 class="shuffle-card-title">THE SHUFFLE ROUND</h2>'
-          + '<p class="shuffle-card-copy">Face <strong>10 unpredictable questions</strong> with shuffled difficulties. Every question hides a mystery value from <strong>$100 to $25,000</strong>—revealed only after you answer correctly.</p>'
+          + '<p class="shuffle-card-copy">Face <strong>10 unpredictable questions</strong> with shuffled difficulties. Every question hides a mystery value from <strong>' + formatDollars(100) + ' to ' + formatDollars(25000) + '</strong>—revealed only after you answer correctly.</p>'
           + aiNote
           + '<div class="shuffle-rule-grid">'
           + '  <div class="shuffle-rule-box"><div class="shuffle-rule-head">Correct Answer</div><div class="shuffle-rule-val">Reveal Hidden Value &amp; Add to Bank</div></div>'
           + '  <div class="shuffle-rule-box"><div class="shuffle-rule-head">Jump the Question (×2)</div><div class="shuffle-rule-val">Skip Q · Its Money Is Out of Play</div></div>'
           + '  <div class="shuffle-rule-box"><div class="shuffle-rule-head">Walk Away Anytime</div><div class="shuffle-rule-val">Keep 50% of Current Bank (Rounded Down)</div></div>'
-          + '  <div class="shuffle-rule-box"><div class="shuffle-rule-head">Incorrect Answer</div><div class="shuffle-rule-val">Game Ends · Receive $1,000</div></div>'
+          + '  <div class="shuffle-rule-box"><div class="shuffle-rule-head">Incorrect Answer</div><div class="shuffle-rule-val">Game Ends · Receive ' + formatDollars(ROUND1_WRONG_PRIZE) + '</div></div>'
           + '</div>'
           + '<div class="shuffle-confirm-actions">'
           + '  <button type="button" class="shuffle-cta-btn shuffle-cta-btn--primary" onclick="ShuffleEngine.beginRound1();">Start Question 1 →</button>'
@@ -2785,40 +2868,38 @@
       } else if (type === 'round2_intro') {
         html = ''
           + '<div class="shuffle-card-kicker">ROUND 1 COMPLETE · ROUND 2 OF 2</div>'
-          + '<h2 class="shuffle-card-title">THE MILLION-DOLLAR ROUND</h2>'
-          + '<p class="shuffle-card-copy">You cleared all 10 Shuffle questions! Your carried-in bank is <strong style="color:#fde047;">' + formatDollars(ctx.bankCarriedIn) + '</strong>. Answer 4 progressively tougher milestone questions to win <strong>$1,000,000</strong>.</p>'
+          + '<h2 class="shuffle-card-title">THE ' + escapeHtml(formatTopPrize()) + ' ROUND</h2>'
+          + '<p class="shuffle-card-copy">You cleared all 10 Shuffle questions! Your carried-in bank is <strong style="color:#fde047;">' + formatDollars(ctx.bankCarriedIn) + '</strong>. Answer 4 progressively tougher milestone questions to win <strong>' + formatDollars(1000000) + '</strong>.</p>'
           + '<div class="shuffle-milestone-strip">'
-          + '  <div><span>Q11</span><strong>$100,000</strong></div>'
-          + '  <div><span>Q12</span><strong>$250,000</strong></div>'
-          + '  <div><span>Q13</span><strong>$500,000</strong></div>'
-          + '  <div class="is-top"><span>Q14</span><strong>$1,000,000</strong></div>'
+          + '  <div><span>Q11</span><strong>' + formatDollars(ROUND2_MILESTONES[0]) + '</strong></div>'
+          + '  <div><span>Q12</span><strong>' + formatDollars(ROUND2_MILESTONES[1]) + '</strong></div>'
+          + '  <div><span>Q13</span><strong>' + formatDollars(ROUND2_MILESTONES[2]) + '</strong></div>'
+          + '  <div class="is-top"><span>Q14</span><strong>' + formatDollars(ROUND2_MILESTONES[3]) + '</strong></div>'
           + '</div>'
           + '<div class="shuffle-rule-grid">'
-          + '  <div class="shuffle-rule-box"><div class="shuffle-rule-head">Jump Left: ' + this.jumpsRemaining + '</div><div class="shuffle-rule-val">Skip Q11–Q13 (Bank Unchanged) · Locked on $1M</div></div>'
+          + '  <div class="shuffle-rule-box"><div class="shuffle-rule-head">Jump Left: ' + this.jumpsRemaining + '</div><div class="shuffle-rule-val">Skip Q11–Q13 (Bank Unchanged) · Locked on ' + formatDollars(1000000, { compact: true }) + '</div></div>'
           + '  <div class="shuffle-rule-box"><div class="shuffle-rule-head">Walk Away (Round 2)</div><div class="shuffle-rule-val">Keep 100% of Your Current Bank</div></div>'
-          + '  <div class="shuffle-rule-box"><div class="shuffle-rule-head">Incorrect Answer</div><div class="shuffle-rule-val">Game Ends · Receive $25,000</div></div>'
+          + '  <div class="shuffle-rule-box"><div class="shuffle-rule-head">Incorrect Answer</div><div class="shuffle-rule-val">Game Ends · Receive ' + formatDollars(ROUND2_WRONG_PRIZE) + '</div></div>'
           + '</div>'
-          + '<button type="button" class="shuffle-cta-btn shuffle-cta-btn--gold" onclick="ShuffleEngine.beginRound2();">Begin Question 11 ($100,000) →</button>';
+          + '<button type="button" class="shuffle-cta-btn shuffle-cta-btn--gold" onclick="ShuffleEngine.beginRound2();">Begin Question 11 (' + formatDollars(ROUND2_MILESTONES[0]) + ') →</button>';
       } else if (type === 'explanation') {
         var qE = ctx.question;
         var corrAnsText = qE ? qE[qE.correct] : '';
         if (ctx.isCorrect) {
           var headline = ctx.isMillionaire
-            ? 'CHAMPION! YOU WON $1,000,000!'
+            ? ('CHAMPION! YOU WON ' + formatDollars(1000000) + '!')
             : ('MILESTONE REACHED: ' + formatDollars(ctx.milestoneVal) + '!');
           var btnLbl = ctx.isMillionaire ? 'View Final Summary →' : ('Advance to Q' + (this.qIndex + 2) + ' →');
           html = ''
             + '<div class="shuffle-card-kicker" style="color:#4ade80;">ROUND 2 · MILESTONE SECURED</div>'
             + '<h2 class="shuffle-card-title" style="color:#fde68a;">' + headline + '</h2>'
             + '<p class="shuffle-card-copy">Correct answer: <strong>' + ctx.correctUpper + ': ' + escapeHtml(corrAnsText) + '</strong>. Current Bank: <strong style="color:#4ade80;">' + formatDollars(this.bank) + '</strong></p>'
-            + '<div class="shuffle-exp-box"><div class="shuffle-exp-label">EXPLANATION</div><p class="shuffle-exp-text">' + escapeHtml(qE && qE.explanation) + '</p></div>'
             + '<button type="button" class="shuffle-cta-btn shuffle-cta-btn--gold" onclick="ShuffleEngine.advanceStep();">' + btnLbl + '</button>';
         } else {
           html = ''
             + '<div class="shuffle-card-kicker" style="color:#fca5a5;">INCORRECT ANSWER · GAME OVER</div>'
             + '<h2 class="shuffle-card-title" style="color:#fecaca;">CONSOLATION PRIZE: ' + formatDollars(ctx.consolation) + '</h2>'
             + '<p class="shuffle-card-copy">You locked in <strong>' + ctx.pickedUpper + '</strong>. The correct answer was <strong style="color:#4ade80;">' + ctx.correctUpper + ': ' + escapeHtml(corrAnsText) + '</strong>.</p>'
-            + '<div class="shuffle-exp-box"><div class="shuffle-exp-label">EXPLANATION</div><p class="shuffle-exp-text">' + escapeHtml(qE && qE.explanation) + '</p></div>'
             + '<button type="button" class="shuffle-cta-btn shuffle-cta-btn--primary" onclick="ShuffleEngine.advanceStep();">View Final Results →</button>';
         }
       } else if (type === 'walk_confirm') {
@@ -2840,7 +2921,6 @@
           + '<div class="shuffle-card-kicker" style="color:#fde047;">WALKED AWAY SAFELY</div>'
           + '<h2 class="shuffle-card-title">YOU LEAVE WITH ' + formatDollars(ctx.payout) + '!</h2>'
           + '<p class="shuffle-card-copy">The unanswered question\'s correct answer was <strong style="color:#4ade80;">' + ctx.correctUpper + ': ' + escapeHtml(corrW) + '</strong>.</p>'
-          + (qW && qW.explanation ? ('<div class="shuffle-exp-box"><div class="shuffle-exp-label">EXPLANATION</div><p class="shuffle-exp-text">' + escapeHtml(qW.explanation) + '</p></div>') : '')
           + '<button type="button" class="shuffle-cta-btn shuffle-cta-btn--primary" onclick="ShuffleEngine.advanceStep();">View Final Results →</button>';
       }
 
@@ -2867,7 +2947,7 @@
       var outcomeBadge = 'GAME COMPLETE';
       var subtitle = '';
       if (this.outcome === 'millionaire') {
-        outcomeBadge = '$1,000,000 WINNER';
+        outcomeBadge = formatDollars(1000000) + ' WINNER';
         subtitle = 'All 14 questions cleared.';
       } else if (this.outcome === 'walked') {
         outcomeBadge = 'WALKED AWAY';
@@ -2876,10 +2956,10 @@
           : 'Round 2 walk-away (100% bank).';
       } else if (this.outcome === 'wrong_r1') {
         outcomeBadge = 'ELIMINATED · R1';
-        subtitle = 'Consolation prize: $1,000.';
+        subtitle = 'Consolation prize: ' + formatDollars(ROUND1_WRONG_PRIZE) + '.';
       } else if (this.outcome === 'wrong_r2') {
         outcomeBadge = 'ELIMINATED · R2';
-        subtitle = 'Consolation prize: $25,000.';
+        subtitle = 'Consolation prize: ' + formatDollars(ROUND2_WRONG_PRIZE) + '.';
       }
 
       $('#shuffleSumBadge').text(outcomeBadge);

@@ -19,7 +19,8 @@ function init(){
 		document.querySelector('.timerBaseDiv').style.opacity = 0;
 	}
 	
-	$('.totalPrizeMoneyWonDiv').html(accounting.formatMoney(window.GameVariables.PrizeAmounts[window.GameVariables.QuestionLevel - 2] || 0, "$", 0));
+	var initPrizeAmt = window.GameVariables.PrizeAmounts[window.GameVariables.QuestionLevel - 2] || 0;
+	$('.totalPrizeMoneyWonDiv').html(typeof window.formatMoneyForLanguage === 'function' ? window.formatMoneyForLanguage(initPrizeAmt) : accounting.formatMoney(initPrizeAmt, "Pts ", 0));
 	
 	/* Set initial transitions on certain elements */
 	$('.answerStrapLifeLineCenterContainerDiv').transition({perspective:0, scale:[0.2, 0.2], opacity:0}, 1);
@@ -86,6 +87,7 @@ function QuestionAndAnswer(){
 	this.AnswerD = null;
 	this.CorrectAnswer = null;
 	this.ImageUrl = null;
+	this.EnglishPair = null;
 }
 
 function setStartingQuestionLevel(level){
@@ -116,12 +118,54 @@ function getAllQuestionsForGame(){
 	});
 }
 
+function getLangScriptRegex(langCode){
+	if(langCode === 'te') return /[\u0C00-\u0C7F]/;
+	if(langCode === 'hi' || langCode === 'bho' || langCode === 'mr') return /[\u0900-\u097F]/;
+	if(langCode === 'bn') return /[\u0980-\u09FF]/;
+	if(langCode === 'gu') return /[\u0A80-\u0AFF]/;
+	if(langCode === 'pa') return /[\u0A00-\u0A7F]/;
+	if(langCode === 'or') return /[\u0B00-\u0B7F]/;
+	if(langCode === 'ml') return /[\u0D00-\u0D7F]/;
+	if(langCode === 'kn') return /[\u0C80-\u0CFF]/;
+	if(langCode === 'ta') return /[\u0B80-\u0BFF]/;
+	if(langCode === 'th') return /[\u0E00-\u0E7F]/;
+	if(langCode === 'ar' || langCode === 'fa' || langCode === 'ur') return /[\u0600-\u06FF]/;
+	if(langCode === 'zh') return /[\u4E00-\u9FFF]/;
+	if(langCode === 'ja') return /[\u3040-\u30FF\u4E00-\u9FFF]/;
+	if(langCode === 'ko') return /[\uAC00-\uD7AF]/;
+	if(langCode === 'ru') return /[\u0400-\u04FF]/;
+	return null;
+}
+
+function mapRawQuestionsToGameObjects(list){
+	return list.map(function(q){
+		var qAndA = new QuestionAndAnswer();
+		var qText = (q.question || "").replace(/\\n/g, "<br />");
+		var catTag = (typeof window.resolveQuestionCategoryTag === 'function')
+			? window.resolveQuestionCategoryTag(q.category, qText)
+			: (q.category || "General Knowledge");
+		qAndA.Category = catTag;
+		qAndA.CategoryTag = catTag;
+		qAndA.Question = qText;
+		qAndA.AnswerA = q.a || "";
+		qAndA.AnswerB = q.b || "";
+		qAndA.AnswerC = q.c || "";
+		qAndA.AnswerD = q.d || "";
+		qAndA.CorrectAnswer = (q.correct || "a").toLowerCase();
+		qAndA.ImageUrl = q.imageUrl || null;
+		qAndA.EnglishPair = (q.en && typeof q.en === 'object') ? q.en : null;
+		return qAndA;
+	});
+}
+
 function fetchAndLoadQuestions(callback, opts){
 	opts = opts || {};
 	var isTenQ = !!(window.GameVariables && ((window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length === 10) || window.GameVariables.IsTenQuestionFormat));
 	var diffFilter = (window.GameVariables && window.GameVariables.QuestionDifficultyFilter) || 'progressive';
 	var topicFilter = (window.GameVariables && window.GameVariables.QuestionTopicFilter) || 'all';
-	var fetchKey = [isTenQ ? '10q' : '15q', diffFilter, topicFilter].join('|');
+	var langCode = (typeof window.getGameLanguage === 'function') ? window.getGameLanguage() : ((window.GameVariables && window.GameVariables.SelectedLanguage) || 'en');
+	var hasLocalBank = (langCode !== 'en' && typeof window.hasLocalizedQuestionBank === 'function' && window.hasLocalizedQuestionBank(langCode));
+	var fetchKey = [isTenQ ? '10q' : '15q', diffFilter, topicFilter, langCode].join('|');
 
 	if (!opts.forceNew && __activeQuestionsXhr && __activeQuestionsXhr.readyState !== 4 && __activeQuestionsKey === fetchKey) {
 		if (typeof callback === 'function') __questionsCallbacks.push(callback);
@@ -143,6 +187,18 @@ function fetchAndLoadQuestions(callback, opts){
 		}
 	}
 
+	function applyNativeFallbackBank(){
+		var localBank = (typeof window.getLocalizedQuestionBank === 'function') ? window.getLocalizedQuestionBank(langCode) : null;
+		if(Array.isArray(localBank) && localBank.length >= 15){
+			window.GameVariables.QuestionsAndAnswers = mapRawQuestionsToGameObjects(isTenQ ? localBank.slice(0, 10) : localBank.slice(0, 15));
+			window.GameVariables.SwitchQuestionsAndAnswers = mapRawQuestionsToGameObjects(localBank.slice(0, 15));
+			window.GameVariables._loadedQuestionLang = langCode;
+			flushCallbacks();
+			return true;
+		}
+		return false;
+	}
+
 	var excludeRecent = (window.QuestionMemory && typeof window.QuestionMemory.getExcludeList === 'function')
 		? window.QuestionMemory.getExcludeList(80)
 		: [];
@@ -150,20 +206,28 @@ function fetchAndLoadQuestions(callback, opts){
 		type: "POST",
 		url: "/api/generate-questions?t=" + new Date().getTime(),
 		contentType: "application/json; charset=utf-8",
-		timeout: 8000,
+		timeout: 35000,
 		data: JSON.stringify({
 			mode: isTenQ ? "tournament_finale" : "solo",
 			format: isTenQ ? "10q" : "15q",
 			difficulty: isTenQ ? "hard" : "standard",
 			difficultyFilter: diffFilter,
 			topic: topicFilter,
+			language: langCode,
 			excludeQuestions: excludeRecent,
-			roundId: Date.now()
+			roundId: Date.now() + "-" + Math.floor(Math.random() * 1e6)
 		}),
 		dataType: "json",
 		success: function(data){
 			if (myXhr !== __activeQuestionsXhr) return;
-			if(data && Array.isArray(data.questions) && data.questions.length >= 10){
+			if(data && data.success !== false && Array.isArray(data.questions) && data.questions.length >= 10){
+				var scriptRe = getLangScriptRegex(langCode);
+				if (scriptRe) {
+					var sampleQ = data.questions[0] || {};
+					if (!scriptRe.test(String(sampleQ.question || ''))) {
+						if (applyNativeFallbackBank()) return;
+					}
+				}
 				var mainQuestionsRaw = isTenQ ? data.questions.slice(0, 10) : data.questions;
 				if (window.CustomQuestionDeck && window.CustomQuestionDeck.hasActiveDeck()) {
 					var targetCount = isTenQ ? 10 : 15;
@@ -175,51 +239,22 @@ function fetchAndLoadQuestions(callback, opts){
 				} else if (window.QuestionMemory && typeof window.QuestionMemory.remember === 'function') {
 					window.QuestionMemory.remember(mainQuestionsRaw);
 				}
-				window.GameVariables.QuestionsAndAnswers = mainQuestionsRaw.map(function(q){
-					var qAndA = new QuestionAndAnswer();
-					var qText = (q.question || "").replace(/\\n/g, "<br />");
-					var catTag = (typeof window.resolveQuestionCategoryTag === 'function')
-						? window.resolveQuestionCategoryTag(q.category, qText)
-						: (q.category || "General Knowledge");
-					qAndA.Category = catTag;
-					qAndA.CategoryTag = catTag;
-					qAndA.Question = qText;
-					qAndA.AnswerA = q.a || "";
-					qAndA.AnswerB = q.b || "";
-					qAndA.AnswerC = q.c || "";
-					qAndA.AnswerD = q.d || "";
-					qAndA.CorrectAnswer = (q.correct || "a").toLowerCase();
-					qAndA.ImageUrl = q.imageUrl || null;
-					return qAndA;
-				});
+				window.GameVariables.QuestionsAndAnswers = mapRawQuestionsToGameObjects(mainQuestionsRaw);
+				window.GameVariables._loadedQuestionLang = langCode;
 
 				if(Array.isArray(data.switchQuestions) && data.switchQuestions.length >= 1){
 					var swQuestionsRaw = isTenQ ? data.switchQuestions.slice(0, 10) : data.switchQuestions;
-					window.GameVariables.SwitchQuestionsAndAnswers = swQuestionsRaw.map(function(q){
-						var qAndA = new QuestionAndAnswer();
-						var qText = (q.question || "").replace(/\\n/g, "<br />");
-						var catTag = (typeof window.resolveQuestionCategoryTag === 'function')
-							? window.resolveQuestionCategoryTag(q.category, qText)
-							: (q.category || "General Knowledge");
-						qAndA.Category = catTag;
-						qAndA.CategoryTag = catTag;
-						qAndA.Question = qText;
-						qAndA.AnswerA = q.a || "";
-						qAndA.AnswerB = q.b || "";
-						qAndA.AnswerC = q.c || "";
-						qAndA.AnswerD = q.d || "";
-						qAndA.CorrectAnswer = (q.correct || "a").toLowerCase();
-						qAndA.ImageUrl = q.imageUrl || null;
-						return qAndA;
-					});
+					window.GameVariables.SwitchQuestionsAndAnswers = mapRawQuestionsToGameObjects(swQuestionsRaw);
 				}
 				flushCallbacks();
 			} else {
+				if (hasLocalBank && applyNativeFallbackBank()) return;
 				getAllQuestionsFromXmlFallback(flushCallbacks);
 			}
 		},
 		error: function(xhr, status){
 			if (status === 'abort' || myXhr !== __activeQuestionsXhr) return;
+			if (hasLocalBank && applyNativeFallbackBank()) return;
 			getAllQuestionsFromXmlFallback(flushCallbacks);
 		}
 	});
@@ -294,7 +329,8 @@ function resetAndStartNewGame(onComplete, opts){
 	var preserveNoTimer = !preserveTenQ && ((opts && typeof opts.noTimerMode === 'boolean')
 		? opts.noTimerMode
 		: !!(window.GameVariables && window.GameVariables.IsNoTimerMode));
-	showToastNotification(preserveTenQ ? "🔄 Generating 10-Question Grand Finale ($1,000–$1M)..." : (preserveNoTimer ? "🔄 Generating new questions for No Timer Mode ($100–$1M)..." : "🔄 Generating brand new questions & resetting game..."));
+	var _fmtInit = function(v, opts){ return typeof window.formatMoneyForLanguage === 'function' ? window.formatMoneyForLanguage(v, undefined, opts) : ('Pts ' + v); };
+	showToastNotification(preserveTenQ ? ("🔄 Generating 10-Question Grand Finale (" + _fmtInit(1000) + "–" + _fmtInit(1000000, { compact: true }) + ")...") : (preserveNoTimer ? ("🔄 Generating new questions for No Timer Mode (" + _fmtInit(100) + "–" + _fmtInit(1000000, { compact: true }) + ")...") : "🔄 Generating brand new questions & resetting game..."));
 	window.__soloGameLaunched = false;
 	window.__soloLaunchInFlight = false;
 	
@@ -451,8 +487,9 @@ function resetAndStartNewGame(onComplete, opts){
 		renderMoneyTreeTable();
 	}
 	setLevelOnMoneyTree(1);
-	$('.totalPrizeMoneyWonDiv').html("$0");
-	$('.winningsP').html("$0");
+	var _zeroLbl = typeof window.formatMoneyForLanguage === 'function' ? window.formatMoneyForLanguage(0) : "Pts 0";
+	$('.totalPrizeMoneyWonDiv').html(_zeroLbl);
+	$('.winningsP').html(_zeroLbl);
 	if(typeof hideAmountWon === 'function') hideAmountWon();
 	hideTotalPrizeMoneyStrap();
 	hideMillionaireTitleStrap();
@@ -477,7 +514,7 @@ function resetAndStartNewGame(onComplete, opts){
 			window.launchSoloGame({ fromReset: true, noTimerMode: preserveNoTimer, tenQFinale: preserveTenQ });
 		} else {
 			setQuestion(false);
-			showToastNotification(preserveTenQ ? "🌟 10-Question Finale loaded! Press [→] for Lights Down, then Question 1 ($1,000)" : (preserveNoTimer ? "✨ No Timer Mode loaded! Press [→] for Lights Down, then Question 1 ($100)" : "✨ New game loaded! Press [→] for Lights Down, then Question 1 ($500)"));
+			showToastNotification(preserveTenQ ? ("🌟 10-Question Finale loaded! Press [→] for Lights Down, then Question 1 (" + _fmtInit(1000) + ")") : (preserveNoTimer ? ("✨ No Timer Mode loaded! Press [→] for Lights Down, then Question 1 (" + _fmtInit(100) + ")") : ("✨ New game loaded! Press [→] for Lights Down, then Question 1 (" + _fmtInit(500) + ")")));
 		}
 		if(typeof onComplete === 'function') onComplete();
 	}, { forceNew: true });

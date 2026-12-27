@@ -8,6 +8,10 @@
 		<meta property="og:title" content="Who Wants To Be A Millionaire" />
 		<meta property="og:description" content="Interactive Who Wants To Be A Millionaire game show simulator with authentic graphics, sound effects, lifelines, money tree, and timers." />
 
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Sans+Gujarati:wght@400;600;700;800&family=Noto+Sans+Gurmukhi:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;600;700;800&family=Noto+Sans+Kannada:wght@400;600;700;800&family=Noto+Sans+Malayalam:wght@400;600;700;800&family=Noto+Sans+Oriya:wght@400;600;700;800&family=Noto+Sans+SC:wght@400;600;700;800&family=Noto+Sans+Tamil:wght@400;600;700;800&family=Noto+Sans+Telugu:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
 		<script>
 			(function() {
 				try {
@@ -57,35 +61,37 @@
 
 		<link rel="stylesheet" type="text/css" href="Styles/reset.css" />
 		<link rel="stylesheet" type="text/css" href="Styles/bodyStyles.css" />
-		<link rel="stylesheet" type="text/css" href="Styles/divStyles.css" />
-		<link rel="stylesheet" type="text/css" href="Styles/pStyles.css" />
-		<link rel="stylesheet" type="text/css" href="Styles/imgStyles.css" />
+		<link rel="stylesheet" type="text/css" href="Styles/divStyles.css?v=20270101" />
+		<link rel="stylesheet" type="text/css" href="Styles/pStyles.css?v=20261228" />
+		<link rel="stylesheet" type="text/css" href="Styles/imgStyles.css?v=20261228" />
 		<link rel="stylesheet" type="text/css" href="Styles/tableStyles.css" />
 
 		<script type="text/javascript" src="Scripts/jquery-2.1.1.min.js"></script>
 		<script type="text/javascript" src="Scripts/jquery.3d.js"></script>
 		<script type="text/javascript" src="Scripts/accounting.js"></script>
-		<script type="text/javascript" src="Scripts/Variables.js"></script>
+		<script type="text/javascript" src="Scripts/Variables.js?v=20261228"></script>
+		<script type="text/javascript" src="LanguageBank.js?v=20270101"></script>
+		<script type="text/javascript" src="WorldLanguageBanks.js?v=20261228"></script>
 		<script type="text/javascript" src="CustomQuestionImporter.js"></script>
 		<script type="text/javascript" src="Scripts/CameraControl.js"></script>
 		<script type="text/javascript" src="Scripts/AudioControl.js"></script>
 		<script type="text/javascript" src="Scripts/AudienceAudio.js"></script>
 		<script type="text/javascript" src="Scripts/FastestFingerControl.js"></script>
 		<script type="text/javascript" src="Scripts/GeneralControl.js"></script>
-		<script type="text/javascript" src="Scripts/QuestionAndAnswerControl.js"></script>
-		<script type="text/javascript" src="Scripts/WinningsControl.js"></script>
-		<script type="text/javascript" src="Scripts/MoneyTreeControl.js"></script>
+		<script type="text/javascript" src="Scripts/QuestionAndAnswerControl.js?v=20270101"></script>
+		<script type="text/javascript" src="Scripts/WinningsControl.js?v=20261228"></script>
+		<script type="text/javascript" src="Scripts/MoneyTreeControl.js?v=20261228"></script>
 		<script type="text/javascript" src="Scripts/LifelineControl.js"></script>
 		<script type="text/javascript" src="Scripts/ContestantsControl.js"></script>
 		<script type="text/javascript" src="Scripts/TimerControl.js"></script>
-		<script type="text/javascript" src="Scripts/SuperQuestionControl.js"></script>
-		<script type="text/javascript" src="Scripts/KeyboardController.js"></script>
-		<script type="text/javascript" src="Scripts/Init.js"></script>
-		<script type="text/javascript" src="StudioEnhancements.js"></script>
-		<script type="text/javascript" src="MillionaireFeatures.js"></script>
-		<script type="text/javascript" src="TournamentEngine.js"></script>
-		<script type="text/javascript" src="RapidFireEngine.js"></script>
-		<script type="text/javascript" src="ShuffleEngine.js"></script>
+		<script type="text/javascript" src="Scripts/SuperQuestionControl.js?v=20261228"></script>
+		<script type="text/javascript" src="Scripts/KeyboardController.js?v=20270101"></script>
+		<script type="text/javascript" src="Scripts/Init.js?v=20270101"></script>
+		<script type="text/javascript" src="StudioEnhancements.js?v=20261228"></script>
+		<script type="text/javascript" src="MillionaireFeatures.js?v=20261228"></script>
+		<script type="text/javascript" src="TournamentEngine.js?v=20270101"></script>
+		<script type="text/javascript" src="RapidFireEngine.js?v=20270101"></script>
+		<script type="text/javascript" src="ShuffleEngine.js?v=20270101"></script>
 		<script type="text/javascript" src="StudioLightingController.js"></script>
 		<script type="text/javascript" src="TouchController.js"></script>
 
@@ -4763,6 +4769,70 @@
 							<p class="home-subtitle">Select a format to step onto the studio floor.</p>
 						</div>
 					</div>
+					<div class="home-lang-bar" id="homeLangBar" role="group" aria-label="Game Language">
+						<label for="homeLangSelect" class="home-lang-label">Language</label>
+						<input type="search" id="homeLangSearch" class="home-lang-search" placeholder="Search..." aria-label="Search languages" oninput="if(window.filterLanguageDropdown)window.filterLanguageDropdown(this.value,'home');" onkeydown="if(window.handleLanguageSearchKeydown)window.handleLanguageSearchKeydown(event,'home');" />
+						<button type="button" class="home-lang-step" onclick="if(window.cycleGameLanguage)window.cycleGameLanguage(-1);" title="Previous language" aria-label="Previous language">&#8249;</button>
+						<select id="homeLangSelect" class="home-lang-select" onchange="if(window.setGameLanguage)window.setGameLanguage(this.value);" aria-label="Select game language">
+							<option value="ar">Arabic &mdash; العربية</option>
+							<option value="bn">Bengali &mdash; বাংলা</option>
+							<option value="bho">Bhojpuri &mdash; भोजपुरी</option>
+							<option value="zh">Chinese &mdash; 中文</option>
+							<option value="en">English</option>
+							<option value="fr">French &mdash; Français</option>
+							<option value="de">German &mdash; Deutsch</option>
+							<option value="gu">Gujarati &mdash; ગુજરાતી</option>
+							<option value="hi">Hindi &mdash; हिन्दी</option>
+							<option value="id">Indonesian &mdash; Bahasa Indonesia</option>
+							<option value="it">Italian &mdash; Italiano</option>
+							<option value="ja">Japanese &mdash; 日本語</option>
+							<option value="kn">Kannada &mdash; ಕನ್ನಡ</option>
+							<option value="ko">Korean &mdash; 한국어</option>
+							<option value="ml">Malayalam &mdash; മലയാളം</option>
+							<option value="mr">Marathi &mdash; मराठी</option>
+							<option value="or">Odia &mdash; ଓଡ଼ିଆ</option>
+							<option value="fa">Persian &mdash; فارسی</option>
+							<option value="pl">Polish &mdash; Polski</option>
+							<option value="pt">Portuguese &mdash; Português</option>
+							<option value="pa">Punjabi &mdash; ਪੰਜਾਬੀ</option>
+							<option value="ru">Russian &mdash; Русский</option>
+							<option value="es">Spanish &mdash; Español</option>
+							<option value="sw">Swahili &mdash; Kiswahili</option>
+							<option value="ta">Tamil &mdash; தமிழ்</option>
+							<option value="te">Telugu &mdash; తెలుగు</option>
+							<option value="th">Thai &mdash; ไทย</option>
+							<option value="tr">Turkish &mdash; Türkçe</option>
+							<option value="ur">Urdu &mdash; اردو</option>
+							<option value="vi">Vietnamese &mdash; Tiếng Việt</option>
+						</select>
+						<button type="button" class="home-lang-step" onclick="if(window.cycleGameLanguage)window.cycleGameLanguage(1);" title="Next language" aria-label="Next language">&#8250;</button>
+						<button type="button" class="home-lang-kbd" onclick="if(window.toggleSelectedAndEnglish)window.toggleSelectedAndEnglish();" title="Press K to toggle between selected language and English">K</button>
+					</div>
+					<div class="home-filters-bar" id="homeFiltersBar" role="group" aria-label="Difficulty and Topic">
+						<label for="introDifficultySelect" class="home-filter-label">Difficulty</label>
+						<select id="introDifficultySelect" class="home-filter-select" aria-label="Select difficulty" onchange="if(typeof window.updateDifficultyAndNotify==='function')window.updateDifficultyAndNotify(this.value);">
+							<option value="progressive">Progressive</option>
+							<option value="easy">Easy</option>
+							<option value="medium">Medium</option>
+							<option value="hard">Hard</option>
+							<option value="expert">Expert</option>
+						</select>
+						<label for="introTopicSelect" class="home-filter-label">Topic</label>
+						<select id="introTopicSelect" class="home-filter-select" aria-label="Select quiz topic" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', this.value);">
+							<option value="all">All Topics</option>
+							<option value="Science &amp; Space">Science &amp; Space</option>
+							<option value="History &amp; Myth">History &amp; Myth</option>
+							<option value="World Geography">World Geography</option>
+							<option value="Film, TV &amp; Music">Film, TV &amp; Music</option>
+							<option value="Literature &amp; Arts">Literature &amp; Arts</option>
+							<option value="Sports &amp; Games">Sports &amp; Games</option>
+							<option value="Technology &amp; AI">Technology &amp; AI</option>
+							<option value="Nature &amp; Animals">Nature &amp; Animals</option>
+							<option value="Food, Travel &amp; Culture">Food, Travel &amp; Culture</option>
+							<option value="custom">Custom Topic...</option>
+						</select>
+						<input id="introCustomTopicInput" type="text" class="home-filter-custom" maxlength="55" placeholder="e.g. 90s Cinema, Physics" style="display:none;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', this.value, {silent:true});" />
+					</div>
 				</header>
 
 				<div class="home-main-grid">
@@ -4771,22 +4841,22 @@
 						<div class="home-feature-top">
 							<div class="home-section-label">Flagship format</div>
 							<h2 class="home-feature-title">Classic Hot Seat</h2>
-							<div class="home-feature-specs">
+							<div class="home-feature-specs" id="homeClassicSpecs">
 								<span>15 Questions</span>
 								<span class="home-spec-sep" aria-hidden="true">&middot;</span>
 								<span>4 Lifelines</span>
 								<span class="home-spec-sep" aria-hidden="true">&middot;</span>
-								<span>$1,000,000 Top Prize</span>
+								<span>Pts 1,000,000 Top Prize</span>
 							</div>
-							<p class="home-feature-desc">Climb the fifteen-step ladder with Ask the Audience, 50:50, Phone a Friend, and Switch the Question.</p>
+							<p class="home-feature-desc" id="homeClassicDesc">Climb the fifteen-step ladder with Ask the Audience, 50:50, Phone a Friend, and Switch the Question.</p>
 						</div>
 
 						<div class="home-feature-actions">
 							<button type="button" class="home-cta-primary" onclick="window.dismissWelcomeOverlay(function(){ if(typeof window.switchToClassicSoloMode==='function'){window.switchToClassicSoloMode();}else{window.launchSoloGame();} });">
 								Play Classic Hot Seat
 							</button>
-							<button type="button" class="home-cta-secondary" onclick="window.dismissWelcomeOverlay(function(){ if(typeof window.switchToNoTimerMode==='function'){window.switchToNoTimerMode();} });">
-								No Timer Mode ($100&ndash;$1M)
+							<button type="button" id="homeNoTimerBtn" class="home-cta-secondary" onclick="window.dismissWelcomeOverlay(function(){ if(typeof window.switchToNoTimerMode==='function'){window.switchToNoTimerMode();} });">
+								No Timer Mode (Pts 100&ndash;1M)
 							</button>
 						</div>
 
@@ -4828,7 +4898,7 @@
 							<div class="home-roster-row">
 								<div class="home-roster-info">
 									<h3 class="home-roster-title">Shuffle Format</h3>
-									<div class="home-roster-meta">14 Questions &middot; Hidden Prizes &middot; $1M Finale</div>
+									<div class="home-roster-meta" id="homeShuffleMeta">14 Questions &middot; Hidden Prizes &middot; Pts 1M Finale</div>
 									<p class="home-roster-desc">Randomized values in Round 1 with two Jumps, then four escalating stakes to the million.</p>
 								</div>
 								<button type="button" class="home-row-btn" onclick="window.dismissWelcomeOverlay(function(){ if(window.ShuffleEngine){ShuffleEngine.startShuffleGame();} });">Play Shuffle</button>
@@ -5068,7 +5138,7 @@
 				<div id="tourneyRoundRecap" class="tourney-round-recap"></div>
 				<div class="tourney-coronation-actions" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
 					<button id="btnStageEnterHotSeat" onclick="TournamentEngine.launchFinaleHotSeat();" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;border:none;padding:14px 28px;border-radius:8px;cursor:pointer;font-weight:800;font-size:14.5px;box-shadow:0 0 25px rgba(245,158,11,0.6);">
-						Enter $1M Finale →
+						Enter Pts 1M Finale →
 					</button>
 					<button id="btnStageRematchSame" onclick="TournamentEngine.rematchSameRoster();" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.48);color:#bae6fd;padding:14px 22px;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">
 						⚔ Rematch Roster
@@ -5249,7 +5319,7 @@
 				</div>
 				<div class="tourney-template-strap">
 					<span id="shuffleBannerBankText" style="display:block;width:100%;font-family:'Copperplate31bc', 'Copperplate Gothic', monospace;font-size:16px;font-weight:900;color:#fde047;text-shadow:2px 2px 0 #000;">
-						BANK: $0
+						BANK: Pts 0
 					</span>
 				</div>
 				<button type="button" id="shuffleStageNextBtn" class="tourney-btn-lozenge" style="display:none;" onclick="ShuffleEngine.advanceStep();">
@@ -5269,7 +5339,7 @@
 						</span>
 						<span id="shuffleJumpCount" class="shuffle-jump-badge">2 LEFT</span>
 					</button>
-					<button type="button" id="shuffleBtnWalkAway" class="shuffle-walk-btn" onclick="ShuffleEngine.requestWalkAway();" title="Walk Away (Key: W)">Walk Away (50%: $0)</button>
+					<button type="button" id="shuffleBtnWalkAway" class="shuffle-walk-btn" onclick="ShuffleEngine.requestWalkAway();" title="Walk Away (Key: W)">Walk Away (50%: Pts 0)</button>
 					<div class="shuffle-banner-util-row">
 						<button type="button" id="shuffleBtnMoneyTree" class="shuffle-util-btn" onclick="ShuffleEngine.toggleMoneyTree();" title="Toggle Money Tree (Keys: ← or M)">Money Tree</button>
 						<button type="button" class="shuffle-util-btn" onclick="ShuffleEngine.returnToMainMenu();">Main Menu</button>
@@ -5286,7 +5356,7 @@
 						</div>
 						<div id="shuffleRound1PoolGrid" class="shuffle-pool-grid" role="group" aria-label="Shuffle Round 1 Value Pool"></div>
 					</div>
-					<div id="shuffleHudSafetyNote" class="shuffle-banner-meta-line">Wrong: $1K · Walk: 50%</div>
+					<div id="shuffleHudSafetyNote" class="shuffle-banner-meta-line">Wrong: Pts 1K · Walk: 50%</div>
 				</div>
 			</div>
 
@@ -5307,7 +5377,7 @@
 				<div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:12px;margin-bottom:18px;">
 					<div style="background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.45);border-radius:10px;padding:12px 10px;">
 						<div style="font-size:10px;font-weight:800;color:#6ee7b7;text-transform:uppercase;">FINAL PRIZE WON</div>
-						<div id="shuffleSumPrize" style="font-size:24px;font-weight:900;color:#fff;margin-top:4px;">$0</div>
+						<div id="shuffleSumPrize" style="font-size:24px;font-weight:900;color:#fff;margin-top:4px;">Pts 0</div>
 					</div>
 					<div style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.42);border-radius:10px;padding:12px 10px;">
 						<div style="font-size:10px;font-weight:800;color:#7dd3fc;text-transform:uppercase;">QUESTIONS CORRECT</div>
@@ -5445,7 +5515,7 @@
 					<div class="winBorderGoldRimWash"></div>
 					<div class="winBorderGoldGlint"></div>
 				</div>
-				<p class="winningsP">$250,000</p>
+				<p class="winningsP">Pts 250,000</p>
 				<div id="winStrapBonusBadge" class="winStrapBonusBadge" style="display:none;"></div>
 			</div>
 			
@@ -5902,7 +5972,7 @@
 				<img src="Images/white_diagonal.png" class="tpm-diag-left" style="top:240px;left:468px;"/>
 				<img src="Images/white_diagonal.png" class="tpm-diag-right" style="top:240px;right:468px;"/>
 				<div class="totalPrizeDiv">TOTAL PRIZE</div>
-				<div class="totalPrizeMoneyWonDiv">$0</div>
+				<div class="totalPrizeMoneyWonDiv">Pts 0</div>
 			</div>
 			
 			<!-- Current Level Strap Div-->
@@ -5911,7 +5981,7 @@
 				<img src="Images/small_side_strap_gold.png" class="sideStrapGoldImg"/>
 				<img src="Images/small_side_strap_gold_fill.png" class="sideStrapGoldFillImg"/>
 				<div class="currentLevelStrapAmountDiv">
-					$1 MILLION
+					Pts 1 MILLION
 				</div>
 			</div>
 
@@ -6037,7 +6107,7 @@
 					</div>
 				</div>
 
-				<div id="shuffleTreeHeaderBanner" class="shuffle-tree-header" style="display:none;">SHUFFLE FORMAT · BANK: $0</div>
+				<div id="shuffleTreeHeaderBanner" class="shuffle-tree-header" style="display:none;">SHUFFLE FORMAT · BANK: Pts 0</div>
 				<table class="moneyTreeTable">
 					
 				</table>
@@ -6081,7 +6151,7 @@
 				<!-- Zone 2: Clean Mode Segmented Switcher -->
 				<nav class="topbar-zone topbar-mode-segment" aria-label="Game modes">
 					<button id="btnTopSolo" class="topbar-mode-btn mode-active">Solo</button>
-					<button id="btnTopNoTimer" class="topbar-mode-btn mode-inactive" title="Hot Seat — No Timer Mode ($100–$1M, no timer, no Super Question)">No Timer</button>
+					<button id="btnTopNoTimer" class="topbar-mode-btn mode-inactive" title="Hot Seat — No Timer Mode (Pts 100–1M, no timer, no Super Question)">No Timer</button>
 					<button id="btnTopTournament" class="topbar-mode-btn mode-inactive">Tournament</button>
 					<button id="btnTopRapidFire" class="topbar-mode-btn mode-inactive">Rapid Fire</button>
 					<button id="btnTopShuffle" class="topbar-mode-btn mode-inactive">Shuffle</button>
@@ -6089,7 +6159,8 @@
 
 				<!-- Zone 3: Streamlined Primary Actions, Audio & Compact Tools Popover -->
 				<div class="topbar-zone topbar-actions-zone">
-					<button id="btnTopMenu" class="topbar-action-btn" onclick="if(typeof window.showMainMenu==='function')window.showMainMenu();" title="Return to Main Menu / Mode Selector">Menu</button>
+					<span id="topbarLangIndicator" class="topbar-lang-pill" onclick="if(typeof window.toggleSelectedAndEnglish==='function')window.toggleSelectedAndEnglish();" title="Press K to toggle between selected language and English">EN [K]</span>
+					<button id="btnTopMenu" class="topbar-action-btn" onclick="if(typeof window.showMainMenu==='function')window.showMainMenu();" title="Return to Main Menu / Language Selector">Menu</button>
 					<button id="btnTopNext" class="topbar-action-btn" title="Next step / Reveal options (Right Arrow / Enter)">Next →</button>
 					<button type="button" id="btnTopTouchMode" class="topbar-action-btn" aria-pressed="false" onclick="if(window.TouchStudio)window.TouchStudio.toggleTouchMode();" title="Toggle Touch Mode, Touch Cursor &amp; On-Stage Touch Bar (Mouse &amp; Keyboard stay active)"><span class="touch-btn-label">Touch</span></button>
 					<button id="btnToggleDeckTop" class="topbar-action-btn" aria-expanded="false" title="Open Broadcast Control Deck &amp; Difficulty Settings">Deck</button>
@@ -6165,6 +6236,51 @@
 			</div>
 			
 			<div class="hcp-body" id="hcpPaneLive">
+				<div class="deck-lang-bar" id="deckLangBar" role="group" aria-label="Broadcast Language Selector">
+					<span class="deck-lang-label">Language</span>
+					<input type="search" id="deckLangSearch" class="deck-lang-search" placeholder="Search..." aria-label="Search languages" oninput="if(window.filterLanguageDropdown)window.filterLanguageDropdown(this.value,'deck');" onkeydown="if(window.handleLanguageSearchKeydown)window.handleLanguageSearchKeydown(event,'deck');" />
+					<button type="button" class="deck-lang-step" onclick="if(window.cycleGameLanguage)window.cycleGameLanguage(-1);" title="Previous language" aria-label="Previous language">&#8249;</button>
+					<select id="deckLangSelect" class="deck-lang-select" onchange="if(window.setDeckLanguage)window.setDeckLanguage(this.value);" aria-label="Select game language">
+						<option value="ar">Arabic &mdash; العربية</option>
+						<option value="bn">Bengali &mdash; বাংলা</option>
+						<option value="bho">Bhojpuri &mdash; भोजपुरी</option>
+						<option value="zh">Chinese &mdash; 中文</option>
+						<option value="en">English</option>
+						<option value="fr">French &mdash; Français</option>
+						<option value="de">German &mdash; Deutsch</option>
+						<option value="gu">Gujarati &mdash; ગુજરાતી</option>
+						<option value="hi">Hindi &mdash; हिन्दी</option>
+						<option value="id">Indonesian &mdash; Bahasa Indonesia</option>
+						<option value="it">Italian &mdash; Italiano</option>
+						<option value="ja">Japanese &mdash; 日本語</option>
+						<option value="kn">Kannada &mdash; ಕನ್ನಡ</option>
+						<option value="ko">Korean &mdash; 한국어</option>
+						<option value="ml">Malayalam &mdash; മലയാളം</option>
+						<option value="mr">Marathi &mdash; मराठी</option>
+						<option value="or">Odia &mdash; ଓଡ଼ିଆ</option>
+						<option value="fa">Persian &mdash; فارسی</option>
+						<option value="pl">Polish &mdash; Polski</option>
+						<option value="pt">Portuguese &mdash; Português</option>
+						<option value="pa">Punjabi &mdash; ਪੰਜਾਬੀ</option>
+						<option value="ru">Russian &mdash; Русский</option>
+						<option value="es">Spanish &mdash; Español</option>
+						<option value="sw">Swahili &mdash; Kiswahili</option>
+						<option value="ta">Tamil &mdash; தமிழ்</option>
+						<option value="te">Telugu &mdash; తెలుగు</option>
+						<option value="th">Thai &mdash; ไทย</option>
+						<option value="tr">Turkish &mdash; Türkçe</option>
+						<option value="ur">Urdu &mdash; اردو</option>
+						<option value="vi">Vietnamese &mdash; Tiếng Việt</option>
+					</select>
+					<button type="button" class="deck-lang-step" onclick="if(window.cycleGameLanguage)window.cycleGameLanguage(1);" title="Next language" aria-label="Next language">&#8250;</button>
+					<button type="button" class="deck-lang-kbd" onclick="if(window.toggleSelectedAndEnglish)window.toggleSelectedAndEnglish();" title="Press K to toggle between selected language and English">K</button>
+					<button type="button" class="deck-lang-load-btn" onclick="if(window.loadDeckLanguageGame)window.loadDeckLanguageGame();" title="Start a fresh game in the selected language">Load Set</button>
+					<button type="button" id="btnDeckAiNewOptions" class="deck-ai-options-btn" onclick="if(window.refreshCurrentOptionsWithAI)window.refreshCurrentOptionsWithAI();" title="Use AI to generate 3 brand-new wrong options for the current question (Key: O)">AI New Options [O]</button>
+					<button type="button" id="btnDeckAlignToggle" class="deck-tool-btn" onclick="if(window.toggleOptionAlignment)window.toggleOptionAlignment();" title="Toggle left or centered option text alignment (Key: Y)">Align: Left [Y]</button>
+					<button type="button" id="btnDeckUndoLock" class="deck-tool-btn is-warn" onclick="if(window.undoLockedAnswer)window.undoLockedAnswer();" title="Undo the currently locked-in option before revealing the answer (Key: Z or U)">Undo Lock [Z]</button>
+					<button type="button" id="btnDeckSkipTransition" class="deck-tool-btn" onclick="if(window.skipActiveTransition)window.skipActiveTransition();" title="Skip active reveal or transition animation (Key: Shift + Right Arrow)">Skip &#8594;</button>
+					<span class="deck-lang-hint" id="deckLangActiveHint">Showing: English</span>
+				</div>
 				<div class="hcp-live-grid">
 					<!-- Gameplay Actions Zone -->
 					<div class="hcp-section hcp-section-gameplay">
@@ -6215,7 +6331,7 @@
 										</select>
 									</div>
 									<button id="btnNewGame" class="btn-gold" title="Start a fresh game with the selected Difficulty pool"><span class="btn-text">New Game</span></button>
-									<button id="btnHostNoTimer" class="btn-primary" title="Launch Hot Seat No Timer Mode ($100–$1M, no timer, no Super Question)"><span class="btn-text">No Timer</span></button>
+									<button id="btnHostNoTimer" class="btn-primary" title="Launch Hot Seat No Timer Mode (Pts 100–1M, no timer, no Super Question)"><span class="btn-text">No Timer</span></button>
 									<button id="btnHostTournament" class="btn-gold" title="Launch 10-Player Knockout Tournament"><span class="btn-text">Tournament</span></button>
 									<button id="btnHostRapidFire" class="btn-gold" title="Launch Rapid Fire Streak Mode (Max 100 Questions)"><span class="btn-text">Rapid Fire</span></button>
 									<button id="btnHostShuffle" class="btn-gold" title="Launch WWTBAM Shuffle Format (2010-2011)"><span class="btn-text">Shuffle</span></button>
@@ -6615,7 +6731,7 @@
 					<div class="bed-card" id="bed-card-1" onclick="window.playQuestionBed(1);">
 						<div class="bed-header">
 							<span class="bed-level">Q1–Q5</span>
-							<span class="bed-prize">$500–$2,500</span>
+							<span class="bed-prize">Pts 500–2,500</span>
 						</div>
 						<div class="bed-title">Tier 1 Continuous Flow</div>
 						<div class="bed-desc">45s timer • No lights down Q2–Q5</div>
@@ -6625,7 +6741,7 @@
 					<div class="bed-card" id="bed-card-6" onclick="window.playQuestionBed(6);">
 						<div class="bed-header">
 							<span class="bed-level">Q6</span>
-							<span class="bed-prize">$5,000</span>
+							<span class="bed-prize">Pts 5,000</span>
 						</div>
 						<div class="bed-title">Tier 2 Entry Bed</div>
 						<div class="bed-desc">60s timer • Studio tension</div>
@@ -6635,7 +6751,7 @@
 					<div class="bed-card" id="bed-card-7" onclick="window.playQuestionBed(7);">
 						<div class="bed-header">
 							<span class="bed-level">Q7</span>
-							<span class="bed-prize">$10,000</span>
+							<span class="bed-prize">Pts 10,000</span>
 						</div>
 						<div class="bed-title">Clock Pressure Bed</div>
 						<div class="bed-desc">60s timer • Driving pulse</div>
@@ -6645,7 +6761,7 @@
 					<div class="bed-card" id="bed-card-8" onclick="window.playQuestionBed(8);">
 						<div class="bed-header">
 							<span class="bed-level">Q8</span>
-							<span class="bed-prize">$20,000</span>
+							<span class="bed-prize">Pts 20,000</span>
 						</div>
 						<div class="bed-title">Twenty Thousand Tension</div>
 						<div class="bed-desc">60s timer • High stakes</div>
@@ -6655,7 +6771,7 @@
 					<div class="bed-card" id="bed-card-9" onclick="window.playQuestionBed(9);">
 						<div class="bed-header">
 							<span class="bed-level" style="background:rgba(239,68,68,0.2);color:#f87171;border:1px solid rgba(239,68,68,0.4);">Q9 🔥</span>
-							<span class="bed-prize" style="color:#fca5a5;">$30,000</span>
+							<span class="bed-prize" style="color:#fca5a5;">Pts 30,000</span>
 						</div>
 						<div class="bed-title" style="color:#fca5a5;">Thirty Thousand Climax</div>
 						<div class="bed-desc">60s timer • 1 step from Safety Net</div>
@@ -6665,7 +6781,7 @@
 					<div class="bed-card milestone" id="bed-card-10" onclick="window.playQuestionBed(10);">
 						<div class="bed-header">
 							<span class="bed-level" style="background:rgba(245,158,11,0.2);color:#f59e0b;border:1px solid rgba(245,158,11,0.4);">Q10 🛡️</span>
-							<span class="bed-prize" style="color:#fef08a;">$50,000</span>
+							<span class="bed-prize" style="color:#fef08a;">Pts 50,000</span>
 						</div>
 						<div class="bed-title" style="color:#fef08a;">Safety Net 2 Bed</div>
 						<div class="bed-desc">Authentic Q10 bed</div>
@@ -6675,7 +6791,7 @@
 					<div class="bed-card" id="bed-card-11" onclick="window.playQuestionBed(11);">
 						<div class="bed-header">
 							<span class="bed-level">Q11</span>
-							<span class="bed-prize">$75,000</span>
+							<span class="bed-prize">Pts 75,000</span>
 						</div>
 						<div class="bed-title">Tier 3 Entry Bed</div>
 						<div class="bed-desc">No timer • Authentic Q11 bed</div>
@@ -6685,7 +6801,7 @@
 					<div class="bed-card" id="bed-card-12" onclick="window.playQuestionBed(12);">
 						<div class="bed-header">
 							<span class="bed-level">Q12</span>
-							<span class="bed-prize">$125,000</span>
+							<span class="bed-prize">Pts 125,000</span>
 						</div>
 						<div class="bed-title">High Stakes Bed</div>
 						<div class="bed-desc">No timer • Authentic Q12 bed</div>
@@ -6695,7 +6811,7 @@
 					<div class="bed-card" id="bed-card-13" onclick="window.playQuestionBed(13);">
 						<div class="bed-header">
 							<span class="bed-level">Q13</span>
-							<span class="bed-prize">$250,000</span>
+							<span class="bed-prize">Pts 250,000</span>
 						</div>
 						<div class="bed-title">Quarter-Million Bed</div>
 						<div class="bed-desc">No timer • Authentic Q13 bed</div>
@@ -6705,19 +6821,19 @@
 					<div class="bed-card" id="bed-card-14" onclick="window.playQuestionBed(14);">
 						<div class="bed-header">
 							<span class="bed-level" style="background:rgba(239,68,68,0.2);color:#f87171;border:1px solid rgba(239,68,68,0.4);">Q14 🔥</span>
-							<span class="bed-prize" style="color:#fca5a5;">$500,000</span>
+							<span class="bed-prize" style="color:#fca5a5;">Pts 500,000</span>
 						</div>
 						<div class="bed-title" style="color:#fca5a5;">Penultimate Bed</div>
-						<div class="bed-desc">No timer • 1 step from $1 Million</div>
+						<div class="bed-desc">No timer • 1 step from Pts 1 Million</div>
 						<button class="bed-play-btn" onclick="event.stopPropagation(); window.playQuestionBed(14);">▶ Play Bed</button>
 					</div>
 					<!-- Q15 Bed -->
 					<div class="bed-card milestone" id="bed-card-15" onclick="window.playQuestionBed(15);">
 						<div class="bed-header">
 							<span class="bed-level" style="background:rgba(234,179,8,0.25);color:#facc15;border:1px solid rgba(234,179,8,0.5);">Q15 🏆</span>
-							<span class="bed-prize" style="color:#fef08a;font-weight:800;">$1 MILLION</span>
+							<span class="bed-prize" style="color:#fef08a;font-weight:800;">Pts 1 MILLION</span>
 						</div>
-						<div class="bed-title" style="color:#fde047;font-weight:700;">$1 Million Finale Bed</div>
+						<div class="bed-title" style="color:#fde047;font-weight:700;">Pts 1 Million Finale Bed</div>
 						<div class="bed-desc">No timer • Authentic Q15 bed</div>
 						<button class="bed-play-btn milestone" onclick="event.stopPropagation(); window.playQuestionBed(15);">▶ Play Bed</button>
 					</div>
@@ -6740,7 +6856,7 @@
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('final_answer_1.mp3', 'Final Answer (Q6)', false);">🔒 Final Answer 1</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('final_answer_5.mp3', 'Final Answer (Q10)', false);">🔒 Final Answer 5</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('q5_correct.mp3', 'Q5 Safe Haven Win', false);">✅ Q5 Win</button>
-					<button class="bed-play-btn milestone" onclick="window.playSoundboardCue('q15_correct.mp3', '$1 Million Jackpot Win', false);">🏆 $1 Million Win</button>
+					<button class="bed-play-btn milestone" onclick="window.playSoundboardCue('q15_correct.mp3', 'Pts 1 Million Jackpot Win', false);">🏆 Pts 1 Million Win</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('q10_lose.mp3', 'High-Stakes Wrong', false);">❌ Wrong Answer</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('time_up.mp3', 'Time Up Buzzer', false);">⏰ Time Up</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('fifty_fifty.mp3', '50:50 Lifeline', false);">✂️ 50:50</button>
@@ -6829,10 +6945,10 @@
 						</div>
 						<div class="career-stat-box">
 							<span class="career-stat-kicker">Best Payout</span>
-							<span id="careerStatBest" class="career-stat-val" style="color:#fde047;">$0</span>
+							<span id="careerStatBest" class="career-stat-val" style="color:#fde047;">Pts 0</span>
 						</div>
 						<div class="career-stat-box">
-							<span class="career-stat-kicker">$1M Crowns</span>
+							<span class="career-stat-kicker">Pts 1M Crowns</span>
 							<span id="careerStatMillionaires" class="career-stat-val" style="color:#4ade80;">0</span>
 						</div>
 						<div class="career-stat-box">
@@ -6915,7 +7031,7 @@
 						<select id="shuffleAiTargetSelect" class="shuffle-ai-select">
 							<option value="all">Full Shuffle Pack (8 R1 + 4 R2 + 4 Switch)</option>
 							<option value="round1">Round 1 Shuffle Pool (10 Unpredictable Qs)</option>
-							<option value="round2">Round 2 Million-Dollar Pool ($100k–$1M)</option>
+							<option value="round2">Round 2 Million-Point Pool (Pts 100k–1M)</option>
 							<option value="switch">Switch Reserve Pool (6 Extra Switches)</option>
 						</select>
 					</div>
@@ -7125,7 +7241,7 @@
 						<span id="soloEndOutcomeKicker" style="font-size:12px;font-weight:700;color:#38bdf8;">Final Run Complete</span>
 						<span id="soloEndMetaLine" style="font-size:12px;color:#94a3b8;font-weight:500;">Contestant · Classic 15Q · Progressive</span>
 						<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px;">
-							<div id="soloEndPrizeValue" style="font-variant-numeric:tabular-nums;">$0</div>
+							<div id="soloEndPrizeValue" style="font-variant-numeric:tabular-nums;">Pts 0</div>
 							<span id="soloEndPersonalBest" style="display:none;background:rgba(250,204,21,0.16);border:1px solid rgba(250,204,21,0.48);color:#fef08a;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;">New Personal Best</span>
 						</div>
 					</div>
@@ -7151,7 +7267,7 @@
 					</div>
 					<div class="summary-stat-box">
 						<span class="summary-stat-kicker">2× Bonus</span>
-						<span id="soloEndBonusStat" class="summary-stat-val" style="color:#fde047;font-variant-numeric:tabular-nums;">$0</span>
+						<span id="soloEndBonusStat" class="summary-stat-val" style="color:#fde047;font-variant-numeric:tabular-nums;">Pts 0</span>
 					</div>
 				</div>
 
@@ -7177,7 +7293,7 @@
 					<button type="button" id="soloEndCopyBtn" onclick="if(typeof window.copySoloEndRecap==='function')window.copySoloEndRecap();" style="background:rgba(30,41,59,0.85);border:1px solid rgba(148,163,184,0.3);color:#e2e8f0;padding:9px 14px;border-radius:7px;cursor:pointer;font-weight:600;font-size:12.5px;min-height:40px;">Copy Recap</button>
 					<div style="display:flex;gap:8px;flex-wrap:wrap;">
 						<button type="button" onclick="$('#soloEndSummaryModal').hide(); if(typeof window.openRankingsModal==='function'){window.openRankingsModal('rankings');}else{if(typeof window.refreshMergedHistoryTable==='function')window.refreshMergedHistoryTable(); $('#gameHistoryModal').css('display','flex').hide().fadeIn(200);}" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.32);color:#f8fafc;padding:9px 14px;border-radius:7px;cursor:pointer;font-weight:600;font-size:12.5px;min-height:40px;">Rankings</button>
-						<button type="button" onclick="$('#soloEndSummaryModal').hide(); if(typeof window.showMainMenu==='function')window.showMainMenu();" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.32);color:#f8fafc;padding:9px 14px;border-radius:7px;cursor:pointer;font-weight:600;font-size:12.5px;min-height:40px;">Main Menu</button>
+						<button type="button" onclick="$('#soloEndSummaryModal').hide(); if(typeof window.showMainMenu==='function')window.showMainMenu();" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.32);color:#f8fafc;padding:9px 14px;border-radius:7px;cursor:pointer;font-weight:600;font-size:12.5px;min-height:40px;">Home / Languages</button>
 						<button type="button" onclick="$('#soloEndSummaryModal').hide(); if(typeof window.resetAndStartNewGame==='function')window.resetAndStartNewGame();" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);border:1px solid rgba(125,211,252,0.48);color:#fff;padding:9px 18px;border-radius:7px;cursor:pointer;font-weight:700;font-size:12.5px;min-height:40px;">Play Again</button>
 					</div>
 				</div>
@@ -8359,6 +8475,14 @@
 				clearTimeout(window.__ataDoneTimeout);
 				try { if (typeof pauseTimer === 'function') pauseTimer(); } catch (e) {}
 				try { if (typeof hideTimer === 'function') hideTimer(); } catch (e) {}
+				try { if (typeof resetTimer === 'function') resetTimer(); } catch (e) {}
+				try {
+					$('#answerA, #answerB, #answerC, #answerD').css('pointer-events', 'auto');
+					if (window.GameVariables) window.GameVariables.CannotLockInFinalAnswer = false;
+					if (typeof window.setGameLanguage === 'function' && typeof window.getPreGameLanguage === 'function') {
+						window.setGameLanguage(window.getPreGameLanguage(), { silent: true, persistPreGame: true });
+					}
+				} catch (e) {}
 				try { if (typeof stopLongPassiveSound === 'function') stopLongPassiveSound(); } catch (e) {}
 				try { if (typeof stopLongActiveSound === 'function') stopLongActiveSound(); } catch (e) {}
 				try { if (typeof stopShortActiveSound === 'function') stopShortActiveSound(); } catch (e) {}
@@ -9311,7 +9435,7 @@
 					}
 				});
 				var prizeVal = (window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts[level - 1]) ? window.GameVariables.PrizeAmounts[level - 1] : 0;
-				var prizeLabel = typeof accounting !== 'undefined' ? accounting.formatMoney(prizeVal, (window.GameVariables.NumberPrefix || "$"), 0) : prizeVal;
+				var prizeLabel = (typeof window.formatMoneyForLanguage === 'function') ? window.formatMoneyForLanguage(prizeVal) : (typeof accounting !== 'undefined' ? accounting.formatMoney(prizeVal, (window.GameVariables.NumberPrefix || "Pts "), 0) : prizeVal);
 				if (typeof showToastNotification === 'function') {
 					if (waitingOnSuperpowerChoice) {
 						showToastNotification("⚡ Question " + level + " (" + activeCategory + ") for " + prizeLabel + " — Press [B] for 2x Superpower, or click Question / [Next →] to reveal options.");
@@ -9330,15 +9454,19 @@
 				window.GameVariables.IsTenQuestionFormat = false;
 				window.GameVariables.IsNoTimerMode = false;
 				window.GameVariables.PrizeAmounts = [500,1000,1500,2000,2500,5000,10000,20000,30000,50000,75000,125000,250000,500000,1000000];
-				window.GameVariables.NumberPrefix = "$";
+				window.GameVariables.NumberPrefix = "Pts ";
+				window.GameVariables.NumberSuffix = "";
 				window.GameVariables.UseTopPrizeText = true;
 				window.GameVariables.TopPrizeQuestionNumber = 15;
 				window.GameVariables.TopPrizeLevelStrapQuestionNumber = 15;
 				window.GameVariables.STQUnlockedLevel = 11;
 				window.GameVariables.FirstTierTimer = Number(window.GameVariables._userFirstTierTimer || 3);
 				window.GameVariables.SecondTierTimer = Number(window.GameVariables._userSecondTierTimer || 4);
-				window.GameVariables.TopPrizeText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","$1 MILLION"];
-				window.GameVariables.TopPrizeLevelStrapText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","$1 MILLION"];
+				window.GameVariables.TopPrizeText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Pts 1 MILLION"];
+				window.GameVariables.TopPrizeLevelStrapText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Pts 1 MILLION"];
+				if (typeof window.applyCurrencyToGameVariables === 'function') {
+					window.applyCurrencyToGameVariables(typeof window.getGameLanguage === 'function' ? window.getGameLanguage() : 'en');
+				}
 				window.GameVariables.LightsDownSounds = [
 					"q1_to_q5_lights_down.mp3",
 					"",
@@ -9408,13 +9536,17 @@
 				window.GameVariables.PrizeAmounts = Array.isArray(window.GameVariables.NoTimerPrizeAmounts) && window.GameVariables.NoTimerPrizeAmounts.length === 15
 					? window.GameVariables.NoTimerPrizeAmounts.slice()
 					: [100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000];
-				window.GameVariables.NumberPrefix = "$";
+				window.GameVariables.NumberPrefix = "Pts ";
+				window.GameVariables.NumberSuffix = "";
 				window.GameVariables.UseTopPrizeText = true;
 				window.GameVariables.TopPrizeQuestionNumber = 15;
 				window.GameVariables.TopPrizeLevelStrapQuestionNumber = 15;
 				window.GameVariables.STQUnlockedLevel = 11;
-				window.GameVariables.TopPrizeText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","$1 MILLION"];
-				window.GameVariables.TopPrizeLevelStrapText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","$1 MILLION"];
+				window.GameVariables.TopPrizeText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Pts 1 MILLION"];
+				window.GameVariables.TopPrizeLevelStrapText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Pts 1 MILLION"];
+				if (typeof window.applyCurrencyToGameVariables === 'function') {
+					window.applyCurrencyToGameVariables(typeof window.getGameLanguage === 'function' ? window.getGameLanguage() : 'en');
+				}
 				window.GameVariables.LightsDownSounds = [
 					"q1_to_q5_lights_down.mp3",
 					"",
@@ -9568,6 +9700,8 @@
 					(window.RapidFireEngine && window.RapidFireEngine.isActive) ||
 					(window.ShuffleEngine && window.ShuffleEngine.isActive)
 				);
+				var selectedLang = (typeof window.getPreGameLanguage === 'function') ? window.getPreGameLanguage() : (gv.SelectedLanguage || 'en');
+				var langMismatch = (gv._loadedQuestionLang || 'en') !== selectedLang;
 				var isAlreadyFreshSolo = !inSpecialEngine &&
 					!!window.__soloGameLaunched &&
 					!gv.IsInCommercial &&
@@ -9576,6 +9710,7 @@
 					!gv.IsNoTimerMode &&
 					!gv._isTournamentFinaleMode &&
 					!gv._needsClassicSoloReset &&
+					!langMismatch &&
 					!gv.QuestionInProgress &&
 					(Number(gv.QuestionLevel) || 1) === 1 &&
 					Number(gv.QuestionSequenceCounter) === 0 &&
@@ -9591,6 +9726,7 @@
 				}
 				var needsFullReset = !!(
 					inSpecialEngine ||
+					langMismatch ||
 					(window.GameVariables && (
 						window.GameVariables.IsNoTimerMode ||
 						window.GameVariables.IsTenQuestionFormat ||
@@ -9652,6 +9788,9 @@
 					: !!(window.GameVariables && window.GameVariables.IsNoTimerMode && opts.fromReset));
 				if (window.GameVariables) {
 					window.GameVariables._launchingTenQFinale = false;
+					if (typeof window.snapshotPreGameLanguage === 'function') {
+						window.snapshotPreGameLanguage(window.getPreGameLanguage ? window.getPreGameLanguage() : window.GameVariables.SelectedLanguage);
+					}
 				}
 				if (typeof window.setActiveModeIndicator === 'function') {
 					window.setActiveModeIndicator(isLaunchingFinale ? 'tournament' : (isLaunchingNoTimer ? 'notimer' : 'solo'));
@@ -9690,8 +9829,9 @@
 						$('#btnPAF .btn-text').text('PAF');
 						$('#btnATA .btn-text').text('ATA');
 						if (typeof window.syncLifelineBorderGlint === 'function') window.syncLifelineBorderGlint();
-						$('.totalPrizeMoneyWonDiv').html("$0");
-						$('.winningsP').html("$0");
+						var _resetZero = typeof window.formatMoneyForLanguage === 'function' ? window.formatMoneyForLanguage(0) : "Pts 0";
+						$('.totalPrizeMoneyWonDiv').html(_resetZero);
+						$('.winningsP').html(_resetZero);
 					}
 				}
 				if (typeof window.hideFffContestantHud === 'function') {
@@ -9786,7 +9926,7 @@
 					if (isLaunchingFinale) {
 						showToastNotification("🌟 10-Question Finale Ready! Press [→] or [Next →] for Lights Down, then press again for Question 1.");
 					} else if (isLaunchingNoTimer) {
-						showToastNotification("∞ No Timer Mode Ready ($100–$1M, no Super Question)! Press [→] or [Next →] for Lights Down, then press again for Question 1.");
+						showToastNotification("∞ No Timer Mode Ready (Pts 100–1M, no Super Question)! Press [→] or [Next →] for Lights Down, then press again for Question 1.");
 					} else {
 						showToastNotification("✨ Solo Mode Ready (15 Questions + Super Sandook)! Press [→] or [Next →] for Lights Down, then press again for Question 1.");
 					}
@@ -10541,8 +10681,8 @@
 
 				function formatShortPrize(val) {
 					var n = Math.max(0, Number(val) || 0);
-					try { return '$' + new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(n); }
-					catch (e) { return '$' + Math.round(n); }
+					try { return 'Pts ' + new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(n); }
+					catch (e) { return 'Pts ' + Math.round(n); }
 				}
 
 				function renderWelcomeBest() {
@@ -10600,19 +10740,10 @@
 					}
 				};
 
-				window.showStageExplanation = function(text, isCorrect) {
-					var clean = String(text || '').trim();
-					var card = document.getElementById('stageExplanationCard');
-					var lbl = document.getElementById('stageExplanationLabel');
-					var body = document.getElementById('stageExplanationBody');
-					if (!card || !body || !clean) return;
-					if (lbl) lbl.textContent = isCorrect ? 'Correct · Quick Fact' : 'Answer Insight';
-					body.textContent = clean;
-					card.classList.toggle('is-wrong', !isCorrect);
-					card.setAttribute('aria-hidden', 'false');
-					card.classList.add('is-open');
-					clearTimeout(expTimer);
-					expTimer = setTimeout(window.hideStageExplanation, 8500);
+				window.showStageExplanation = function() {
+					if (typeof window.hideStageExplanation === 'function') {
+						window.hideStageExplanation();
+					}
 				};
 
 				window.hideStageExplanation = function() {

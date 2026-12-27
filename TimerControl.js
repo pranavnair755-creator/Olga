@@ -139,20 +139,21 @@ function triggerSoloTimeout(){
 	_lastTimerBarSec = 0;
 	_lastBottomScale = '100% 1';
 	if (dom.fillEl) dom.fillEl.style.scale = '100% 1';
+	var domAll = getTimerDom();
 	stopLifelineActiveSound();
 	startGeneralSound("time_up.mp3", false);
 	fadeOutLongPassiveSound(1);
-	if (dom.secondsDiv) dom.secondsDiv.classList.remove('timer-countdown-active', 'timer-warning', 'timer-critical');
+	if (domAll.secondsDiv) domAll.secondsDiv.classList.remove('timer-countdown-active', 'timer-warning', 'timer-critical');
 	if(typeof window.setStudioLightsTimerPulse === 'function') window.setStudioLightsTimerPulse(false);
 	window.GameVariables.TimerPaused = true;
 	window.GameVariables.IsWalkingAway = true;
 	window.GameVariables.QuestionSequenceCounter = 10;
 	var runIdAtTimeout = window.GameVariables.SoloRunId;
 	setTimeout(function(){
-		if(window.GameVariables.SoloRunId === runIdAtTimeout && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && window.GameVariables.QuestionSequenceCounter == 10 && window.GameVariables.QuestionInProgress){
+		if(window.GameVariables.SoloRunId === runIdAtTimeout && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.ShuffleEngine || !window.ShuffleEngine.isActive) && window.GameVariables.QuestionSequenceCounter == 10 && window.GameVariables.QuestionInProgress){
 			$(document).trigger($.Event('keydown', { keyCode: 39, fromControlDeck: true }));
 		}
-	}, 600);
+	}, 550);
 }
 
 function subtractSecond(){
@@ -179,7 +180,7 @@ function subtractTimerBarSecond(){
 }
 
 function startTimer(){
-	if((window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive)){
+	if((window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.ShuffleEngine && window.ShuffleEngine.isActive)){
 		return;
 	}
 	if(window.GameVariables && (window.GameVariables.IsSuperpowerActiveOnQuestion || window.GameVariables.IsNoTimerMode)){
@@ -192,6 +193,7 @@ function startTimer(){
 		return;
 	}
 	stopSoloTimerLoops();
+
 	if(seconds <= 0){
 		var setting = level < 6
 			? (window.GameVariables ? window.GameVariables.FirstTierTimer : 3)
@@ -207,11 +209,11 @@ function startTimer(){
 	soloTimerTotalMs = timerBottomBarMilliseconds > 0 ? (timerBottomBarMilliseconds * 10) : (seconds * 1000);
 	soloTimerStartRemainingMs = (soloTimerExactRemainingMs > 0) ? Math.min(soloTimerTotalMs, soloTimerExactRemainingMs) : (seconds * 1000);
 	soloTimerExactRemainingMs = soloTimerStartRemainingMs;
+	$('.timerStrapDiv').stop(true, true).show().css({ perspective: 0, opacity: 1 });
 	soloTimerStartMs = Date.now();
 	_lastTimerRenderTs = 0;
 
 	var dom = getTimerDom();
-	$('.timerStrapDiv').stop(true, true).show().css({ perspective: 0, opacity: 1 });
 	if (dom.secondsDiv) {
 		dom.secondsDiv.classList.add('timer-countdown-active');
 		dom.secondsDiv.classList.toggle('timer-warning', seconds > 5 && seconds <= 10);
@@ -246,8 +248,8 @@ function startTimer(){
 		if(displaySec !== seconds && remainingMs > 0){
 			seconds = displaySec;
 			renderTimerDigits(seconds);
-			var isWarn = (seconds > 5 && seconds <= 10);
-			var isCrit = (seconds <= 5);
+			var isWarn = seconds > 5 && seconds <= 10;
+			var isCrit = seconds <= 5;
 			if (dom.secondsDiv) {
 				dom.secondsDiv.classList.toggle('timer-warning', isWarn);
 				dom.secondsDiv.classList.toggle('timer-critical', isCrit);

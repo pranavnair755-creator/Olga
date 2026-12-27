@@ -111,8 +111,28 @@ function setQuestion(isSettingSwitchQuestion){
 	$('#answerC .answerP').html(targetQuestion.AnswerC);
 	$('#answerD .answerP').html(targetQuestion.AnswerD);
 
+	if(typeof window.registerActiveQuestionText === 'function'){
+		window.registerActiveQuestionText({
+			question: targetQuestion.Question,
+			a: targetQuestion.AnswerA,
+			b: targetQuestion.AnswerB,
+			c: targetQuestion.AnswerC,
+			d: targetQuestion.AnswerD,
+			category: resolvedCategory,
+			sourceLang: window.GameVariables._loadedQuestionLang || 'en',
+			en: targetQuestion.EnglishPair || null
+		});
+	}
 	if(typeof window.displayQuestionImage === 'function'){
 		window.displayQuestionImage(targetQuestion.ImageUrl);
+	}
+	var loadedLang = window.GameVariables._loadedQuestionLang || 'en';
+	var activeLang = (typeof window.getGameLanguage === 'function') ? window.getGameLanguage() : loadedLang;
+	if(activeLang !== loadedLang && typeof window.applyLiveLozengeLanguage === 'function'){
+		window.applyLiveLozengeLanguage(activeLang, { silent: true });
+	}
+	if(typeof window.fitLozengeTextForLanguage === 'function'){
+		window.fitLozengeTextForLanguage();
 	}
 }
 

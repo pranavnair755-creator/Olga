@@ -303,6 +303,43 @@
 
       var self = this;
       var runId = this._tourneyRunId;
+      var langCode = (typeof window.getPreGameLanguage === 'function')
+        ? window.getPreGameLanguage()
+        : ((typeof window.getGameLanguage === 'function') ? window.getGameLanguage() : ((window.GameVariables && window.GameVariables.SelectedLanguage) || 'en'));
+      if (typeof window.snapshotPreGameLanguage === 'function') {
+        window.snapshotPreGameLanguage(langCode);
+      }
+      this._activeLangCode = langCode;
+      if (window.GameVariables) {
+        window.GameVariables._loadedQuestionLang = langCode;
+      }
+      var hasLocalLang = (langCode !== 'en' && typeof window.hasLocalizedQuestionBank === 'function' && window.hasLocalizedQuestionBank(langCode));
+
+      function applyTournamentFallback() {
+        if (hasLocalLang && !(window.CustomQuestionDeck && window.CustomQuestionDeck.hasActiveDeck()) && typeof window.getLocalizedQuestionsForMode === 'function') {
+          var localTQs = window.getLocalizedQuestionsForMode(langCode, TOURNAMENT_TOTAL_QUESTIONS);
+          if (Array.isArray(localTQs) && localTQs.length >= TOURNAMENT_TOTAL_QUESTIONS) {
+            self.activeQuestions = localTQs.slice(0, TOURNAMENT_TOTAL_QUESTIONS).map(function(item) {
+              return {
+                q: (item.question || "").replace(/\\n/g, "<br />"),
+                a: item.a || "",
+                b: item.b || "",
+                c: item.c || "",
+                d: item.d || "",
+                correct: (item.correct || "a").toLowerCase(),
+                category: item.category || "General Knowledge",
+                _langCode: langCode,
+                en: (item.en && typeof item.en === 'object') ? item.en : null
+              };
+            });
+            self.loadStageQuestion(0);
+            return;
+          }
+        }
+        self.activeQuestions = TOURNAMENT_QUESTIONS.slice(0, TOURNAMENT_TOTAL_QUESTIONS);
+        self.loadStageQuestion(0);
+      }
+
       var diffFilter = (window.GameVariables && window.GameVariables.QuestionDifficultyFilter) || 'progressive';
       var topicFilter = (window.GameVariables && window.GameVariables.QuestionTopicFilter) || 'all';
       var excludeRecent = (window.QuestionMemory && typeof window.QuestionMemory.getExcludeList === 'function')
@@ -312,12 +349,12 @@
         type: "POST",
         url: "/api/generate-questions?t=" + new Date().getTime(),
         contentType: "application/json; charset=utf-8",
-        data: JSON.stringify({ mode: "tournament_elimination", format: "10q", difficultyFilter: diffFilter, topic: topicFilter, excludeQuestions: excludeRecent, roundId: Date.now() }),
+        data: JSON.stringify({ mode: "tournament_elimination", format: "10q", difficultyFilter: diffFilter, topic: topicFilter, language: langCode, excludeQuestions: excludeRecent, roundId: Date.now() + "-" + Math.floor(Math.random() * 1e6) }),
         dataType: "json",
-        timeout: 12000,
+        timeout: 35000,
         success: function(data) {
           if (!self.isActive || self._tourneyRunId !== runId) return;
-          if (data && Array.isArray(data.questions) && data.questions.length >= TOURNAMENT_TOTAL_QUESTIONS) {
+          if (data && data.success !== false && Array.isArray(data.questions) && data.questions.length >= TOURNAMENT_TOTAL_QUESTIONS) {
             var tSource = (window.CustomQuestionDeck && window.CustomQuestionDeck.hasActiveDeck())
               ? window.CustomQuestionDeck.mergeWithBaseQuestions(data.questions, TOURNAMENT_TOTAL_QUESTIONS)
               : data.questions;
@@ -332,18 +369,19 @@
                 c: item.c || "",
                 d: item.d || "",
                 correct: (item.correct || "a").toLowerCase(),
-                category: item.category || "General Knowledge"
+                category: item.category || "General Knowledge",
+                _langCode: langCode,
+                en: (item.en && typeof item.en === 'object') ? item.en : null
               };
             });
+            self.loadStageQuestion(0);
           } else {
-            self.activeQuestions = TOURNAMENT_QUESTIONS.slice(0, TOURNAMENT_TOTAL_QUESTIONS);
+            applyTournamentFallback();
           }
-          self.loadStageQuestion(0);
         },
         error: function() {
           if (!self.isActive || self._tourneyRunId !== runId) return;
-          self.activeQuestions = TOURNAMENT_QUESTIONS.slice(0, TOURNAMENT_TOTAL_QUESTIONS);
-          self.loadStageQuestion(0);
+          applyTournamentFallback();
         }
       });
     },
@@ -402,6 +440,20 @@
       $('#answerB .answerP').html(q.b);
       $('#answerC .answerP').html(q.c);
       $('#answerD .answerP').html(q.d);
+      if (typeof window.registerActiveQuestionText === 'function') {
+        window.registerActiveQuestionText({
+          question: q.q, a: q.a, b: q.b, c: q.c, d: q.d,
+          category: resolvedCat, sourceLang: q._langCode || 'en',
+          en: q.en || null
+        });
+      }
+      var activeLangT = (typeof window.getGameLanguage === 'function') ? window.getGameLanguage() : (q._langCode || 'en');
+      if (activeLangT !== (q._langCode || 'en') && typeof window.applyLiveLozengeLanguage === 'function') {
+        window.applyLiveLozengeLanguage(activeLangT, { silent: true });
+      }
+      if (typeof window.fitLozengeTextForLanguage === 'function') {
+        window.fitLozengeTextForLanguage();
+      }
 
       // Animate ONLY the Question Strap onto stage first
       if (typeof revealQuestionAndAnswerStraps === 'function') {
@@ -534,8 +586,24 @@
         $('#answer' + optUpper + ' .letterP, #answer' + optUpper + ' .answerP').css({ 'color': '#000000', 'text-shadow': 'none' });
       }
 
-      // Update User stats
+      // Stash snapshot so Undo Lock [Z] cleanly restores scores before reveal
       var user = this.players.find(function(p) { return p.isUser; });
+      var aiSnapshot = [];
+      for (var sIdx = 0; sIdx < this.players.length; sIdx++) {
+        var sp = this.players[sIdx];
+        if (!sp.isUser && !sp.isEliminated) {
+          aiSnapshot.push({ idx: sIdx, score: sp.score, lastTime: sp.lastTime, totalTime: sp.totalTime, lastAnswerCorrect: sp.lastAnswerCorrect });
+        }
+      }
+      this._undoSnapshot = {
+        userScore: user.score,
+        userLastTime: user.lastTime,
+        userTotalTime: user.totalTime,
+        userLastCorrect: user.lastAnswerCorrect,
+        aiStates: aiSnapshot
+      };
+
+      // Update User stats
       user.lastTime = elapsed;
       user.totalTime = parseFloat((user.totalTime + elapsed).toFixed(2));
       user.lastAnswerCorrect = isCorrect;
@@ -577,6 +645,7 @@
       }
       this.stageStep = 'revealed';
       this.pendingReveal = null;
+      this._undoSnapshot = null;
       var correctUpper = q.correct.toUpperCase();
       var audioSpecRes = TOURNAMENT_AUDIO_MAP[this.currentQuestionIndex] || TOURNAMENT_AUDIO_MAP[0];
 
@@ -1003,15 +1072,15 @@
         if (isUserWinner) {
           $icon.text('👑').css('filter', 'drop-shadow(0 0 20px rgba(251,191,36,0.6))');
           $title.html('CONGRATULATIONS! YOU WON THE TOURNAMENT HOT SEAT!');
-          $desc.html('You scored <strong>' + winner.score + ' pts</strong> with a total speed of <strong>' + winner.totalTime.toFixed(2) + 's</strong>, finishing <strong>#1 on the Leaderboard</strong>!<br/>You have qualified for the 10-Question Grand Finale Hot Seat for <strong>$1 MILLION</strong>!');
-          $hotSeatBtn.show().text('Enter $1 Million Hot Seat Grand Finale (10 Questions) →');
+          $desc.html('You scored <strong>' + winner.score + ' pts</strong> with a total speed of <strong>' + winner.totalTime.toFixed(2) + 's</strong>, finishing <strong>#1 on the Leaderboard</strong>!<br/>You have qualified for the 10-Question Grand Finale Hot Seat for <strong>Pts 1 MILLION</strong>!');
+          $hotSeatBtn.show().text('Enter Pts 1 Million Hot Seat Grand Finale (10 Questions) →');
         } else {
           var wName = escHtml(winner ? winner.name : 'Contestant');
           var wScore = winner ? winner.score : '0';
           $icon.text('🏅').css('filter', 'drop-shadow(0 0 20px rgba(56,189,248,0.6))');
           $title.html('TOP 4 QUALIFIED! (#' + userRank + ' FINISH)');
-          $desc.html('You finished <strong>#' + userRank + ' of ' + allSorted.length + '</strong> with <strong>' + userPlayer.score + ' pts</strong> (' + userPlayer.totalTime.toFixed(2) + 's).<br/>Winner: <strong>' + wName + '</strong> (' + wScore + ' pts). Because you made the <strong>Top 4</strong>, you can enter the 10-Question $1 Million Finale!');
-          $hotSeatBtn.show().text('Enter 10-Question $1 Million Finale →');
+          $desc.html('You finished <strong>#' + userRank + ' of ' + allSorted.length + '</strong> with <strong>' + userPlayer.score + ' pts</strong> (' + userPlayer.totalTime.toFixed(2) + 's).<br/>Winner: <strong>' + wName + '</strong> (' + wScore + ' pts). Because you made the <strong>Top 4</strong>, you can enter the 10-Question Pts 1 Million Finale!');
+          $hotSeatBtn.show().text('Enter 10-Question Pts 1 Million Finale →');
         }
       } else {
         if (typeof window.triggerWrongAnswerLighting === 'function') {
@@ -1031,7 +1100,7 @@
         $title.css('color', '#f87171').html('ELIMINATED — MISSED THE TOP 4');
         $desc.html(
           'You finished <strong>#' + userRank + ' of ' + allSorted.length + '</strong> with <strong>' + uScore + ' pts</strong> (' + uTime + 's). Leader: <strong>' + topName + '</strong> (' + topScore + ' pts).<br/>' +
-          'Only the <strong>Top 4 contestants</strong> advance to the 10-Question $1 Million format.<br/>' +
+          'Only the <strong>Top 4 contestants</strong> advance to the 10-Question Pts 1 Million format.<br/>' +
           '<span style="color:#fde68a;font-weight:700;">Rematch the same roster, face new opponents, or return to the Main Menu.</span>'
         );
         $hotSeatBtn.hide();
@@ -1088,7 +1157,7 @@
         window.GameVariables.PrizeAmounts = [
           1000, 2000, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000
         ];
-        window.GameVariables.NumberPrefix = "$";
+        window.GameVariables.NumberPrefix = "Pts ";
         window.GameVariables.UseTopPrizeText = true;
         window.GameVariables.TopPrizeQuestionNumber = 10;
         window.GameVariables.TopPrizeLevelStrapQuestionNumber = 10;
@@ -1096,8 +1165,8 @@
         window.GameVariables.FirstTierTimer = 4;  // 60 seconds for Q1-Q5
         window.GameVariables.SecondTierTimer = 5; // 90 seconds for Q6-Q10
         window.GameVariables.TopPrizeText = [
-          "$1,000", "$2,000", "$5,000", "$10,000", "$25,000",
-          "$50,000", "$100,000", "$250,000", "$500,000", "$1 MILLION"
+          "Pts 1,000", "Pts 2,000", "Pts 5,000", "Pts 10,000", "Pts 25,000",
+          "Pts 50,000", "Pts 100,000", "Pts 250,000", "Pts 500,000", "Pts 1 MILLION"
         ];
         window.GameVariables.TopPrizeLevelStrapText = window.GameVariables.TopPrizeText.slice();
         window.GameVariables.LightsDownSounds = [

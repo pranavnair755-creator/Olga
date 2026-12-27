@@ -8,8 +8,9 @@ function renderMoneyTreeTable(){
 		: new Intl.NumberFormat('en', { numberingSystem: levelNumSys });
 	var prizeFmt = typeof window.formatStudioNumber === 'function'
 		? null
-		: new Intl.NumberFormat(gv.LocaleCode || 'en-IN', gv.FormatOptions);
-	var prefix = gv.NumberPrefix || "Rs. ";
+		: new Intl.NumberFormat(gv.LocaleCode || 'en-US', gv.FormatOptions);
+	var prefix = (gv.NumberPrefix !== undefined && gv.NumberPrefix !== null) ? gv.NumberPrefix : "Pts ";
+	var suffix = (gv.NumberSuffix !== undefined && gv.NumberSuffix !== null) ? gv.NumberSuffix : "";
 	var topQNum = gv.TopPrizeQuestionNumber || totalLevels;
 
 	for (var i = totalLevels - 1; i >= 0; i--){
@@ -24,7 +25,7 @@ function renderMoneyTreeTable(){
 			htmlTableString += gv.TopPrizeText[i];
 		} else {
 			var amtStr = prizeFmt ? prizeFmt.format(gv.PrizeAmounts[i]) : window.formatStudioNumber(gv.PrizeAmounts[i]);
-			htmlTableString += prefix + amtStr;
+			htmlTableString += prefix + amtStr + suffix;
 		}
 		htmlTableString += "</td></tr>";
 	}
@@ -218,26 +219,16 @@ function hideLevelStrap(){
 }
 
 function showLevelStrap(){
-	if(window.GameVariables.UseTopPrizeLevelStrapText == true){
-		if(window.GameVariables.QuestionLevel >= window.GameVariables.TopPrizeLevelStrapQuestionNumber){
-			$('.currentLevelStrapAmountDiv').html(window.GameVariables.TopPrizeLevelStrapText[window.GameVariables.QuestionLevel - 1]);
-		}
-		else{
-			if(window.GameVariables.UseTopPrizeText == true){
-				if(window.GameVariables.QuestionLevel >= window.GameVariables.TopPrizeQuestionNumber){
-					$('.currentLevelStrapAmountDiv').html(window.GameVariables.TopPrizeText[window.GameVariables.QuestionLevel - 1]);
-				}
-				else{
-					$('.currentLevelStrapAmountDiv').html(window.GameVariables.NumberPrefix + new Intl.NumberFormat(window.GameVariables.LocaleCode, window.GameVariables.FormatOptions).format(window.GameVariables.PrizeAmounts[window.GameVariables.QuestionLevel - 1]).replace(window.GameVariables.ReplaceCharacterBefore, window.GameVariables.ReplaceCharacterAfter).trim() + window.GameVariables.NumberSuffix);
-				}
-			}
-			else{
-				$('.currentLevelStrapAmountDiv').html(window.GameVariables.NumberPrefix + new Intl.NumberFormat(window.GameVariables.LocaleCode, window.GameVariables.FormatOptions).format(window.GameVariables.PrizeAmounts[window.GameVariables.QuestionLevel - 1]).replace(window.GameVariables.ReplaceCharacterBefore, window.GameVariables.ReplaceCharacterAfter).trim() + window.GameVariables.NumberSuffix);
-			}
-		}
-	}
-	else{
-		$('.currentLevelStrapAmountDiv').html(window.GameVariables.NumberPrefix + new Intl.NumberFormat(window.GameVariables.LocaleCode, window.GameVariables.FormatOptions).format(window.GameVariables.PrizeAmounts[window.GameVariables.QuestionLevel - 1]).replace(window.GameVariables.ReplaceCharacterBefore, window.GameVariables.ReplaceCharacterAfter).trim() + window.GameVariables.NumberSuffix);
+	var curAmt = (window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts[window.GameVariables.QuestionLevel - 1]) || 0;
+	var fmtLevelAmt = function(allowTop){
+		return (typeof window.formatMoneyForLanguage === 'function')
+			? window.formatMoneyForLanguage(curAmt, undefined, { allowTopLabel: !!allowTop })
+			: (window.GameVariables.NumberPrefix + new Intl.NumberFormat(window.GameVariables.LocaleCode, window.GameVariables.FormatOptions).format(curAmt).replace(window.GameVariables.ReplaceCharacterBefore, window.GameVariables.ReplaceCharacterAfter).trim() + window.GameVariables.NumberSuffix);
+	};
+	if(window.GameVariables.UseTopPrizeLevelStrapText == true && window.GameVariables.QuestionLevel >= window.GameVariables.TopPrizeLevelStrapQuestionNumber){
+		$('.currentLevelStrapAmountDiv').html(window.GameVariables.TopPrizeLevelStrapText[window.GameVariables.QuestionLevel - 1]);
+	} else {
+		$('.currentLevelStrapAmountDiv').html(fmtLevelAmt(window.GameVariables.UseTopPrizeText == true && window.GameVariables.QuestionLevel >= window.GameVariables.TopPrizeQuestionNumber));
 	}
 
 	var activeCat = window.GameVariables && window.GameVariables.CurrentQuestionCategory;

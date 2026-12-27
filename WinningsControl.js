@@ -480,15 +480,18 @@ function showAmountWon(){
 		&& gv.SuperpowerEarnedOnLevel === level && (gv.SuperpowerEarnedBonus || 0) > 0;
 	var bonusAmount = isSuperpowerLevel ? (gv.SuperpowerEarnedBonus || 0) : 0;
 	var amount = baseAmount + bonusAmount;
-	var text = (baseAmount >= 1000000 && bonusAmount === 0)
-		? "$1 MILLION"
-		: ("$" + __winUsFormatter.format(amount));
+	var fmtWin = function(val, allowTop){
+		return (typeof window.formatMoneyForLanguage === 'function')
+			? window.formatMoneyForLanguage(val, undefined, { allowTopLabel: !!allowTop })
+			: ((allowTop && val >= 1000000) ? "Pts 1 MILLION" : ("Pts " + __winUsFormatter.format(val)));
+	};
+	var text = fmtWin(amount, baseAmount >= 1000000 && bonusAmount === 0);
 	$('.winningsP').html(text);
 	$('.totalPrizeMoneyWonDiv').html(text);
 	var $bonusBadge = $('#winStrapBonusBadge');
 	if($bonusBadge.length){
 		if(isSuperpowerLevel){
-			$bonusBadge.text('⚡ INCLUDES +$' + __winUsFormatter.format(bonusAmount) + ' 2X SUPERPOWER BONUS!').show();
+			$bonusBadge.text('⚡ INCLUDES +' + fmtWin(bonusAmount, false) + ' 2X SUPERPOWER BONUS!').show();
 		} else {
 			$bonusBadge.hide().text('');
 		}
@@ -539,7 +542,9 @@ function reduceAmountWon(){
 	else {
 		baseWon = q10Safe;
 	}
-	var wonText = "$" + __winUsFormatter.format(baseWon);
+	var wonText = (typeof window.formatMoneyForLanguage === 'function')
+		? window.formatMoneyForLanguage(baseWon)
+		: ("Pts " + __winUsFormatter.format(baseWon));
 	$('.totalPrizeMoneyWonDiv').html(wonText);
 	$('.winningsP').html(wonText);
 	return wonText;
@@ -736,17 +741,18 @@ function showTotalPrizeMoneyStrap(overrideText){
 	var $wonEl = $('.totalPrizeMoneyWonDiv');
 	if(overrideText !== undefined && overrideText !== null && String(overrideText).trim() !== ''){
 		var formattedOverride = (typeof overrideText === 'number')
-			? (overrideText >= 1000000 ? '$1 MILLION' : ('$' + __winUsFormatter.format(overrideText)))
+			? (typeof window.formatMoneyForLanguage === 'function'
+				? window.formatMoneyForLanguage(overrideText, undefined, { allowTopLabel: true })
+				: (overrideText >= 1000000 ? 'Pts 1 MILLION' : ('Pts ' + __winUsFormatter.format(overrideText))))
 			: String(overrideText).trim();
 		$wonEl.text(formattedOverride);
 	}
-	var finalText = ($wonEl.text() || '$0').trim();
-	var isMillionText = /million/i.test(finalText);
+	var defaultZero = (typeof window.formatMoneyForLanguage === 'function') ? window.formatMoneyForLanguage(0) : 'Pts 0';
+	var finalText = ($wonEl.text() || defaultZero).trim();
+	var isMillionText = /million|millón|milhão|млн|100万|100만|10\s*लाख|10\s*লক্ষ|10\s*లక్షలు|10\s*ಲಕ್ಷ|10\s*ലക്ഷം|10\s*லட்சம்|1\s*مليون/i.test(finalText);
 	var digitsOnly = finalText.replace(/[^0-9]/g, '');
 	var numericAmount = isMillionText ? 1000000 : (parseInt(digitsOnly, 10) || 0);
 	var hasWinnings = numericAmount > 0;
-	var prefixMatch = finalText.match(/^([^0-9]*)/);
-	var prefix = (prefixMatch && prefixMatch[1]) ? prefixMatch[1] : '$';
 	var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 	$tpm.removeClass('tpm-reveal-active tpm-won');
@@ -784,7 +790,9 @@ function showTotalPrizeMoneyStrap(overrideText){
 			var eased = 1 - Math.pow(1 - p, 3);
 			if(p < 1){
 				var currentVal = Math.round(startVal + (numericAmount - startVal) * eased);
-				$wonEl.text(prefix + __winUsFormatter.format(currentVal));
+				$wonEl.text(typeof window.formatMoneyForLanguage === 'function'
+					? window.formatMoneyForLanguage(currentVal)
+					: ('Pts ' + __winUsFormatter.format(currentVal)));
 				window.__tpmCountRafId = requestAnimationFrame(stepCount);
 			} else {
 				$wonEl.text(finalText);

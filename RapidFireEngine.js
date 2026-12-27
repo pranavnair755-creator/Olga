@@ -83,7 +83,8 @@
       c: item.c || "",
       d: item.d || "",
       correct: (item.correct || "a").toLowerCase(),
-      category: item.category || "General Knowledge"
+      category: item.category || "General Knowledge",
+      en: (item.en && typeof item.en === 'object') ? item.en : null
     };
   }
 
@@ -237,6 +238,17 @@
         showToastNotification("🔥 RAPID FIRE STARTED: Answer till you miss — max 100 questions!");
       }
 
+      var startLangCode = (typeof window.getPreGameLanguage === 'function')
+        ? window.getPreGameLanguage()
+        : ((typeof window.getGameLanguage === 'function') ? window.getGameLanguage() : ((window.GameVariables && window.GameVariables.SelectedLanguage) || 'en'));
+      if (typeof window.snapshotPreGameLanguage === 'function') {
+        window.snapshotPreGameLanguage(startLangCode);
+      }
+      this._activeLangCode = startLangCode;
+      if (window.GameVariables) {
+        window.GameVariables._loadedQuestionLang = startLangCode;
+      }
+
       this.fetchQuestionBatch(50, runId, true);
     },
 
@@ -245,6 +257,41 @@
       this.isFetchingMore = true;
 
       var self = this;
+      var langCode = this._activeLangCode || ((typeof window.getPreGameLanguage === 'function')
+        ? window.getPreGameLanguage()
+        : ((typeof window.getGameLanguage === 'function') ? window.getGameLanguage() : ((window.GameVariables && window.GameVariables.SelectedLanguage) || 'en')));
+      var hasLocalLang = (langCode !== 'en' && typeof window.hasLocalizedQuestionBank === 'function' && window.hasLocalizedQuestionBank(langCode));
+
+      function applyRapidFireFallback() {
+        if (hasLocalLang && !(window.CustomQuestionDeck && window.CustomQuestionDeck.hasActiveDeck()) && typeof window.getLocalizedQuestionsForMode === 'function') {
+          var remainingNeeded = Math.max(15, self.maxQuestions - self.questions.length);
+          var localRf = window.getLocalizedQuestionsForMode(langCode, remainingNeeded);
+          if (Array.isArray(localRf) && localRf.length > 0) {
+            for (var li = 0; li < localRf.length && self.questions.length < self.maxQuestions; li++) {
+              var lMapped = mapServerQuestion(localRf[li]);
+              lMapped._langCode = langCode;
+              self.questions.push(lMapped);
+            }
+            if (isInitial) {
+              self.loadQuestion(0);
+            } else if (self._waitingForBatchIndex !== null) {
+              var lPending = self._waitingForBatchIndex;
+              self._waitingForBatchIndex = null;
+              self.loadQuestion(Math.min(lPending, self.questions.length - 1));
+            }
+            return;
+          }
+        }
+        self.appendFallbackQuestions();
+        if (isInitial) {
+          self.loadQuestion(0);
+        } else if (self._waitingForBatchIndex !== null) {
+          var pendingIdx = self._waitingForBatchIndex;
+          self._waitingForBatchIndex = null;
+          self.loadQuestion(pendingIdx);
+        }
+      }
+
       var globalExclude = (window.QuestionMemory && typeof window.QuestionMemory.getExcludeList === 'function')
         ? window.QuestionMemory.getExcludeList(60)
         : [];
@@ -258,20 +305,26 @@
         contentType: "application/json; charset=utf-8",
         data: JSON.stringify({
           mode: "rapid_fire",
-          batchSize: batchSize,
+          batchSize: Math.min(batchSize, 25),
           difficultyFilter: diffFilter,
           topic: topicFilter,
+          language: langCode,
           excludeQuestions: excludeList,
-          roundId: Date.now()
+          roundId: Date.now() + "-" + Math.floor(Math.random() * 1e6)
         }),
         dataType: "json",
-        timeout: 12000,
+        timeout: 35000,
         success: function(data) {
           self.isFetchingMore = false;
           if (!self.isActive || self._runId !== runId) return;
 
+          if (!data || data.success === false || !Array.isArray(data.questions) || data.questions.length === 0) {
+            applyRapidFireFallback();
+            return;
+          }
+
           var added = 0;
-          var rfList = (data && Array.isArray(data.questions)) ? data.questions.slice() : [];
+          var rfList = data.questions.slice();
           if (isInitial && window.CustomQuestionDeck && window.CustomQuestionDeck.hasActiveDeck()) {
             rfList = window.CustomQuestionDeck.mergeWithBaseQuestions(rfList, self.maxQuestions);
           } else if (window.QuestionMemory && typeof window.QuestionMemory.filterFresh === 'function') {
@@ -281,6 +334,7 @@
             for (var i = 0; i < rfList.length; i++) {
               if (self.questions.length >= self.maxQuestions) break;
               var mapped = mapServerQuestion(rfList[i]);
+              mapped._langCode = langCode;
               if (mapped.rawText && !self.seenQuestionTexts[mapped.rawText]) {
                 self.seenQuestionTexts[mapped.rawText] = true;
                 self.questions.push(mapped);
@@ -293,7 +347,8 @@
           }
 
           if (added === 0 && self.questions.length === 0) {
-            self.appendFallbackQuestions();
+            applyRapidFireFallback();
+            return;
           }
 
           if (isInitial) {
@@ -312,15 +367,7 @@
         error: function() {
           self.isFetchingMore = false;
           if (!self.isActive || self._runId !== runId) return;
-
-          self.appendFallbackQuestions();
-          if (isInitial) {
-            self.loadQuestion(0);
-          } else if (self._waitingForBatchIndex !== null) {
-            var pendingIdx = self._waitingForBatchIndex;
-            self._waitingForBatchIndex = null;
-            self.loadQuestion(pendingIdx);
-          }
+          applyRapidFireFallback();
         }
       });
     },
@@ -387,6 +434,20 @@
       $('#answerB .answerP').html(q.b);
       $('#answerC .answerP').html(q.c);
       $('#answerD .answerP').html(q.d);
+      if (typeof window.registerActiveQuestionText === 'function') {
+        window.registerActiveQuestionText({
+          question: q.q, a: q.a, b: q.b, c: q.c, d: q.d,
+          category: resolvedCat, sourceLang: q._langCode || 'en',
+          en: q.en || null
+        });
+      }
+      var activeLangR = (typeof window.getGameLanguage === 'function') ? window.getGameLanguage() : (q._langCode || 'en');
+      if (activeLangR !== (q._langCode || 'en') && typeof window.applyLiveLozengeLanguage === 'function') {
+        window.applyLiveLozengeLanguage(activeLangR, { silent: true });
+      }
+      if (typeof window.fitLozengeTextForLanguage === 'function') {
+        window.fitLozengeTextForLanguage();
+      }
 
       // Show straps & all 4 options immediately for true Rapid Fire pacing
       $('.answerStrapDiv, .questionStrapDiv').css('opacity', 1);

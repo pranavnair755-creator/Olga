@@ -108,6 +108,9 @@ function getGeminiClient() {
   }
 }
 
+const modelCooldownUntil = new Map();
+const TRIVIA_MODELS = ['gemini-3.5-flash-lite', 'gemini-helium'];
+
 function handleGeminiError(context, err) {
   if (!err) return;
   const msg = err.message || String(err);
@@ -118,9 +121,38 @@ function handleGeminiError(context, err) {
     }
     return;
   }
-  if (!/RESOURCE_EXHAUSTED|quota|429/i.test(msg)) {
-    console.info(`[Gemini:${context}] Fallback active:`, msg);
+  console.info(`[Gemini:${context}] Fallback active:`, msg.slice(0, 220));
+}
+
+async function createFreshTriviaInteraction(ai, requestBody, timeoutMs, label) {
+  let lastErr = null;
+  const now = Date.now();
+  for (const model of TRIVIA_MODELS) {
+    const coolUntil = modelCooldownUntil.get(model) || 0;
+    if (now < coolUntil) continue;
+    try {
+      const interaction = await withTimeout(
+        ai.interactions.create({ ...requestBody, model }),
+        timeoutMs,
+        `${label}-${model}`
+      );
+      return { interaction, model };
+    } catch (err) {
+      lastErr = err;
+      const msg = (err && (err.message || String(err))) || '';
+      if (/RESOURCE_EXHAUSTED|quota|429|rate limit/i.test(msg)) {
+        modelCooldownUntil.set(model, Date.now() + 5 * 60 * 1000);
+        console.info(`[Gemini:${label}] ${model} rate-limited; cooling down 5m and trying next model.`);
+        continue;
+      }
+      if (isNetworkOrTimeoutError(err) || /503|high demand|overloaded|unavailable/i.test(msg)) {
+        modelCooldownUntil.set(model, Date.now() + 5 * 1000);
+        continue;
+      }
+      throw err;
+    }
   }
+  throw lastErr || new Error('All trivia AI models are temporarily unavailable.');
 }
 
 app.use(express.json({ limit: '25mb' }));
@@ -268,13 +300,15 @@ function shuffleArray(arr) {
   return copy;
 }
 
-// Helper: Randomize options A, B, C, D order so correct answer is unpredictably distributed
+// Helper: Randomize options A, B, C, D order so correct answer is unpredictably distributed (preserving synchronized en pair if present)
 function randomizeQuestionOptions(rawQ) {
+  const corrLetter = String(rawQ.correct || 'a').toLowerCase();
+  const hasEn = !!(rawQ.en && typeof rawQ.en === 'object' && rawQ.en.question && rawQ.en.a && rawQ.en.b && rawQ.en.c && rawQ.en.d);
   const options = [
-    { text: rawQ.a, isCorrect: String(rawQ.correct || 'a').toLowerCase() === 'a' },
-    { text: rawQ.b, isCorrect: String(rawQ.correct || 'a').toLowerCase() === 'b' },
-    { text: rawQ.c, isCorrect: String(rawQ.correct || 'a').toLowerCase() === 'c' },
-    { text: rawQ.d, isCorrect: String(rawQ.correct || 'a').toLowerCase() === 'd' },
+    { text: rawQ.a, enText: hasEn ? String(rawQ.en.a).trim() : null, isCorrect: corrLetter === 'a' },
+    { text: rawQ.b, enText: hasEn ? String(rawQ.en.b).trim() : null, isCorrect: corrLetter === 'b' },
+    { text: rawQ.c, enText: hasEn ? String(rawQ.en.c).trim() : null, isCorrect: corrLetter === 'c' },
+    { text: rawQ.d, enText: hasEn ? String(rawQ.en.d).trim() : null, isCorrect: corrLetter === 'd' },
   ];
   const shuffled = shuffleArray(options);
   const keys = ['a', 'b', 'c', 'd'];
@@ -294,6 +328,16 @@ function randomizeQuestionOptions(rawQ) {
     }
   });
   newQ.correct = newCorrect;
+  if (hasEn) {
+    newQ.en = {
+      category: String(rawQ.en.category || rawQ.category || 'General Knowledge').trim(),
+      question: String(rawQ.en.question).trim(),
+      a: shuffled[0].enText,
+      b: shuffled[1].enText,
+      c: shuffled[2].enText,
+      d: shuffled[3].enText,
+    };
+  }
   return newQ;
 }
 
@@ -434,6 +478,7 @@ function validateShuffleQuestion(rawQ, roundNum, difficultyLabel) {
     d: dText,
     correct: corr,
     explanation: rawQ.explanation ? String(rawQ.explanation).trim() : '',
+    en: (rawQ.en && typeof rawQ.en === 'object') ? rawQ.en : undefined,
   });
   const answerText = shuffled[shuffled.correct] || '';
   if (!shuffled.explanation) {
@@ -444,14 +489,14 @@ function validateShuffleQuestion(rawQ, roundNum, difficultyLabel) {
   return shuffled;
 }
 
-// Normalized fingerprint helper prevents near-duplicate stems (case/punctuation/whitespace)
+// Unicode-safe normalized fingerprint helper prevents near-duplicate stems across all 30 languages
 function normalizeQuestionFingerprint(str) {
-  return String(str || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return String(str || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
-// Track recently served questions so consecutive rounds never repeat
+// Track recently served questions so consecutive rounds never repeat (primary language + English pair)
 const recentQuestionTexts = [];
-const MAX_RECENT_QUESTIONS = 400;
+const MAX_RECENT_QUESTIONS = 1000;
 
 function recordRecentQuestions(questions) {
   if (!Array.isArray(questions)) return;
@@ -459,6 +504,10 @@ function recordRecentQuestions(questions) {
     const fp = normalizeQuestionFingerprint(q && (q.question || q.q));
     if (fp && !recentQuestionTexts.includes(fp)) {
       recentQuestionTexts.push(fp);
+    }
+    const enFp = normalizeQuestionFingerprint(q && q.en && (q.en.question || q.en.q));
+    if (enFp && !recentQuestionTexts.includes(enFp)) {
+      recentQuestionTexts.push(enFp);
     }
   }
   while (recentQuestionTexts.length > MAX_RECENT_QUESTIONS) {
@@ -898,215 +947,136 @@ async function fetchOpenTdbBatch(amount, difficulty, categoryId = null) {
   });
 }
 
+// Single-request OpenTDB 50-question buffer avoids OpenTDB's strict 1-req/5s rate limit
+const openTdbSpareQueue = { easy: [], medium: [], hard: [] };
+let openTdbLastFetchAt = 0;
+
+async function drawOpenTdbQuestions(neededEasy, neededMed, neededHard, neededSwitch, topicCatId, diffHint, excludeSet) {
+  const totalInBuffer = openTdbSpareQueue.easy.length + openTdbSpareQueue.medium.length + openTdbSpareQueue.hard.length;
+  const needTotal = neededEasy + neededMed + neededHard + neededSwitch;
+  if (totalInBuffer < Math.max(needTotal, 18) && Date.now() - openTdbLastFetchAt > 5200) {
+    openTdbLastFetchAt = Date.now();
+    const apiDiff = (diffHint === 'easy' || diffHint === 'medium' || diffHint === 'hard') ? diffHint : null;
+    const fresh = await fetchOpenTdbBatch(50, apiDiff, topicCatId);
+    const seen = new Set([...excludeSet, ...recentQuestionTexts].map(normalizeQuestionFingerprint).filter(Boolean));
+    for (const q of fresh) {
+      const fp = normalizeQuestionFingerprint(q && q.question);
+      if (!fp || seen.has(fp)) continue;
+      seen.add(fp);
+      const bucket = q.difficulty === 'easy' ? 'easy' : (q.difficulty === 'hard' ? 'hard' : 'medium');
+      openTdbSpareQueue[bucket].push(q);
+    }
+  }
+  const take = (bucketName, count) => {
+    const out = [];
+    const primary = openTdbSpareQueue[bucketName];
+    while (out.length < count && primary.length) out.push(primary.shift());
+    const fallbacks = bucketName === 'hard' ? ['medium', 'easy'] : (bucketName === 'easy' ? ['medium', 'hard'] : ['easy', 'hard']);
+    for (const fb of fallbacks) {
+      while (out.length < count && openTdbSpareQueue[fb].length) out.push(openTdbSpareQueue[fb].shift());
+    }
+    return out;
+  };
+  return {
+    easy: take('easy', neededEasy),
+    medium: take('medium', neededMed),
+    hard: take('hard', neededHard),
+    sw: take('medium', neededSwitch),
+  };
+}
+
 async function generateLiveOpenTdbQuestions(mode = 'solo', batchSize = 50, excludeSet = new Set(), difficultyFilter = 'progressive', topicFilter = 'all') {
   const diff = normalizeDifficultyFilter(difficultyFilter);
   const topicCatId = mapTopicToOpenTdbCategory(topicFilter);
+  const diffHint = diff !== 'progressive' ? diff : null;
   try {
-    if (diff !== 'progressive') {
-      if (mode === 'rapid_fire') {
-        const count = Math.min(Math.max(Number(batchSize) || 50, 10), 50);
-        const rawBatch = await fetchOpenTdbBatch(count, diff, topicCatId);
-        const filtered = rawBatch.filter(q => !excludeSet.has((q.question || '').trim()));
-        if (filtered.length >= 15) {
-          recordRecentQuestions(filtered);
-          return { questions: filtered.slice(0, count), switchQuestions: [] };
-        }
-      } else if (mode === 'tournament_elimination') {
-        const batch = await fetchOpenTdbBatch(10, diff, topicCatId);
-        if (batch.length >= 10) {
-          recordRecentQuestions(batch);
-          return {
-            questions: batch.slice(0, 10),
-            switchQuestions: pickNonRepeating(getPoolByDifficulty(diff, excludeSet, topicFilter), 10, topicFilter),
-          };
-        }
-      } else if (mode === 'shuffle') {
-        const [mixedBatch, hardBatch, swBatch] = await Promise.all([
-          fetchOpenTdbBatch(12, diff, topicCatId),
-          fetchOpenTdbBatch(6, diff, topicCatId),
-          fetchOpenTdbBatch(8, diff, topicCatId),
-        ]);
-        const seenStems = new Set(excludeSet);
-        const r1Out = [];
-        for (const q of shuffleArray(mixedBatch)) {
-          if (r1Out.length >= 10) break;
-          const v = validateShuffleQuestion(q, 1, diff);
-          if (v && !seenStems.has(v.question)) {
-            seenStems.add(v.question);
-            r1Out.push(v);
-          }
-        }
-        const r2Tiers = ['r2_100k', 'r2_250k', 'r2_500k', 'r2_1m'];
-        const r2Out = [];
-        for (const q of hardBatch) {
-          if (r2Out.length >= 4) break;
-          const v = validateShuffleQuestion(q, 2, r2Tiers[r2Out.length]);
-          if (v && !seenStems.has(v.question)) {
-            seenStems.add(v.question);
-            r2Out.push(v);
-          }
-        }
-        const fallback = generateDynamicGameQuestions('shuffle', 14, seenStems, diff, topicFilter);
-        for (const fq of fallback.questions.filter(x => x.round === 1)) {
-          if (r1Out.length >= 10) break;
-          if (!seenStems.has(fq.question)) {
-            seenStems.add(fq.question);
-            r1Out.push(fq);
-          }
-        }
-        for (const fq of fallback.questions.filter(x => x.round === 2)) {
-          if (r2Out.length >= 4) break;
-          if (!seenStems.has(fq.question)) {
-            seenStems.add(fq.question);
-            r2Out.push(fq);
-          }
-        }
-        if (r1Out.length === 10 && r2Out.length === 4) {
-          const combined = [...shuffleArray(r1Out), ...r2Out];
-          const swOut = swBatch.map(s => validateShuffleQuestion(s, 0, 'switch')).filter(s => s && !seenStems.has(s.question));
-          recordRecentQuestions(combined);
-          return {
-            questions: combined,
-            switchQuestions: swOut.length >= 4 ? swOut : fallback.switchQuestions,
-          };
-        }
-      } else {
-        // solo (15+15) or tournament_finale (10+10) filtered to chosen difficulty
-        const targetLen = mode === 'tournament_finale' ? 10 : 15;
-        const [mainBatch, switchBatch] = await Promise.all([
-          fetchOpenTdbBatch(targetLen, diff, topicCatId),
-          fetchOpenTdbBatch(targetLen, diff, topicCatId),
-        ]);
-        if (mainBatch.length >= targetLen) {
-          recordRecentQuestions(mainBatch);
-          return {
-            questions: mainBatch.slice(0, targetLen),
-            switchQuestions: switchBatch.length >= targetLen ? switchBatch.slice(0, targetLen) : pickNonRepeating(getPoolByDifficulty(diff, excludeSet, topicFilter), targetLen, topicFilter),
-          };
-        }
+    if (mode === 'rapid_fire') {
+      const count = Math.min(Math.max(Number(batchSize) || 50, 10), 50);
+      const { easy, medium, hard, sw } = await drawOpenTdbQuestions(8, 12, 8, 0, topicCatId, diffHint, excludeSet);
+      const combined = shuffleArray([...easy, ...medium, ...hard, ...sw]);
+      if (combined.length >= 10) {
+        recordRecentQuestions(combined);
+        return { questions: combined.slice(0, count), switchQuestions: [] };
       }
       return null;
     }
-
-    if (mode === 'rapid_fire') {
-      // Rapid Fire: single 50-question mixed-difficulty OpenTDB request avoids 5s rate limits
-      const count = Math.min(Math.max(Number(batchSize) || 50, 10), 50);
-      const rawBatch = await fetchOpenTdbBatch(count, null, topicCatId);
-      const filtered = rawBatch.filter(q => !excludeSet.has((q.question || '').trim()));
-      if (filtered.length >= 15) {
-        recordRecentQuestions(filtered);
-        return {
-          questions: filtered.slice(0, count),
-          switchQuestions: [],
-        };
+    if (mode === 'tournament_finale') {
+      const { hard, sw } = await drawOpenTdbQuestions(0, 0, 10, 4, topicCatId, 'hard', excludeSet);
+      if (hard.length >= 10) {
+        recordRecentQuestions(hard);
+        return { questions: hard.slice(0, 10), switchQuestions: sw.length >= 4 ? sw : pickNonRepeating(tier3Pool, 10, topicFilter) };
       }
-    } else if (mode === 'tournament_finale') {
-      // 10-question Finale: 100% HARD questions — significantly tougher than the Elimination Round
-      const [hardMain, hardSwitch] = await Promise.all([
-        fetchOpenTdbBatch(10, 'hard', topicCatId),
-        fetchOpenTdbBatch(10, 'hard', topicCatId),
-      ]);
-      if (hardMain.length >= 10) {
-        recordRecentQuestions(hardMain);
-        return {
-          questions: hardMain.slice(0, 10),
-          switchQuestions: hardSwitch.length >= 10 ? hardSwitch.slice(0, 10) : pickNonRepeating(tier3Pool, 10, topicFilter),
-        };
-      }
-    } else if (mode === 'tournament_elimination') {
-      // Elimination Round: progressive easy (3) -> medium (4) -> hard (3)
-      const [easy, medium, hard] = await Promise.all([
-        fetchOpenTdbBatch(3, 'easy', topicCatId),
-        fetchOpenTdbBatch(4, 'medium', topicCatId),
-        fetchOpenTdbBatch(3, 'hard', topicCatId),
-      ]);
+      return null;
+    }
+    if (mode === 'tournament_elimination') {
+      const { easy, medium, hard } = await drawOpenTdbQuestions(3, 4, 3, 0, topicCatId, diffHint, excludeSet);
       const combined = [...easy, ...medium, ...hard];
       if (combined.length >= 10) {
         recordRecentQuestions(combined);
-        return {
-          questions: combined.slice(0, 10),
-          switchQuestions: pickNonRepeating(switchPool, 10, topicFilter),
-        };
+        return { questions: combined.slice(0, 10), switchQuestions: pickNonRepeating(switchPool, 10, topicFilter) };
       }
-    } else if (mode === 'shuffle') {
-      const [mixedBatch, hardBatch, swBatch] = await Promise.all([
-        fetchOpenTdbBatch(15, null, topicCatId),
-        fetchOpenTdbBatch(8, 'hard', topicCatId),
-        fetchOpenTdbBatch(8, 'medium', topicCatId),
-      ]);
-      const seenStems = new Set(excludeSet);
-      const r1Out = [];
-      for (const q of shuffleArray(mixedBatch)) {
-        if (r1Out.length >= 10) break;
-        const v = validateShuffleQuestion(q, 1, 'shuffled');
-        if (v && !seenStems.has(v.question)) {
-          seenStems.add(v.question);
-          r1Out.push(v);
-        }
-      }
+      return null;
+    }
+    if (mode === 'shuffle') {
+      const { easy, medium, hard, sw } = await drawOpenTdbQuestions(4, 6, 4, 6, topicCatId, diffHint, excludeSet);
+      const r1Out = [...easy, ...medium].slice(0, 10).map(q => validateShuffleQuestion(q, 1, diffHint || 'shuffled')).filter(Boolean);
       const r2Tiers = ['r2_100k', 'r2_250k', 'r2_500k', 'r2_1m'];
-      const r2Out = [];
-      for (const q of hardBatch) {
-        if (r2Out.length >= 4) break;
-        const v = validateShuffleQuestion(q, 2, r2Tiers[r2Out.length]);
-        if (v && !seenStems.has(v.question)) {
-          seenStems.add(v.question);
-          r2Out.push(v);
-        }
-      }
-      const fallback = generateDynamicGameQuestions('shuffle', 14, seenStems, difficultyFilter, topicFilter);
-      for (const fq of fallback.questions.filter(x => x.round === 1)) {
-        if (r1Out.length >= 10) break;
-        if (!seenStems.has(fq.question)) {
-          seenStems.add(fq.question);
-          r1Out.push(fq);
-        }
-      }
-      for (const fq of fallback.questions.filter(x => x.round === 2)) {
-        if (r2Out.length >= 4) break;
-        if (!seenStems.has(fq.question)) {
-          seenStems.add(fq.question);
-          r2Out.push(fq);
-        }
-      }
-      const swOut = [];
-      for (const sq of [...swBatch, ...fallback.switchQuestions]) {
-        if (swOut.length >= 8) break;
-        const v = validateShuffleQuestion(sq, 0, 'switch');
-        if (v && !seenStems.has(v.question)) {
-          seenStems.add(v.question);
-          swOut.push(v);
-        }
-      }
+      const r2Out = hard.slice(0, 4).map((q, idx) => validateShuffleQuestion(q, 2, r2Tiers[idx])).filter(Boolean);
+      const swOut = sw.slice(0, 6).map(q => validateShuffleQuestion(q, 0, 'switch')).filter(Boolean);
       if (r1Out.length === 10 && r2Out.length === 4) {
         const combined = [...shuffleArray(r1Out), ...r2Out];
         recordRecentQuestions(combined);
-        return {
-          questions: combined,
-          switchQuestions: swOut.length >= 4 ? swOut : fallback.switchQuestions,
-        };
+        return { questions: combined, switchQuestions: swOut };
       }
-    } else {
-      // Solo 15-question mode: progressive easy (5) -> medium (5) -> hard (5) + 15 switch
-      const [easy, medium, hard, sw] = await Promise.all([
-        fetchOpenTdbBatch(5, 'easy', topicCatId),
-        fetchOpenTdbBatch(5, 'medium', topicCatId),
-        fetchOpenTdbBatch(5, 'hard', topicCatId),
-        fetchOpenTdbBatch(15, 'medium', topicCatId),
-      ]);
-      const combined = [...easy, ...medium, ...hard];
-      if (combined.length >= 15) {
-        recordRecentQuestions(combined);
-        return {
-          questions: combined.slice(0, 15),
-          switchQuestions: sw.length >= 10 ? sw.slice(0, 15) : pickNonRepeating(switchPool, 15),
-        };
-      }
+      return null;
+    }
+    // Solo 15-question mode
+    const { easy, medium, hard, sw } = await drawOpenTdbQuestions(5, 5, 5, 5, topicCatId, diffHint, excludeSet);
+    const combined = [...easy, ...medium, ...hard];
+    if (combined.length >= 15) {
+      recordRecentQuestions(combined);
+      return {
+        questions: combined.slice(0, 15),
+        switchQuestions: sw.length >= 4 ? sw : pickNonRepeating(switchPool, 10, topicFilter),
+      };
     }
   } catch (e) {
     // Fall through to local pool if offline
   }
   return null;
+}
+
+// Single-use pre-warm cache keyed by (mode|lang|difficulty|topic) so new game starts feel instant without ever reusing a set
+const aiPrefetchCache = new Map();
+const aiPrefetchInFlight = new Map();
+const MAX_PREFETCH_KEYS = 16;
+
+function buildPrefetchKey(mode, lang, diff, topic) {
+  return [String(mode || 'solo'), String(lang || 'en').toLowerCase(), String(diff || 'progressive'), String(topic || 'all').toLowerCase()].join('|');
+}
+
+function getPrefetchedQuestionSet(key) {
+  const entry = aiPrefetchCache.get(key);
+  if (!entry || !entry.length) return null;
+  const fresh = entry.shift();
+  if (!entry.length) aiPrefetchCache.delete(key);
+  if (fresh && Date.now() - fresh.createdAt < 10 * 60 * 1000) {
+    return fresh.payload;
+  }
+  return null;
+}
+
+function storePrefetchedQuestionSet(key, payload) {
+  if (!payload || !Array.isArray(payload.questions) || !payload.questions.length) return;
+  if (aiPrefetchCache.size >= MAX_PREFETCH_KEYS && !aiPrefetchCache.has(key)) {
+    const oldestKey = aiPrefetchCache.keys().next().value;
+    aiPrefetchCache.delete(oldestKey);
+  }
+  const bucket = aiPrefetchCache.get(key) || [];
+  if (bucket.length < 1) {
+    bucket.push({ createdAt: Date.now(), payload });
+    aiPrefetchCache.set(key, bucket);
+  }
 }
 
 // POST /api/generate-questions - Generates a brand new progressively tougher (or host/topic-filtered) set of questions
@@ -1116,13 +1086,48 @@ app.post('/api/generate-questions', async (req, res) => {
   const mode = body.mode || (isHard10Q ? 'tournament_finale' : 'solo');
   const difficultyFilter = normalizeDifficultyFilter(body.difficultyFilter);
   const topicFilter = normalizeTopicFilter(body.topic);
-  const requestedBatchSize = Math.min(Math.max(Number(body.batchSize) || 50, 10), 50);
+  const requestedBatchSize = Math.min(Math.max(Number(body.batchSize) || 15, 10), 50);
   const excludeArray = Array.isArray(body.excludeQuestions) ? body.excludeQuestions.slice(-100) : [];
   const excludeSet = new Set(excludeArray.map(q => String(q || '').trim()).filter(Boolean));
   const roundNonce = `${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
-  const avoidList = [...new Set([...recentQuestionTexts.slice(-60), ...excludeArray])].slice(-80);
+  const avoidList = [...new Set([...recentQuestionTexts.slice(-25), ...excludeArray])].slice(-35);
   const avoidInstruction = avoidList.length > 0
-    ? `\nDo NOT repeat or closely paraphrase any of these recently asked questions:\n- ${avoidList.join('\n- ')}\n`
+    ? `\nDo NOT repeat or paraphrase: ${avoidList.join('; ')}\n`
+    : '';
+  const languageCode = String(body.language || 'en').toLowerCase();
+  const LANG_NAME_MAP = {
+    te: 'Telugu (తెలుగు script)',
+    hi: 'Hindi (Devanagari / हिन्दी script)',
+    ml: 'Malayalam (മലയാളം script)',
+    kn: 'Kannada (ಕನ್ನಡ script)',
+    ta: 'Tamil (தமிழ் script)',
+    bho: 'Bhojpuri (Devanagari / भोजपुरी script)',
+    mr: 'Marathi (Devanagari / मराठी script)',
+    bn: 'Bengali (বাংলা script)',
+    gu: 'Gujarati (ગુજરાતી script)',
+    pa: 'Punjabi (Gurmukhi / ਪੰਜਾਬੀ script)',
+    or: 'Odia (ଓଡ଼ିଆ script)',
+    ur: 'Urdu (اردو Nastaliq/Arabic script)',
+    fa: 'Persian (فارسی script)',
+    th: 'Thai (ไทย script)',
+    vi: 'Vietnamese (Tiếng Việt)',
+    id: 'Indonesian (Bahasa Indonesia)',
+    it: 'Italian (Italiano)',
+    pl: 'Polish (Polski)',
+    sw: 'Swahili (Kiswahili)',
+    tr: 'Turkish (Türkçe)',
+    es: 'Spanish (Español)',
+    zh: 'Mandarin Chinese (Simplified 中文)',
+    fr: 'French (Français)',
+    ar: 'Arabic (العربية script)',
+    pt: 'Portuguese (Português)',
+    ru: 'Russian (Русский Cyrillic script)',
+    ja: 'Japanese (日本語 script)',
+    de: 'German (Deutsch)',
+    ko: 'Korean (한국어 Hangul script)'
+  };
+  const langDirective = LANG_NAME_MAP[languageCode]
+    ? `\nLANGUAGE REQUIREMENT: Write every single question text and all 4 options (a, b, c, d) strictly in ${LANG_NAME_MAP[languageCode]}. Do NOT translate into English or transliterate in Latin letters.`
     : '';
   const diffDirective = difficultyFilter === 'easy'
     ? `\nHOST DIFFICULTY OVERRIDE — EASY POOL ONLY: Every single question generated MUST be approachable, widely known Easy-level trivia suitable for casual players.`
@@ -1137,9 +1142,16 @@ app.post('/api/generate-questions', async (req, res) => {
     ? `\nQUIZ TOPIC FOCUS — "${topicFilter}": Focus heavily (at least 80% of questions) on "${topicFilter}" while keeping every question 100% factually verified, clear, and escalating smoothly in difficulty.`
     : '';
 
+  const isNonEnglish = languageCode !== 'en' && !!LANG_NAME_MAP[languageCode];
+  const bilingualDirective = isNonEnglish
+    ? `\nBILINGUAL ENGLISH PAIR REQUIREMENT: For EVERY single question object, include an "en" object containing the exact English translation ("category", "question", "a", "b", "c", "d") in the STRICTLY IDENTICAL option order A, B, C, D so instant English toggling matches 1:1.`
+    : '';
+  const freshOptionsDirective = `\nFRESHNESS & OPTIONS REQUIREMENT: Every single question AND all 4 answer options (a, b, c, d) must be brand new, inventive, factually verified, plausible, and completely distinct from recycled trivia clichés (strictly avoid overused questions like largest ocean on Earth, capital of France, red planet, or Mona Lisa). Never output duplicate options within a question.`;
+  const seedEntropy = Math.floor(Math.random() * 2147483647);
+
   try {
     const ai = Date.now() >= geminiBackoffUntil ? getGeminiClient() : null;
-    // Priority 1: Gemini AI live generation (when GEMINI_API_KEY is configured and responsive)
+    // Priority 1: Gemini AI live generation via Interactions API (gemini-helium)
     if (ai) {
       try {
         let prompt = '';
@@ -1147,109 +1159,117 @@ app.post('/api/generate-questions', async (req, res) => {
         let needSwitch = true;
 
         if (mode === 'rapid_fire') {
-          const rfCount = Math.min(requestedBatchSize, 35);
-          expectedMin = Math.min(rfCount, 20);
+          const rfCount = Math.min(requestedBatchSize, 15);
+          expectedMin = Math.min(rfCount, 10);
           needSwitch = false;
-          prompt = `Round Session ID: ${roundNonce}
-Generate a BRAND NEW, fast-paced batch of ${rfCount} Who Wants To Be A Millionaire Rapid Fire trivia questions.
-Every question must be concise, crisp, unambiguous, factually verified, and span wide-ranging trivia (science, world history, geography, cinema, music, sports, literature, pop culture, inventions, space, nature).
-Mix difficulty smoothly from approachable warmups to clever curveballs.${topicDirective}${diffDirective}${avoidInstruction}
-Return a JSON object with a "questions" array of exactly ${rfCount} items.`;
+          prompt = `Session ${roundNonce}: Generate ${rfCount} brand-new, diverse, non-repeating trivia questions (mix easy to hard, concise TV wording, distinct plausible options).${langDirective}${bilingualDirective}${freshOptionsDirective}${topicDirective}${diffDirective}${avoidInstruction}
+Return JSON with "questions" (${rfCount} items).`;
         } else if (mode === 'tournament_elimination') {
           expectedMin = 10;
           needSwitch = false;
-          prompt = `Round Session ID: ${roundNonce}
-Generate a BRAND NEW set of 10 Who Wants To Be A Millionaire Tournament Elimination questions.
-Every single question must be fresh, factually verified, unambiguous, and cover diverse topics (world history, science, geography, literature, arts, sports, economics, space, technology, culture).
-STRICTLY ESCALATING DIFFICULTY:
-- Q1 to Q3: Accessible warmup trivia.
-- Q4 to Q6: Moderate-to-challenging general knowledge.
-- Q7 to Q8: Challenging intermediate trivia.
-- Q9 to Q10: Hard specialist knockout questions.${topicDirective}${diffDirective}${avoidInstruction}
-Return a JSON object with a "questions" array of exactly 10 items.`;
+          prompt = `Session ${roundNonce}: Generate 10 brand-new, diverse, escalating trivia questions (Q1-3 easy, Q4-6 medium, Q7-8 hard, Q9-10 expert).${langDirective}${bilingualDirective}${freshOptionsDirective}${topicDirective}${diffDirective}${avoidInstruction}
+Return JSON with "questions" (10 items).`;
         } else if (mode === 'tournament_finale') {
           expectedMin = 10;
-          prompt = `Round Session ID: ${roundNonce}
-Generate a BRAND NEW set of exactly 10 BRUTALLY TOUGH, championship-level Who Wants To Be A Millionaire questions for the 10-question $1 Million Finale and 10 equally hard alternative switch questions.
-These 10-question Finale questions MUST be SIGNIFICANTLY TOUGHER than the Elimination Round — zero easy or moderate warmups!
-The game is played in US Dollars (from $1,000 up to $1,000,000 in 10 questions). Span deep global history, science, literature, music, geography, economics, and culture.
-STRICTLY ESCALATING GRANDMASTER DIFFICULTY:
-- Q1 to Q3 ($1,000 – $5,000): Already hard specialist trivia (deep world history, advanced science, niche geography, economics, classical literature).
-- Q4 to Q6 ($10,000 – $50,000): Very hard expert trivia (lesser-known historical treaties, Nobel laureates, astrophysics, rare biological/chemical facts).
-- Q7 to Q8 ($100,000 – $250,000): Elite championship difficulty requiring deep academic/encyclopedic knowledge.
-- Q9 to Q10 ($500,000 – $1 MILLION): Grandmaster / $1 MILLION finale difficulty — genuinely formidable, obscure-yet-unambiguous facts.${topicDirective}${diffDirective}${avoidInstruction}
-Return a JSON object with "questions" (exactly 10 items) and "switchQuestions" (exactly 10 items).`;
+          prompt = `Session ${roundNonce}: Generate 10 brand-new, escalating hard-to-grandmaster trivia questions plus 2 reserve switchQuestions.${langDirective}${bilingualDirective}${freshOptionsDirective}${topicDirective}${diffDirective}${avoidInstruction}
+Return JSON with "questions" (10 items) and "switchQuestions" (2 items).`;
         } else if (mode === 'shuffle') {
           expectedMin = 14;
           needSwitch = true;
-          prompt = `Round Session ID: ${roundNonce}
-Generate a BRAND NEW, completely non-repeating set of 14 Who Wants To Be A Millionaire – SHUFFLE FORMAT (2010–2011) questions plus 6 reserve switchQuestions.
-Ensure wide coverage across ALL TEN knowledge domains: History, Geography, Science, Technology, Sports, Literature, Entertainment, Mathematics, Politics, and General Knowledge.
-REQUIRED STRUCTURE:
-- Items 1–10 (round: 1, The Shuffle Round): 10 general-knowledge questions with RANDOMLY SHUFFLED difficulties (mix easy, medium, and hard unpredictability across positions 1–10 — do NOT escalate sequentially in Round 1).
-- Items 11–14 (round: 2, The Million-Dollar Round): 4 STRICTLY ESCALATING questions:
-  * Item 11 (difficulty: "r2_100k", $100,000 milestone): solid medium-hard challenge.
-  * Item 12 (difficulty: "r2_250k", $250,000 milestone): hard specialist question.
-  * Item 13 (difficulty: "r2_500k", $500,000 milestone): very hard elite trivia.
-  * Item 14 (difficulty: "r2_1m", $1,000,000 milestone): grandmaster championship question.
-- "switchQuestions": 6 diverse reserve questions (round: 0, difficulty: "switch") distinct from all 14 main questions.
-VALIDATION RULES:
-- Every question MUST be factually verified, have 4 distinct non-empty options (a, b, c, d), exactly 1 correct letter ('a'|'b'|'c'|'d'), zero duplicate questions, and a concise 1–2 sentence factual "explanation".${topicDirective}${diffDirective}${avoidInstruction}
-Return a JSON object with "questions" (14 items) and "switchQuestions" (6 items).`;
+          prompt = `Session ${roundNonce}: Generate 14 brand-new, diverse Shuffle trivia questions plus 2 reserve switchQuestions.
+Items 1-10 (round: 1): mixed difficulties. Items 11-14 (round: 2): escalating r2_100k, r2_250k, r2_500k, r2_1m. Reserve switchQuestions (round: 0, difficulty: "switch").${langDirective}${bilingualDirective}${freshOptionsDirective}${topicDirective}${diffDirective}${avoidInstruction}
+Return JSON with "questions" (14 items) and "switchQuestions" (2 items).`;
         } else {
           expectedMin = 15;
-          prompt = `Round Session ID: ${roundNonce}
-Generate a BRAND NEW set of 15 Who Wants To Be A Millionaire Solo Hot Seat questions and 15 alternative switch questions for the "Switch the Question" lifeline.
-The game is played in US Dollars (from $500 up to $1,000,000).
-Span diverse trivia: world history, geography, science & technology, cinema & arts, sports, literature, economics, music, and nature.
-STRICTLY ESCALATING DIFFICULTY as the player climbs the money tree:
-- Q1 to Q3 ($500 – $1,500): Easy, fun, accessible trivia.
-- Q4 to Q5 ($2,000 – $2,500): Moderate general knowledge.
-- Q6 to Q8 ($5,000 – $20,000): Challenging intermediate trivia.
-- Q9 to Q11 ($30,000 – $75,000): Hard specialist knowledge.
-- Q12 to Q15 ($125,000 – $1,000,000): Very hard to brutal grandmaster / $1 MILLION difficulty.${topicDirective}${diffDirective}${avoidInstruction}
-Return a JSON object with "questions" (15 items) and "switchQuestions" (15 items).`;
+          prompt = `Session ${roundNonce}: Generate 15 brand-new, diverse WWTBAM questions (strictly escalating Q1-3 easy, Q4-5 moderate, Q6-8 intermediate, Q9-11 hard, Q12-15 grandmaster) plus 2 reserve switchQuestions.${langDirective}${bilingualDirective}${freshOptionsDirective}${topicDirective}${diffDirective}${avoidInstruction}
+Return JSON with "questions" (15 items) and "switchQuestions" (2 items).`;
         }
 
-        const itemSchema = mode === 'shuffle' ? shuffleQuestionItemSchema : questionItemSchema;
+        const enPairJsonSchema = {
+          type: 'object',
+          properties: {
+            category: { type: 'string' },
+            question: { type: 'string' },
+            a: { type: 'string' },
+            b: { type: 'string' },
+            c: { type: 'string' },
+            d: { type: 'string' },
+          },
+          required: ['category', 'question', 'a', 'b', 'c', 'd'],
+        };
+
+        const baseItemProps = {
+          category: { type: 'string' },
+          question: { type: 'string' },
+          a: { type: 'string' },
+          b: { type: 'string' },
+          c: { type: 'string' },
+          d: { type: 'string' },
+          correct: { type: 'string', enum: ['a', 'b', 'c', 'd'] },
+        };
+        const baseItemRequired = ['category', 'question', 'a', 'b', 'c', 'd', 'correct'];
+
+        if (mode === 'shuffle') {
+          baseItemProps.round = { type: 'integer' };
+          baseItemProps.difficulty = { type: 'string' };
+          baseItemRequired.push('round', 'difficulty');
+        }
+        if (isNonEnglish) {
+          baseItemProps.en = enPairJsonSchema;
+          baseItemRequired.push('en');
+        }
+
+        const itemJsonSchema = {
+          type: 'object',
+          properties: baseItemProps,
+          required: baseItemRequired,
+        };
+
         const schemaProperties = {
           questions: {
-            type: Type.ARRAY,
-            items: itemSchema,
-          }
+            type: 'array',
+            items: itemJsonSchema,
+          },
         };
-        const requiredFields = ["questions"];
+        const requiredFields = ['questions'];
         if (needSwitch) {
           schemaProperties.switchQuestions = {
-            type: Type.ARRAY,
-            items: itemSchema,
+            type: 'array',
+            items: itemJsonSchema,
           };
-          requiredFields.push("switchQuestions");
+          requiredFields.push('switchQuestions');
         }
 
-        const response = await withTimeout(
-          ai.models.generateContent({
-            model: 'gemini-4-hydrogen',
-            contents: prompt,
-            config: {
-              responseMimeType: 'application/json',
-              responseSchema: {
-                type: Type.OBJECT,
+        const { interaction, model: usedModel } = await createFreshTriviaInteraction(
+          ai,
+          {
+            input: prompt,
+            system_instruction: 'You are a master quiz writer for Who Wants To Be A Millionaire. Always invent completely original, factually verified trivia questions with fresh, distinct, plausible 4-option choices. Never repeat recent questions or recycled clichés. Keep wording concise so it fits cleanly inside TV lozenges.',
+            generation_config: {
+              thinking_level: 'minimal',
+              seed: seedEntropy,
+            },
+            store: false,
+            response_format: {
+              type: 'text',
+              mime_type: 'application/json',
+              schema: {
+                type: 'object',
                 properties: schemaProperties,
                 required: requiredFields,
               },
-            }
-          }),
-          5000,
-          'gemini-generate-questions'
+            },
+          },
+          28000,
+          'generate-questions'
         );
 
-        const cleaned = (response.text || '').replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim();
-        const parsed = JSON.parse(cleaned);
+        const rawText = (interaction.output_text || '').replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim();
+        const parsed = JSON.parse(rawText);
 
         if (parsed && Array.isArray(parsed.questions) && parsed.questions.length >= expectedMin) {
           if (mode === 'shuffle') {
-            const seen = new Set(excludeSet);
+            const seen = new Set(excludeSet.map(normalizeQuestionFingerprint).filter(Boolean));
             const rawList = parsed.questions;
             const r1Valid = [];
             const r2Valid = [];
@@ -1258,82 +1278,127 @@ Return a JSON object with "questions" (15 items) and "switchQuestions" (15 items
               const targetRound = (item && item.round === 2) || idx >= 10 ? 2 : 1;
               if (targetRound === 1 && r1Valid.length < 10) {
                 const v = validateShuffleQuestion(item, 1, item.difficulty || 'shuffled');
-                if (v && !seen.has(v.question)) {
-                  seen.add(v.question);
+                const fp = v ? normalizeQuestionFingerprint(v.question) : '';
+                if (v && fp && !seen.has(fp)) {
+                  seen.add(fp);
                   r1Valid.push(v);
                 }
               } else if (r2Valid.length < 4) {
                 const v = validateShuffleQuestion(item, 2, r2Tiers[r2Valid.length]);
-                if (v && !seen.has(v.question)) {
-                  seen.add(v.question);
+                const fp = v ? normalizeQuestionFingerprint(v.question) : '';
+                if (v && fp && !seen.has(fp)) {
+                  seen.add(fp);
                   r2Valid.push(v);
                 }
               }
             });
-            const fallbackFill = generateDynamicGameQuestions('shuffle', 14, seen, difficultyFilter, topicFilter);
-            for (const fq of fallbackFill.questions.filter(x => x.round === 1)) {
-              if (r1Valid.length >= 10) break;
-              if (!seen.has(fq.question)) {
-                seen.add(fq.question);
-                r1Valid.push(fq);
-              }
-            }
-            for (const fq of fallbackFill.questions.filter(x => x.round === 2)) {
-              if (r2Valid.length >= 4) break;
-              if (!seen.has(fq.question)) {
-                seen.add(fq.question);
-                r2Valid.push(fq);
-              }
-            }
             const swValid = [];
             const rawSw = Array.isArray(parsed.switchQuestions) ? parsed.switchQuestions : [];
-            for (const sq of [...rawSw, ...fallbackFill.switchQuestions]) {
+            for (const sq of rawSw) {
               if (swValid.length >= 8) break;
               const v = validateShuffleQuestion(sq, 0, 'switch');
-              if (v && !seen.has(v.question)) {
-                seen.add(v.question);
+              const fp = v ? normalizeQuestionFingerprint(v.question) : '';
+              if (v && fp && !seen.has(fp)) {
+                seen.add(fp);
                 swValid.push(v);
               }
             }
-            const finalShuffle = [...shuffleArray(r1Valid.slice(0, 10)), ...r2Valid.slice(0, 4)];
-            recordRecentQuestions(finalShuffle);
-            return res.json({
-              success: true,
-              source: 'gemini-4-hydrogen',
-              mode,
-              difficultyFilter,
-              topic: topicFilter,
-              questions: finalShuffle,
-              switchQuestions: swValid
+            if (!isNonEnglish && (r1Valid.length < 10 || r2Valid.length < 4)) {
+              const fallbackFill = generateDynamicGameQuestions('shuffle', 14, seen, difficultyFilter, topicFilter);
+              for (const fq of fallbackFill.questions.filter(x => x.round === 1)) {
+                if (r1Valid.length >= 10) break;
+                const fp = normalizeQuestionFingerprint(fq.question);
+                if (fp && !seen.has(fp)) {
+                  seen.add(fp);
+                  r1Valid.push(fq);
+                }
+              }
+              for (const fq of fallbackFill.questions.filter(x => x.round === 2)) {
+                if (r2Valid.length >= 4) break;
+                const fp = normalizeQuestionFingerprint(fq.question);
+                if (fp && !seen.has(fp)) {
+                  seen.add(fp);
+                  r2Valid.push(fq);
+                }
+              }
+              for (const fq of fallbackFill.switchQuestions) {
+                if (swValid.length >= 8) break;
+                const fp = normalizeQuestionFingerprint(fq.question);
+                if (fp && !seen.has(fp)) {
+                  seen.add(fp);
+                  swValid.push(fq);
+                }
+              }
+            }
+            if (r1Valid.length >= 10 && r2Valid.length >= 4) {
+              const finalShuffle = [...shuffleArray(r1Valid.slice(0, 10)), ...r2Valid.slice(0, 4)];
+              recordRecentQuestions(finalShuffle);
+              return res.json({
+                success: true,
+                source: usedModel,
+                language: languageCode,
+                mode,
+                difficultyFilter,
+                topic: topicFilter,
+                questions: finalShuffle,
+                switchQuestions: swValid
+              });
+            }
+          } else {
+            const sliceLimit = mode === 'rapid_fire' ? Math.min(requestedBatchSize, parsed.questions.length) : ((mode === 'tournament_elimination' || mode === 'tournament_finale') ? 10 : 15);
+            const switchLimit = mode === 'tournament_finale' ? 10 : 15;
+            const excludeFps = new Set([...excludeSet, ...recentQuestionTexts.slice(-160)].map(normalizeQuestionFingerprint).filter(Boolean));
+            const cleanAll = parsed.questions.filter(q => {
+              if (!q || !q.question || !q.a || !q.b || !q.c || !q.d) return false;
+              const uniq = new Set([String(q.a).trim().toLowerCase(), String(q.b).trim().toLowerCase(), String(q.c).trim().toLowerCase(), String(q.d).trim().toLowerCase()]);
+              return uniq.size === 4;
             });
+            const seenBatch = new Set();
+            const freshOnly = cleanAll.filter(q => {
+              const fp = normalizeQuestionFingerprint(q.question);
+              const enFp = q.en && q.en.question ? normalizeQuestionFingerprint(q.en.question) : '';
+              if (!fp || seenBatch.has(fp) || excludeFps.has(fp) || (enFp && excludeFps.has(enFp))) return false;
+              seenBatch.add(fp);
+              return true;
+            });
+            const cleanValid = freshOnly.length >= expectedMin ? freshOnly : cleanAll;
+            if (cleanValid.length >= expectedMin) {
+              const finalQuestions = cleanValid.slice(0, sliceLimit).map(randomizeQuestionOptions);
+              recordRecentQuestions(finalQuestions);
+              const rawSwList = Array.isArray(parsed.switchQuestions) ? parsed.switchQuestions.filter(q => q && q.question && q.a && q.b && q.c && q.d) : [];
+              const finalSwitch = !needSwitch ? [] : (rawSwList.length >= 1)
+                ? rawSwList.slice(0, switchLimit).map(randomizeQuestionOptions)
+                : (!isNonEnglish ? pickNonRepeating(mode === 'tournament_finale' ? tier3Pool : switchPool, switchLimit) : finalQuestions.slice().reverse().slice(0, Math.min(10, finalQuestions.length)));
+              return res.json({
+                success: true,
+                source: usedModel,
+                language: languageCode,
+                mode,
+                difficultyFilter,
+                topic: topicFilter,
+                questions: finalQuestions,
+                switchQuestions: finalSwitch
+              });
+            }
           }
-
-          const sliceLimit = mode === 'rapid_fire' ? requestedBatchSize : ((mode === 'tournament_elimination' || mode === 'tournament_finale') ? 10 : 15);
-          const switchLimit = mode === 'tournament_finale' ? 10 : 15;
-          const finalQuestions = parsed.questions.slice(0, sliceLimit).map(randomizeQuestionOptions);
-          recordRecentQuestions(finalQuestions);
-          const finalSwitch = !needSwitch ? [] : (Array.isArray(parsed.switchQuestions) && parsed.switchQuestions.length >= 10)
-            ? parsed.switchQuestions.slice(0, switchLimit).map(randomizeQuestionOptions)
-            : pickNonRepeating(mode === 'tournament_finale' ? tier3Pool : switchPool, switchLimit);
-          return res.json({
-            success: true,
-            source: 'gemini-4-hydrogen',
-            mode,
-            difficultyFilter,
-            topic: topicFilter,
-            questions: finalQuestions,
-            switchQuestions: finalSwitch
-          });
         }
       } catch (apiError) {
-        if (isNetworkOrTimeoutError(apiError)) {
-          geminiBackoffUntil = Date.now() + 120000;
-        }
         handleGeminiError('generate-questions', apiError);
       }
     }
 
-    // Priority 2: Live OpenTDB API with session token (brand new, non-repeating questions every round)
+    // For non-English languages, signal the client to use its shuffled native-language bank instead of silently mixing in English
+    if (isNonEnglish) {
+      return res.json({
+        success: false,
+        fallbackRequired: true,
+        language: languageCode,
+        mode,
+        error: 'Live AI questions unavailable right now.'
+      });
+    }
+
+    // Priority 2: Live OpenTDB API with session token (English only)
     const liveOpenTdb = await generateLiveOpenTdbQuestions(mode, requestedBatchSize, excludeSet, difficultyFilter, topicFilter);
     if (liveOpenTdb) {
       return res.json({
@@ -1347,7 +1412,7 @@ Return a JSON object with "questions" (15 items) and "switchQuestions" (15 items
       });
     }
 
-    // Priority 3: Offline fallback from curated multi-tier pools
+    // Priority 3: Offline fallback from curated multi-tier pools (English only)
     const dynamicGame = generateDynamicGameQuestions(mode, requestedBatchSize, excludeSet, difficultyFilter, topicFilter);
     return res.json({
       success: true,
@@ -1371,6 +1436,11 @@ Return a JSON object with "questions" (15 items) and "switchQuestions" (15 items
       switchQuestions: dynamicGame.switchQuestions
     });
   }
+});
+
+// POST /api/prefetch-questions - Disabled so idle Home loads never burn AI quota; every new game generates fresh
+app.post('/api/prefetch-questions', (_req, res) => {
+  return res.json({ success: true, status: 'disabled' });
 });
 
 // POST /api/random-question - Generates a single fresh random trivia question on demand
@@ -1769,6 +1839,267 @@ Hint direction: Lean toward Option ${suggestedLetter.toUpperCase()} ("${options[
     confidence,
     advice: buildFallbackAdvice()
   });
+});
+
+// In-memory cache for fast live K-key question/option translations
+const liveTranslationCache = new Map();
+const TRANSLATE_LANG_NAMES = {
+  te: 'Telugu (తెలుగు script)',
+  hi: 'Hindi (हिन्दी Devanagari script)',
+  ml: 'Malayalam (മലയാളം script)',
+  kn: 'Kannada (ಕನ್ನಡ script)',
+  ta: 'Tamil (தமிழ் script)',
+  bho: 'Bhojpuri (भोजपुरी Devanagari script)',
+  mr: 'Marathi (मराठी Devanagari script)',
+  bn: 'Bengali (বাংলা script)',
+  gu: 'Gujarati (ગુજરાતી script)',
+  pa: 'Punjabi (Gurmukhi / ਪੰਜਾਬੀ script)',
+  or: 'Odia (ଓଡ଼ିଆ script)',
+  ur: 'Urdu (اردو script)',
+  fa: 'Persian (فارسی script)',
+  th: 'Thai (ไทย script)',
+  vi: 'Vietnamese (Tiếng Việt)',
+  id: 'Indonesian (Bahasa Indonesia)',
+  it: 'Italian (Italiano)',
+  pl: 'Polish (Polski)',
+  sw: 'Swahili (Kiswahili)',
+  tr: 'Turkish (Türkçe)',
+  en: 'English',
+  es: 'Spanish (Español)',
+  zh: 'Mandarin Chinese (Simplified 中文)',
+  fr: 'French (Français)',
+  ar: 'Arabic (العربية script)',
+  pt: 'Portuguese (Português)',
+  ru: 'Russian (Русский Cyrillic script)',
+  ja: 'Japanese (日本語 script)',
+  de: 'German (Deutsch)',
+  ko: 'Korean (한국어 Hangul script)'
+};
+
+// POST /api/translate-question - Translate current question, A/B/C/D options & category in-place
+app.post('/api/translate-question', async (req, res) => {
+  const body = req.body || {};
+  const targetLang = String(body.targetLanguage || 'en').toLowerCase().trim();
+  const targetName = TRANSLATE_LANG_NAMES[targetLang];
+  const question = String(body.question || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const a = String(body.a || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const b = String(body.b || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const c = String(body.c || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const d = String(body.d || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const category = String(body.category || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+
+  if (!targetName || !question || !a || !b || !c || !d) {
+    return res.status(400).json({ success: false, error: 'Missing question, options, or unsupported targetLanguage.' });
+  }
+
+  const cacheKey = `${targetLang}::${category}||${question}||${a}||${b}||${c}||${d}`;
+  if (liveTranslationCache.has(cacheKey)) {
+    return res.json({ success: true, cached: true, ...liveTranslationCache.get(cacheKey) });
+  }
+
+  try {
+    const ai = getGeminiClient();
+    if (!ai) {
+      return res.json({ success: false, error: 'Translation service unavailable.' });
+    }
+    const prompt = `Translate this Who Wants To Be A Millionaire trivia question, its 4 options, and its category label accurately and concisely into ${targetName}.
+Rules:
+- Keep the exact meaning and difficulty.
+- Keep the option order A, B, C, D strictly identical (do not swap or reorder options).
+- Keep numbers, years, and chemical symbols (like Au, Fe, 1930) accurate.
+- Keep wording concise so it fits neatly inside TV game-show lozenges without expanding text size.
+- Output strictly in ${targetName}.
+
+Category: ${category || 'General Knowledge'}
+Question: ${question}
+A: ${a}
+B: ${b}
+C: ${c}
+D: ${d}`;
+
+    const response = await withTimeout(
+      ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents: prompt,
+        config: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              category: { type: Type.STRING },
+              question: { type: Type.STRING },
+              a: { type: Type.STRING },
+              b: { type: Type.STRING },
+              c: { type: Type.STRING },
+              d: { type: Type.STRING }
+            },
+            required: ['category', 'question', 'a', 'b', 'c', 'd']
+          }
+        }
+      }),
+      4500,
+      'gemini-translate-question'
+    );
+    const parsed = JSON.parse((response.text || '{}').replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim());
+    if (parsed && parsed.question && parsed.a && parsed.b && parsed.c && parsed.d) {
+      const payload = {
+        category: String(parsed.category || category || 'General Knowledge').trim(),
+        question: String(parsed.question).trim(),
+        a: String(parsed.a).trim(),
+        b: String(parsed.b).trim(),
+        c: String(parsed.c).trim(),
+        d: String(parsed.d).trim(),
+        targetLanguage: targetLang
+      };
+      if (liveTranslationCache.size >= 400) {
+        const firstKey = liveTranslationCache.keys().next().value;
+        liveTranslationCache.delete(firstKey);
+      }
+      liveTranslationCache.set(cacheKey, payload);
+      return res.json({ success: true, cached: false, ...payload });
+    }
+  } catch (e) {
+    handleGeminiError('translate-question', e);
+  }
+
+  return res.json({ success: false, error: 'Could not translate question right now.' });
+});
+
+// POST /api/generate-new-options - Generate 3 brand-new plausible wrong options via Gemini AI while keeping the correct answer
+app.post('/api/generate-new-options', async (req, res) => {
+  const body = req.body || {};
+  const question = String(body.question || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const optsMap = {
+    a: String(body.a || '').trim(),
+    b: String(body.b || '').trim(),
+    c: String(body.c || '').trim(),
+    d: String(body.d || '').trim(),
+  };
+  const corrLetter = ['a', 'b', 'c', 'd'].includes(String(body.correct || '').toLowerCase())
+    ? String(body.correct).toLowerCase()
+    : 'a';
+  const correctText = optsMap[corrLetter];
+  const category = String(body.category || 'General Knowledge').trim();
+  const languageCode = String(body.language || 'en').toLowerCase().trim();
+  const targetLangName = TRANSLATE_LANG_NAMES[languageCode];
+  const isNonEnglish = languageCode !== 'en' && !!targetLangName;
+  const previousOptions = Array.isArray(body.previousOptions)
+    ? body.previousOptions.map(x => String(x || '').trim()).filter(Boolean).slice(-24)
+    : [];
+  const currentDistractors = ['a', 'b', 'c', 'd'].filter(k => k !== corrLetter).map(k => optsMap[k]).filter(Boolean);
+  const avoidOptions = [...new Set([...currentDistractors, ...previousOptions])].slice(-24);
+
+  if (!question || !correctText) {
+    return res.status(400).json({ success: false, error: 'Missing active question or correct answer.' });
+  }
+
+  const ai = getGeminiClient();
+  if (!ai) {
+    return res.status(503).json({ success: false, error: 'AI option generator is unavailable right now.' });
+  }
+
+  const enRef = body.en && typeof body.en === 'object' ? body.en : null;
+  const enCorrectText = enRef && enRef[corrLetter] ? String(enRef[corrLetter]).trim() : '';
+
+  try {
+    const schemaProps = {
+      distractors: {
+        type: 'array',
+        items: { type: 'string' },
+        description: 'Exactly 3 brand-new, plausible, distinct WRONG answer options in the target language.',
+      },
+    };
+    const schemaRequired = ['distractors'];
+    if (isNonEnglish) {
+      schemaProps.enDistractors = {
+        type: 'array',
+        items: { type: 'string' },
+        description: 'Exact English translations of the 3 distractors in the same order.',
+      };
+      schemaRequired.push('enDistractors');
+    }
+
+    const prompt = `Round Option Refresh Seed: ${Date.now()}-${Math.floor(Math.random() * 1e9)}
+For this Who Wants To Be A Millionaire trivia question, invent EXACTLY 3 COMPLETELY NEW, plausible, factually incorrect distractor options that belong to the same category and format as the correct answer.
+Rules:
+- Keep them concise so they fit cleanly inside TV answer lozenges.
+- All 3 must be completely different from each other AND different from the correct answer.
+- Do NOT repeat ANY of these previously used wrong options: ${avoidOptions.join(', ') || 'None'}.
+- Language requirement: ${isNonEnglish ? `Write "distractors" strictly in ${targetLangName}, and provide their exact English equivalents in "enDistractors" in the exact same order.` : 'Write "distractors" in English.'}
+
+Category: ${category}
+Question: ${question}
+Correct Answer (MUST NOT be changed or repeated as a distractor): ${correctText}`;
+
+    const { interaction, model: optModel } = await createFreshTriviaInteraction(
+      ai,
+      {
+        input: prompt,
+        system_instruction: 'You are a trivia editor creating fresh, plausible, unambiguous wrong answer choices. Never include the correct answer or synonyms of the correct answer among the distractors.',
+        generation_config: {
+          thinking_level: 'minimal',
+          seed: Math.floor(Math.random() * 2147483647),
+        },
+        store: false,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: {
+            type: 'object',
+            properties: schemaProps,
+            required: schemaRequired,
+          },
+        },
+      },
+      12000,
+      'generate-new-options'
+    );
+
+    const parsed = JSON.parse((interaction.output_text || '{}').replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim());
+    const rawDist = Array.isArray(parsed.distractors) ? parsed.distractors.map(x => String(x || '').trim()).filter(Boolean) : [];
+    const rawEnDist = isNonEnglish && Array.isArray(parsed.enDistractors)
+      ? parsed.enDistractors.map(x => String(x || '').trim())
+      : [];
+
+    const seenLower = new Set([correctText.toLowerCase()]);
+    const cleanItems = [{ text: correctText, enText: enCorrectText || null, isCorrect: true }];
+    for (let i = 0; i < rawDist.length && cleanItems.length < 4; i++) {
+      const dText = rawDist[i];
+      const dLow = dText.toLowerCase();
+      if (!seenLower.has(dLow)) {
+        seenLower.add(dLow);
+        cleanItems.push({ text: dText, enText: rawEnDist[i] || null, isCorrect: false });
+      }
+    }
+
+    if (cleanItems.length !== 4) {
+      return res.status(502).json({ success: false, error: 'AI did not return 3 distinct new options. Try again.' });
+    }
+
+    const shuffled = shuffleArray(cleanItems);
+    const keys = ['a', 'b', 'c', 'd'];
+    const result = { success: true, source: optModel };
+    let newCorrect = 'a';
+    keys.forEach((k, idx) => {
+      result[k] = shuffled[idx].text;
+      if (shuffled[idx].isCorrect) newCorrect = k;
+    });
+    result.correct = newCorrect;
+    if (isNonEnglish && enRef && enRef.question && shuffled.every(x => x.enText)) {
+      result.en = {
+        category: String(enRef.category || category).trim(),
+        question: String(enRef.question).trim(),
+        a: shuffled[0].enText,
+        b: shuffled[1].enText,
+        c: shuffled[2].enText,
+        d: shuffled[3].enText,
+      };
+    }
+    return res.json(result);
+  } catch (e) {
+    handleGeminiError('generate-new-options', e);
+    return res.status(502).json({ success: false, error: 'Could not generate new options right now.' });
+  }
 });
 
 

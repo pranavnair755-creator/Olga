@@ -8454,3 +8454,818 @@ html[data-perf-mode="lite"] #stageWelcomeOverlay.home-stage .home-roster {
 	}
 }
 
+/* ==========================================================================
+   SINGLE-BAR LANGUAGE DROPDOWN (Inside Menu Header)
+   ========================================================================== */
+#stageWelcomeOverlay.home-stage .home-header {
+	flex-wrap: wrap !important;
+	gap: 12px 20px !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-lang-bar {
+	display: inline-flex !important;
+	flex-direction: row !important;
+	align-items: center !important;
+	flex-wrap: nowrap !important;
+	gap: 7px !important;
+	height: 44px !important;
+	min-height: 44px !important;
+	margin: 0 !important;
+	padding: 0 8px 0 13px !important;
+	border-radius: 10px !important;
+	background: linear-gradient(180deg, rgba(10, 20, 48, 0.88) 0%, rgba(4, 10, 28, 0.94) 100%) !important;
+	border: 1px solid rgba(251, 191, 36, 0.42) !important;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+	flex-shrink: 0 !important;
+	white-space: nowrap !important;
+	transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+#stageWelcomeOverlay.home-stage .home-lang-bar.is-timed {
+	border-color: rgba(56, 189, 248, 0.5) !important;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 16px rgba(14, 165, 233, 0.18), inset 0 1px 0 rgba(224, 242, 254, 0.1) !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-lang-label {
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+	font-size: 11px !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.1em !important;
+	text-transform: uppercase !important;
+	color: #cbd5e1 !important;
+	padding-right: 2px !important;
+	margin: 0 !important;
+	white-space: nowrap !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-lang-search {
+	width: 112px !important;
+	min-width: 84px !important;
+	height: 30px !important;
+	min-height: 30px !important;
+	margin: 0 !important;
+	padding: 0 9px !important;
+	border-radius: 7px !important;
+	border: 1px solid rgba(148, 163, 184, 0.3) !important;
+	background: rgba(2, 6, 20, 0.85) !important;
+	color: #f8fafc !important;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+	font-size: 12px !important;
+	outline: none !important;
+	flex-shrink: 1 !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-lang-search::placeholder {
+	color: rgba(148, 163, 184, 0.72) !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-lang-search:focus {
+	border-color: rgba(251, 191, 36, 0.72) !important;
+	box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.16) !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-lang-select {
+	appearance: none !important;
+	-webkit-appearance: none !important;
+	width: auto !important;
+	min-width: 218px !important;
+	max-width: 280px !important;
+	height: 30px !important;
+	min-height: 30px !important;
+	margin: 0 !important;
+	padding: 0 28px 0 10px !important;
+	border-radius: 7px !important;
+	border: 1px solid rgba(148, 163, 184, 0.3) !important;
+	background-color: rgba(2, 6, 20, 0.85) !important;
+	background-image: linear-gradient(45deg, transparent 50%, #fde68a 50%), linear-gradient(135deg, #fde68a 50%, transparent 50%) !important;
+	background-position: calc(100% - 14px) 12px, calc(100% - 9px) 12px !important;
+	background-size: 5px 5px, 5px 5px !important;
+	background-repeat: no-repeat !important;
+	color: #f8fafc !important;
+	font-family: 'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Malayalam', 'Noto Sans Kannada', 'Noto Sans Tamil', 'Noto Sans Arabic', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', sans-serif !important;
+	font-size: 13px !important;
+	font-weight: 600 !important;
+	line-height: 1.4 !important;
+	cursor: pointer !important;
+	outline: none !important;
+	transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+#stageWelcomeOverlay.home-stage .home-lang-bar.is-timed .home-lang-select {
+	background-image: linear-gradient(45deg, transparent 50%, #7dd3fc 50%), linear-gradient(135deg, #7dd3fc 50%, transparent 50%);
+}
+
+#stageWelcomeOverlay.home-stage .home-lang-select:hover,
+#stageWelcomeOverlay.home-stage .home-lang-select:focus {
+	border-color: rgba(251, 191, 36, 0.72);
+	box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.16);
+}
+
+#stageWelcomeOverlay.home-stage .home-lang-bar.is-timed .home-lang-select:hover,
+#stageWelcomeOverlay.home-stage .home-lang-bar.is-timed .home-lang-select:focus {
+	border-color: rgba(56, 189, 248, 0.78);
+	box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+}
+
+#stageWelcomeOverlay.home-stage .home-lang-select option,
+#stageWelcomeOverlay.home-stage .home-lang-select optgroup {
+	background: #0b1530;
+	color: #f8fafc;
+	font-family: 'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Malayalam', 'Noto Sans Kannada', 'Noto Sans Tamil', 'Noto Sans Arabic', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', sans-serif;
+	padding: 6px;
+}
+
+#stageWelcomeOverlay.home-stage .home-lang-step {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border-radius: 6px;
+	border: 1px solid rgba(148, 163, 184, 0.26);
+	background: rgba(15, 28, 62, 0.85);
+	color: #e2e8f0;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1;
+	cursor: pointer;
+	flex-shrink: 0;
+	transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+#stageWelcomeOverlay.home-stage .home-lang-step:hover {
+	border-color: rgba(251, 191, 36, 0.65);
+	background: rgba(30, 58, 138, 0.5);
+	color: #fef3c7;
+}
+
+#stageWelcomeOverlay.home-stage .home-lang-kbd {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 28px;
+	height: 28px;
+	padding: 0 7px;
+	border-radius: 6px;
+	border: 1px solid rgba(251, 191, 36, 0.48);
+	background: rgba(245, 158, 11, 0.16);
+	color: #fde68a;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	font-size: 12px;
+	font-weight: 800;
+	line-height: 1;
+	letter-spacing: 0.04em;
+	cursor: pointer;
+	flex-shrink: 0;
+	transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+#stageWelcomeOverlay.home-stage .home-lang-bar.is-timed .home-lang-kbd {
+	border-color: rgba(56, 189, 248, 0.52);
+	background: rgba(14, 165, 233, 0.18);
+	color: #bae6fd;
+}
+
+#stageWelcomeOverlay.home-stage .home-lang-kbd:hover {
+	filter: brightness(1.18);
+}
+
+#stageWelcomeOverlay.home-stage .home-spec-timer {
+	color: #38bdf8 !important;
+	font-weight: 700 !important;
+}
+
+.topbar-lang-pill {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0 10px;
+	height: 30px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1.4;
+	color: #fde68a;
+	background: rgba(245, 158, 11, 0.16);
+	border: 1px solid rgba(251, 191, 36, 0.42);
+	cursor: pointer;
+	white-space: nowrap;
+	transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.topbar-lang-pill.is-timed {
+	color: #bae6fd;
+	background: rgba(14, 165, 233, 0.18);
+	border-color: rgba(56, 189, 248, 0.48);
+}
+
+.topbar-lang-pill:hover {
+	filter: brightness(1.14);
+}
+
+@media (max-width: 900px) {
+	#stageWelcomeOverlay.home-stage .home-lang-bar {
+		width: 100%;
+		justify-content: space-between;
+		padding: 0 8px 0 11px;
+	}
+	#stageWelcomeOverlay.home-stage .home-lang-select {
+		flex: 1 1 auto;
+		min-width: 0;
+		max-width: none;
+	}
+}
+
+html[data-perf-mode="lite"] #stageWelcomeOverlay.home-stage .home-lang-bar {
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+}
+
+/* ==========================================================================
+   INDIC SCRIPT GOOGLE FONTS & FLEXIBLE NON-CLIPPING LOZENGE LAYOUT
+   ========================================================================== */
+html[data-game-lang="te"] .questionTd,
+html[data-game-lang="te"] .answerP,
+html[data-game-lang="te"] .letterP,
+html[data-game-lang="te"] .currentCategoryStrapTextDiv {
+	font-family: 'Noto Sans Telugu', 'Noto Sans', sans-serif !important;
+}
+
+html[data-game-lang="hi"] .questionTd,
+html[data-game-lang="hi"] .answerP,
+html[data-game-lang="hi"] .letterP,
+html[data-game-lang="hi"] .currentCategoryStrapTextDiv,
+html[data-game-lang="bho"] .questionTd,
+html[data-game-lang="bho"] .answerP,
+html[data-game-lang="bho"] .letterP,
+html[data-game-lang="bho"] .currentCategoryStrapTextDiv,
+html[data-game-lang="mr"] .questionTd,
+html[data-game-lang="mr"] .answerP,
+html[data-game-lang="mr"] .letterP,
+html[data-game-lang="mr"] .currentCategoryStrapTextDiv {
+	font-family: 'Noto Sans Devanagari', 'Noto Sans', sans-serif !important;
+}
+
+html[data-game-lang="ml"] .questionTd,
+html[data-game-lang="ml"] .answerP,
+html[data-game-lang="ml"] .letterP,
+html[data-game-lang="ml"] .currentCategoryStrapTextDiv {
+	font-family: 'Noto Sans Malayalam', 'Noto Sans', sans-serif !important;
+}
+
+html[data-game-lang="kn"] .questionTd,
+html[data-game-lang="kn"] .answerP,
+html[data-game-lang="kn"] .letterP,
+html[data-game-lang="kn"] .currentCategoryStrapTextDiv {
+	font-family: 'Noto Sans Kannada', 'Noto Sans', sans-serif !important;
+}
+
+html[data-game-lang="ta"] .questionTd,
+html[data-game-lang="ta"] .answerP,
+html[data-game-lang="ta"] .letterP,
+html[data-game-lang="ta"] .currentCategoryStrapTextDiv {
+	font-family: 'Noto Sans Tamil', 'Noto Sans', sans-serif !important;
+}
+
+html[data-game-lang="bn"] .questionTd,
+html[data-game-lang="bn"] .answerP,
+html[data-game-lang="bn"] .letterP,
+html[data-game-lang="bn"] .currentCategoryStrapTextDiv {
+	font-family: 'Noto Sans Bengali', 'Noto Sans', sans-serif !important;
+}
+
+html[data-game-lang="zh"] .questionTd,
+html[data-game-lang="zh"] .answerP,
+html[data-game-lang="zh"] .letterP,
+html[data-game-lang="zh"] .currentCategoryStrapTextDiv {
+	font-family: 'Noto Sans SC', 'Noto Sans', sans-serif !important;
+}
+
+html[data-game-lang="ja"] .questionTd,
+html[data-game-lang="ja"] .answerP,
+html[data-game-lang="ja"] .letterP,
+html[data-game-lang="ja"] .currentCategoryStrapTextDiv {
+	font-family: 'Noto Sans JP', 'Noto Sans', sans-serif !important;
+}
+
+html[data-game-lang="ko"] .questionTd,
+html[data-game-lang="ko"] .answerP,
+html[data-game-lang="ko"] .letterP,
+html[data-game-lang="ko"] .currentCategoryStrapTextDiv {
+	font-family: 'Noto Sans KR', 'Noto Sans', sans-serif !important;
+}
+
+html[data-game-lang="ar"] .questionTd,
+html[data-game-lang="ar"] .answerP,
+html[data-game-lang="ar"] .letterP,
+html[data-game-lang="ar"] .currentCategoryStrapTextDiv {
+	font-family: 'Noto Sans Arabic', 'Noto Sans', sans-serif !important;
+}
+
+html[data-game-lang="ru"] .questionTd,
+html[data-game-lang="ru"] .answerP,
+html[data-game-lang="ru"] .letterP,
+html[data-game-lang="ru"] .currentCategoryStrapTextDiv,
+html[data-game-lang="vi"] .questionTd,
+html[data-game-lang="vi"] .answerP,
+html[data-game-lang="vi"] .letterP,
+html[data-game-lang="vi"] .currentCategoryStrapTextDiv {
+	font-family: 'Noto Sans', Verdana, sans-serif !important;
+}
+
+html[data-game-lang="gu"] .questionTd,
+html[data-game-lang="gu"] .answerP,
+html[data-game-lang="gu"] .letterP,
+html[data-game-lang="gu"] .currentCategoryStrapTextDiv {
+	font-family: 'Noto Sans Gujarati', 'Noto Sans', sans-serif !important;
+}
+
+html[data-game-lang="pa"] .questionTd,
+html[data-game-lang="pa"] .answerP,
+html[data-game-lang="pa"] .letterP,
+html[data-game-lang="pa"] .currentCategoryStrapTextDiv {
+	font-family: 'Noto Sans Gurmukhi', 'Noto Sans', sans-serif !important;
+}
+
+html[data-game-lang="or"] .questionTd,
+html[data-game-lang="or"] .answerP,
+html[data-game-lang="or"] .letterP,
+html[data-game-lang="or"] .currentCategoryStrapTextDiv {
+	font-family: 'Noto Sans Oriya', 'Noto Sans', sans-serif !important;
+}
+
+html[data-game-lang="th"] .questionTd,
+html[data-game-lang="th"] .answerP,
+html[data-game-lang="th"] .letterP,
+html[data-game-lang="th"] .currentCategoryStrapTextDiv {
+	font-family: 'Noto Sans Thai', 'Noto Sans', sans-serif !important;
+}
+
+html[data-game-lang="fa"] .questionTd,
+html[data-game-lang="fa"] .answerP,
+html[data-game-lang="fa"] .letterP,
+html[data-game-lang="fa"] .currentCategoryStrapTextDiv,
+html[data-game-lang="ur"] .questionTd,
+html[data-game-lang="ur"] .answerP,
+html[data-game-lang="ur"] .letterP,
+html[data-game-lang="ur"] .currentCategoryStrapTextDiv {
+	font-family: 'Noto Sans Arabic', 'Noto Sans', sans-serif !important;
+}
+
+/* RTL text direction inside Arabic/Persian/Urdu lozenges only — keeps A/B/C/D coordinates and alignment unchanged */
+html[data-game-lang="ar"] .questionTd,
+html[data-game-lang="ar"] .answerP,
+html[data-game-lang="ar"] .currentCategoryStrapTextDiv,
+html[data-game-lang="fa"] .questionTd,
+html[data-game-lang="fa"] .answerP,
+html[data-game-lang="fa"] .currentCategoryStrapTextDiv,
+html[data-game-lang="ur"] .questionTd,
+html[data-game-lang="ur"] .answerP,
+html[data-game-lang="ur"] .currentCategoryStrapTextDiv {
+	direction: rtl;
+	unicode-bidi: plaintext;
+}
+
+/* Keep exact original lozenge geometry, coordinates, font sizes, and alignment across all languages. */
+.leftAnswerDiv .letterP,
+.rightAnswerDiv .letterP,
+.leftAnswerDiv .answerP,
+.rightAnswerDiv .answerP {
+	top: 0;
+	bottom: 0;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	align-items: center;
+	line-height: 1.15;
+}
+
+html[data-game-lang] .leftAnswerDiv .letterP,
+html[data-game-lang] .rightAnswerDiv .letterP,
+.leftAnswerDiv .letterP,
+.rightAnswerDiv .letterP {
+	font-family: Verdana, 'Noto Sans', sans-serif !important;
+	white-space: nowrap;
+}
+
+.leftAnswerDiv .answerP,
+.rightAnswerDiv .answerP {
+	left: 140px;
+	right: 56px;
+	width: auto;
+	max-width: none;
+	justify-content: flex-start;
+	text-align: left;
+	word-break: break-word;
+	overflow-wrap: break-word;
+}
+
+html[data-is-indic="true"] .questionStrapDiv .questionTd,
+html[data-game-lang="zh"] .questionStrapDiv .questionTd,
+html[data-game-lang="ja"] .questionStrapDiv .questionTd,
+html[data-game-lang="ko"] .questionStrapDiv .questionTd,
+html[data-game-lang="ar"] .questionStrapDiv .questionTd,
+html[data-game-lang="fa"] .questionStrapDiv .questionTd,
+html[data-game-lang="ur"] .questionStrapDiv .questionTd,
+html[data-game-lang="th"] .questionStrapDiv .questionTd {
+	line-height: 1.3;
+	letter-spacing: 0px;
+	word-break: break-word;
+	overflow-wrap: break-word;
+}
+
+html[data-is-indic="true"] .leftAnswerDiv .answerP,
+html[data-is-indic="true"] .rightAnswerDiv .answerP,
+html[data-game-lang="zh"] .leftAnswerDiv .answerP,
+html[data-game-lang="zh"] .rightAnswerDiv .answerP,
+html[data-game-lang="ja"] .leftAnswerDiv .answerP,
+html[data-game-lang="ja"] .rightAnswerDiv .answerP,
+html[data-game-lang="ko"] .leftAnswerDiv .answerP,
+html[data-game-lang="ko"] .rightAnswerDiv .answerP,
+html[data-game-lang="ar"] .leftAnswerDiv .answerP,
+html[data-game-lang="ar"] .rightAnswerDiv .answerP,
+html[data-game-lang="fa"] .leftAnswerDiv .answerP,
+html[data-game-lang="fa"] .rightAnswerDiv .answerP,
+html[data-game-lang="ur"] .leftAnswerDiv .answerP,
+html[data-game-lang="ur"] .rightAnswerDiv .answerP,
+html[data-game-lang="th"] .leftAnswerDiv .answerP,
+html[data-game-lang="th"] .rightAnswerDiv .answerP {
+	line-height: 1.15;
+	word-break: break-word;
+	overflow-wrap: break-word;
+}
+
+html[data-is-indic="true"] .currentCategoryStrapTextDiv,
+html[data-game-lang="bn"] .currentCategoryStrapTextDiv,
+html[data-game-lang="gu"] .currentCategoryStrapTextDiv,
+html[data-game-lang="pa"] .currentCategoryStrapTextDiv,
+html[data-game-lang="or"] .currentCategoryStrapTextDiv,
+html[data-game-lang="zh"] .currentCategoryStrapTextDiv,
+html[data-game-lang="ja"] .currentCategoryStrapTextDiv,
+html[data-game-lang="ko"] .currentCategoryStrapTextDiv,
+html[data-game-lang="ar"] .currentCategoryStrapTextDiv,
+html[data-game-lang="fa"] .currentCategoryStrapTextDiv,
+html[data-game-lang="ur"] .currentCategoryStrapTextDiv,
+html[data-game-lang="th"] .currentCategoryStrapTextDiv {
+	text-transform: none;
+	letter-spacing: 0px;
+}
+
+/* ==========================================================================
+   BROADCAST CONTROL DECK — SINGLE-BAR LANGUAGE SELECTOR
+   ========================================================================== */
+#hostControlPanel #hcpPaneLive .deck-lang-bar {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: 100%;
+	min-height: 38px;
+	padding: 5px 10px;
+	margin: 0 0 8px 0;
+	border-radius: 9px;
+	border: 1px solid rgba(251, 191, 36, 0.28);
+	background: linear-gradient(90deg, rgba(10, 22, 52, 0.92), rgba(15, 29, 64, 0.88));
+	box-sizing: border-box;
+	flex-wrap: nowrap;
+	overflow: hidden;
+}
+
+#hostControlPanel #hcpPaneLive .deck-lang-label {
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	font-size: 10.5px;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: #fbbf24;
+	white-space: nowrap;
+	flex-shrink: 0;
+	margin-right: 2px;
+}
+
+#hostControlPanel #hcpPaneLive .deck-lang-search {
+	width: 112px;
+	min-width: 82px;
+	height: 28px;
+	padding: 0 8px;
+	margin: 0;
+	border-radius: 6px;
+	border: 1px solid rgba(148, 163, 184, 0.34);
+	background: rgba(2, 6, 20, 0.9);
+	color: #f8fafc;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	font-size: 12px;
+	outline: none;
+	flex-shrink: 1;
+}
+
+#hostControlPanel #hcpPaneLive .deck-lang-search::placeholder {
+	color: rgba(148, 163, 184, 0.7);
+}
+
+#hostControlPanel #hcpPaneLive .deck-lang-search:focus {
+	border-color: rgba(251, 191, 36, 0.72);
+	box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.16);
+}
+
+#hostControlPanel #hcpPaneLive .deck-lang-select {
+	appearance: none;
+	-webkit-appearance: none;
+	flex: 0 1 260px;
+	min-width: 150px;
+	height: 28px;
+	padding: 0 26px 0 9px;
+	margin: 0;
+	border-radius: 6px;
+	border: 1px solid rgba(148, 163, 184, 0.34);
+	background-color: rgba(2, 6, 20, 0.9);
+	background-image: linear-gradient(45deg, transparent 50%, #fde68a 50%), linear-gradient(135deg, #fde68a 50%, transparent 50%);
+	background-position: calc(100% - 13px) 11px, calc(100% - 8px) 11px;
+	background-size: 5px 5px, 5px 5px;
+	background-repeat: no-repeat;
+	color: #f8fafc;
+	font-family: 'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Malayalam', 'Noto Sans Kannada', 'Noto Sans Tamil', 'Noto Sans Arabic', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', sans-serif;
+	font-size: 12.5px;
+	font-weight: 600;
+	line-height: 1.3;
+	cursor: pointer;
+	outline: none;
+}
+
+#hostControlPanel #hcpPaneLive .deck-lang-select:hover,
+#hostControlPanel #hcpPaneLive .deck-lang-select:focus {
+	border-color: rgba(251, 191, 36, 0.72);
+	box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.16);
+}
+
+#hostControlPanel #hcpPaneLive .deck-lang-select option,
+#hostControlPanel #hcpPaneLive .deck-lang-select optgroup {
+	background: #0b1530;
+	color: #f8fafc;
+	font-family: 'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Malayalam', 'Noto Sans Kannada', 'Noto Sans Tamil', 'Noto Sans Arabic', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', sans-serif;
+}
+
+#hostControlPanel #hcpPaneLive .deck-lang-step {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 28px;
+	padding: 0;
+	border-radius: 6px;
+	border: 1px solid rgba(148, 163, 184, 0.28);
+	background: rgba(15, 28, 62, 0.88);
+	color: #e2e8f0;
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 1;
+	cursor: pointer;
+	flex-shrink: 0;
+	transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+#hostControlPanel #hcpPaneLive .deck-lang-step:hover {
+	border-color: rgba(251, 191, 36, 0.65);
+	background: rgba(30, 58, 138, 0.55);
+	color: #fef3c7;
+}
+
+#hostControlPanel #hcpPaneLive .deck-lang-kbd {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 28px;
+	height: 28px;
+	padding: 0 7px;
+	border-radius: 6px;
+	border: 1px solid rgba(251, 191, 36, 0.5);
+	background: rgba(245, 158, 11, 0.18);
+	color: #fde68a;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	font-size: 11.5px;
+	font-weight: 800;
+	line-height: 1;
+	letter-spacing: 0.04em;
+	cursor: pointer;
+	flex-shrink: 0;
+	transition: filter 0.15s ease;
+}
+
+#hostControlPanel #hcpPaneLive .deck-lang-kbd:hover {
+	filter: brightness(1.18);
+}
+
+#hostControlPanel #hcpPaneLive .deck-lang-load-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 28px;
+	padding: 0 11px;
+	border-radius: 6px;
+	border: 1px solid rgba(56, 189, 248, 0.5);
+	background: rgba(14, 165, 233, 0.2);
+	color: #e0f2fe;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	font-size: 11.5px;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	white-space: nowrap;
+	cursor: pointer;
+	flex-shrink: 0;
+	transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+#hostControlPanel #hcpPaneLive .deck-lang-load-btn:hover {
+	background: rgba(14, 165, 233, 0.34);
+	border-color: rgba(125, 211, 252, 0.78);
+}
+
+#hostControlPanel #hcpPaneLive .deck-ai-options-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 28px;
+	padding: 0 11px;
+	border-radius: 6px;
+	border: 1px solid rgba(250, 204, 21, 0.5);
+	background: rgba(234, 179, 8, 0.16);
+	color: #fef08a;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	font-size: 11.5px;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	white-space: nowrap;
+	cursor: pointer;
+	flex-shrink: 0;
+	transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+#hostControlPanel #hcpPaneLive .deck-ai-options-btn:hover:not(:disabled) {
+	background: rgba(234, 179, 8, 0.3);
+	border-color: rgba(253, 224, 71, 0.8);
+}
+
+#hostControlPanel #hcpPaneLive .deck-ai-options-btn:disabled {
+	opacity: 0.55;
+	cursor: wait;
+}
+
+#hostControlPanel #hcpPaneLive .deck-lang-hint {
+	margin-left: auto;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	font-size: 11px;
+	font-weight: 600;
+	color: rgba(203, 213, 225, 0.85);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+@media (max-width: 720px) {
+	#hostControlPanel #hcpPaneLive .deck-lang-bar {
+		flex-wrap: wrap;
+	}
+	#hostControlPanel #hcpPaneLive .deck-lang-select {
+		flex: 1 1 160px;
+	}
+	#hostControlPanel #hcpPaneLive .deck-lang-hint {
+		display: none;
+	}
+}
+
+/* ==========================================================================
+   OPTION ALIGNMENT TOGGLE (Default Left, toggleable to Center via Y / Deck)
+   ========================================================================== */
+html[data-option-align="center"] .leftAnswerDiv .answerP,
+html[data-option-align="center"] .rightAnswerDiv .answerP {
+	justify-content: center !important;
+	text-align: center !important;
+}
+
+/* ==========================================================================
+   HOME SCREEN TOPIC & DIFFICULTY FILTER BAR
+   ========================================================================== */
+#stageWelcomeOverlay.home-stage .home-filters-bar {
+	display: inline-flex !important;
+	flex-direction: row !important;
+	align-items: center !important;
+	flex-wrap: nowrap !important;
+	gap: 8px !important;
+	height: 44px !important;
+	min-height: 44px !important;
+	margin: 0 !important;
+	padding: 0 10px 0 12px !important;
+	border-radius: 10px !important;
+	background: linear-gradient(180deg, rgba(10, 20, 48, 0.88) 0%, rgba(4, 10, 28, 0.94) 100%) !important;
+	border: 1px solid rgba(56, 189, 248, 0.36) !important;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+	flex-shrink: 0 !important;
+	white-space: nowrap !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-filter-label {
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+	font-size: 10.5px !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.09em !important;
+	text-transform: uppercase !important;
+	color: #cbd5e1 !important;
+	margin: 0 !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-filter-select {
+	height: 30px !important;
+	min-height: 30px !important;
+	margin: 0 !important;
+	padding: 0 8px !important;
+	border-radius: 7px !important;
+	border: 1px solid rgba(148, 163, 184, 0.32) !important;
+	background: rgba(2, 6, 20, 0.88) !important;
+	color: #f8fafc !important;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+	font-size: 12px !important;
+	font-weight: 600 !important;
+	outline: none !important;
+	cursor: pointer !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-filter-select:focus {
+	border-color: rgba(56, 189, 248, 0.78) !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-filter-custom {
+	width: 150px !important;
+	height: 30px !important;
+	min-height: 30px !important;
+	margin: 0 !important;
+	padding: 0 9px !important;
+	border-radius: 7px !important;
+	border: 1px solid rgba(251, 191, 36, 0.45) !important;
+	background: rgba(2, 6, 20, 0.9) !important;
+	color: #f8fafc !important;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+	font-size: 12px !important;
+	outline: none !important;
+}
+
+#stageWelcomeOverlay.home-stage .home-filter-custom::placeholder {
+	color: rgba(148, 163, 184, 0.72) !important;
+}
+
+@media (max-width: 980px) {
+	#stageWelcomeOverlay.home-stage .home-filters-bar {
+		flex-wrap: wrap !important;
+		height: auto !important;
+		padding: 6px 10px !important;
+	}
+}
+
+/* ==========================================================================
+   DECK LIVE CONTROL TOOL BUTTONS (Align / Undo Lock / Skip)
+   ========================================================================== */
+#hostControlPanel #hcpPaneLive .deck-tool-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 28px;
+	padding: 0 10px;
+	border-radius: 6px;
+	border: 1px solid rgba(148, 163, 184, 0.36);
+	background: rgba(15, 23, 42, 0.75);
+	color: #e2e8f0;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	font-size: 11.5px;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	white-space: nowrap;
+	cursor: pointer;
+	flex-shrink: 0;
+	transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+#hostControlPanel #hcpPaneLive .deck-tool-btn:hover {
+	background: rgba(30, 41, 59, 0.95);
+	border-color: rgba(125, 211, 252, 0.68);
+	color: #ffffff;
+}
+
+#hostControlPanel #hcpPaneLive .deck-tool-btn.is-active {
+	border-color: rgba(56, 189, 248, 0.7);
+	background: rgba(14, 165, 233, 0.22);
+	color: #e0f2fe;
+}
+
+#hostControlPanel #hcpPaneLive .deck-tool-btn.is-warn:hover {
+	border-color: rgba(251, 191, 36, 0.72);
+	background: rgba(245, 158, 11, 0.2);
+	color: #fef3c7;
+}
+
+
+
+

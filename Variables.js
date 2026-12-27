@@ -22,9 +22,9 @@
 		minimumFractionDigits: 0,					/* Displays the number of Fraction Digits at the end of the amount. */
 		maximumFractionDigits: 0,
 	};
-	gameVariables.ReplaceCharacterBefore = "$";		/* Targets the exact character that you want to replace. */
-	gameVariables.ReplaceCharacterAfter = "$";		/* Replaces the targeted character with a different one. */
-	gameVariables.NumberPrefix = "$";				/* The text that displays before the amount. */
+	gameVariables.ReplaceCharacterBefore = "Pts";		/* Targets the exact character that you want to replace. */
+	gameVariables.ReplaceCharacterAfter = "Pts";		/* Replaces the targeted character with a different one. */
+	gameVariables.NumberPrefix = "Pts ";				/* The text that displays before the amount. */
 	gameVariables.NumberSuffix = "";				/* The text that displays after the amount. */
 	gameVariables.LevelNumberingSystem = "latn";	/* The numbering system to be used for the question levels. Uses the same numbering system for the amounts. */
 	gameVariables.PaFNumberingSystem = "latn";		/* The numbering system to be used for the Phone a Friend timer. Uses the same numbering system for the amounts. */
@@ -33,10 +33,10 @@
 	
 	gameVariables.UseTopPrizeText = true;			/* If set to true, the top prize amount(s) will be displayed in text instead of a number. */
 	gameVariables.TopPrizeQuestionNumber = 15;		/* The value where the top prize text(s) are displayed above the level set by this value. */
-	gameVariables.TopPrizeText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","$1 MILLION"];
+	gameVariables.TopPrizeText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Pts 1 MILLION"];
 	gameVariables.UseTopPrizeLevelStrapText = false;	/* If set to true, the top prize amount shown in the Level Strap will be displayed in text instead of a number. */
 	gameVariables.TopPrizeLevelStrapQuestionNumber = 15;	/* The value where the top prize text in the Level Strap is displayed above the level set by this value. */
-	gameVariables.TopPrizeLevelStrapText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","$1 MILLION"];
+	gameVariables.TopPrizeLevelStrapText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Pts 1 MILLION"];
 	gameVariables.UseZeronaireText = false;			/* If set to true, when a contestant walks away with nothing, the Zeronaire text is displayed instead of just 0 and a currency. */
 	gameVariables.ZeronaireText = "Nothing";		/* The text that displays when a contestant walks away with nothing. */
 	
