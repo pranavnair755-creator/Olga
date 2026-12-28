@@ -1034,6 +1034,12 @@
 
       if (isCorrect) {
         this.correctCount++;
+        if (window.LifelineUndo && typeof window.LifelineUndo.clear === 'function') {
+          window.LifelineUndo.clear();
+        }
+        if (window.StudioStats && typeof window.StudioStats.recordAnswer === 'function') {
+          window.StudioStats.recordAnswer(true, this.round === 2 ? (ROUND2_MILESTONES[this.qIndex - 10] || 0) : (this.bank || 0));
+        }
         if (typeof showFinalToCorrectAnswerStep1 === 'function') {
           showFinalToCorrectAnswerStep1(correctUpper);
         } else {
@@ -1144,6 +1150,12 @@
         var consolation = this.round === 1 ? ROUND1_WRONG_PRIZE : ROUND2_WRONG_PRIZE;
         this.finalPrize = consolation;
         this.outcome = this.round === 1 ? 'wrong_r1' : 'wrong_r2';
+        if (window.LifelineUndo && typeof window.LifelineUndo.clear === 'function') {
+          window.LifelineUndo.clear();
+        }
+        if (window.StudioStats && typeof window.StudioStats.recordAnswer === 'function') {
+          window.StudioStats.recordAnswer(false, consolation);
+        }
         if (this.questionResults[this.qIndex]) {
           this.questionResults[this.qIndex].status = 'lost';
         }
@@ -1344,11 +1356,13 @@
       var $strip = $('#shuffleExplanationStrip');
       if (!$strip.length) return;
       var nextLbl = (opts && opts.nextLabel) || 'Continue →';
-      var kicker = (opts && opts.kicker) || 'READY';
+      var kicker = (opts && opts.kicker) || 'FUN FACT';
       var kickerColor = (opts && opts.kickerColor) || '#38bdf8';
+      var fact = q && q.explanation ? String(q.explanation).replace(/<[^>]*>/g, '').trim() : '';
       var html = ''
         + '<div style="text-align:left;flex:1;min-width:0;">'
         + '  <div style="font-size:11px;font-weight:800;color:' + kickerColor + ';text-transform:uppercase;">' + escapeHtml(kicker) + '</div>'
+        + (fact ? ('  <div style="font-size:12.5px;color:#e2e8f0;line-height:1.38;margin-top:2px;">' + escapeHtml(fact) + '</div>') : '')
         + '</div>'
         + '<button type="button" class="shuffle-cta-btn shuffle-cta-btn--gold" style="flex-shrink:0;" onclick="ShuffleEngine.advanceStep();">' + escapeHtml(nextLbl) + '</button>';
       $strip.html(html).stop(true, true).fadeIn(220);
@@ -2047,6 +2061,9 @@
         }
         this.usedLifelines.ata = true;
         this._ataStep = 1;
+        if (window.LifelineUndo && typeof window.LifelineUndo.capture === 'function') {
+          window.LifelineUndo.capture({ type: 'shuffle_ata', level: (this.qIndex || 0) + 1 });
+        }
         this.hideMoneyTree();
         this.syncLifelineButtons();
         if (typeof stopLongPassiveSound === 'function') stopLongPassiveSound();
@@ -2885,6 +2902,10 @@
       } else if (type === 'explanation') {
         var qE = ctx.question;
         var corrAnsText = qE ? qE[qE.correct] : '';
+        var expFact = qE && qE.explanation ? String(qE.explanation).replace(/<[^>]*>/g, '').trim() : '';
+        var factHtml = expFact
+          ? ('<p class="shuffle-card-copy" style="font-size:12.5px;color:#cbd5e1;background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.2);border-radius:8px;padding:8px 12px;margin-top:6px;">' + escapeHtml(expFact) + '</p>')
+          : '';
         if (ctx.isCorrect) {
           var headline = ctx.isMillionaire
             ? ('CHAMPION! YOU WON ' + formatDollars(1000000) + '!')
@@ -2894,12 +2915,14 @@
             + '<div class="shuffle-card-kicker" style="color:#4ade80;">ROUND 2 · MILESTONE SECURED</div>'
             + '<h2 class="shuffle-card-title" style="color:#fde68a;">' + headline + '</h2>'
             + '<p class="shuffle-card-copy">Correct answer: <strong>' + ctx.correctUpper + ': ' + escapeHtml(corrAnsText) + '</strong>. Current Bank: <strong style="color:#4ade80;">' + formatDollars(this.bank) + '</strong></p>'
+            + factHtml
             + '<button type="button" class="shuffle-cta-btn shuffle-cta-btn--gold" onclick="ShuffleEngine.advanceStep();">' + btnLbl + '</button>';
         } else {
           html = ''
             + '<div class="shuffle-card-kicker" style="color:#fca5a5;">INCORRECT ANSWER · GAME OVER</div>'
             + '<h2 class="shuffle-card-title" style="color:#fecaca;">CONSOLATION PRIZE: ' + formatDollars(ctx.consolation) + '</h2>'
             + '<p class="shuffle-card-copy">You locked in <strong>' + ctx.pickedUpper + '</strong>. The correct answer was <strong style="color:#4ade80;">' + ctx.correctUpper + ': ' + escapeHtml(corrAnsText) + '</strong>.</p>'
+            + factHtml
             + '<button type="button" class="shuffle-cta-btn shuffle-cta-btn--primary" onclick="ShuffleEngine.advanceStep();">View Final Results →</button>';
         }
       } else if (type === 'walk_confirm') {
@@ -2974,6 +2997,13 @@
           level: this.correctCount || 0,
           secondaryStat: this.correctCount + '/14 Qs · R' + (this.round || 1),
           outcome: this.outcome || 'completed'
+        });
+      }
+      if (window.StudioStats && typeof window.StudioStats.recordGameEnd === 'function') {
+        window.StudioStats.recordGameEnd({
+          mode: 'shuffle',
+          prize: this.finalPrize || 0,
+          won: this.outcome === 'millionaire'
         });
       }
 

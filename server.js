@@ -1149,6 +1149,26 @@ app.post('/api/generate-questions', async (req, res) => {
   const freshOptionsDirective = `\nFRESHNESS & OPTIONS REQUIREMENT: Every single question AND all 4 answer options (a, b, c, d) must be brand new, inventive, factually verified, plausible, and completely distinct from recycled trivia clichés (strictly avoid overused questions like largest ocean on Earth, capital of France, red planet, or Mona Lisa). Never output duplicate options within a question.`;
   const seedEntropy = Math.floor(Math.random() * 2147483647);
 
+  const prefetchKey = buildPrefetchKey(mode, languageCode, difficultyFilter, topicFilter);
+  const bypassPrefetch = !!body.bypassPrefetch;
+  if (!bypassPrefetch && (mode === 'solo' || mode === 'tournament_finale' || mode === 'shuffle')) {
+    const cachedSet = getPrefetchedQuestionSet(prefetchKey);
+    if (cachedSet && Array.isArray(cachedSet.questions) && cachedSet.questions.length >= (mode === 'solo' ? 15 : 10)) {
+      const overlapCount = cachedSet.questions.filter(q => excludeSet.has(String((q && q.question) || '').trim())).length;
+      if (overlapCount === 0) {
+        recordRecentQuestions(cachedSet.questions);
+        // Silently pre-warm the next fresh single-use set in the background
+        setImmediate(() => {
+          warmPrefetchQuestionSet({ mode, languageCode, difficultyFilter, topicFilter, isNonEnglish }).catch(() => {});
+        });
+        return res.json({
+          ...cachedSet,
+          prefetched: true,
+        });
+      }
+    }
+  }
+
   try {
     const ai = Date.now() >= geminiBackoffUntil ? getGeminiClient() : null;
     // Priority 1: Gemini AI live generation via Interactions API (gemini-helium)
@@ -1260,7 +1280,7 @@ Return JSON with "questions" (15 items) and "switchQuestions" (2 items).`;
               },
             },
           },
-          28000,
+          10000,
           'generate-questions'
         );
 
@@ -1369,6 +1389,12 @@ Return JSON with "questions" (15 items) and "switchQuestions" (2 items).`;
               const finalSwitch = !needSwitch ? [] : (rawSwList.length >= 1)
                 ? rawSwList.slice(0, switchLimit).map(randomizeQuestionOptions)
                 : (!isNonEnglish ? pickNonRepeating(mode === 'tournament_finale' ? tier3Pool : switchPool, switchLimit) : finalQuestions.slice().reverse().slice(0, Math.min(10, finalQuestions.length)));
+              // Pre-warm the next fresh single-use set in the background so the next New Game / Q1 is instant
+              if (mode === 'solo' || mode === 'tournament_finale' || mode === 'shuffle') {
+                setImmediate(() => {
+                  warmPrefetchQuestionSet({ mode, languageCode, difficultyFilter, topicFilter, isNonEnglish }).catch(() => {});
+                });
+              }
               return res.json({
                 success: true,
                 source: usedModel,
@@ -1965,6 +1991,90 @@ D: ${d}`;
   return res.json({ success: false, error: 'Could not translate question right now.' });
 });
 
+// POST /api/translate-super-question - Translate a Super Question (question, category, answer & aliases) in-place
+app.post('/api/translate-super-question', async (req, res) => {
+  const body = req.body || {};
+  const targetLang = String(body.targetLanguage || 'en').toLowerCase().trim();
+  const targetName = TRANSLATE_LANG_NAMES[targetLang];
+  const question = String(body.question || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const answer = String(body.answer || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const category = String(body.category || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const aliases = Array.isArray(body.aliases) ? body.aliases.map(x => String(x || '').trim()).filter(Boolean).slice(0, 6) : [];
+
+  if (!targetName || !question || !answer) {
+    return res.status(400).json({ success: false, error: 'Missing question, answer, or unsupported targetLanguage.' });
+  }
+
+  const cacheKey = `sq::${targetLang}::${category}||${question}||${answer}`;
+  if (liveTranslationCache.has(cacheKey)) {
+    return res.json({ success: true, cached: true, ...liveTranslationCache.get(cacheKey) });
+  }
+
+  try {
+    const ai = getGeminiClient();
+    if (!ai) {
+      return res.json({ success: false, error: 'Translation service unavailable.' });
+    }
+    const prompt = `Translate this Who Wants To Be A Millionaire "Super Question" (typed answer, no options) accurately and concisely into ${targetName}.
+Rules:
+- Keep numbers, years, and chemical symbols accurate.
+- Keep wording concise so it fits neatly inside a TV game-show lozenge.
+- Provide the translated title label for "SUPER QUESTION" (short, 1–2 words, uppercase if applicable).
+- Provide the natural translated answer plus up to 3 common alternate spellings/forms in ${targetName} (do not transliterate unnecessarily).
+- Output strictly in ${targetName}.
+
+Category: ${category || 'General Knowledge'}
+Question: ${question}
+Answer: ${answer}${aliases.length ? `\nAliases: ${aliases.join(', ')}` : ''}`;
+
+    const response = await withTimeout(
+      ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents: prompt,
+        config: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              title: { type: Type.STRING },
+              category: { type: Type.STRING },
+              question: { type: Type.STRING },
+              answer: { type: Type.STRING },
+              aliases: { type: Type.ARRAY, items: { type: Type.STRING } },
+              placeholder: { type: Type.STRING }
+            },
+            required: ['title', 'category', 'question', 'answer']
+          }
+        }
+      }),
+      5000,
+      'gemini-translate-super-question'
+    );
+    const parsed = JSON.parse((response.text || '{}').replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim());
+    if (parsed && parsed.question && parsed.answer) {
+      const payload = {
+        title: String(parsed.title || 'SUPER QUESTION').trim(),
+        category: String(parsed.category || category || 'General Knowledge').trim(),
+        question: String(parsed.question).trim(),
+        answer: String(parsed.answer).trim(),
+        aliases: Array.isArray(parsed.aliases) ? parsed.aliases.map(x => String(x || '').trim()).filter(Boolean).slice(0, 6) : [],
+        placeholder: String(parsed.placeholder || 'Type your answer here...').trim(),
+        targetLanguage: targetLang
+      };
+      if (liveTranslationCache.size >= 400) {
+        const firstKey = liveTranslationCache.keys().next().value;
+        liveTranslationCache.delete(firstKey);
+      }
+      liveTranslationCache.set(cacheKey, payload);
+      return res.json({ success: true, cached: false, ...payload });
+    }
+  } catch (e) {
+    handleGeminiError('translate-super-question', e);
+  }
+
+  return res.json({ success: false, error: 'Could not translate Super Question right now.' });
+});
+
 // POST /api/generate-new-options - Generate 3 brand-new plausible wrong options via Gemini AI while keeping the correct answer
 app.post('/api/generate-new-options', async (req, res) => {
   const body = req.body || {};
@@ -2403,7 +2513,102 @@ app.use((req, res, next) => {
 // Fallback to Express static (dotfiles denied)
 app.use(express.static(__dirname, { dotfiles: 'deny' }));
 
+async function warmPrefetchQuestionSet({ mode = 'solo', languageCode = 'en', difficultyFilter = 'progressive', topicFilter = 'all', isNonEnglish = false } = {}) {
+  const key = buildPrefetchKey(mode, languageCode, difficultyFilter, topicFilter);
+  if (aiPrefetchInFlight.has(key) || (aiPrefetchCache.get(key) || []).length >= 1) return;
+  const ai = Date.now() >= geminiBackoffUntil ? getGeminiClient() : null;
+  if (!ai) return;
+  const promise = (async () => {
+    try {
+      const roundNonce = `${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
+      const avoidList = recentQuestionTexts.slice(-25);
+      const avoidInstruction = avoidList.length > 0 ? `\nDo NOT repeat or paraphrase: ${avoidList.join('; ')}\n` : '';
+      const diffDirective = difficultyFilter === 'easy'
+        ? '\nHOST DIFFICULTY OVERRIDE — EASY POOL ONLY.'
+        : (difficultyFilter === 'medium'
+          ? '\nHOST DIFFICULTY OVERRIDE — MEDIUM POOL ONLY.'
+          : (difficultyFilter === 'hard'
+            ? '\nHOST DIFFICULTY OVERRIDE — HARD POOL ONLY.'
+            : (difficultyFilter === 'expert' ? '\nHOST DIFFICULTY OVERRIDE — EXPERT GRANDMASTER POOL ONLY.' : '')));
+      const topicDirective = topicFilter !== 'all' ? `\nQUIZ TOPIC FOCUS — "${topicFilter}": focus at least 80% on "${topicFilter}".` : '';
+      const expectedMin = mode === 'solo' ? 15 : 10;
+      const prompt = mode === 'solo'
+        ? `Session ${roundNonce}: Generate 15 brand-new, diverse WWTBAM questions (strictly escalating Q1-3 easy, Q4-5 moderate, Q6-8 intermediate, Q9-11 hard, Q12-15 grandmaster) plus 2 reserve switchQuestions.${topicDirective}${diffDirective}${avoidInstruction}\nReturn JSON with "questions" (15 items) and "switchQuestions" (2 items).`
+        : `Session ${roundNonce}: Generate 10 brand-new, escalating hard-to-grandmaster trivia questions plus 2 reserve switchQuestions.${topicDirective}${diffDirective}${avoidInstruction}\nReturn JSON with "questions" (10 items) and "switchQuestions" (2 items).`;
+      if (isNonEnglish) return;
+      const itemSchema = {
+        type: 'object',
+        properties: {
+          category: { type: 'string' },
+          question: { type: 'string' },
+          a: { type: 'string' },
+          b: { type: 'string' },
+          c: { type: 'string' },
+          d: { type: 'string' },
+          correct: { type: 'string', enum: ['a', 'b', 'c', 'd'] },
+        },
+        required: ['category', 'question', 'a', 'b', 'c', 'd', 'correct'],
+      };
+      const { interaction, model: usedModel } = await createFreshTriviaInteraction(
+        ai,
+        {
+          input: prompt,
+          system_instruction: 'You are a master quiz writer for Who Wants To Be A Millionaire. Invent completely original, factually verified trivia with concise TV wording and 4 distinct options.',
+          generation_config: { thinking_level: 'minimal', seed: Math.floor(Math.random() * 2147483647) },
+          store: false,
+          response_format: {
+            type: 'text',
+            mime_type: 'application/json',
+            schema: {
+              type: 'object',
+              properties: {
+                questions: { type: 'array', items: itemSchema },
+                switchQuestions: { type: 'array', items: itemSchema },
+              },
+              required: ['questions', 'switchQuestions'],
+            },
+          },
+        },
+        12000,
+        'prefetch-questions'
+      );
+      const rawText = (interaction.output_text || '').replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim();
+      const parsed = JSON.parse(rawText);
+      if (parsed && Array.isArray(parsed.questions) && parsed.questions.length >= expectedMin) {
+        const cleanValid = parsed.questions.filter(q => {
+          if (!q || !q.question || !q.a || !q.b || !q.c || !q.d) return false;
+          const uniq = new Set([String(q.a).trim().toLowerCase(), String(q.b).trim().toLowerCase(), String(q.c).trim().toLowerCase(), String(q.d).trim().toLowerCase()]);
+          return uniq.size === 4;
+        });
+        if (cleanValid.length >= expectedMin) {
+          const finalQuestions = cleanValid.slice(0, expectedMin).map(randomizeQuestionOptions);
+          const rawSwList = Array.isArray(parsed.switchQuestions) ? parsed.switchQuestions.filter(q => q && q.question && q.a && q.b && q.c && q.d) : [];
+          const finalSwitch = rawSwList.length >= 1 ? rawSwList.slice(0, 15).map(randomizeQuestionOptions) : pickNonRepeating(switchPool, 10);
+          storePrefetchedQuestionSet(key, {
+            success: true,
+            source: usedModel,
+            language: languageCode,
+            mode,
+            difficultyFilter,
+            topic: topicFilter,
+            questions: finalQuestions,
+            switchQuestions: finalSwitch,
+          });
+        }
+      }
+    } catch (_e) {
+      // Silent background prefetch failure is harmless
+    } finally {
+      aiPrefetchInFlight.delete(key);
+    }
+  })();
+  aiPrefetchInFlight.set(key, promise);
+}
+
 // Start server
 app.listen(PORT, HOST, () => {
   console.log(`Who Wants To Be A Millionaire server running at http://${HOST}:${PORT}`);
+  setTimeout(() => {
+    warmPrefetchQuestionSet({ mode: 'solo', languageCode: 'en', difficultyFilter: 'progressive', topicFilter: 'all' }).catch(() => {});
+  }, 600);
 });

@@ -206,7 +206,7 @@ function fetchAndLoadQuestions(callback, opts){
 		type: "POST",
 		url: "/api/generate-questions?t=" + new Date().getTime(),
 		contentType: "application/json; charset=utf-8",
-		timeout: 35000,
+		timeout: 16000,
 		data: JSON.stringify({
 			mode: isTenQ ? "tournament_finale" : "solo",
 			format: isTenQ ? "10q" : "15q",
@@ -498,7 +498,8 @@ function resetAndStartNewGame(onComplete, opts){
 	resetAnswerStraps();
 	hideLifeLineCentered();
 
-	// Fetch fresh questions from backend API (aborting any stale in-flight request)
+	var shouldForceNew = Array.isArray(window.GameVariables.QuestionsAndAnswers) && window.GameVariables.QuestionsAndAnswers.length > 0;
+	// Fetch fresh questions from backend API (reusing matching empty-stage in-flight prefetch for instant Q1)
 	fetchAndLoadQuestions(function(){
 		if(__activeResetRunId === resetRunId){
 			__soloResetInFlight = false;
@@ -511,11 +512,11 @@ function resetAndStartNewGame(onComplete, opts){
 			return;
 		}
 		if(typeof window.launchSoloGame === 'function'){
-			window.launchSoloGame({ fromReset: true, noTimerMode: preserveNoTimer, tenQFinale: preserveTenQ });
+			window.launchSoloGame({ fromReset: true, noTimerMode: preserveNoTimer, tenQFinale: preserveTenQ, autoPresent: true });
 		} else {
 			setQuestion(false);
-			showToastNotification(preserveTenQ ? ("🌟 10-Question Finale loaded! Press [→] for Lights Down, then Question 1 (" + _fmtInit(1000) + ")") : (preserveNoTimer ? ("✨ No Timer Mode loaded! Press [→] for Lights Down, then Question 1 (" + _fmtInit(100) + ")") : ("✨ New game loaded! Press [→] for Lights Down, then Question 1 (" + _fmtInit(500) + ")")));
+			showToastNotification(preserveTenQ ? ("🌟 10-Question Finale loaded! Press [→] for Question 1 (" + _fmtInit(1000) + ")") : (preserveNoTimer ? ("✨ No Timer Mode loaded! Press [→] for Question 1 (" + _fmtInit(100) + ")") : ("✨ New game loaded! Press [→] for Question 1 (" + _fmtInit(500) + ")")));
 		}
 		if(typeof onComplete === 'function') onComplete();
-	}, { forceNew: true });
+	}, { forceNew: shouldForceNew });
 }

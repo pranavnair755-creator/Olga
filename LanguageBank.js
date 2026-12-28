@@ -1063,6 +1063,14 @@
     if (isOverlayCurrentlyVisible()) {
       return window.setGameLanguage(meta.code, { persistPreGame: true });
     }
+    if (window.GameVariables && window.GameVariables.IsSuperQuestionOpen && typeof window.applySuperQuestionLanguage === 'function') {
+      window.snapshotPreGameLanguage(meta.code);
+      window.GameVariables.SelectedLanguage = meta.code;
+      applyDomLanguageAttributes(meta.code);
+      syncLanguageUI(meta.code);
+      window.applySuperQuestionLanguage(meta.code, { silent: false });
+      return meta;
+    }
     var loadedLang = getActiveModeLoadedLanguage();
     window.snapshotPreGameLanguage(meta.code);
     if (window.GameVariables) {
@@ -1171,6 +1179,12 @@
   window.applyLiveLozengeLanguage = function (targetCode, opts) {
     opts = opts || {};
     var meta = getLanguageMeta(targetCode || window.getGameLanguage());
+    if (window.GameVariables && window.GameVariables.IsSuperQuestionOpen && typeof window.applySuperQuestionLanguage === 'function') {
+      if (window.GameVariables) window.GameVariables.SelectedLanguage = meta.code;
+      applyDomLanguageAttributes(meta.code);
+      syncLanguageUI(meta.code);
+      return window.applySuperQuestionLanguage(meta.code, opts);
+    }
     var domSrc = readDomQuestionSource();
     if (domSrc && (!__activeQuestionSource || !matchesSourceCache(__activeQuestionSource, domSrc))) {
       window.registerActiveQuestionText(domSrc);
@@ -1329,23 +1343,41 @@
     return { questions: r1.concat(r2), switchQuestions: sw };
   };
 
-  // Restore exact original WWTBAM lozenge font sizes (29pt question, 30pt options, 13.5–18px category).
+  // Restore exact original WWTBAM lozenge font sizes (29pt question, 30pt options, 13.5–18px category), scaled by per-language user tweak if set.
   window.fitLozengeTextForLanguage = function () {
+    var scale = (typeof window.getLanguageFontScale === 'function') ? window.getLanguageFontScale() : 1;
     var qTd = document.querySelector('.questionStrapDiv .questionTd');
     if (qTd) {
-      qTd.style.fontSize = '';
-      qTd.style.lineHeight = '';
+      if (Math.abs(scale - 1) > 0.005) {
+        qTd.style.fontSize = (29 * scale).toFixed(1) + 'pt';
+        qTd.style.lineHeight = scale > 1.05 ? '1.16' : '';
+      } else {
+        qTd.style.fontSize = '';
+        qTd.style.lineHeight = '';
+      }
     }
     var ansEls = document.querySelectorAll('.answerStrapDiv .answerP');
     for (var i = 0; i < ansEls.length; i++) {
-      ansEls[i].style.fontSize = '';
-      ansEls[i].style.lineHeight = '';
+      if (Math.abs(scale - 1) > 0.005) {
+        ansEls[i].style.fontSize = (30 * scale).toFixed(1) + 'pt';
+        ansEls[i].style.lineHeight = scale > 1.05 ? '1.12' : '';
+      } else {
+        ansEls[i].style.fontSize = '';
+        ansEls[i].style.lineHeight = '';
+      }
     }
     var catEl = document.querySelector('.currentCategoryStrapTextDiv');
     if (catEl) {
       var cTxt = (catEl.textContent || '').trim();
       var ePx = cTxt.length > 22 ? 13.5 : (cTxt.length > 17 ? 15.5 : 18);
       catEl.style.fontSize = ePx + 'px';
+    }
+    var sqEl = document.getElementById('sqQuestionText');
+    if (sqEl && window.GameVariables && window.GameVariables.IsSuperQuestionOpen) {
+      var sqTxt = (sqEl.textContent || '').trim();
+      var sqBase = sqTxt.length > 105 ? 23 : (sqTxt.length > 78 ? 26 : 29);
+      sqEl.style.fontSize = (sqBase * scale).toFixed(1) + 'pt';
+      sqEl.style.lineHeight = scale > 1.05 ? '1.16' : '';
     }
   };
 
@@ -1663,9 +1695,14 @@
       if (typeof stopLongActiveSound === 'function') {
         setTimeout(stopLongActiveSound, 120);
       }
+      clearTimeout(window._finalAnswerStopPassiveTimeout);
+      window._finalAnswerStopPassiveTimeout = null;
       window.GameVariables.IsWalkingAway = false;
       window.GameVariables.walkAwaySequenceCounter = 0;
       window.GameVariables.QuestionSequenceCounter = -1;
+      if (typeof window.setMusicDucking === 'function') {
+        window.setMusicDucking(false);
+      }
       if (window.GameVariables.QuestionInProgress && typeof playBackgroundSound === 'function') {
         playBackgroundSound();
       }
@@ -1678,6 +1715,12 @@
   // INSTANT SKIP FOR STAGE TRANSITIONS & REVEALS
   // =========================================================================
   window.skipActiveTransition = function () {
+    // If waiting on the 2-second question reveal audio lead-in, reveal immediately
+    if (window._questionRevealPending && typeof window._flushPendingQuestionReveal === 'function') {
+      window._flushPendingQuestionReveal();
+      return true;
+    }
+
     // Finish any in-flight jQuery transitions/animations immediately
     try {
       $('.questionStrapDiv, .answerGroupADiv, .answerGroupBDiv, .timerStrapDiv, #shuffleCenterCard, #shuffleExplanationStrip, #tourneyCutRevealBanner, .winStrapDiv').stop(true, true);
@@ -1721,6 +1764,350 @@
 
   window.scheduleBackgroundPrefetch = function () {};
 
+  // =========================================================================
+  // PACING SELECTOR (Slow / Normal / Fast)
+  // =========================================================================
+  var PACING_MODE_KEY = 'wwtbam_pacing_mode';
+  var PACING_SCALES = { slow: 1.4, normal: 1.0, fast: 0.52 };
+
+  window.getPacingMode = function () {
+    try {
+      var v = localStorage.getItem(PACING_MODE_KEY);
+      return (v === 'slow' || v === 'fast' || v === 'normal') ? v : 'normal';
+    } catch (_e) {
+      return 'normal';
+    }
+  };
+
+  window.getPacingScale = function () {
+    var mode = window.getPacingMode();
+    return PACING_SCALES[mode] || 1.0;
+  };
+
+  window.setPacingMode = function (mode, silent) {
+    var clean = (mode === 'slow' || mode === 'fast' || mode === 'normal') ? mode : 'normal';
+    try { localStorage.setItem(PACING_MODE_KEY, clean); } catch (_e) {}
+    var sel = document.getElementById('deckPacingSelect');
+    if (sel && sel.value !== clean) sel.value = clean;
+    document.documentElement.setAttribute('data-pacing', clean);
+    if (!silent && typeof window.showToastNotification === 'function') {
+      var lbl = clean === 'slow' ? 'Slow (Dramatic)' : (clean === 'fast' ? 'Fast (Snappy)' : 'Normal (Classic)');
+      window.showToastNotification('Pacing set to ' + lbl + '.');
+    }
+    return clean;
+  };
+
+  // =========================================================================
+  // PER-LANGUAGE FONT SIZE TWEAK (0.8x - 1.3x)
+  // =========================================================================
+  var LANG_FONT_SCALES_KEY = 'wwtbam_lang_font_scales';
+
+  function readLangFontScales() {
+    try {
+      var raw = localStorage.getItem(LANG_FONT_SCALES_KEY);
+      var parsed = raw ? JSON.parse(raw) : {};
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch (_e) {
+      return {};
+    }
+  }
+
+  window.getLanguageFontScale = function (langCode) {
+    var code = langCode || (typeof window.getGameLanguage === 'function' ? window.getGameLanguage() : 'en');
+    var map = readLangFontScales();
+    var v = parseFloat(map[code]);
+    if (!isFinite(v)) return 1.0;
+    return Math.max(0.8, Math.min(1.3, Math.round(v * 20) / 20));
+  };
+
+  window.applyLanguageFontScale = function (langCode) {
+    var scale = window.getLanguageFontScale(langCode);
+    var lbl = document.getElementById('deckFontScaleVal');
+    if (lbl) lbl.textContent = Math.round(scale * 100) + '%';
+    if (typeof window.fitLozengeTextForLanguage === 'function') {
+      window.fitLozengeTextForLanguage();
+    }
+    return scale;
+  };
+
+  window.adjustLanguageFontScale = function (delta) {
+    var code = (typeof window.getGameLanguage === 'function' ? window.getGameLanguage() : 'en');
+    var map = readLangFontScales();
+    var cur = window.getLanguageFontScale(code);
+    var next = delta === 0 ? 1.0 : Math.max(0.8, Math.min(1.3, Math.round((cur + delta) * 20) / 20));
+    if (Math.abs(next - 1.0) < 0.005) {
+      delete map[code];
+    } else {
+      map[code] = next;
+    }
+    try { localStorage.setItem(LANG_FONT_SCALES_KEY, JSON.stringify(map)); } catch (_e) {}
+    window.applyLanguageFontScale(code);
+    if (typeof window.showToastNotification === 'function') {
+      window.showToastNotification('Text size for ' + code.toUpperCase() + ': ' + Math.round(next * 100) + '%');
+    }
+    return next;
+  };
+
+  // =========================================================================
+  // IN-GAME SKIP / REPLACE QUESTION (Host tool — does NOT burn Switch lifeline)
+  // =========================================================================
+  var __replaceQInFlight = false;
+
+  function applyReplacedClassicQuestion(newQ) {
+    var gv = window.GameVariables;
+    if (!gv || !newQ) return;
+    var level = Math.max(1, gv.QuestionLevel || 1);
+    var idx = level - 1;
+    var normalized = {
+      Question: newQ.Question || newQ.q || '',
+      AnswerA: newQ.AnswerA || newQ.a || '',
+      AnswerB: newQ.AnswerB || newQ.b || '',
+      AnswerC: newQ.AnswerC || newQ.c || '',
+      AnswerD: newQ.AnswerD || newQ.d || '',
+      CorrectAnswer: String(newQ.CorrectAnswer || newQ.correct || 'a').toLowerCase(),
+      Category: newQ.Category || newQ.category || 'General Knowledge',
+      Explanation: newQ.Explanation || newQ.explanation || ''
+    };
+    if (gv.IsUsingSwitchedQuestion && Array.isArray(gv.SwitchQuestionsAndAnswers)) {
+      gv.SwitchQuestionsAndAnswers[idx] = normalized;
+    } else if (Array.isArray(gv.QuestionsAndAnswers)) {
+      gv.QuestionsAndAnswers[idx] = normalized;
+    }
+    gv.AnswerAIsOut = false;
+    gv.AnswerBIsOut = false;
+    gv.AnswerCIsOut = false;
+    gv.AnswerDIsOut = false;
+    gv.CurrentTargetAnswer = '';
+    gv.FinalAnswerLocked = false;
+    gv.CannotLockInFinalAnswer = false;
+    if (typeof window.setMusicDucking === 'function') window.setMusicDucking(false);
+    if (typeof resetAnswerStraps === 'function') resetAnswerStraps();
+    $('.finalImg').css('opacity', 0);
+    $('.letterP').css({ color: '#d89b44', 'text-shadow': '' });
+    $('.answerP').css({ color: '#ffffff', 'text-shadow': '' });
+    $('#answerA, #answerB, #answerC, #answerD').css('opacity', 1).show();
+    if (typeof setQuestion === 'function') setQuestion(false);
+    if (typeof window.updateQuestionStrapCategory === 'function') {
+      window.updateQuestionStrapCategory(normalized.Category);
+    }
+    if (typeof window.fitLozengeTextForLanguage === 'function') {
+      window.fitLozengeTextForLanguage();
+    }
+    if (level < 11 && !gv.IsSuperpowerActiveOnQuestion && !gv.IsNoTimerMode && typeof initTierTimerForLevel === 'function') {
+      initTierTimerForLevel(level);
+      if (gv.QuestionSequenceCounter === -1 && typeof startTimer === 'function') startTimer();
+    }
+    if (typeof window.showToastNotification === 'function') {
+      window.showToastNotification('Question replaced (Switch lifeline saved).');
+    }
+  }
+
+  window.replaceCurrentQuestion = function () {
+    if (__replaceQInFlight) return false;
+    if ((window.ShuffleEngine && window.ShuffleEngine.isActive) ||
+        (window.TournamentEngine && window.TournamentEngine.isActive) ||
+        (window.RapidFireEngine && window.RapidFireEngine.isActive)) {
+      if (typeof window.showToastNotification === 'function') {
+        window.showToastNotification('Replace Q is available in Classic Hot Seat & No Timer modes.');
+      }
+      return false;
+    }
+    var gv = window.GameVariables;
+    if (!gv || !gv.QuestionInProgress) {
+      if (typeof window.showToastNotification === 'function') {
+        window.showToastNotification('Reveal a question first to replace it.');
+      }
+      return false;
+    }
+    if (gv.FinalAnswerLocked || gv.QuestionSequenceCounter >= 7) {
+      if (typeof window.showToastNotification === 'function') {
+        window.showToastNotification('Undo the locked answer first before replacing this question.');
+      }
+      return false;
+    }
+    var curQText = ((gv.QuestionsAndAnswers && gv.QuestionsAndAnswers[Math.max(0, (gv.QuestionLevel || 1) - 1)]) || {}).Question || '';
+    var btn = document.getElementById('btnDeckReplaceQ');
+    var prevTxt = btn ? btn.textContent : 'Replace Q [R]';
+    // Try unused backup from SwitchQuestionsAndAnswers first for instant swap
+    var swList = Array.isArray(gv.SwitchQuestionsAndAnswers) ? gv.SwitchQuestionsAndAnswers : [];
+    var idx = Math.max(0, (gv.QuestionLevel || 1) - 1);
+    var pool = [];
+    for (var i = 0; i < swList.length; i++) {
+      var cand = swList[i];
+      if (cand && cand.Question && cand.Question !== curQText && !cand._hostReplacedUsed) {
+        pool.push(cand);
+      }
+    }
+    if (pool.length > 0 && !gv.IsUsingSwitchedQuestion) {
+      var pick = swList[idx] && swList[idx].Question !== curQText && !swList[idx]._hostReplacedUsed ? swList[idx] : pool[0];
+      pick._hostReplacedUsed = true;
+      applyReplacedClassicQuestion(pick);
+      return true;
+    }
+    // Otherwise fetch a fresh replacement question from backend API
+    __replaceQInFlight = true;
+    if (btn) { btn.disabled = true; btn.textContent = 'Replacing...'; }
+    var lang = typeof window.getGameLanguage === 'function' ? window.getGameLanguage() : 'en';
+    var diff = (window.StudioSettings && window.StudioSettings.difficulty) || 'progressive';
+    var topic = (window.StudioSettings && window.StudioSettings.topicFilter) || 'all';
+    fetch('/api/generate-questions?t=' + Date.now(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify({
+        mode: 'solo',
+        format: '15q',
+        difficultyFilter: diff,
+        topic: topic,
+        language: lang,
+        bypassPrefetch: true,
+        roundId: Date.now() + '-' + Math.floor(Math.random() * 1e6)
+      })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        var list = (res && Array.isArray(res.questions)) ? res.questions : [];
+        var pickIdx = Math.min(Math.max(0, (gv.QuestionLevel || 1) - 1), Math.max(0, list.length - 1));
+        var cand = list.find(function (q) { return q && q.question && q.question !== curQText; }) || list[pickIdx];
+        if (cand) {
+          applyReplacedClassicQuestion(cand);
+        } else if (typeof window.showToastNotification === 'function') {
+          window.showToastNotification('Could not fetch a replacement question right now.');
+        }
+      })
+      .catch(function () {
+        if (typeof window.showToastNotification === 'function') {
+          window.showToastNotification('Could not fetch a replacement question right now.');
+        }
+      })
+      .finally(function () {
+        __replaceQInFlight = false;
+        if (btn) { btn.disabled = false; btn.textContent = prevTxt; }
+      });
+    return true;
+  };
+
+  // =========================================================================
+  // COMPACT ON-SCREEN KEYBOARD LEGEND TOGGLE
+  // =========================================================================
+  var KEY_LEGEND_KEY = 'wwtbam_key_legend';
+
+  window.toggleCompactKeyLegend = function (force) {
+    var bar = document.getElementById('compactKeyLegendBar');
+    if (!bar) return false;
+    var currentlyOpen = bar.classList.contains('is-open');
+    var nextOpen = (typeof force === 'boolean') ? force : !currentlyOpen;
+    bar.classList.toggle('is-open', nextOpen);
+    bar.setAttribute('aria-hidden', nextOpen ? 'false' : 'true');
+    try { localStorage.setItem(KEY_LEGEND_KEY, nextOpen ? '1' : '0'); } catch (_e) {}
+    var btn = document.getElementById('btnDeckKeyLegend');
+    if (btn) {
+      btn.classList.toggle('is-active', nextOpen);
+      btn.setAttribute('aria-pressed', nextOpen ? 'true' : 'false');
+    }
+    return nextOpen;
+  };
+
+  // =========================================================================
+  // SAVED CUSTOM TOPICS (Quick-Pick Buttons on Home, max 6)
+  // =========================================================================
+  var SAVED_TOPICS_KEY = 'wwtbam_saved_topics';
+
+  window.getSavedCustomTopics = function () {
+    try {
+      var raw = localStorage.getItem(SAVED_TOPICS_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.filter(function (s) { return typeof s === 'string' && s.trim(); }).slice(0, 6) : [];
+    } catch (_e) {
+      return [];
+    }
+  };
+
+  function writeSavedCustomTopics(list) {
+    try { localStorage.setItem(SAVED_TOPICS_KEY, JSON.stringify((list || []).slice(0, 6))); } catch (_e) {}
+  }
+
+  window.saveCurrentCustomTopic = function () {
+    var inp = document.getElementById('introCustomTopicInput');
+    var val = inp ? String(inp.value || '').trim() : '';
+    if (!val && window.StudioSettings && window.StudioSettings.topicFilter && window.StudioSettings.topicFilter !== 'all' && window.StudioSettings.topicFilter !== 'custom') {
+      val = String(window.StudioSettings.topicFilter).trim();
+    }
+    if (!val) {
+      if (typeof window.showToastNotification === 'function') {
+        window.showToastNotification('Type a custom topic first to save it.');
+      }
+      return false;
+    }
+    val = val.slice(0, 40);
+    var list = window.getSavedCustomTopics().filter(function (t) { return t.toLowerCase() !== val.toLowerCase(); });
+    list.unshift(val);
+    writeSavedCustomTopics(list);
+    window.renderSavedCustomTopics();
+    if (typeof window.showToastNotification === 'function') {
+      window.showToastNotification('Saved topic quick-pick: ' + val);
+    }
+    return true;
+  };
+
+  window.removeSavedCustomTopic = function (topic) {
+    var target = String(topic || '').toLowerCase();
+    var list = window.getSavedCustomTopics().filter(function (t) { return t.toLowerCase() !== target; });
+    writeSavedCustomTopics(list);
+    window.renderSavedCustomTopics();
+  };
+
+  window.applySavedCustomTopic = function (topic) {
+    var val = String(topic || '').trim();
+    if (!val) return;
+    var sel = document.getElementById('introTopicSelect');
+    if (sel) sel.value = 'custom';
+    var inp = document.getElementById('introCustomTopicInput');
+    if (inp) {
+      inp.style.display = 'inline-block';
+      inp.value = val;
+    }
+    if (typeof window.updateStudioSetting === 'function') {
+      window.updateStudioSetting('topicFilter', val);
+    }
+    window.renderSavedCustomTopics();
+  };
+
+  window.renderSavedCustomTopics = function () {
+    var bar = document.getElementById('homeSavedTopicsBar');
+    if (!bar) return;
+    var list = window.getSavedCustomTopics();
+    var active = String((window.StudioSettings && window.StudioSettings.topicFilter) || '').trim().toLowerCase();
+    bar.innerHTML = '';
+    if (!list.length) {
+      bar.style.display = 'none';
+      return;
+    }
+    bar.style.display = 'flex';
+    list.forEach(function (topic) {
+      var chip = document.createElement('div');
+      chip.className = 'saved-topic-chip' + (active === topic.toLowerCase() ? ' is-active' : '');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'saved-topic-apply';
+      btn.textContent = topic;
+      btn.title = 'Use topic: ' + topic;
+      btn.onclick = function () { window.applySavedCustomTopic(topic); };
+      var rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'saved-topic-remove';
+      rm.textContent = '\u00d7';
+      rm.title = 'Remove saved topic';
+      rm.setAttribute('aria-label', 'Remove ' + topic);
+      rm.onclick = function (ev) {
+        ev.stopPropagation();
+        window.removeSavedCustomTopic(topic);
+      };
+      chip.appendChild(btn);
+      chip.appendChild(rm);
+      bar.appendChild(chip);
+    });
+  };
+
   // Initialize on script load & DOMContentLoaded
   var initialCode = readStoredLanguage();
   if (window.GameVariables) {
@@ -1730,13 +2117,22 @@
   applyDomLanguageAttributes(initialCode);
   window.applyOptionAlignment(window.getOptionAlignment());
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () {
-      syncLanguageUI(window.getGameLanguage());
-      window.applyOptionAlignment(window.getOptionAlignment());
-    });
-  } else {
-    syncLanguageUI(initialCode);
+  function initPolishControls() {
+    syncLanguageUI(window.getGameLanguage());
     window.applyOptionAlignment(window.getOptionAlignment());
+    window.setPacingMode(window.getPacingMode(), true);
+    window.applyLanguageFontScale(window.getGameLanguage());
+    window.renderSavedCustomTopics();
+    try {
+      if (localStorage.getItem(KEY_LEGEND_KEY) === '1') {
+        window.toggleCompactKeyLegend(true);
+      }
+    } catch (_e) {}
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPolishControls);
+  } else {
+    initPolishControls();
   }
 })();

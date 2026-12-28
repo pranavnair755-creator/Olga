@@ -513,6 +513,13 @@
       if (typeof window.refreshLocalCareerDisplay === 'function') {
         window.refreshLocalCareerDisplay();
       }
+      if (window.StudioStats && typeof window.StudioStats.recordGameEnd === 'function') {
+        window.StudioStats.recordGameEnd({
+          mode: gv.IsNoTimerMode ? 'notimer' : 'solo',
+          prize: numericPrize,
+          won: outcome === 'millionaire'
+        });
+      }
 
       var remainingLifelines = [];
       var usedSet = {};
@@ -858,6 +865,155 @@
     }
   };
 
+  window.shareFinalScoreCard = function() {
+    if (!_lastSummaryData) return;
+    var d = _lastSummaryData;
+    var btn = document.getElementById('soloEndShareBtn');
+    var setBtn = function(label) {
+      if (!btn) return;
+      btn.textContent = label;
+      setTimeout(function() { if (btn) btn.textContent = 'Share Score Card'; }, 2200);
+    };
+    try {
+      var W = 1080, H = 608;
+      var canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      var ctx = canvas.getContext('2d');
+      // Royal-blue broadcast gradient backdrop
+      var bg = ctx.createRadialGradient(W * 0.5, H * 0.32, 40, W * 0.5, H * 0.5, W * 0.72);
+      bg.addColorStop(0, '#13316b');
+      bg.addColorStop(0.5, '#071433');
+      bg.addColorStop(1, '#020612');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+      // Concentric gold stage rings
+      ctx.strokeStyle = 'rgba(217, 164, 65, 0.14)';
+      ctx.lineWidth = 2;
+      [180, 260, 350].forEach(function(r) {
+        ctx.beginPath();
+        ctx.arc(W / 2, H * 0.48, r, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+      // Outer metallic broadcast border
+      ctx.strokeStyle = 'rgba(217, 164, 65, 0.7)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(24, 24, W - 48, H - 48);
+      ctx.strokeStyle = 'rgba(96, 165, 250, 0.3)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(36, 36, W - 72, H - 72);
+      // Header kicker
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '700 20px system-ui, -apple-system, Segoe UI, sans-serif';
+      var outcomeMap = {
+        millionaire: 'MILLIONAIRE CHAMPION',
+        walked: 'WALKED AWAY WITH BANKED PRIZE',
+        timeup: 'TIME EXPIRED',
+        wrong: 'FINAL RUN COMPLETE'
+      };
+      ctx.fillText(outcomeMap[d.outcome] || 'FINAL SCORE CARD', W / 2, 96);
+      // Contestant name
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '800 42px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText((d.contestantName || 'Contestant').slice(0, 28), W / 2, 152);
+      // Mode / Topic / Difficulty meta line
+      ctx.fillStyle = '#93c5fd';
+      ctx.font = '600 22px system-ui, -apple-system, Segoe UI, sans-serif';
+      var metaParts = [d.modeLabel || 'Classic 15Q', d.difficultyLabel || 'Progressive'];
+      if (d.topic && d.topic !== 'all') metaParts.push(String(d.topic).slice(0, 26));
+      ctx.fillText(metaParts.join('  •  '), W / 2, 192);
+      // Prize Lozenge bar
+      var lx = 170, ly = 236, lw = W - 340, lh = 128;
+      var lGrad = ctx.createLinearGradient(lx, ly, lx, ly + lh);
+      lGrad.addColorStop(0, d.outcome === 'millionaire' ? '#713f12' : '#0b2559');
+      lGrad.addColorStop(1, d.outcome === 'millionaire' ? '#3b1d06' : '#040e27');
+      ctx.fillStyle = lGrad;
+      ctx.beginPath();
+      ctx.moveTo(lx + 42, ly);
+      ctx.lineTo(lx + lw - 42, ly);
+      ctx.lineTo(lx + lw, ly + lh / 2);
+      ctx.lineTo(lx + lw - 42, ly + lh);
+      ctx.lineTo(lx + 42, ly + lh);
+      ctx.lineTo(lx, ly + lh / 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = d.outcome === 'millionaire' ? '#fde047' : '#d9a441';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.fillStyle = d.outcome === 'millionaire' ? '#fef08a' : '#f8fafc';
+      ctx.font = '900 62px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText(d.prizeFormatted || formatMoneyShort(0), W / 2, ly + 84);
+      // Stats row
+      var stats = [
+        { k: 'CLEARED', v: (d.clearedCount || 0) + ' / ' + (d.maxQ || 15) },
+        { k: 'AVG SPEED', v: d.avgSec > 0 ? d.avgSec + 's' : '—' },
+        { k: 'FASTEST', v: d.fastestSec > 0 ? d.fastestSec + 's' : '—' },
+        { k: 'LIFELINES', v: (d.lifelinesUsed && d.lifelinesUsed.length) ? String(d.lifelinesUsed.length) + ' used' : 'None' }
+      ];
+      var colW = (W - 140) / 4;
+      stats.forEach(function(st, idx) {
+        var cx = 70 + colW * idx + colW / 2;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.fillRect(cx - 102, 408, 204, 88);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(cx - 102, 408, 204, 88);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 15px system-ui, -apple-system, Segoe UI, sans-serif';
+        ctx.fillText(st.k, cx, 439);
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '800 28px system-ui, -apple-system, Segoe UI, sans-serif';
+        ctx.fillText(st.v, cx, 476);
+      });
+      // Footer date & subtitle
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 17px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText('Hot Seat Studio Score Card  •  ' + new Date().toLocaleDateString(), W / 2, 548);
+
+      canvas.toBlob(function(blob) {
+        if (!blob) { setBtn('Export Failed'); return; }
+        var downloadFallback = function(label) {
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'wwtbam-score-card.png';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+          setBtn(label || 'Saved PNG!');
+          if (typeof window.showToastNotification === 'function') {
+            window.showToastNotification('Score card downloaded as wwtbam-score-card.png');
+          }
+        };
+        if (navigator.share && typeof File === 'function') {
+          var file = new File([blob], 'wwtbam-score-card.png', { type: 'image/png' });
+          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file], title: 'Final Score Card', text: (d.contestantName || 'Contestant') + ' — ' + (d.prizeFormatted || '') })
+              .then(function() { setBtn('Shared!'); })
+              .catch(function() { downloadFallback('Saved PNG!'); });
+            return;
+          }
+        }
+        if (navigator.clipboard && typeof window.ClipboardItem === 'function') {
+          navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })])
+            .then(function() {
+              setBtn('Copied Image!');
+              if (typeof window.showToastNotification === 'function') {
+                window.showToastNotification('Score card PNG copied to clipboard!');
+              }
+            })
+            .catch(function() { downloadFallback('Saved PNG!'); });
+        } else {
+          downloadFallback('Saved PNG!');
+        }
+      }, 'image/png');
+    } catch (_err) {
+      setBtn('Export Failed');
+    }
+  };
+
   window.showSoloEndSummaryModal = function(data) {
     var $modal = $('#soloEndSummaryModal');
     if (!$modal.length || !data) return;
@@ -945,6 +1101,252 @@
     $('#careerStatBestQ').text(stats.bestLevel > 0 ? ('Q' + stats.bestLevel) : '—');
   };
 
+  /* =========================================================================
+   * LIFELINE QUICK-UNDO CONTROLLER (Classic, No-Timer, 2x Superpower, Shuffle)
+   * ========================================================================= */
+  (function initLifelineUndo() {
+    var stack = [];
+    var LABELS = {
+      ff: '50:50',
+      paf: 'PAF',
+      ata: 'ATA',
+      stq: 'Switch',
+      superpower: '2x',
+      shuffle_ata: 'ATA'
+    };
+
+    function restoreLifelineVisuals(clsPrefix, btnSel, labelText) {
+      $('.' + clsPrefix + 'LifeLine .lifelineUsedImg').css('opacity', 0);
+      $('.' + clsPrefix + 'LifeLine .lifelineTreeImg').css('opacity', 1);
+      $('.' + clsPrefix + 'StrapLifeLine .lifelineUsedStrapImg').css('opacity', 0);
+      $('.' + clsPrefix + 'StrapLifeLine .lifelineStrapImg').css('opacity', 1);
+      if (btnSel) {
+        $(btnSel).removeClass('btn-used');
+        if (labelText) $(btnSel + ' .btn-text').text(labelText);
+      }
+    }
+
+    function syncButton() {
+      var btn = document.getElementById('btnDeckUndoLifeline');
+      if (!btn) return;
+      if (!stack.length) {
+        btn.disabled = true;
+        btn.textContent = 'Undo LL [⇧Z]';
+        return;
+      }
+      var top = stack[stack.length - 1];
+      var lbl = LABELS[top.type] || 'LL';
+      btn.disabled = false;
+      btn.textContent = 'Undo ' + lbl + ' [⇧Z]';
+    }
+
+    function resumeClassicTimerIfNeeded(savedSecs) {
+      var gv = window.GameVariables;
+      if (!gv || !gv.QuestionInProgress || gv.IsNoTimerMode || gv.IsSuperpowerActiveOnQuestion) return;
+      var level = gv.QuestionLevel || 1;
+      var cfgSecs = (typeof window.getConfiguredTierTimerSeconds === 'function')
+        ? window.getConfiguredTierTimerSeconds(level)
+        : (level < 11 ? 45 : 0);
+      if (cfgSecs <= 0) return;
+      if (savedSecs > 0 && typeof window.restoreTimerSeconds === 'function') {
+        window.restoreTimerSeconds(savedSecs);
+      }
+      if (typeof startTimer === 'function') {
+        startTimer();
+      }
+    }
+
+    function restoreClassicLifeline(snap) {
+      var gv = window.GameVariables || {};
+      var type = snap.type;
+
+      if (type === 'ff') {
+        gv.IsFFLifeLineUsed = false;
+        window.__ffLifelineActive = false;
+        clearTimeout(window.__ffFlashTimer);
+        var bd = document.getElementById('studioStageBackdrop');
+        if (bd) bd.classList.remove('is-ff-flash');
+        restoreLifelineVisuals('ff', '#btn5050', '50:50');
+        var prevOut = snap.prevOut || {};
+        ['A', 'B', 'C', 'D'].forEach(function(l) {
+          var isOut = !!prevOut[l];
+          gv['Answer' + l + 'IsOut'] = isOut;
+          var $ans = $('#answer' + l);
+          if (!isOut) {
+            $ans.removeClass('is-ff-eliminating is-ff-eliminated').css('pointer-events', 'auto');
+            $ans.find('.letterP, .answerP, .diagonalImg').css('opacity', 1);
+          }
+        });
+      } else if (type === 'paf') {
+        if (typeof pafEndClockEarly === 'function') {
+          try { pafEndClockEarly(true); } catch (e) {}
+        }
+        if (typeof stopLifelineActiveSound === 'function') stopLifelineActiveSound();
+        if (typeof stopLifelinePassiveSound === 'function') stopLifelinePassiveSound();
+        if (typeof hideLifeLineCentered === 'function') hideLifeLineCentered();
+        gv.IsPAFLifeLineUsed = false;
+        gv.pafLifeLineSequenceCounter = 0;
+        gv.PAFClockPaused = false;
+        gv.CannotLockInFinalAnswer = false;
+        restoreLifelineVisuals('paf', '#btnPAF', 'PAF');
+        if (typeof playBackgroundSound === 'function') playBackgroundSound();
+        resumeClassicTimerIfNeeded(snap.savedTimerSeconds);
+      } else if (type === 'ata') {
+        if (typeof window.stopATAVotingSimulation === 'function') {
+          try { window.stopATAVotingSimulation(); } catch (e) {}
+        }
+        if (typeof window.setStudioLightsAudienceVotingPulse === 'function') {
+          window.setStudioLightsAudienceVotingPulse(false);
+        }
+        if (typeof stopLifelineActiveSound === 'function') stopLifelineActiveSound();
+        if (typeof stopLifelinePassiveSound === 'function') stopLifelinePassiveSound();
+        if (typeof slideOutATAGraph === 'function') {
+          try { slideOutATAGraph(false); } catch (e) {}
+        }
+        gv.IsATALifeLineUsed = false;
+        gv.ataLifeLineSequenceCounter = 0;
+        gv.CannotLockInFinalAnswer = false;
+        restoreLifelineVisuals('ata', '#btnATA', 'ATA');
+        if (typeof playBackgroundSound === 'function') playBackgroundSound();
+        resumeClassicTimerIfNeeded(snap.savedTimerSeconds);
+      } else if (type === 'stq') {
+        if (typeof hideLifeLineCentered === 'function') hideLifeLineCentered();
+        if (typeof stopLifelineActiveSound === 'function') stopLifelineActiveSound();
+        if (typeof stopLifelinePassiveSound === 'function') stopLifelinePassiveSound();
+        if (typeof resetAnswerStraps === 'function') {
+          try { resetAnswerStraps(); } catch (e) {}
+        }
+        if (snap.prevQuestion && Array.isArray(gv.QuestionsAndAnswers) && snap.level >= 1) {
+          gv.QuestionsAndAnswers[snap.level - 1] = snap.prevQuestion;
+        }
+        if (Array.isArray(snap.prevSwitchQueue)) {
+          gv.SwitchQuestionsAndAnswers = snap.prevSwitchQueue;
+        }
+        gv.IsSTQLifeLineUsed = false;
+        gv.stqLifeLineSequenceCounter = 0;
+        gv.CannotLockInFinalAnswer = false;
+        restoreLifelineVisuals('stq', '#btnSTQ', 'Switch');
+        if (snap.wasSwapped && typeof setQuestion === 'function') {
+          setQuestion(false);
+          if (typeof revealQuestionAndAnswerStraps === 'function') revealQuestionAndAnswerStraps();
+        }
+        if (typeof playBackgroundSound === 'function') playBackgroundSound();
+        resumeClassicTimerIfNeeded(snap.savedTimerSeconds);
+      } else if (type === 'superpower') {
+        gv.IsSuperpowerActiveOnQuestion = false;
+        gv.IsSuperpowerUnlocked = true;
+        gv.IsSuperpowerConsumed = false;
+        gv.SuperpowerPendingBonus = 0;
+        gv.TimerReady = !gv.IsNoTimerMode;
+        $('.stageContainerDiv').removeClass('superpower-gold-glint');
+        $('#superpowerPromptStrap').removeClass('is-open');
+        if (typeof stopLongPassiveSound === 'function' && gv.LongPassiveSound && gv.LongPassiveSound.src && gv.LongPassiveSound.src.indexOf('2x_Super_Power_a62b7bf8.mpeg') !== -1) {
+          stopLongPassiveSound();
+        }
+        if (typeof window.updateSuperpowerHud === 'function') window.updateSuperpowerHud();
+        if (typeof playBackgroundSound === 'function') playBackgroundSound();
+        resumeClassicTimerIfNeeded(snap.savedTimerSeconds);
+      } else if (type === 'shuffle_ata') {
+        var se = window.ShuffleEngine;
+        if (se && se.isActive) {
+          clearTimeout(se._ataVoteTimeout);
+          clearTimeout(se._ataRevealTimeout);
+          se._ataVoteTimeout = null;
+          se._ataRevealTimeout = null;
+          se._ataStep = 0;
+          if (se.usedLifelines) se.usedLifelines.ata = false;
+          if (typeof window.stopATAVotingSimulation === 'function') {
+            try { window.stopATAVotingSimulation(); } catch (e) {}
+          }
+          if (typeof window.setStudioLightsAudienceVotingPulse === 'function') {
+            window.setStudioLightsAudienceVotingPulse(false);
+          }
+          if (typeof stopLifelineActiveSound === 'function') stopLifelineActiveSound();
+          if (typeof stopLifelinePassiveSound === 'function') stopLifelinePassiveSound();
+          if (typeof slideOutATAGraph === 'function') {
+            try { slideOutATAGraph(false); } catch (e) {}
+          }
+          $('#shuffleBtnATA').removeClass('btn-used');
+          restoreLifelineVisuals('ata', '#btnATA', 'ATA');
+          if (typeof se.syncLifelineButtons === 'function') se.syncLifelineButtons();
+          if (typeof se.resumeQuestionBed === 'function') se.resumeQuestionBed();
+        }
+      }
+
+      if (typeof window.syncLifelineBorderGlint === 'function') window.syncLifelineBorderGlint();
+      if (typeof window.syncLifelineAvailabilityPulse === 'function') window.syncLifelineAvailabilityPulse();
+      if (typeof window.updateStudioLighting === 'function') window.updateStudioLighting();
+    }
+
+    window.LifelineUndo = {
+      capture: function(snapshot) {
+        if (!snapshot || !snapshot.type) return;
+        stack.push({
+          type: snapshot.type,
+          level: snapshot.level || (window.GameVariables && window.GameVariables.QuestionLevel) || 1,
+          prevOut: snapshot.prevOut || null,
+          prevQuestion: snapshot.prevQuestion || null,
+          prevSwitchQueue: Array.isArray(snapshot.prevSwitchQueue) ? snapshot.prevSwitchQueue.slice() : null,
+          wasSwapped: !!snapshot.wasSwapped,
+          savedTimerSeconds: Number(snapshot.savedTimerSeconds) || 0,
+          ts: Date.now()
+        });
+        if (stack.length > 6) stack.shift();
+        if (window.StudioStats && typeof window.StudioStats.adjustLifelinesUsed === 'function') {
+          window.StudioStats.adjustLifelinesUsed(1);
+        }
+        syncButton();
+      },
+      markStqSwapped: function() {
+        for (var i = stack.length - 1; i >= 0; i--) {
+          if (stack[i].type === 'stq') {
+            stack[i].wasSwapped = true;
+            break;
+          }
+        }
+      },
+      undo: function() {
+        if (!stack.length) {
+          if (typeof showToastNotification === 'function') {
+            showToastNotification('No lifeline to undo on this question.');
+          }
+          return false;
+        }
+        var gv = window.GameVariables || {};
+        if (gv.CurrentTargetAnswer && gv.CurrentTargetAnswer !== '' && !(window.ShuffleEngine && window.ShuffleEngine.isActive)) {
+          if (typeof showToastNotification === 'function') {
+            showToastNotification('Undo the locked answer first [Z] before undoing a lifeline.');
+          }
+          return false;
+        }
+        var snap = stack.pop();
+        restoreClassicLifeline(snap);
+        if (window.StudioStats && typeof window.StudioStats.adjustLifelinesUsed === 'function') {
+          window.StudioStats.adjustLifelinesUsed(-1);
+        }
+        var lbl = LABELS[snap.type] || 'Lifeline';
+        if (typeof showToastNotification === 'function') {
+          showToastNotification('↩ Undid ' + lbl + ' lifeline — restored and ready to use again.');
+        }
+        syncButton();
+        return true;
+      },
+      clear: function() {
+        if (!stack.length) return;
+        stack = [];
+        syncButton();
+      },
+      canUndo: function() {
+        return stack.length > 0;
+      },
+      syncButton: syncButton
+    };
+
+    window.undoLastLifeline = function() {
+      return window.LifelineUndo.undo();
+    };
+  })();
+
   // Interactive audio polish on answer lozenges
   $(document).ready(function() {
     $(document).on('click', '.leftAnswerDiv, .rightAnswerDiv', function() {
@@ -955,6 +1357,9 @@
     });
 
     window.refreshLocalCareerDisplay();
+    if (window.LifelineUndo && typeof window.LifelineUndo.syncButton === 'function') {
+      window.LifelineUndo.syncButton();
+    }
   });
 
 })(window, window.jQuery);

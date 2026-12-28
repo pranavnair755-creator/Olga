@@ -61,7 +61,7 @@
 
 		<link rel="stylesheet" type="text/css" href="Styles/reset.css" />
 		<link rel="stylesheet" type="text/css" href="Styles/bodyStyles.css" />
-		<link rel="stylesheet" type="text/css" href="Styles/divStyles.css?v=20270101" />
+		<link rel="stylesheet" type="text/css" href="Styles/divStyles.css?v=20270114" />
 		<link rel="stylesheet" type="text/css" href="Styles/pStyles.css?v=20261228" />
 		<link rel="stylesheet" type="text/css" href="Styles/imgStyles.css?v=20261228" />
 		<link rel="stylesheet" type="text/css" href="Styles/tableStyles.css" />
@@ -69,30 +69,30 @@
 		<script type="text/javascript" src="Scripts/jquery-2.1.1.min.js"></script>
 		<script type="text/javascript" src="Scripts/jquery.3d.js"></script>
 		<script type="text/javascript" src="Scripts/accounting.js"></script>
-		<script type="text/javascript" src="Scripts/Variables.js?v=20261228"></script>
-		<script type="text/javascript" src="LanguageBank.js?v=20270101"></script>
+		<script type="text/javascript" src="Scripts/Variables.js?v=20270114"></script>
+		<script type="text/javascript" src="LanguageBank.js?v=20270109"></script>
 		<script type="text/javascript" src="WorldLanguageBanks.js?v=20261228"></script>
 		<script type="text/javascript" src="CustomQuestionImporter.js"></script>
 		<script type="text/javascript" src="Scripts/CameraControl.js"></script>
-		<script type="text/javascript" src="Scripts/AudioControl.js"></script>
+		<script type="text/javascript" src="Scripts/AudioControl.js?v=20270107"></script>
 		<script type="text/javascript" src="Scripts/AudienceAudio.js"></script>
 		<script type="text/javascript" src="Scripts/FastestFingerControl.js"></script>
-		<script type="text/javascript" src="Scripts/GeneralControl.js"></script>
-		<script type="text/javascript" src="Scripts/QuestionAndAnswerControl.js?v=20270101"></script>
+		<script type="text/javascript" src="Scripts/GeneralControl.js?v=20270114"></script>
+		<script type="text/javascript" src="Scripts/QuestionAndAnswerControl.js?v=20270114"></script>
 		<script type="text/javascript" src="Scripts/WinningsControl.js?v=20261228"></script>
 		<script type="text/javascript" src="Scripts/MoneyTreeControl.js?v=20261228"></script>
-		<script type="text/javascript" src="Scripts/LifelineControl.js"></script>
+		<script type="text/javascript" src="Scripts/LifelineControl.js?v=20270114"></script>
 		<script type="text/javascript" src="Scripts/ContestantsControl.js"></script>
-		<script type="text/javascript" src="Scripts/TimerControl.js"></script>
-		<script type="text/javascript" src="Scripts/SuperQuestionControl.js?v=20261228"></script>
-		<script type="text/javascript" src="Scripts/KeyboardController.js?v=20270101"></script>
-		<script type="text/javascript" src="Scripts/Init.js?v=20270101"></script>
-		<script type="text/javascript" src="StudioEnhancements.js?v=20261228"></script>
+		<script type="text/javascript" src="Scripts/TimerControl.js?v=20270114"></script>
+		<script type="text/javascript" src="Scripts/SuperQuestionControl.js?v=20270114"></script>
+		<script type="text/javascript" src="Scripts/KeyboardController.js?v=20270114"></script>
+		<script type="text/javascript" src="Scripts/Init.js?v=20270108"></script>
+		<script type="text/javascript" src="StudioEnhancements.js?v=20270114"></script>
 		<script type="text/javascript" src="MillionaireFeatures.js?v=20261228"></script>
-		<script type="text/javascript" src="TournamentEngine.js?v=20270101"></script>
-		<script type="text/javascript" src="RapidFireEngine.js?v=20270101"></script>
-		<script type="text/javascript" src="ShuffleEngine.js?v=20270101"></script>
-		<script type="text/javascript" src="StudioLightingController.js"></script>
+		<script type="text/javascript" src="TournamentEngine.js?v=20270114"></script>
+		<script type="text/javascript" src="RapidFireEngine.js?v=20270114"></script>
+		<script type="text/javascript" src="ShuffleEngine.js?v=20270114"></script>
+		<script type="text/javascript" src="StudioLightingController.js?v=20270113"></script>
 		<script type="text/javascript" src="TouchController.js"></script>
 
 		<style>
@@ -4831,8 +4831,10 @@
 							<option value="Food, Travel &amp; Culture">Food, Travel &amp; Culture</option>
 							<option value="custom">Custom Topic...</option>
 						</select>
-						<input id="introCustomTopicInput" type="text" class="home-filter-custom" maxlength="55" placeholder="e.g. 90s Cinema, Physics" style="display:none;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', this.value, {silent:true});" />
+						<input id="introCustomTopicInput" type="text" class="home-filter-custom" maxlength="55" placeholder="e.g. 90s Cinema, Physics" style="display:none;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', this.value, {silent:true});" onkeydown="if(event.key==='Enter'&&typeof window.saveCurrentCustomTopic==='function'){event.preventDefault();window.saveCurrentCustomTopic();}" />
+						<button type="button" id="homeSaveTopicBtn" style="display:none;" onclick="if(typeof window.saveCurrentCustomTopic==='function')window.saveCurrentCustomTopic();" title="Save this custom topic as a quick-pick button">+ Save</button>
 					</div>
+					<div id="homeSavedTopicsBar" role="group" aria-label="Saved custom topics"></div>
 				</header>
 
 				<div class="home-main-grid">
@@ -4931,6 +4933,7 @@
 						<div id="welcomeBestSummary" class="home-best-summary" aria-live="polite"></div>
 						<div class="home-utility-actions">
 							<button type="button" class="home-util-btn" onclick="if(typeof window.openRankingsModal==='function'){window.openRankingsModal('rankings');}else{$('#gameHistoryModal').css('display','flex').hide().fadeIn(200);}" title="View shared group rankings and personal bests per mode">Rankings</button>
+							<button type="button" class="home-util-btn" onclick="if(typeof window.openLifetimeStatsModal==='function')window.openLifetimeStatsModal();" title="View lifetime stats, streaks, and personal bests across all modes">Stats</button>
 							<button type="button" class="home-util-btn" onclick="if(typeof window.openRandomQuestionModal==='function')window.openRandomQuestionModal();" title="Generate a fresh random trivia question">Random Q</button>
 							<button type="button" class="home-util-btn" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.openModal();" title="Paste, import, or share a custom question deck">Import Qs<span id="welcomeImportBadge" class="cqi-active-badge" style="display:none;">0</span></button>
 							<button type="button" id="btnWelcomeCustomize" class="home-util-btn" aria-expanded="false" aria-controls="welcomeCustomizeDrawer" onclick="window.toggleWelcomeCustomize();">Customize</button>
@@ -6181,6 +6184,28 @@
 								<button type="button" id="qaMuteAllBtn" class="qa-btn is-active" aria-pressed="false" onclick="if(typeof window.toggleGameMute==='function')window.toggleGameMute();">All Audio: On</button>
 								<button type="button" id="qaMuteMusicBtn" class="qa-btn is-active" aria-pressed="false" onclick="if(typeof window.toggleMusicMute==='function')window.toggleMusicMute();">Music: On</button>
 							</div>
+							<div class="qa-slider-list">
+								<div class="qa-slider-row">
+									<div class="qa-slider-head">
+										<label for="qaMusicVolSlider">Music Volume</label>
+										<span id="qaMusicVolVal" class="qa-slider-val">100%</span>
+									</div>
+									<input type="range" id="qaMusicVolSlider" class="qa-range" min="0" max="1" step="0.05" value="1" aria-label="Music volume" oninput="if(typeof window.setMusicVolume==='function')window.setMusicVolume(parseFloat(this.value));" />
+								</div>
+								<div class="qa-slider-row">
+									<div class="qa-slider-head">
+										<label for="qaSfxVolSlider">SFX Volume</label>
+										<span id="qaSfxVolVal" class="qa-slider-val">100%</span>
+									</div>
+									<input type="range" id="qaSfxVolSlider" class="qa-range" min="0" max="1" step="0.05" value="1" aria-label="Sound effects volume" oninput="if(typeof window.setSfxVolume==='function')window.setSfxVolume(parseFloat(this.value));" />
+								</div>
+							</div>
+							<button type="button" id="qaDuckToggleBtn" class="qa-btn qa-duck-btn is-active" aria-pressed="true" onclick="if(typeof window.toggleAudioDucking==='function')window.toggleAudioDucking();" title="Smoothly lower background music under Final Answer cues">Auto-Duck: On</button>
+							<span class="topbar-tools-heading">Soundtrack Pack</span>
+							<div class="qa-pack-row">
+								<button type="button" class="qa-btn is-active" data-soundtrack-pack="classic" aria-pressed="true" onclick="if(typeof window.applySoundtrackPack==='function')window.applySoundtrackPack('classic');">Classic</button>
+								<button type="button" class="qa-btn" data-soundtrack-pack="shuffle" aria-pressed="false" onclick="if(typeof window.applySoundtrackPack==='function')window.applySoundtrackPack('shuffle');">Shuffle</button>
+							</div>
 							<span class="topbar-tools-heading">Quick Track</span>
 							<div class="qa-track-grid">
 								<button type="button" class="qa-btn is-active" data-quick-track="auto" onclick="if(typeof window.switchQuickAudioTrack==='function')window.switchQuickAudioTrack('auto');">Auto</button>
@@ -6276,9 +6301,23 @@
 					<button type="button" class="deck-lang-kbd" onclick="if(window.toggleSelectedAndEnglish)window.toggleSelectedAndEnglish();" title="Press K to toggle between selected language and English">K</button>
 					<button type="button" class="deck-lang-load-btn" onclick="if(window.loadDeckLanguageGame)window.loadDeckLanguageGame();" title="Start a fresh game in the selected language">Load Set</button>
 					<button type="button" id="btnDeckAiNewOptions" class="deck-ai-options-btn" onclick="if(window.refreshCurrentOptionsWithAI)window.refreshCurrentOptionsWithAI();" title="Use AI to generate 3 brand-new wrong options for the current question (Key: O)">AI New Options [O]</button>
+					<button type="button" id="btnDeckReplaceQ" class="deck-tool-btn" onclick="if(window.replaceCurrentQuestion)window.replaceCurrentQuestion();" title="Swap out the current question without burning the Switch lifeline (Key: R)">Replace Q [R]</button>
 					<button type="button" id="btnDeckAlignToggle" class="deck-tool-btn" onclick="if(window.toggleOptionAlignment)window.toggleOptionAlignment();" title="Toggle left or centered option text alignment (Key: Y)">Align: Left [Y]</button>
 					<button type="button" id="btnDeckUndoLock" class="deck-tool-btn is-warn" onclick="if(window.undoLockedAnswer)window.undoLockedAnswer();" title="Undo the currently locked-in option before revealing the answer (Key: Z or U)">Undo Lock [Z]</button>
+					<button type="button" id="btnDeckUndoLifeline" class="deck-tool-btn is-warn" disabled onclick="if(window.undoLastLifeline)window.undoLastLifeline();" title="Undo the most recently triggered lifeline on the current question (Key: Shift+Z)">Undo LL [&#8679;Z]</button>
 					<button type="button" id="btnDeckSkipTransition" class="deck-tool-btn" onclick="if(window.skipActiveTransition)window.skipActiveTransition();" title="Skip active reveal or transition animation (Key: Shift + Right Arrow)">Skip &#8594;</button>
+					<select id="deckPacingSelect" class="deck-pacing-select" aria-label="Animation pacing speed" title="Question &amp; option animation speed" onchange="if(window.setPacingMode)window.setPacingMode(this.value);">
+						<option value="slow">Pace: Slow</option>
+						<option value="normal" selected>Pace: Normal</option>
+						<option value="fast">Pace: Fast</option>
+					</select>
+					<div class="deck-font-group" role="group" aria-label="Per-language text size">
+						<button type="button" class="deck-font-btn" onclick="if(window.adjustLanguageFontScale)window.adjustLanguageFontScale(-0.05);" title="Decrease text size for active language">A&#8722;</button>
+						<span id="deckFontScaleVal" class="deck-font-val" onclick="if(window.adjustLanguageFontScale)window.adjustLanguageFontScale(0);" title="Click to reset text size to 100%">100%</span>
+						<button type="button" class="deck-font-btn" onclick="if(window.adjustLanguageFontScale)window.adjustLanguageFontScale(0.05);" title="Increase text size for active language">A+</button>
+					</div>
+					<button type="button" id="btnDeckKeyLegend" class="deck-tool-btn" aria-pressed="false" onclick="if(window.toggleCompactKeyLegend)window.toggleCompactKeyLegend();" title="Show or hide compact on-screen keyboard legend">Keys</button>
+					<button type="button" id="btnDeckStats" class="deck-tool-btn" onclick="if(window.openLifetimeStatsModal)window.openLifetimeStatsModal();" title="Open lifetime stats, streaks, and personal bests">Stats</button>
 					<span class="deck-lang-hint" id="deckLangActiveHint">Showing: English</span>
 				</div>
 				<div class="hcp-live-grid">
@@ -6388,7 +6427,10 @@
 						<div class="hcp-setting-row">
 							<label class="hcp-setting-label" for="hostTier1TimerSelect">Q1–Q5 Timer</label>
 							<select id="hostTier1TimerSelect" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('firstTierTimer', this.value);">
+								<option value="0">Off (No Timer)</option>
+								<option value="10">10 Seconds</option>
 								<option value="1">15 Seconds</option>
+								<option value="20">20 Seconds</option>
 								<option value="2">30 Seconds</option>
 								<option value="3" selected>45s</option>
 								<option value="4">60 Seconds</option>
@@ -6398,10 +6440,26 @@
 						<div class="hcp-setting-row">
 							<label class="hcp-setting-label" for="hostTier2TimerSelect">Q6–Q10 Timer</label>
 							<select id="hostTier2TimerSelect" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('secondTierTimer', this.value);">
+								<option value="0">Off (No Timer)</option>
+								<option value="10">10 Seconds</option>
 								<option value="1">15 Seconds</option>
+								<option value="20">20 Seconds</option>
 								<option value="2">30 Seconds</option>
 								<option value="3">45 Seconds</option>
 								<option value="4" selected>60s</option>
+								<option value="5">90 Seconds</option>
+							</select>
+						</div>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="hostTier3TimerSelect">Q11–Q15 Timer</label>
+							<select id="hostTier3TimerSelect" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('thirdTierTimer', this.value);">
+								<option value="0" selected>Off (No Timer)</option>
+								<option value="10">10 Seconds</option>
+								<option value="1">15 Seconds</option>
+								<option value="20">20 Seconds</option>
+								<option value="2">30 Seconds</option>
+								<option value="3">45 Seconds</option>
+								<option value="4">60 Seconds</option>
 								<option value="5">90 Seconds</option>
 							</select>
 						</div>
@@ -6853,6 +6911,11 @@
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('q1_to_q5_lights_down.mp3', 'Q1 Lights Down', false);">💡 Q1 Lights Down</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('lights_down_1.mp3', 'Q6 Lights Down', false);">💡 Q6 Lights Down</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('lights_down_5.mp3', 'Q10 Finale Lights Down', false);">💡 Q10 Lights Down</button>
+					<button class="bed-play-btn" onclick="window.playSoundboardCue('/public/assets/aistudio/15_Q1_-_Final_Answer_053f410f.ogg', 'Q1 Final Answer', false);">Q1 Final Answer</button>
+					<button class="bed-play-btn" onclick="window.playSoundboardCue('/public/assets/aistudio/16_Q2_-_Final_Answer_97fbbaee.ogg', 'Q2 Final Answer', false);">Q2 Final Answer</button>
+					<button class="bed-play-btn" onclick="window.playSoundboardCue('/public/assets/aistudio/17_Q3_-_Final_Answer_8f32ebb3.ogg', 'Q3 Final Answer', false);">Q3 Final Answer</button>
+					<button class="bed-play-btn" onclick="window.playSoundboardCue('/public/assets/aistudio/18_Q4_-_Final_Answer_76c1f883.ogg', 'Q4 Final Answer', false);">Q4 Final Answer</button>
+					<button class="bed-play-btn" onclick="window.playSoundboardCue('/public/assets/aistudio/19_Q5_-_Final_Answer_eec1301b.ogg', 'Q5 Final Answer', false);">Q5 Final Answer</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('final_answer_1.mp3', 'Final Answer (Q6)', false);">🔒 Final Answer 1</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('final_answer_5.mp3', 'Final Answer (Q10)', false);">🔒 Final Answer 5</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('q5_correct.mp3', 'Q5 Safe Haven Win', false);">✅ Q5 Win</button>
@@ -7290,14 +7353,36 @@
 				</div>
 
 				<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;">
-					<button type="button" id="soloEndCopyBtn" onclick="if(typeof window.copySoloEndRecap==='function')window.copySoloEndRecap();" style="background:rgba(30,41,59,0.85);border:1px solid rgba(148,163,184,0.3);color:#e2e8f0;padding:9px 14px;border-radius:7px;cursor:pointer;font-weight:600;font-size:12.5px;min-height:40px;">Copy Recap</button>
+					<div style="display:flex;gap:8px;flex-wrap:wrap;">
+						<button type="button" id="soloEndCopyBtn" onclick="if(typeof window.copySoloEndRecap==='function')window.copySoloEndRecap();" style="background:rgba(30,41,59,0.85);border:1px solid rgba(148,163,184,0.3);color:#e2e8f0;padding:9px 14px;border-radius:7px;cursor:pointer;font-weight:600;font-size:12.5px;min-height:40px;">Copy Recap</button>
+						<button type="button" id="soloEndShareBtn" onclick="if(typeof window.shareFinalScoreCard==='function')window.shareFinalScoreCard();" style="background:rgba(120,53,15,0.52);border:1px solid rgba(251,191,36,0.55);color:#fde68a;padding:9px 14px;border-radius:7px;cursor:pointer;font-weight:700;font-size:12.5px;min-height:40px;">Share Score Card</button>
+					</div>
 					<div style="display:flex;gap:8px;flex-wrap:wrap;">
 						<button type="button" onclick="$('#soloEndSummaryModal').hide(); if(typeof window.openRankingsModal==='function'){window.openRankingsModal('rankings');}else{if(typeof window.refreshMergedHistoryTable==='function')window.refreshMergedHistoryTable(); $('#gameHistoryModal').css('display','flex').hide().fadeIn(200);}" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.32);color:#f8fafc;padding:9px 14px;border-radius:7px;cursor:pointer;font-weight:600;font-size:12.5px;min-height:40px;">Rankings</button>
+						<button type="button" onclick="if(typeof window.openLifetimeStatsModal==='function')window.openLifetimeStatsModal();" style="background:rgba(30,41,59,0.9);border:1px solid rgba(217,164,65,0.42);color:#fde68a;padding:9px 14px;border-radius:7px;cursor:pointer;font-weight:600;font-size:12.5px;min-height:40px;">Stats</button>
 						<button type="button" onclick="$('#soloEndSummaryModal').hide(); if(typeof window.showMainMenu==='function')window.showMainMenu();" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.32);color:#f8fafc;padding:9px 14px;border-radius:7px;cursor:pointer;font-weight:600;font-size:12.5px;min-height:40px;">Home / Languages</button>
 						<button type="button" onclick="$('#soloEndSummaryModal').hide(); if(typeof window.resetAndStartNewGame==='function')window.resetAndStartNewGame();" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);border:1px solid rgba(125,211,252,0.48);color:#fff;padding:9px 18px;border-radius:7px;cursor:pointer;font-weight:700;font-size:12.5px;min-height:40px;">Play Again</button>
 					</div>
 				</div>
 			</div>
+		</div>
+
+		<div id="compactKeyLegendBar" role="region" aria-label="Compact keyboard shortcuts" aria-hidden="true">
+			<span class="ckl-item"><kbd>&#8594;</kbd> Next</span>
+			<span class="ckl-item"><kbd>1-4</kbd> Lock</span>
+			<span class="ckl-item"><kbd>Z</kbd> Undo</span>
+			<span class="ckl-item"><kbd>&#8679;Z</kbd> Undo LL</span>
+			<span class="ckl-item"><kbd>R</kbd> Replace Q</span>
+			<span class="ckl-item"><kbd>O</kbd> AI Options</span>
+			<span class="ckl-item"><kbd>Y</kbd> Align</span>
+			<span class="ckl-item"><kbd>K</kbd> EN Toggle</span>
+			<span class="ckl-item"><kbd>F</kbd> 50:50</span>
+			<span class="ckl-item"><kbd>P</kbd> Phone</span>
+			<span class="ckl-item"><kbd>A</kbd> Audience</span>
+			<span class="ckl-item"><kbd>S</kbd> Switch</span>
+			<span class="ckl-item"><kbd>W</kbd> Walk</span>
+			<span class="ckl-item"><kbd>H</kbd> Lights</span>
+			<button type="button" class="ckl-close" onclick="if(window.toggleCompactKeyLegend)window.toggleCompactKeyLegend(false);" aria-label="Close shortcuts bar">&times;</button>
 		</div>
 
 		<script type="text/javascript">
@@ -8851,7 +8936,7 @@
 					window.__welcomeDismissing = false;
 					if (typeof callback === 'function') callback();
 					if (window.TouchStudio && typeof window.TouchStudio.refreshBar === 'function') window.TouchStudio.refreshBar();
-				}, 200);
+				}, 80);
 			};
 
 			function updateMoneyTreeViewportLayout(optW, optH, optTopBarH) {
@@ -9265,17 +9350,25 @@
 			});
 
 			function initTierTimerForLevel(level) {
-				if (!window.GameVariables || level >= 11 || window.GameVariables.IsNoTimerMode) return;
-				var setting = level < 6 ? window.GameVariables.FirstTierTimer : window.GameVariables.SecondTierTimer;
+				if (!window.GameVariables || window.GameVariables.IsNoTimerMode) return;
+				var secs = (typeof window.getConfiguredTierTimerSeconds === 'function')
+					? window.getConfiguredTierTimerSeconds(level)
+					: (level >= 11 ? 0 : (level < 6 ? 45 : 60));
+				if (secs <= 0) {
+					if (typeof hideTimer === 'function') hideTimer();
+					return;
+				}
+				var setting = level < 6
+					? (window.GameVariables.FirstTierTimer !== undefined ? window.GameVariables.FirstTierTimer : 3)
+					: (level < 11
+						? (window.GameVariables.SecondTierTimer !== undefined ? window.GameVariables.SecondTierTimer : 4)
+						: (window.GameVariables.ThirdTierTimer !== undefined ? window.GameVariables.ThirdTierTimer : 0));
 				if (setting == 1 && typeof tier1Timer === 'function') tier1Timer();
 				else if (setting == 2 && typeof tier2Timer === 'function') tier2Timer();
 				else if (setting == 3 && typeof tier3Timer === 'function') tier3Timer();
 				else if (setting == 4 && typeof tier4Timer === 'function') tier4Timer();
 				else if (setting == 5 && typeof tier5Timer === 'function') tier5Timer();
-				else if (typeof tier4Timer === 'function') {
-					if (level < 6) tier4Timer();
-					else if (typeof tier5Timer === 'function') tier5Timer();
-				}
+				else if (typeof applyCustomSecondsTimer === 'function') applyCustomSecondsTimer(secs);
 			}
 
 			// Present current solo question cleanly onto stage with dynamic category tagging
@@ -9395,56 +9488,90 @@
 				$('.questionStrapDiv').stop(true, true).transition({ perspective: 4096, bottom: '-192px', rotateX: '0deg' }, 0);
 				$('.timerStrapDiv').stop(true, true).transition({ perspective: 0, opacity: 0, bottom: '241px' }, 0);
 
-				var isTenQ = !!(window.GameVariables && ((window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length === 10) || window.GameVariables.IsTenQuestionFormat));
-				var hasLightsDownCue = !!(window.GameVariables.LightsDownSounds && window.GameVariables.LightsDownSounds[level - 1]);
-				setQuestion(false);
-				var activeCategory = window.GameVariables.CurrentQuestionCategory || "General Knowledge";
-				if (typeof window.updateQuestionStrapCategory === 'function') {
-					window.updateQuestionStrapCategory(activeCategory);
-				}
-				revealQuestionAndAnswerStraps();
-				if (!opts.skipLightsDown && (isTenQ || level >= 6) && hasLightsDownCue && typeof playLightsDownSound === 'function') {
-					playLightsDownSound();
-				} else if (typeof playBackgroundSound === 'function') {
-					playBackgroundSound();
+				if (typeof window.cancelPendingQuestionReveal === 'function') {
+					window.cancelPendingQuestionReveal(false);
 				}
 
-				var runIdRevealSolo = window.GameVariables.SoloRunId;
-				window.GameVariables.TimerReady = !window.GameVariables.IsSuperpowerActiveOnQuestion && !window.GameVariables.IsNoTimerMode;
-				if (typeof window.resetSuperpowerPromptForNewQuestion === 'function') {
-					window.resetSuperpowerPromptForNewQuestion();
-				}
-				var waitingOnSuperpowerChoice = (typeof window.canActivateSuperpowerBuzzer === 'function' && window.canActivateSuperpowerBuzzer());
-				if (typeof window.updateSuperpowerHud === 'function') {
-					window.updateSuperpowerHud();
-				}
+				var isTenQ = !!(window.GameVariables && ((window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length === 10) || window.GameVariables.IsTenQuestionFormat));
+				var hasLightsDownCue = !!(window.GameVariables.LightsDownSounds && window.GameVariables.LightsDownSounds[level - 1]);
+				var willPlayLightsDown = (!opts.skipLightsDown && (isTenQ || level >= 6) && hasLightsDownCue && typeof playLightsDownSound === 'function');
 				var isFastSolo = !!(window.GameVariables && window.GameVariables.ClassicFastMode);
-				$('.questionStrapDiv').transition({ perspective: 4096, bottom: '62px' }, 700, 'cubic-bezier(0.5, 2, 0.5, 1)', function() {
-					if (window.GameVariables.SoloRunId !== runIdRevealSolo || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive)) return;
-					if (level < 11 && !window.GameVariables.IsSuperpowerActiveOnQuestion && !window.GameVariables.IsNoTimerMode) {
-						initTierTimerForLevel(level);
-						$('.timerStrapDiv').show().transition({ perspective: 0, opacity: 1, bottom: '241px' }, 500, 'linear');
-					} else if (typeof hideTimer === 'function') {
-						hideTimer();
+
+				var performQuestionReveal = function() {
+					if (typeof window.cancelPendingQuestionReveal === 'function') {
+						window.cancelPendingQuestionReveal(false);
 					}
-					// In Fast Mode or Auto-Play (when not waiting on a 2x Superpower choice), reveal all 4 options smoothly after question lands
-					if ((isFastSolo || (window.GameVariables && window.GameVariables.ClassicAutoPlay)) && !waitingOnSuperpowerChoice && window.GameVariables.QuestionSequenceCounter === 2 && !window.GameVariables.IsMoneyTreeShowing) {
-						if (typeof window.scheduleSoloAutoAdvance === 'function') {
-							window.scheduleSoloAutoAdvance(2, isFastSolo ? 220 : 850, runIdRevealSolo);
+					if (!window.GameVariables || window.GameVariables.SoloRunId !== runIdRevealSolo || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.ShuffleEngine && window.ShuffleEngine.isActive)) {
+						return;
+					}
+					window.GameVariables.IsInCommercial = false;
+					window.GameVariables.IsLogoShowing = false;
+					window.GameVariables.IsExplainingRules = false;
+					window.GameVariables.IsFirstQuestionOfGame = false;
+					window.GameVariables.QuestionInProgress = true;
+					window.GameVariables.CannotLockInFinalAnswer = false;
+					window.GameVariables.CurrentTargetAnswer = "";
+					window.GameVariables.QuestionSequenceCounter = 2;
+					window.GameVariables.IsTotalPrizeMoneyShowing = false;
+					window.GameVariables.IsLevelStrapShowing = false;
+					window.GameVariables.pafLifeLineSequenceCounter = 0;
+					window.GameVariables.ataLifeLineSequenceCounter = 0;
+					window.GameVariables.PAFClockPaused = false;
+
+					setQuestion(false);
+					var activeCategory = window.GameVariables.CurrentQuestionCategory || "General Knowledge";
+					if (typeof window.updateQuestionStrapCategory === 'function') {
+						window.updateQuestionStrapCategory(activeCategory);
+					}
+					revealQuestionAndAnswerStraps();
+					if (willPlayLightsDown) {
+						playLightsDownSound();
+					} else if (typeof playBackgroundSound === 'function') {
+						playBackgroundSound();
+					}
+
+					window.GameVariables.TimerReady = !window.GameVariables.IsSuperpowerActiveOnQuestion && !window.GameVariables.IsNoTimerMode;
+					if (typeof window.resetSuperpowerPromptForNewQuestion === 'function') {
+						window.resetSuperpowerPromptForNewQuestion();
+					}
+					var waitingOnSuperpowerChoice = (typeof window.canActivateSuperpowerBuzzer === 'function' && window.canActivateSuperpowerBuzzer());
+					if (typeof window.updateSuperpowerHud === 'function') {
+						window.updateSuperpowerHud();
+					}
+					var _psReveal = (typeof window.getPacingScale === 'function') ? window.getPacingScale() : 1;
+					$('.questionStrapDiv').transition({ perspective: 4096, bottom: '62px' }, Math.round(700 * _psReveal), 'cubic-bezier(0.5, 2, 0.5, 1)', function() {
+						if (window.GameVariables.SoloRunId !== runIdRevealSolo || (window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive)) return;
+						var _configuredSecs = (typeof window.getConfiguredTierTimerSeconds === 'function')
+							? window.getConfiguredTierTimerSeconds(level)
+							: (level < 11 ? 45 : 0);
+						if (_configuredSecs > 0 && !window.GameVariables.IsSuperpowerActiveOnQuestion && !window.GameVariables.IsNoTimerMode) {
+							initTierTimerForLevel(level);
+							$('.timerStrapDiv').show().transition({ perspective: 0, opacity: 1, bottom: '241px' }, Math.round(500 * _psReveal), 'linear');
+						} else if (typeof hideTimer === 'function') {
+							hideTimer();
+						}
+						// In Fast Mode or Auto-Play (when not waiting on a 2x Superpower choice), reveal all 4 options smoothly after question lands
+						if ((isFastSolo || (window.GameVariables && window.GameVariables.ClassicAutoPlay)) && !waitingOnSuperpowerChoice && window.GameVariables.QuestionSequenceCounter === 2 && !window.GameVariables.IsMoneyTreeShowing) {
+							if (typeof window.scheduleSoloAutoAdvance === 'function') {
+								window.scheduleSoloAutoAdvance(2, Math.round((isFastSolo ? 220 : 1200) * _psReveal), runIdRevealSolo);
+							}
+						}
+					});
+					var prizeVal = (window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts[level - 1]) ? window.GameVariables.PrizeAmounts[level - 1] : 0;
+					var prizeLabel = (typeof window.formatMoneyForLanguage === 'function') ? window.formatMoneyForLanguage(prizeVal) : (typeof accounting !== 'undefined' ? accounting.formatMoney(prizeVal, (window.GameVariables.NumberPrefix || "Pts "), 0) : prizeVal);
+					if (typeof showToastNotification === 'function') {
+						if (waitingOnSuperpowerChoice) {
+							showToastNotification("⚡ Question " + level + " (" + activeCategory + ") for " + prizeLabel + " — Press [B] for 2x Superpower, or click Question / [Next →] to reveal options.");
+						} else if (isFastSolo || (window.GameVariables && window.GameVariables.ClassicAutoPlay)) {
+							showToastNotification("Question " + level + " (" + activeCategory + ") for " + prizeLabel + " — revealing options...");
+						} else {
+							showToastNotification("✨ Question " + level + " (" + activeCategory + ") for " + prizeLabel + " — Press [→] or [Next →] to reveal options.");
 						}
 					}
-				});
-				var prizeVal = (window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts[level - 1]) ? window.GameVariables.PrizeAmounts[level - 1] : 0;
-				var prizeLabel = (typeof window.formatMoneyForLanguage === 'function') ? window.formatMoneyForLanguage(prizeVal) : (typeof accounting !== 'undefined' ? accounting.formatMoney(prizeVal, (window.GameVariables.NumberPrefix || "Pts "), 0) : prizeVal);
-				if (typeof showToastNotification === 'function') {
-					if (waitingOnSuperpowerChoice) {
-						showToastNotification("⚡ Question " + level + " (" + activeCategory + ") for " + prizeLabel + " — Press [B] for 2x Superpower, or click Question / [Next →] to reveal options.");
-					} else if (isFastSolo || (window.GameVariables && window.GameVariables.ClassicAutoPlay)) {
-						showToastNotification("Question " + level + " (" + activeCategory + ") for " + prizeLabel + " — revealing options...");
-					} else {
-						showToastNotification("✨ Question " + level + " (" + activeCategory + ") for " + prizeLabel + " — Press [→] or [Next →] to reveal options.");
-					}
-				}
+				};
+
+				var runIdRevealSolo = window.GameVariables.SoloRunId;
+				performQuestionReveal();
 			};
 
 			function restoreClassicSoloVariables() {
@@ -9460,8 +9587,9 @@
 				window.GameVariables.TopPrizeQuestionNumber = 15;
 				window.GameVariables.TopPrizeLevelStrapQuestionNumber = 15;
 				window.GameVariables.STQUnlockedLevel = 11;
-				window.GameVariables.FirstTierTimer = Number(window.GameVariables._userFirstTierTimer || 3);
-				window.GameVariables.SecondTierTimer = Number(window.GameVariables._userSecondTierTimer || 4);
+				window.GameVariables.FirstTierTimer = Number(window.GameVariables._userFirstTierTimer !== undefined ? window.GameVariables._userFirstTierTimer : 3);
+				window.GameVariables.SecondTierTimer = Number(window.GameVariables._userSecondTierTimer !== undefined ? window.GameVariables._userSecondTierTimer : 4);
+				window.GameVariables.ThirdTierTimer = Number(window.GameVariables._userThirdTierTimer !== undefined ? window.GameVariables._userThirdTierTimer : 0);
 				window.GameVariables.TopPrizeText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Pts 1 MILLION"];
 				window.GameVariables.TopPrizeLevelStrapText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Pts 1 MILLION"];
 				if (typeof window.applyCurrencyToGameVariables === 'function') {
@@ -9501,7 +9629,15 @@
 					"/public/assets/aistudio/Q14_Music_21900ae7.mp3",
 					"/public/assets/aistudio/Q15_Music_2fa1f24b.mp3"
 				];
-				window.GameVariables.FinalAnswerSounds = ["","","","","","final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3","final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3"];
+				window.GameVariables.FinalAnswerSounds = [
+					"/public/assets/aistudio/15_Q1_-_Final_Answer_053f410f.ogg",
+					"/public/assets/aistudio/16_Q2_-_Final_Answer_97fbbaee.ogg",
+					"/public/assets/aistudio/17_Q3_-_Final_Answer_8f32ebb3.ogg",
+					"/public/assets/aistudio/18_Q4_-_Final_Answer_76c1f883.ogg",
+					"/public/assets/aistudio/19_Q5_-_Final_Answer_eec1301b.ogg",
+					"final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3",
+					"final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3"
+				];
 				window.GameVariables.CorrectAnswerSounds = ["q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q5_correct.mp3","q6_correct.mp3","q7_correct.mp3","q8_correct.mp3","q9_correct.mp3","q10_correct.mp3","q11_correct.mp3","q12_correct.mp3","q13_correct.mp3","q14_correct.mp3","q15_correct.mp3"];
 				window.GameVariables.WrongAnswerSounds = ["q1_to_q5_lose.mp3","q1_to_q5_lose.mp3","q1_to_q5_lose.mp3","q1_to_q5_lose.mp3","q1_to_q5_lose.mp3","q6_lose.mp3","q7_lose.mp3","q8_lose.mp3","q9_lose.mp3","q10_lose.mp3","q11_lose.mp3","q12_lose.mp3","q13_lose.mp3","q14_lose.mp3","q15_lose.mp3"];
 				if (typeof window.resetSuperQuestionAndSuperpowerState === 'function') {
@@ -9581,7 +9717,15 @@
 					"/public/assets/aistudio/Q14_Music_21900ae7.mp3",
 					"/public/assets/aistudio/Q15_Music_2fa1f24b.mp3"
 				];
-				window.GameVariables.FinalAnswerSounds = ["","","","","","final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3","final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3"];
+				window.GameVariables.FinalAnswerSounds = [
+					"/public/assets/aistudio/15_Q1_-_Final_Answer_053f410f.ogg",
+					"/public/assets/aistudio/16_Q2_-_Final_Answer_97fbbaee.ogg",
+					"/public/assets/aistudio/17_Q3_-_Final_Answer_8f32ebb3.ogg",
+					"/public/assets/aistudio/18_Q4_-_Final_Answer_76c1f883.ogg",
+					"/public/assets/aistudio/19_Q5_-_Final_Answer_eec1301b.ogg",
+					"final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3",
+					"final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3"
+				];
 				window.GameVariables.CorrectAnswerSounds = ["q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q5_correct.mp3","q6_correct.mp3","q7_correct.mp3","q8_correct.mp3","q9_correct.mp3","q10_correct.mp3","q11_correct.mp3","q12_correct.mp3","q13_correct.mp3","q14_correct.mp3","q15_correct.mp3"];
 				window.GameVariables.WrongAnswerSounds = ["q1_to_q5_lose.mp3","q1_to_q5_lose.mp3","q1_to_q5_lose.mp3","q1_to_q5_lose.mp3","q1_to_q5_lose.mp3","q6_lose.mp3","q7_lose.mp3","q8_lose.mp3","q9_lose.mp3","q10_lose.mp3","q11_lose.mp3","q12_lose.mp3","q13_lose.mp3","q14_lose.mp3","q15_lose.mp3"];
 				if (typeof pauseTimer === 'function') {
@@ -9682,7 +9826,7 @@
 				if (needsFullReset && typeof resetAndStartNewGame === 'function') {
 					resetAndStartNewGame(undefined, { noTimerMode: true, tenQFinale: false });
 				} else {
-					window.launchSoloGame({ noTimerMode: true, tenQFinale: false });
+					window.launchSoloGame({ noTimerMode: true, tenQFinale: false, autoPresent: true });
 				}
 			};
 
@@ -9759,7 +9903,7 @@
 				if (needsFullReset && typeof resetAndStartNewGame === 'function') {
 					resetAndStartNewGame(undefined, { noTimerMode: false, tenQFinale: false });
 				} else {
-					window.launchSoloGame({ noTimerMode: false, tenQFinale: false });
+					window.launchSoloGame({ noTimerMode: false, tenQFinale: false, autoPresent: true });
 				}
 			};
 
@@ -9868,7 +10012,7 @@
 							if (isLaunchingFinale && window.GameVariables) {
 								window.GameVariables._launchingTenQFinale = true;
 							}
-							window.launchSoloGame({ skipFetchRetry: true, fromReset: true, noTimerMode: isLaunchingNoTimer, tenQFinale: isLaunchingFinale });
+							window.launchSoloGame({ skipFetchRetry: true, fromReset: true, noTimerMode: isLaunchingNoTimer, tenQFinale: isLaunchingFinale, autoPresent: opts.autoPresent !== false });
 						});
 						return;
 					}
@@ -9879,6 +10023,9 @@
 				}
 				if (!opts.fromReset && typeof window.resetSuperQuestionAndSuperpowerState === 'function') {
 					window.resetSuperQuestionAndSuperpowerState();
+				}
+				if (typeof window.cancelPendingQuestionReveal === 'function') {
+					window.cancelPendingQuestionReveal(true);
 				}
 				window.GameVariables.LastWonQuestionLevel = 0;
 				window.GameVariables.QuestionLevel = 1;
@@ -10585,7 +10732,10 @@
 						showLevelStrap();
 					}
 
-					if (level < 11 && !window.GameVariables.IsSuperpowerActiveOnQuestion && !window.GameVariables.IsNoTimerMode) {
+					var _rqSecs = (typeof window.getConfiguredTierTimerSeconds === 'function')
+						? window.getConfiguredTierTimerSeconds(level)
+						: (level < 11 ? 45 : 0);
+					if (_rqSecs > 0 && !window.GameVariables.IsSuperpowerActiveOnQuestion && !window.GameVariables.IsNoTimerMode) {
 						if (typeof initTierTimerForLevel === 'function') initTierTimerForLevel(level);
 						$('.timerStrapDiv').stop(true, true).show().css({ opacity: 1, bottom: '399px' });
 						if (typeof startTimer === 'function') startTimer();
@@ -10593,7 +10743,7 @@
 						hideTimer();
 					}
 
-					window.GameVariables.TimerReady = !window.GameVariables.IsSuperpowerActiveOnQuestion && !window.GameVariables.IsNoTimerMode;
+					window.GameVariables.TimerReady = _rqSecs > 0 && !window.GameVariables.IsSuperpowerActiveOnQuestion && !window.GameVariables.IsNoTimerMode;
 					window.GameVariables.QuestionSequenceCounter = -1;
 
 					if (typeof window.updateSuperpowerHud === 'function') {
@@ -10655,22 +10805,74 @@
 			<div id="stageExplanationBody" class="stage-exp-body"></div>
 		</div>
 
+		<!-- Lifetime Stats & Personal Bests Modal -->
+		<div id="lifetimeStatsModal" role="dialog" aria-modal="true" aria-labelledby="lsModalTitle" aria-hidden="true" onclick="if(event.target===this && window.closeLifetimeStatsModal)window.closeLifetimeStatsModal();">
+			<div class="ls-card">
+				<div class="ls-header">
+					<div>
+						<h2 id="lsModalTitle" class="ls-title">Lifetime Stats &amp; Personal Bests</h2>
+						<div class="ls-subtitle">Tracked locally across Classic, No-Timer, Shuffle, Tournament &amp; Rapid Fire</div>
+					</div>
+					<button type="button" class="stage-exp-close" onclick="window.closeLifetimeStatsModal && window.closeLifetimeStatsModal();" aria-label="Close stats modal">✕</button>
+				</div>
+				<div id="lsStatsGrid" class="ls-grid"></div>
+				<div id="lsModesRow" class="ls-modes"></div>
+				<div class="ls-footer">
+					<button type="button" id="lsResetStatsBtn" class="deck-tool-btn is-warn" onclick="window.resetLifetimeStats && window.resetLifetimeStats();">Reset Stats</button>
+					<button type="button" class="btn-gold" style="padding:8px 18px;border-radius:8px;cursor:pointer;font-weight:700;" onclick="window.closeLifetimeStatsModal && window.closeLifetimeStatsModal();">Done</button>
+				</div>
+			</div>
+		</div>
+
 		<script>
-			// Live Streak, Personal Best & Post-Answer Trivia Card Controller
+			// Lifetime Stats, Personal Bests & Post-Answer Trivia Card Controller
 			(function initStudioRevampExtras() {
 				var STORAGE_KEY = 'millionaire_studio_stats_v1';
-				var stats = { streak: 0, bestStreak: 0, bestPrize: 0, totalCorrect: 0 };
 				var expTimer = null;
+				var resetConfirmArmed = false;
+				var resetConfirmTimer = null;
+
+				function makeDefaultStats() {
+					return {
+						totalGames: 0,
+						totalAnswered: 0,
+						totalCorrect: 0,
+						streak: 0,
+						bestStreak: 0,
+						bestPrize: 0,
+						totalPrizeWon: 0,
+						perfectGames: 0,
+						superQuestionsWon: 0,
+						lifelinesUsed: 0,
+						modeWins: { solo: 0, notimer: 0, shuffle: 0, tournament: 0, rapidfire: 0 }
+					};
+				}
+
+				var stats = makeDefaultStats();
 
 				try {
 					var raw = localStorage.getItem(STORAGE_KEY);
 					if (raw) {
 						var parsed = JSON.parse(raw);
 						if (parsed && typeof parsed === 'object') {
-							stats.streak = Number(parsed.streak) || 0;
-							stats.bestStreak = Number(parsed.bestStreak) || 0;
-							stats.bestPrize = Number(parsed.bestPrize) || 0;
-							stats.totalCorrect = Number(parsed.totalCorrect) || 0;
+							stats.totalGames = Math.max(0, Number(parsed.totalGames) || 0);
+							stats.totalAnswered = Math.max(0, Number(parsed.totalAnswered) || 0);
+							stats.totalCorrect = Math.max(0, Number(parsed.totalCorrect) || 0);
+							stats.streak = Math.max(0, Number(parsed.streak) || 0);
+							stats.bestStreak = Math.max(0, Number(parsed.bestStreak) || 0);
+							stats.bestPrize = Math.max(0, Number(parsed.bestPrize) || 0);
+							stats.totalPrizeWon = Math.max(0, Number(parsed.totalPrizeWon) || 0);
+							stats.perfectGames = Math.max(0, Number(parsed.perfectGames) || 0);
+							stats.superQuestionsWon = Math.max(0, Number(parsed.superQuestionsWon) || 0);
+							stats.lifelinesUsed = Math.max(0, Number(parsed.lifelinesUsed) || 0);
+							if (parsed.modeWins && typeof parsed.modeWins === 'object') {
+								['solo', 'notimer', 'shuffle', 'tournament', 'rapidfire'].forEach(function(k) {
+									stats.modeWins[k] = Math.max(0, Number(parsed.modeWins[k]) || 0);
+								});
+							}
+							if (stats.totalAnswered < stats.totalCorrect) {
+								stats.totalAnswered = stats.totalCorrect;
+							}
 						}
 					}
 				} catch (e) {}
@@ -10688,16 +10890,18 @@
 				function renderWelcomeBest() {
 					var el = document.getElementById('welcomeBestSummary');
 					if (!el) return;
-					if (stats.bestPrize <= 0 && stats.bestStreak <= 0 && stats.totalCorrect <= 0) {
+					if (stats.bestPrize <= 0 && stats.bestStreak <= 0 && stats.totalCorrect <= 0 && stats.totalGames <= 0) {
 						el.classList.remove('is-visible');
 						el.textContent = '';
 						return;
 					}
 					el.textContent = '';
+					var acc = stats.totalAnswered > 0 ? Math.round((stats.totalCorrect / stats.totalAnswered) * 100) + '%' : '—';
 					var items = [
 						['Personal Best', formatShortPrize(stats.bestPrize)],
 						['Best Streak', String(stats.bestStreak)],
-						['Total Correct', String(stats.totalCorrect)]
+						['Accuracy', acc],
+						['Games', String(stats.totalGames)]
 					];
 					items.forEach(function(pair, idx) {
 						if (idx > 0) {
@@ -10716,14 +10920,59 @@
 					el.classList.add('is-visible');
 				}
 
-				window.StudioStats = {
-					getStreak: function() { return stats.streak; },
-					getBestStreak: function() { return stats.bestStreak; },
-					getBestPrize: function() { return stats.bestPrize; }
-				};
+				function renderLifetimeStatsModal() {
+					var grid = document.getElementById('lsStatsGrid');
+					var modesEl = document.getElementById('lsModesRow');
+					if (!grid || !modesEl) return;
+					var acc = stats.totalAnswered > 0 ? Math.round((stats.totalCorrect / stats.totalAnswered) * 100) + '%' : '—';
+					var cards = [
+						{ label: 'Personal Best', val: formatShortPrize(stats.bestPrize), gold: true },
+						{ label: 'Best Streak', val: String(stats.bestStreak), gold: true },
+						{ label: 'Current Streak', val: String(stats.streak) },
+						{ label: 'Accuracy', val: acc },
+						{ label: 'Questions Right', val: stats.totalCorrect + ' / ' + stats.totalAnswered },
+						{ label: 'Games Played', val: String(stats.totalGames) },
+						{ label: 'Total Winnings', val: formatShortPrize(stats.totalPrizeWon) },
+						{ label: 'Super Q Wins', val: String(stats.superQuestionsWon) }
+					];
+					grid.textContent = '';
+					cards.forEach(function(c) {
+						var div = document.createElement('div');
+						div.className = 'ls-stat' + (c.gold ? ' is-gold' : '');
+						var lbl = document.createElement('div');
+						lbl.className = 'ls-stat-label';
+						lbl.textContent = c.label;
+						var v = document.createElement('div');
+						v.className = 'ls-stat-val';
+						v.textContent = c.val;
+						div.appendChild(lbl);
+						div.appendChild(v);
+						grid.appendChild(div);
+					});
 
-				window.recordStudioAnswerResult = function(isCorrect, prizeAmount) {
-					var amt = Number(prizeAmount) || 0;
+					var modeDefs = [
+						['Classic Wins', stats.modeWins.solo],
+						['No-Timer Wins', stats.modeWins.notimer],
+						['Shuffle Wins', stats.modeWins.shuffle],
+						['Tournament Wins', stats.modeWins.tournament],
+						['Rapid Fire 100s', stats.modeWins.rapidfire],
+						['Lifelines Used', stats.lifelinesUsed]
+					];
+					modesEl.textContent = '';
+					modeDefs.forEach(function(m) {
+						var span = document.createElement('span');
+						span.className = 'ls-mode-item';
+						span.appendChild(document.createTextNode(m[0] + ': '));
+						var strong = document.createElement('strong');
+						strong.textContent = String(m[1] || 0);
+						span.appendChild(strong);
+						modesEl.appendChild(span);
+					});
+				}
+
+				function recordAnswerInternal(isCorrect, prizeAmount) {
+					var amt = Math.max(0, Number(prizeAmount) || 0);
+					stats.totalAnswered += 1;
 					if (isCorrect) {
 						stats.streak += 1;
 						stats.totalCorrect += 1;
@@ -10735,15 +10984,119 @@
 					}
 					saveStats();
 					renderWelcomeBest();
+					if (document.getElementById('lifetimeStatsModal') && document.getElementById('lifetimeStatsModal').classList.contains('is-open')) {
+						renderLifetimeStatsModal();
+					}
 					if (typeof window.updateSoloHotSeatHud === 'function') {
 						window.updateSoloHotSeatHud();
 					}
+				}
+
+				window.StudioStats = {
+					getSnapshot: function() { return JSON.parse(JSON.stringify(stats)); },
+					getStreak: function() { return stats.streak; },
+					getBestStreak: function() { return stats.bestStreak; },
+					getBestPrize: function() { return stats.bestPrize; },
+					recordAnswer: function(isCorrect, prizeAmount) { recordAnswerInternal(!!isCorrect, prizeAmount); },
+					recordGameEnd: function(opts) {
+						var o = opts || {};
+						var mode = String(o.mode || 'solo').toLowerCase();
+						if (!Object.prototype.hasOwnProperty.call(stats.modeWins, mode)) mode = 'solo';
+						var prize = Math.max(0, Number(o.prize) || 0);
+						stats.totalGames += 1;
+						stats.totalPrizeWon += prize;
+						if (prize > stats.bestPrize) stats.bestPrize = prize;
+						if (o.won) {
+							stats.modeWins[mode] += 1;
+							stats.perfectGames += 1;
+						}
+						saveStats();
+						renderWelcomeBest();
+					},
+					recordSuperQuestionWin: function() {
+						stats.superQuestionsWon += 1;
+						saveStats();
+						renderWelcomeBest();
+					},
+					adjustLifelinesUsed: function(delta) {
+						stats.lifelinesUsed = Math.max(0, stats.lifelinesUsed + (Number(delta) || 0));
+						saveStats();
+					}
 				};
 
-				window.showStageExplanation = function() {
-					if (typeof window.hideStageExplanation === 'function') {
-						window.hideStageExplanation();
+				window.recordStudioAnswerResult = function(isCorrect, prizeAmount) {
+					recordAnswerInternal(!!isCorrect, prizeAmount);
+				};
+
+				window.openLifetimeStatsModal = function() {
+					renderLifetimeStatsModal();
+					resetConfirmArmed = false;
+					clearTimeout(resetConfirmTimer);
+					var rBtn = document.getElementById('lsResetStatsBtn');
+					if (rBtn) rBtn.textContent = 'Reset Stats';
+					var modal = document.getElementById('lifetimeStatsModal');
+					if (!modal) return;
+					modal.classList.add('is-open');
+					modal.setAttribute('aria-hidden', 'false');
+				};
+
+				window.closeLifetimeStatsModal = function() {
+					resetConfirmArmed = false;
+					clearTimeout(resetConfirmTimer);
+					var rBtn = document.getElementById('lsResetStatsBtn');
+					if (rBtn) rBtn.textContent = 'Reset Stats';
+					var modal = document.getElementById('lifetimeStatsModal');
+					if (!modal) return;
+					modal.classList.remove('is-open');
+					modal.setAttribute('aria-hidden', 'true');
+				};
+
+				window.resetLifetimeStats = function() {
+					var btn = document.getElementById('lsResetStatsBtn');
+					if (!resetConfirmArmed) {
+						resetConfirmArmed = true;
+						if (btn) btn.textContent = 'Click again to reset';
+						clearTimeout(resetConfirmTimer);
+						resetConfirmTimer = setTimeout(function() {
+							resetConfirmArmed = false;
+							if (btn) btn.textContent = 'Reset Stats';
+						}, 3500);
+						return;
 					}
+					resetConfirmArmed = false;
+					clearTimeout(resetConfirmTimer);
+					stats = makeDefaultStats();
+					saveStats();
+					renderWelcomeBest();
+					renderLifetimeStatsModal();
+					if (btn) btn.textContent = 'Reset Stats';
+					if (typeof showToastNotification === 'function') {
+						showToastNotification('Lifetime stats reset.');
+					}
+				};
+
+				window.showStageExplanation = function(text, opts) {
+					var clean = String(text || '').replace(/<[^>]*>/g, '').trim();
+					var card = document.getElementById('stageExplanationCard');
+					var labelEl = document.getElementById('stageExplanationLabel');
+					var bodyEl = document.getElementById('stageExplanationBody');
+					if (!card || !bodyEl || !clean) {
+						if (typeof window.hideStageExplanation === 'function') window.hideStageExplanation();
+						return;
+					}
+					var o = opts || {};
+					if (labelEl) {
+						labelEl.textContent = o.label || (o.isWrong ? 'Did You Know?' : 'Fun Fact');
+					}
+					bodyEl.textContent = clean;
+					card.classList.toggle('is-wrong', !!o.isWrong);
+					card.classList.add('is-open');
+					card.setAttribute('aria-hidden', 'false');
+					clearTimeout(expTimer);
+					var dur = Math.max(2500, Number(o.durationMs) || 8500);
+					expTimer = setTimeout(function() {
+						window.hideStageExplanation();
+					}, dur);
 				};
 
 				window.hideStageExplanation = function() {
@@ -10753,6 +11106,16 @@
 					card.classList.remove('is-open');
 					card.setAttribute('aria-hidden', 'true');
 				};
+
+				document.addEventListener('keydown', function(e) {
+					if (e.key === 'Escape') {
+						var modal = document.getElementById('lifetimeStatsModal');
+						if (modal && modal.classList.contains('is-open')) {
+							e.stopPropagation();
+							window.closeLifetimeStatsModal();
+						}
+					}
+				});
 
 				renderWelcomeBest();
 			})();

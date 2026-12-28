@@ -654,6 +654,9 @@
 		activeSweepType: null,
 		lastSweepKey: '',
 		lastSweepAt: 0,
+		lightShowActive: false,
+		lightShowTimers: [],
+		lightShowEndTimer: null,
 		crossfadeRaf: null,
 		crossfadeId: 0,
 		currentPalette: null,
@@ -1589,6 +1592,14 @@
 		var backdrop = document.getElementById('studioStageBackdrop');
 		if (!def || !backdrop) return false;
 
+		if (state.lightShowActive) {
+			if (norm === 'correct_reveal' || norm === 'wrong_reveal') {
+				stopEasterEggLightShow({ skipRefresh: true, silent: true });
+			} else {
+				return false;
+			}
+		}
+
 		var now = Date.now();
 		var dedupeKey = norm + ':' + (opts.step || '');
 		if (!opts.force && state.lastSweepKey === dedupeKey && (now - state.lastSweepAt) < 180) {
@@ -1680,6 +1691,162 @@
 			return triggerLedColorSweep('wrong_reveal', { source: 'audio-wrong' });
 		}
 		return false;
+	}
+
+	// =========================================================================
+	// Hidden Easter Egg: Multi-Act Studio Light Show (Key 'G')
+	// Drives every real rig beam, laser cone, floor lamp, wave ring, and arch.
+	// =========================================================================
+	function buildLightShowScene(left, right, accent, opts) {
+		opts = opts || {};
+		var baseTop = opts.baseTop || mixHex('#040814', left, 0.22);
+		var baseMid = opts.baseMid || mixHex('#030612', right, 0.16);
+		var baseEdge = opts.baseEdge || '#010308';
+		return {
+			palette: {
+				rimPrimary: left,
+				rimSecondary: right,
+				archEdge: mixHex(accent, '#ffffff', 0.25),
+				wallBand: mixHex(left, right, 0.35),
+				tierGlow: mixHex(right, '#ffffff', 0.14),
+				ribGlow: mixHex(left, '#ffffff', 0.18),
+				rampGlow: mixHex(left, right, 0.5),
+				trussGlow: mixHex(accent, '#ffffff', 0.32),
+				pillarFace: mixHex(left, accent, 0.3),
+				floorAccent: accent,
+				floorGold: opts.gold || accent,
+				floorGoldHighlight: mixHex(opts.gold || accent, '#ffffff', 0.6),
+				podTrim: mixHex(accent, '#ffffff', 0.35),
+				screenRay: left,
+				screenCore: right,
+				baseTop: baseTop,
+				baseMid: baseMid,
+				baseEdge: baseEdge
+			},
+			scalars: {
+				beamOpacity: (typeof opts.beamOpacity === 'number') ? opts.beamOpacity : 1.0,
+				rayOpacity: (typeof opts.rayOpacity === 'number') ? opts.rayOpacity : 0.94,
+				floorGlow: (typeof opts.floorGlow === 'number') ? opts.floorGlow : 1.0,
+				vignetteOpacity: (typeof opts.vignetteOpacity === 'number') ? opts.vignetteOpacity : 0.26
+			},
+			derived: buildDerivedFromColors({
+				beamColorLeft: left,
+				beamColorRight: right,
+				rimPrimary: left,
+				rimSecondary: right,
+				floorAccent: accent,
+				floorGold: opts.gold || accent,
+				screenRay: left,
+				beamIntensity: (typeof opts.beamOpacity === 'number') ? opts.beamOpacity : 1.0
+			})
+		};
+	}
+
+	var EASTER_EGG_LIGHT_SHOW_CUES = [
+		// Calm, photosensitive-safe multi-act broadcast crossfade (no blackout dips or white flashes)
+		{ delayMs: 0,     fadeMs: 1400, act: 'act-1', scene: buildLightShowScene('#2563eb', '#eab308', '#60a5fa', { gold: '#eab308', beamOpacity: 0.88, rayOpacity: 0.76, floorGlow: 0.90, vignetteOpacity: 0.36 }) },
+		{ delayMs: 2100,  fadeMs: 1700, act: 'act-2', scene: buildLightShowScene('#0d9488', '#7c3aed', '#2dd4bf', { gold: '#38bdf8', beamOpacity: 0.88, rayOpacity: 0.76, floorGlow: 0.90, vignetteOpacity: 0.38 }) },
+		{ delayMs: 4300,  fadeMs: 1700, act: 'act-2', scene: buildLightShowScene('#1d4ed8', '#d97706', '#fbbf24', { gold: '#f59e0b', beamOpacity: 0.88, rayOpacity: 0.78, floorGlow: 0.90, vignetteOpacity: 0.36 }) },
+		{ delayMs: 6500,  fadeMs: 1700, act: 'act-3', scene: buildLightShowScene('#4338ca', '#10b981', '#34d399', { gold: '#2dd4bf', beamOpacity: 0.88, rayOpacity: 0.76, floorGlow: 0.90, vignetteOpacity: 0.38 }) },
+		{ delayMs: 8700,  fadeMs: 1700, act: 'act-3', scene: buildLightShowScene('#9333ea', '#0284c7', '#c084fc', { gold: '#60a5fa', beamOpacity: 0.88, rayOpacity: 0.76, floorGlow: 0.90, vignetteOpacity: 0.38 }) },
+		{ delayMs: 10900, fadeMs: 1800, act: 'act-4', scene: buildLightShowScene('#1e40af', '#f59e0b', '#fde68a', { gold: '#f59e0b', beamOpacity: 0.90, rayOpacity: 0.78, floorGlow: 0.90, vignetteOpacity: 0.34 }) }
+	];
+	var EASTER_EGG_LIGHT_SHOW_DURATION_MS = 14800;
+
+	function stopEasterEggLightShow(options) {
+		options = options || {};
+		var wasActive = state.lightShowActive;
+		for (var i = 0; i < state.lightShowTimers.length; i++) {
+			clearTimeout(state.lightShowTimers[i]);
+		}
+		state.lightShowTimers = [];
+		if (state.lightShowEndTimer) {
+			clearTimeout(state.lightShowEndTimer);
+			state.lightShowEndTimer = null;
+		}
+		state.lightShowActive = false;
+
+		var els = getBackdropAndRig();
+		if (els.backdrop) {
+			els.backdrop.classList.remove('is-easter-egg-lightshow');
+			els.backdrop.removeAttribute('data-lightshow-act');
+		}
+		if (els.rig) {
+			els.rig.classList.remove('is-easter-egg-lightshow');
+			els.rig.removeAttribute('data-lightshow-act');
+		}
+
+		if (wasActive && !options.skipRefresh) {
+			refreshStudioLightingFromState({ source: 'light-show-end', crossfadeMs: options.crossfadeMs || 950 });
+		}
+		if (wasActive && !options.silent && typeof global.showToastNotification === 'function') {
+			global.showToastNotification(options.autoEnded ? '✨ Light show complete' : '↺ Light show stopped');
+		}
+		return wasActive;
+	}
+
+	function triggerEasterEggLightShow(options) {
+		options = options || {};
+		var els = getBackdropAndRig();
+		if (!els.backdrop || !els.rig) return false;
+
+		if (state.lightShowActive) {
+			stopEasterEggLightShow({ skipRefresh: true, silent: true });
+		}
+		clearLedColorSweeps(false);
+		state.lightShowActive = true;
+
+		els.backdrop.classList.add('is-easter-egg-lightshow');
+		els.rig.classList.add('is-easter-egg-lightshow');
+		els.backdrop.setAttribute('data-lightshow-act', 'act-1');
+		els.rig.setAttribute('data-lightshow-act', 'act-1');
+
+		var reduced = prefersReducedMotion();
+		var cues = reduced
+			? [
+				{ delayMs: 0,    fadeMs: 1600, act: 'act-1', scene: EASTER_EGG_LIGHT_SHOW_CUES[0].scene },
+				{ delayMs: 3600, fadeMs: 1800, act: 'act-2', scene: EASTER_EGG_LIGHT_SHOW_CUES[2].scene },
+				{ delayMs: 7400, fadeMs: 1800, act: 'act-3', scene: EASTER_EGG_LIGHT_SHOW_CUES[4].scene },
+				{ delayMs: 11200, fadeMs: 1800, act: 'act-4', scene: EASTER_EGG_LIGHT_SHOW_CUES[5].scene }
+			]
+			: EASTER_EGG_LIGHT_SHOW_CUES;
+
+		for (var i = 0; i < cues.length; i++) {
+			(function(cue) {
+				var runCue = function() {
+					if (!state.lightShowActive) return;
+					if (els.backdrop && cue.act) els.backdrop.setAttribute('data-lightshow-act', cue.act);
+					if (els.rig && cue.act) els.rig.setAttribute('data-lightshow-act', cue.act);
+					crossfadePaletteTo(els.backdrop, cue.scene.palette, cue.fadeMs, {
+						easing: 'inOut',
+						scalars: cue.scene.scalars,
+						derived: cue.scene.derived
+					});
+				};
+				if (cue.delayMs <= 0) {
+					runCue();
+				} else {
+					state.lightShowTimers.push(setTimeout(runCue, cue.delayMs));
+				}
+			})(cues[i]);
+		}
+
+		state.lightShowEndTimer = setTimeout(function() {
+			stopEasterEggLightShow({ autoEnded: true, crossfadeMs: 1100, silent: !!options.silent });
+		}, EASTER_EGG_LIGHT_SHOW_DURATION_MS);
+
+		if (!options.silent && typeof global.showToastNotification === 'function') {
+			global.showToastNotification('✨ Studio Light Show! (Press G to stop)');
+		}
+		return true;
+	}
+
+	function toggleEasterEggLightShow() {
+		if (state.lightShowActive) {
+			stopEasterEggLightShow({ crossfadeMs: 700 });
+			return false;
+		}
+		return triggerEasterEggLightShow();
 	}
 
 	function getBackdropAndRig() {
@@ -2312,6 +2479,9 @@
 
 	function refreshStudioLightingFromState(options) {
 		options = options || {};
+		if (state.lightShowActive && options.source !== 'light-show-end') {
+			return state.activePhase;
+		}
 		var els = getBackdropAndRig();
 		if (!els.rig || !els.backdrop) return null;
 
@@ -2596,6 +2766,12 @@
 	global.triggerLedColorSweep = triggerLedColorSweep;
 	global.clearLedColorSweeps = clearLedColorSweeps;
 	global.syncStudioAudioDropCue = syncStudioAudioDropCue;
+	global.triggerEasterEggLightShow = triggerEasterEggLightShow;
+	global.stopEasterEggLightShow = stopEasterEggLightShow;
+	global.toggleEasterEggLightShow = toggleEasterEggLightShow;
+	global.isEasterEggLightShowActive = function() {
+		return !!state.lightShowActive;
+	};
 	global.crossfadeToStudioPhase = function(phase, durationMs, meta) {
 		var m = Object.assign({}, meta || {}, { crossfadeMs: (typeof durationMs === 'number') ? durationMs : 950 });
 		return setStudioPhase(phase, m);

@@ -51,10 +51,35 @@ if (typeof window !== 'undefined') {
 window.isGameMuted = false;
 window.isMusicMuted = false;
 window.activeQuickAudioTrack = 'auto';
+window.musicVolumeLevel = 1.0;
+window.sfxVolumeLevel = 1.0;
+window.audioDuckingEnabled = true;
+window.activeSoundtrackPack = 'classic';
+window._musicDuckFactor = 1.0;
+window._musicDuckActive = false;
+window._musicDuckTimer = null;
 
 try {
-	if (window.localStorage && window.localStorage.getItem('wwtbam_music_muted') === '1') {
-		window.isMusicMuted = true;
+	if (window.localStorage) {
+		if (window.localStorage.getItem('wwtbam_music_muted') === '1') {
+			window.isMusicMuted = true;
+		}
+		var savedMusicVol = parseFloat(window.localStorage.getItem('wwtbam_music_vol'));
+		if (!isNaN(savedMusicVol) && savedMusicVol >= 0 && savedMusicVol <= 1) {
+			window.musicVolumeLevel = savedMusicVol;
+		}
+		var savedSfxVol = parseFloat(window.localStorage.getItem('wwtbam_sfx_vol'));
+		if (!isNaN(savedSfxVol) && savedSfxVol >= 0 && savedSfxVol <= 1) {
+			window.sfxVolumeLevel = savedSfxVol;
+		}
+		var savedDuck = window.localStorage.getItem('wwtbam_audio_duck');
+		if (savedDuck === '0') {
+			window.audioDuckingEnabled = false;
+		}
+		var savedPack = window.localStorage.getItem('wwtbam_soundtrack_pack');
+		if (savedPack === 'shuffle' || savedPack === 'classic') {
+			window.activeSoundtrackPack = savedPack;
+		}
 	}
 } catch (e) {}
 
@@ -66,17 +91,175 @@ function getEffectiveMasterVolume(){
 	return 1.0;
 }
 
-function getEffectiveMusicVolume(){
-	if(window.isGameMuted || window.isMusicMuted) return 0;
-	return getEffectiveMasterVolume();
+function getEffectiveSfxVolume(){
+	if(window.isGameMuted) return 0;
+	return Math.max(0, Math.min(1, getEffectiveMasterVolume() * (typeof window.sfxVolumeLevel === 'number' ? window.sfxVolumeLevel : 1.0)));
 }
 
+function getEffectiveMusicVolume(){
+	if(window.isGameMuted || window.isMusicMuted) return 0;
+	var duck = (window.audioDuckingEnabled && typeof window._musicDuckFactor === 'number') ? window._musicDuckFactor : 1.0;
+	return Math.max(0, Math.min(1, getEffectiveMasterVolume() * (typeof window.musicVolumeLevel === 'number' ? window.musicVolumeLevel : 1.0) * duck));
+}
+
+window.setMusicVolume = function(val){
+	var num = Math.max(0, Math.min(1, parseFloat(val)));
+	if (isNaN(num)) num = 1.0;
+	window.musicVolumeLevel = num;
+	try { if (window.localStorage) window.localStorage.setItem('wwtbam_music_vol', String(num)); } catch (e) {}
+	window.applyMuteToAllAudio(window.isGameMuted);
+	window.syncQuickAudioUI();
+};
+
+window.setSfxVolume = function(val){
+	var num = Math.max(0, Math.min(1, parseFloat(val)));
+	if (isNaN(num)) num = 1.0;
+	window.sfxVolumeLevel = num;
+	try { if (window.localStorage) window.localStorage.setItem('wwtbam_sfx_vol', String(num)); } catch (e) {}
+	window.applyMuteToAllAudio(window.isGameMuted);
+	window.syncQuickAudioUI();
+};
+
+window.toggleAudioDucking = function(force){
+	window.audioDuckingEnabled = (typeof force === 'boolean') ? force : !window.audioDuckingEnabled;
+	try { if (window.localStorage) window.localStorage.setItem('wwtbam_audio_duck', window.audioDuckingEnabled ? '1' : '0'); } catch (e) {}
+	if (!window.audioDuckingEnabled) {
+		window._musicDuckActive = false;
+		window._musicDuckFactor = 1.0;
+		clearInterval(window._musicDuckTimer);
+		window._musicDuckTimer = null;
+	}
+	window.applyMuteToAllAudio(window.isGameMuted);
+	window.syncQuickAudioUI();
+	return window.audioDuckingEnabled;
+};
+
+window.setMusicDucking = function(active){
+	var shouldDuck = !!(active && window.audioDuckingEnabled);
+	window._musicDuckActive = shouldDuck;
+	var target = shouldDuck ? 0.36 : 1.0;
+	clearInterval(window._musicDuckTimer);
+	window._musicDuckTimer = null;
+	var start = (typeof window._musicDuckFactor === 'number') ? window._musicDuckFactor : 1.0;
+	if (Math.abs(target - start) < 0.02 || window.isGameMuted || window.isMusicMuted) {
+		window._musicDuckFactor = target;
+		window.applyMuteToAllAudio(window.isGameMuted);
+		return;
+	}
+	var steps = shouldDuck ? 8 : 14;
+	var count = 0;
+	window._musicDuckTimer = setInterval(function(){
+		count++;
+		var t = Math.min(1, count / steps);
+		window._musicDuckFactor = start + (target - start) * t;
+		window.applyMuteToAllAudio(window.isGameMuted);
+		if (count >= steps) {
+			clearInterval(window._musicDuckTimer);
+			window._musicDuckTimer = null;
+		}
+	}, 28);
+};
+
+window.SOUNDTRACK_PACKS = {
+	classic: {
+		label: 'Classic',
+		beds: [
+			'/public/assets/aistudio/Q1-5_18fc82cd.mpeg',
+			'/public/assets/aistudio/Q1-5_18fc82cd.mpeg',
+			'/public/assets/aistudio/Q1-5_18fc82cd.mpeg',
+			'/public/assets/aistudio/Q1-5_18fc82cd.mpeg',
+			'/public/assets/aistudio/Q1-5_18fc82cd.mpeg',
+			'/public/assets/aistudio/Q6_Music_7b82beac.mp3',
+			'/public/assets/aistudio/Q7_Music_55ceb6e4.mp3',
+			'/public/assets/aistudio/Q8_Music_a6b6e892.mp3',
+			'/public/assets/aistudio/Q9_Music_8f62c081.mp3',
+			'/public/assets/aistudio/Q10_Music_197eae2e.mp3',
+			'/public/assets/aistudio/Q11_Music_398c6ac4.mp3',
+			'/public/assets/aistudio/Q12_Music_db052bc3.mp3',
+			'/public/assets/aistudio/Q13_Music_d3bc119c.mp3',
+			'/public/assets/aistudio/Q14_Music_21900ae7.mp3',
+			'/public/assets/aistudio/Q15_Music_2fa1f24b.mp3'
+		],
+		finalAnswers: [
+			'/public/assets/aistudio/15_Q1_-_Final_Answer_053f410f.ogg',
+			'/public/assets/aistudio/16_Q2_-_Final_Answer_97fbbaee.ogg',
+			'/public/assets/aistudio/17_Q3_-_Final_Answer_8f32ebb3.ogg',
+			'/public/assets/aistudio/18_Q4_-_Final_Answer_76c1f883.ogg',
+			'/public/assets/aistudio/19_Q5_-_Final_Answer_eec1301b.ogg',
+			'final_answer_1.mp3','final_answer_2.mp3','final_answer_3.mp3','final_answer_4.mp3','final_answer_5.mp3',
+			'final_answer_1.mp3','final_answer_2.mp3','final_answer_3.mp3','final_answer_4.mp3','final_answer_5.mp3'
+		]
+	},
+	shuffle: {
+		label: 'Shuffle',
+		beds: [
+			'/public/assets/aistudio/Q1-10_Shuffle_9617f7e9.ogg',
+			'/public/assets/aistudio/Q1-10_Shuffle_9617f7e9.ogg',
+			'/public/assets/aistudio/Q1-10_Shuffle_9617f7e9.ogg',
+			'/public/assets/aistudio/Q1-10_Shuffle_9617f7e9.ogg',
+			'/public/assets/aistudio/Q1-10_Shuffle_9617f7e9.ogg',
+			'/public/assets/aistudio/Q1-10_Shuffle_9617f7e9.ogg',
+			'/public/assets/aistudio/Q1-10_Shuffle_9617f7e9.ogg',
+			'/public/assets/aistudio/Q1-10_Shuffle_9617f7e9.ogg',
+			'/public/assets/aistudio/Q1-10_Shuffle_9617f7e9.ogg',
+			'/public/assets/aistudio/Q1-10_Shuffle_9617f7e9.ogg',
+			'/public/assets/aistudio/Q11_Shuffle_db5ae03a.ogg',
+			'/public/assets/aistudio/Q12_Shuffle_40cd8a0f.ogg',
+			'/public/assets/aistudio/Q13_Shuffle_4fc129bb.ogg',
+			'/public/assets/aistudio/Q14_Shuffle_a0258aa9.ogg',
+			'/public/assets/aistudio/Q14_Shuffle_a0258aa9.ogg'
+		],
+		finalAnswers: [
+			'/public/assets/aistudio/ShuffleFinal_066d91ce.ogg',
+			'/public/assets/aistudio/ShuffleFinal_066d91ce.ogg',
+			'/public/assets/aistudio/ShuffleFinal_066d91ce.ogg',
+			'/public/assets/aistudio/ShuffleFinal_066d91ce.ogg',
+			'/public/assets/aistudio/ShuffleFinal_066d91ce.ogg',
+			'/public/assets/aistudio/ShuffleFinal_066d91ce.ogg',
+			'/public/assets/aistudio/ShuffleFinal_066d91ce.ogg',
+			'/public/assets/aistudio/ShuffleFinal_066d91ce.ogg',
+			'/public/assets/aistudio/ShuffleFinal_066d91ce.ogg',
+			'/public/assets/aistudio/ShuffleFinal_066d91ce.ogg',
+			'/public/assets/aistudio/ShuffleFinal_066d91ce.ogg',
+			'/public/assets/aistudio/ShuffleFinal_066d91ce.ogg',
+			'/public/assets/aistudio/ShuffleFinal_066d91ce.ogg',
+			'/public/assets/aistudio/ShuffleFinal_066d91ce.ogg',
+			'/public/assets/aistudio/ShuffleFinal_066d91ce.ogg'
+		]
+	}
+};
+
+window.applySoundtrackPack = function(packId, silent){
+	var clean = (packId === 'shuffle') ? 'shuffle' : 'classic';
+	window.activeSoundtrackPack = clean;
+	try { if (window.localStorage) window.localStorage.setItem('wwtbam_soundtrack_pack', clean); } catch (e) {}
+	var pack = window.SOUNDTRACK_PACKS[clean];
+	if (window.GameVariables && !window.GameVariables.IsTenQuestionFormat) {
+		window.GameVariables.RoundBackgroundSounds = pack.beds.slice();
+		window.GameVariables.FinalAnswerSounds = pack.finalAnswers.slice();
+		window.GameVariables.FirstTierBackgroundSoundPlaying = false;
+	}
+	if (!silent && window.GameVariables && window.GameVariables.QuestionInProgress && !window.GameVariables.IsTenQuestionFormat && typeof playBackgroundSound === 'function') {
+		playBackgroundSound();
+	}
+	window.syncQuickAudioUI();
+	if (!silent && typeof showToastNotification === 'function') {
+		showToastNotification('Soundtrack pack: ' + pack.label);
+	}
+	return clean;
+};
+
 window.TRACK_VOLUME_SCALE = {
-	'Q1-5_18fc82cd.mpeg': 0.42,
+	'Q1-5_18fc82cd.mpeg': 0.22,
 	'Q15_Music_2fa1f24b.mp3': 0.52,
 	'Super_Question_b7099e2a.mpeg': 0.95,
 	'2x_Super_Power_a62b7bf8.mpeg': 0.55,
-	'Transition_When_2x_Super_Power_Activate_f072a2d3.mp3': 0.85
+	'Transition_When_2x_Super_Power_Activate_f072a2d3.mp3': 0.85,
+	'15_Q1_-_Final_Answer_053f410f.ogg': 0.55,
+	'16_Q2_-_Final_Answer_97fbbaee.ogg': 0.55,
+	'17_Q3_-_Final_Answer_8f32ebb3.ogg': 0.55,
+	'18_Q4_-_Final_Answer_76c1f883.ogg': 0.55,
+	'19_Q5_-_Final_Answer_eec1301b.ogg': 0.55
 };
 
 window.getTrackVolumeScale = function(audioOrSrc){
@@ -98,7 +281,7 @@ window.getTrackVolumeScale = function(audioOrSrc){
 
 window.applyMuteToAllAudio = function(muted){
 	window.isGameMuted = !!muted;
-	var sfxVol = getEffectiveMasterVolume();
+	var sfxVol = getEffectiveSfxVolume();
 	var musicVol = getEffectiveMusicVolume();
 	var musicMuted = !!(window.isGameMuted || window.isMusicMuted);
 	try {
@@ -164,6 +347,29 @@ window.syncQuickAudioUI = function(){
 		musicToggle.classList.toggle('is-active', !window.isMusicMuted && !window.isGameMuted);
 		musicToggle.setAttribute('aria-pressed', window.isMusicMuted ? 'true' : 'false');
 		musicToggle.textContent = window.isMusicMuted ? 'Music: Muted' : 'Music: On';
+	}
+	var duckToggle = document.getElementById('qaDuckToggleBtn');
+	if(duckToggle){
+		duckToggle.classList.toggle('is-active', !!window.audioDuckingEnabled);
+		duckToggle.setAttribute('aria-pressed', window.audioDuckingEnabled ? 'true' : 'false');
+		duckToggle.textContent = window.audioDuckingEnabled ? 'Auto-Duck: On' : 'Auto-Duck: Off';
+	}
+	var musicSl = document.getElementById('qaMusicVolSlider');
+	var musicVal = document.getElementById('qaMusicVolVal');
+	var mPct = Math.round((typeof window.musicVolumeLevel === 'number' ? window.musicVolumeLevel : 1) * 100);
+	if(musicSl && Math.round(parseFloat(musicSl.value) * 100) !== mPct) musicSl.value = String(window.musicVolumeLevel);
+	if(musicVal) musicVal.textContent = mPct + '%';
+	var sfxSl = document.getElementById('qaSfxVolSlider');
+	var sfxVal = document.getElementById('qaSfxVolVal');
+	var sPct = Math.round((typeof window.sfxVolumeLevel === 'number' ? window.sfxVolumeLevel : 1) * 100);
+	if(sfxSl && Math.round(parseFloat(sfxSl.value) * 100) !== sPct) sfxSl.value = String(window.sfxVolumeLevel);
+	if(sfxVal) sfxVal.textContent = sPct + '%';
+	var activePack = window.activeSoundtrackPack || 'classic';
+	var packBtns = document.querySelectorAll('[data-soundtrack-pack]');
+	for(var p = 0; p < packBtns.length; p++){
+		var isPack = packBtns[p].getAttribute('data-soundtrack-pack') === activePack;
+		packBtns[p].classList.toggle('is-active', isPack);
+		packBtns[p].setAttribute('aria-pressed', isPack ? 'true' : 'false');
 	}
 	var activeTrack = window.activeQuickAudioTrack || 'auto';
 	var trackBtns = document.querySelectorAll('[data-quick-track]');
@@ -260,7 +466,7 @@ function safePlay(audio, isMusicChannel){
 	try{
 		var shouldMute = isMusicChannel ? !!(window.isGameMuted || window.isMusicMuted) : !!window.isGameMuted;
 		audio.muted = shouldMute;
-		var baseVol = isMusicChannel ? getEffectiveMusicVolume() : getEffectiveMasterVolume();
+		var baseVol = isMusicChannel ? getEffectiveMusicVolume() : getEffectiveSfxVolume();
 		audio.volume = Math.max(0, Math.min(1, baseVol * window.getTrackVolumeScale(audio)));
 		var p = audio.play();
 		if(p && typeof p.catch === 'function'){
@@ -330,7 +536,7 @@ function fadeOutAndStopAudio(audio, durationMs){
 function fadeInAudio(audio, isMusicChannel, durationMs){
 	if(!audio) return;
 	clearAudioFadeTimer(audio);
-	var targetFn = isMusicChannel ? getEffectiveMusicVolume : getEffectiveMasterVolume;
+	var targetFn = isMusicChannel ? getEffectiveMusicVolume : getEffectiveSfxVolume;
 	var trackScale = window.getTrackVolumeScale(audio);
 	var targetVol = Math.max(0, Math.min(1, targetFn() * trackScale));
 	if(!durationMs || durationMs <= 0 || targetVol <= 0){
@@ -532,10 +738,43 @@ function startShortActiveSound(filename){
 		window.GameVariables.ShortActiveSound = new Audio(resolveAudioSrc(filename));
 		window.GameVariables.ShortActiveSound._cancelled = false;
 		safePlay(window.GameVariables.ShortActiveSound);
+		return window.GameVariables.ShortActiveSound;
 	}
 	catch(e){
 		console.log(e);
+		return null;
 	}
+}
+
+window._preloadedAudioCache = window._preloadedAudioCache || {};
+window.preloadSoundtrackCue = function(path){
+	if(!path || window._preloadedAudioCache[path]) return window._preloadedAudioCache[path] || null;
+	try {
+		var a = new Audio();
+		a.preload = 'auto';
+		a.src = resolveAudioSrc(path);
+		a.load();
+		window._preloadedAudioCache[path] = a;
+		return a;
+	} catch(e) {
+		return null;
+	}
+};
+
+if(typeof window !== 'undefined' && typeof window.addEventListener === 'function'){
+	window.addEventListener('load', function(){
+		window.applySoundtrackPack(window.activeSoundtrackPack, true);
+		window.syncQuickAudioUI();
+		setTimeout(function(){
+			[
+				'/public/assets/aistudio/15_Q1_-_Final_Answer_053f410f.ogg',
+				'/public/assets/aistudio/16_Q2_-_Final_Answer_97fbbaee.ogg',
+				'/public/assets/aistudio/17_Q3_-_Final_Answer_8f32ebb3.ogg',
+				'/public/assets/aistudio/18_Q4_-_Final_Answer_76c1f883.ogg',
+				'/public/assets/aistudio/19_Q5_-_Final_Answer_eec1301b.ogg'
+			].forEach(window.preloadSoundtrackCue);
+		}, 350);
+	}, { once: true });
 }
 
 /**********************************************************************************************************/

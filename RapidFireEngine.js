@@ -541,6 +541,9 @@
         $('#answer' + optUpper + ' .letterP, #answer' + optUpper + ' .answerP').css({ 'color': '#000000', 'text-shadow': 'none' });
 
         this.streak += 1;
+        if (window.StudioStats && typeof window.StudioStats.recordAnswer === 'function') {
+          window.StudioStats.recordAnswer(true, 0);
+        }
         var isNewRecord = false;
         if (this.streak > this.bestStreak) {
           this.bestStreak = this.streak;
@@ -619,6 +622,13 @@
         $('#rapidFireStageFeedback').html(
           '<span style="color:#f87171;font-weight:800;">❌ WRONG! (' + correctUpper + ') ' + escHtml(correctText) + '</span>'
         );
+        if (window.StudioStats && typeof window.StudioStats.recordAnswer === 'function') {
+          window.StudioStats.recordAnswer(false, 0);
+        }
+        var rfFact = q && (q.explanation || q.Explanation) ? String(q.explanation || q.Explanation).trim() : '';
+        if (rfFact && typeof window.showStageExplanation === 'function') {
+          window.showStageExplanation(rfFact, { isWrong: true, label: 'Did You Know?', durationMs: 7000 });
+        }
 
         clearTimeout(this._nextTimeout);
         this._nextTimeout = setTimeout(function() {
@@ -666,6 +676,13 @@
           level: Math.min(this.maxQuestions || 100, (this.currentIndex || 0) + 1),
           secondaryStat: tier.label + ' · ' + elapsedSec + 's',
           outcome: isPerfect100 ? 'perfect' : 'ended'
+        });
+      }
+      if (window.StudioStats && typeof window.StudioStats.recordGameEnd === 'function') {
+        window.StudioStats.recordGameEnd({
+          mode: 'rapidfire',
+          prize: isPerfect100 ? 1000000 : 0,
+          won: !!isPerfect100
         });
       }
 

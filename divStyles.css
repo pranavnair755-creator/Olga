@@ -2341,15 +2341,15 @@ div {
 	animation:none !important;
 }
 
-/* Crisp White Border Glint when 2x Superpower is Activated on Q6-Q10 */
+/* Rich Gold Border Glint when Super Question or 2x Superpower is Active */
 .stageContainerDiv.superpower-gold-glint .questionLozengeGlint,
 .stageContainerDiv.superpower-gold-glint .answerRowGlint {
-	filter:drop-shadow(0 0 10px rgba(255, 255, 255, 0.92));
+	filter:drop-shadow(0 0 12px rgba(251, 191, 36, 0.96));
 }
 
 .stageContainerDiv.superpower-gold-glint .questionLozengeGlintMask,
 .stageContainerDiv.superpower-gold-glint .answerRowGlintMask {
-	filter:drop-shadow(0 0 7px rgba(255, 255, 255, 0.92));
+	filter:drop-shadow(0 0 8px rgba(245, 158, 11, 0.95));
 }
 
 .stageContainerDiv.superpower-gold-glint .questionLozengeGlintBeam {
@@ -2366,12 +2366,13 @@ div {
 		66deg,
 		transparent 0%,
 		transparent 12%,
-		rgba(255, 255, 255, 0.35) 24%,
-		rgba(255, 255, 255, 0.95) 36%,
-		rgba(255, 255, 255, 1) 43%,
-		rgba(255, 255, 255, 1) 57%,
-		rgba(255, 255, 255, 0.95) 64%,
-		rgba(255, 255, 255, 0.35) 76%,
+		rgba(217, 119, 6, 0.44) 24%,
+		rgba(245, 158, 11, 0.92) 36%,
+		rgba(253, 224, 71, 0.98) 44%,
+		rgba(255, 248, 190, 1) 50%,
+		rgba(253, 224, 71, 0.98) 56%,
+		rgba(245, 158, 11, 0.92) 64%,
+		rgba(217, 119, 6, 0.44) 76%,
 		transparent 88%,
 		transparent 100%
 	);
@@ -2447,11 +2448,11 @@ div {
 }
 
 #superQuestionStageOverlay .questionLozengeGlint {
-	filter:drop-shadow(0 0 10px rgba(255, 255, 255, 0.9));
+	filter:drop-shadow(0 0 12px rgba(251, 191, 36, 0.96));
 }
 
 #superQuestionStageOverlay .questionLozengeGlintMask {
-	filter:drop-shadow(0 0 7px rgba(255, 255, 255, 0.9));
+	filter:drop-shadow(0 0 8px rgba(245, 158, 11, 0.95));
 }
 
 #superQuestionStageOverlay .questionLozengeGlintBeam {
@@ -2460,15 +2461,20 @@ div {
 		66deg,
 		transparent 0%,
 		transparent 12%,
-		rgba(255, 255, 255, 0.35) 24%,
-		rgba(255, 255, 255, 0.95) 36%,
-		rgba(255, 255, 255, 1) 43%,
-		rgba(255, 255, 255, 1) 57%,
-		rgba(255, 255, 255, 0.95) 64%,
-		rgba(255, 255, 255, 0.35) 76%,
+		rgba(217, 119, 6, 0.44) 24%,
+		rgba(245, 158, 11, 0.92) 36%,
+		rgba(253, 224, 71, 0.98) 44%,
+		rgba(255, 248, 190, 1) 50%,
+		rgba(253, 224, 71, 0.98) 56%,
+		rgba(245, 158, 11, 0.92) 64%,
+		rgba(217, 119, 6, 0.44) 76%,
 		transparent 88%,
 		transparent 100%
 	);
+}
+
+#superQuestionStageOverlay:not(.sq-state-wrong):not(.sq-state-correct) .sq-tpm-input-strap {
+	filter:drop-shadow(0 0 10px rgba(251, 191, 36, 0.48));
 }
 
 #superQuestionStageOverlay .sq-q-grad-img {
@@ -3073,15 +3079,15 @@ div {
 	transition:opacity 0.65s ease;
 }
 
-/* Progressive zero-flash stage tension glow in the final 10s / 5s */
+/* Progressive gentle stage tension glow in the final 10s / 5s (toned down for eye comfort) */
 #studioStageBackdrop.is-timer-warning::after {
 	content:"";
 	position:absolute;
 	inset:0;
 	pointer-events:none;
 	z-index:3;
-	box-shadow:inset 0 0 180px rgba(245, 158, 11, 0.32);
-	transition:box-shadow 0.45s ease;
+	box-shadow:inset 0 0 150px rgba(245, 158, 11, 0.18);
+	transition:box-shadow 0.85s ease;
 }
 
 #studioStageBackdrop.is-timer-critical::after {
@@ -3090,8 +3096,8 @@ div {
 	inset:0;
 	pointer-events:none;
 	z-index:3;
-	box-shadow:inset 0 0 240px rgba(220, 38, 38, 0.46), inset 0 0 90px rgba(251, 146, 60, 0.26);
-	transition:box-shadow 0.35s ease;
+	box-shadow:inset 0 0 185px rgba(220, 38, 38, 0.24), inset 0 0 70px rgba(251, 146, 60, 0.14);
+	transition:box-shadow 0.75s ease;
 }
 
 /* Fastest Finger First Studio Light Modes */
@@ -3393,17 +3399,23 @@ html[data-perf-mode="lite"] #studioStageBackdrop.is-milestone-pulsing .studio-ce
 	.studio-lighting-rig.is-topdown-pulse .studio-spot-beam--right,
 	.studio-lighting-rig.is-topdown-pulse .studio-spot-beam--center,
 	.studio-lighting-rig.is-topdown-pulse .studio-horizon-glow,
-	.studio-lighting-rig.is-topdown-pulse .studio-floor-pool {
+	.studio-lighting-rig.is-topdown-pulse .studio-floor-pool,
+	.studio-lighting-rig.is-milestone-pulsing .studio-spot-beam--left,
+	.studio-lighting-rig.is-milestone-pulsing .studio-spot-beam--right,
+	.studio-lighting-rig.is-milestone-pulsing .studio-floor-light--left,
+	.studio-lighting-rig.is-milestone-pulsing .studio-floor-light--right,
+	.studio-lighting-rig.is-milestone-pulsing .studio-bw-beam--left,
+	.studio-lighting-rig.is-milestone-pulsing .studio-bw-beam--right {
 		animation:none !important;
 	}
 }
 
-/* Music & Reveal Synchronized LED Choreography (smooth compositor opacity-only) */
+/* Music & Reveal Synchronized LED Choreography (gentle, photosensitive-safe) */
 #studioStageBackdrop.is-cue-reveal .studio-floor-spokes,
 #studioStageBackdrop.is-cue-reveal .studio-floor-gold-arcs,
 #studioStageBackdrop.is-cue-reveal .studio-center-curves,
 #studioStageBackdrop.is-cue-reveal .studio-arches {
-	animation:studioCueRevealFlash 0.45s cubic-bezier(0.16, 1, 0.3, 1) 1;
+	animation:studioCueRevealFlash 0.85s ease-in-out 1;
 }
 #studioStageBackdrop.is-cue-reveal[data-cue-step="2"] .studio-balcony-wings,
 #studioStageBackdrop.is-cue-reveal[data-cue-step="3"] .studio-balcony-wings,
@@ -3412,11 +3424,11 @@ html[data-perf-mode="lite"] #studioStageBackdrop.is-milestone-pulsing .studio-ce
 #studioStageBackdrop.is-cue-reveal[data-cue-step="4"] .studio-ceiling-rig,
 #studioStageBackdrop.is-cue-reveal[data-cue-step="all"] .studio-balcony-wings,
 #studioStageBackdrop.is-cue-reveal[data-cue-step="all"] .studio-ceiling-rig {
-	animation:studioCueRevealFlash 0.52s cubic-bezier(0.16, 1, 0.3, 1) 1 0.04s;
+	animation:studioCueRevealFlash 0.92s ease-in-out 1 0.06s;
 }
 @keyframes studioCueRevealFlash {
-	0%   { opacity:0.86; }
-	35%  { opacity:1; }
+	0%   { opacity:0.92; }
+	45%  { opacity:1; }
 	100% { opacity:0.96; }
 }
 
@@ -3894,37 +3906,37 @@ html[data-perf-mode="lite"] #studioStageBackdrop[class*="is-cue-"] path {
 
 #studioStageBackdrop[data-active-lifeline="ff"]::after,
 #studioStageBackdrop.is-ff-flash::after {
-	box-shadow:inset 0 0 130px rgba(34, 211, 238, 0.42), inset 0 0 42px rgba(103, 232, 249, 0.36);
+	box-shadow:inset 0 0 110px rgba(34, 211, 238, 0.22), inset 0 0 34px rgba(103, 232, 249, 0.16);
 }
 
 #studioStageBackdrop.is-ff-flash::after {
-	animation:ffArenaFlash 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+	animation:ffArenaFlash 1.65s ease-in-out forwards;
 }
 
 #studioStageBackdrop[data-active-lifeline="paf"]::after {
-	box-shadow:inset 0 0 135px rgba(245, 158, 11, 0.44), inset 0 0 44px rgba(253, 224, 71, 0.3);
-	animation:lifelineArenaBreath 2.4s ease-in-out infinite;
+	box-shadow:inset 0 0 115px rgba(245, 158, 11, 0.22), inset 0 0 34px rgba(253, 224, 71, 0.14);
+	animation:lifelineArenaBreath 3.6s ease-in-out infinite;
 }
 
 #studioStageBackdrop[data-active-lifeline="ata"]::after {
-	box-shadow:inset 0 0 140px rgba(139, 92, 246, 0.48), inset 0 0 46px rgba(192, 132, 252, 0.32);
-	animation:lifelineArenaBreath 2.2s ease-in-out infinite;
+	box-shadow:inset 0 0 115px rgba(139, 92, 246, 0.24), inset 0 0 36px rgba(192, 132, 252, 0.16);
+	animation:lifelineArenaBreath 3.6s ease-in-out infinite;
 }
 
 #studioStageBackdrop[data-active-lifeline="stq"]::after {
-	box-shadow:inset 0 0 135px rgba(236, 72, 153, 0.42), inset 0 0 44px rgba(244, 114, 182, 0.28);
-	animation:lifelineArenaBreath 2.4s ease-in-out infinite;
+	box-shadow:inset 0 0 115px rgba(236, 72, 153, 0.22), inset 0 0 34px rgba(244, 114, 182, 0.14);
+	animation:lifelineArenaBreath 3.6s ease-in-out infinite;
 }
 
 @keyframes ffArenaFlash {
 	0% { opacity:0; }
-	16% { opacity:1; }
+	32% { opacity:0.55; }
 	100% { opacity:0; }
 }
 
 @keyframes lifelineArenaBreath {
-	0%, 100% { opacity:0.68; }
-	50% { opacity:1; }
+	0%, 100% { opacity:0.65; }
+	50% { opacity:0.92; }
 }
 
 .studio-lighting-rig[data-lighting-theme^="lights-down"] .studio-spot-beam,
@@ -3989,10 +4001,12 @@ html[data-perf-mode="lite"] #studioStageBackdrop[class*="is-cue-"] path {
 	animation:studioSlowTimerPulse 6.5s ease-in-out infinite;
 }
 
-.studio-lighting-rig.is-timer-pulsing .studio-spot-beam--center,
+.studio-lighting-rig.is-timer-pulsing .studio-spot-beam--center {
+	animation:studioSlowTimerHorizon 6.5s ease-in-out 0.6s infinite;
+}
 .studio-lighting-rig.is-timer-pulsing .studio-horizon-glow,
 .studio-lighting-rig.is-timer-pulsing .studio-floor-pool {
-	animation:studioSlowTimerHorizon 6.5s ease-in-out 0.6s infinite;
+	animation:none;
 }
 
 @keyframes studioSlowTimerAmbient {
@@ -4076,59 +4090,110 @@ html[data-perf-mode="lite"] #studioStageBackdrop[class*="is-cue-"] path {
 	opacity:1;
 }
 
-/* Celebratory light pulse when Q5, Q10, Q15, Super Question, or Super Power is answered correctly, or during Audience Voting */
-.studio-lighting-rig.is-milestone-pulsing::before,
+/* Moving light beams ONLY when winning Q5, Q10, Q15, Super Question, or 2x Super Power
+   Pure rotate() around each fixture's fixed anchor point — bottom pools, waves, and horizon stay completely still. */
+.studio-lighting-rig.is-milestone-pulsing::before {
+	animation:none;
+}
 .studio-lighting-rig.is-ata-voting-pulsing::before {
 	animation:studioMilestoneAmbientPulse 1.35s ease-in-out infinite;
 }
 
-.studio-lighting-rig.is-milestone-pulsing .studio-spot-beam--left,
+.studio-lighting-rig.is-milestone-pulsing .studio-spot-beam--left {
+	animation:studioMilestoneSpotSweepLeft 4.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
 .studio-lighting-rig.is-ata-voting-pulsing .studio-spot-beam--left {
 	animation:
 		studioBeamDriftLeft 11s ease-in-out infinite,
 		studioMilestoneSidePulse 1.35s ease-in-out 0s infinite;
 }
 
-.studio-lighting-rig.is-milestone-pulsing .studio-spot-beam--right,
+.studio-lighting-rig.is-milestone-pulsing .studio-spot-beam--right {
+	animation:studioMilestoneSpotSweepRight 4.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
 .studio-lighting-rig.is-ata-voting-pulsing .studio-spot-beam--right {
 	animation:
 		studioBeamDriftRight 13s ease-in-out infinite,
 		studioMilestoneSidePulse 1.35s ease-in-out 0s infinite;
 }
 
-.studio-lighting-rig.is-milestone-pulsing .studio-floor-light--left,
+.studio-lighting-rig.is-milestone-pulsing .studio-floor-light--left {
+	animation:studioMilestoneFloorSweepLeft 4.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
 .studio-lighting-rig.is-ata-voting-pulsing .studio-floor-light--left,
-.studio-lighting-rig.is-milestone-pulsing .studio-bw-beam--left,
 .studio-lighting-rig.is-ata-voting-pulsing .studio-bw-beam--left {
 	animation:
 		studioFloorDriftLeft 13s ease-in-out infinite,
 		studioMilestoneSidePulse 1.35s ease-in-out 0s infinite;
 }
 
-.studio-lighting-rig.is-milestone-pulsing .studio-floor-light--right,
+.studio-lighting-rig.is-milestone-pulsing .studio-floor-light--right {
+	animation:studioMilestoneFloorSweepRight 4.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
 .studio-lighting-rig.is-ata-voting-pulsing .studio-floor-light--right,
-.studio-lighting-rig.is-milestone-pulsing .studio-bw-beam--right,
 .studio-lighting-rig.is-ata-voting-pulsing .studio-bw-beam--right {
 	animation:
 		studioFloorDriftRight 15s ease-in-out infinite,
 		studioMilestoneSidePulse 1.35s ease-in-out 0s infinite;
 }
 
+.studio-lighting-rig.is-milestone-pulsing .studio-bw-beam--left {
+	animation:studioMilestoneLaserSweepLeft 3.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.studio-lighting-rig.is-milestone-pulsing .studio-bw-beam--right {
+	animation:studioMilestoneLaserSweepRight 3.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
 .studio-lighting-rig.is-milestone-pulsing .studio-spot-beam--center,
+.studio-lighting-rig.is-milestone-pulsing .studio-horizon-glow,
+.studio-lighting-rig.is-milestone-pulsing .studio-floor-pool,
+.studio-lighting-rig.is-milestone-pulsing .studio-floor-wave {
+	animation:none;
+}
+
 .studio-lighting-rig.is-ata-voting-pulsing .studio-spot-beam--center {
 	animation:
 		studioCenterBreath 9s ease-in-out infinite,
 		studioMilestoneCenterPulse 1.35s ease-in-out 0.25s infinite;
 }
 
-.studio-lighting-rig.is-milestone-pulsing .studio-horizon-glow,
 .studio-lighting-rig.is-ata-voting-pulsing .studio-horizon-glow,
-.studio-lighting-rig.is-milestone-pulsing .studio-floor-pool,
 .studio-lighting-rig.is-ata-voting-pulsing .studio-floor-pool {
 	animation:studioMilestoneHorizonPulse 1.35s ease-in-out 0.2s infinite;
 }
 
-/* Subtle top-to-bottom lighting rig pulse during Q5, Q10, Q15, Super Question, and 2x Super Power */
+@keyframes studioMilestoneSpotSweepLeft {
+	0%, 100% { transform:rotate(-16deg); }
+	50%      { transform:rotate(14deg); }
+}
+
+@keyframes studioMilestoneSpotSweepRight {
+	0%, 100% { transform:rotate(16deg); }
+	50%      { transform:rotate(-14deg); }
+}
+
+@keyframes studioMilestoneFloorSweepLeft {
+	0%, 100% { transform:rotate(-9deg); }
+	50%      { transform:rotate(16deg); }
+}
+
+@keyframes studioMilestoneFloorSweepRight {
+	0%, 100% { transform:rotate(9deg); }
+	50%      { transform:rotate(-16deg); }
+}
+
+@keyframes studioMilestoneLaserSweepLeft {
+	0%, 100% { transform:rotate(-11deg); }
+	50%      { transform:rotate(19deg); }
+}
+
+@keyframes studioMilestoneLaserSweepRight {
+	0%, 100% { transform:rotate(11deg); }
+	50%      { transform:rotate(-19deg); }
+}
+
+/* Subtle top-to-bottom lighting rig pulse during Q5, Q10, Q15, Super Question, and 2x Super Power (bottom stays completely still) */
 .studio-lighting-rig.is-topdown-pulse .studio-spot-beam--left,
 .studio-lighting-rig.is-topdown-pulse .studio-spot-beam--right {
 	animation:studioSubtleTopDownPulse 2.8s ease-in-out infinite 0s;
@@ -4136,11 +4201,10 @@ html[data-perf-mode="lite"] #studioStageBackdrop[class*="is-cue-"] path {
 .studio-lighting-rig.is-topdown-pulse .studio-spot-beam--center {
 	animation:studioSubtleTopDownPulse 2.8s ease-in-out infinite 0.56s;
 }
-.studio-lighting-rig.is-topdown-pulse .studio-horizon-glow {
-	animation:studioSubtleTopDownPulse 2.8s ease-in-out infinite 1.05s;
-}
-.studio-lighting-rig.is-topdown-pulse .studio-floor-pool {
-	animation:studioSubtleTopDownPulse 2.8s ease-in-out infinite 1.40s;
+.studio-lighting-rig.is-topdown-pulse .studio-horizon-glow,
+.studio-lighting-rig.is-topdown-pulse .studio-floor-pool,
+.studio-lighting-rig.is-topdown-pulse .studio-floor-wave {
+	animation:none;
 }
 
 @keyframes studioFloorDriftLeft {
@@ -4169,41 +4233,38 @@ html[data-perf-mode="lite"] #studioStageBackdrop[class*="is-cue-"] path {
 }
 
 @keyframes studioTimerSidePulse {
-	0%, 100% { opacity:0.42; }
-	26%      { opacity:0.98; }
-	60%      { opacity:0.46; }
+	0%, 100% { opacity:0.72; }
+	50%      { opacity:0.92; }
 }
 
 @keyframes studioTimerCenterPulse {
-	0%, 100% { opacity:0.28; }
-	28%      { opacity:0.88; }
-	64%      { opacity:0.34; }
+	0%, 100% { opacity:0.56; }
+	50%      { opacity:0.78; }
 }
 
 @keyframes studioTimerHorizonPulse {
-	0%, 100% { opacity:0.58; }
-	30%      { opacity:1; }
-	66%      { opacity:0.68; }
+	0%, 100% { opacity:0.78; }
+	50%      { opacity:0.94; }
 }
 
 @keyframes studioMilestoneSidePulse {
-	0%, 100% { opacity:0.46; }
-	45%      { opacity:1; }
+	0%, 100% { opacity:0.76; }
+	50%      { opacity:0.96; }
 }
 
 @keyframes studioMilestoneCenterPulse {
-	0%, 100% { opacity:0.32; }
-	45%      { opacity:0.95; }
+	0%, 100% { opacity:0.62; }
+	50%      { opacity:0.84; }
 }
 
 @keyframes studioMilestoneHorizonPulse {
-	0%, 100% { opacity:0.55; }
-	45%      { opacity:1; }
+	0%, 100% { opacity:0.78; }
+	50%      { opacity:0.94; }
 }
 
 @keyframes studioMilestoneAmbientPulse {
-	0%, 100% { opacity:0.55; }
-	45%      { opacity:1; }
+	0%, 100% { opacity:0.78; }
+	50%      { opacity:0.94; }
 }
 
 @keyframes studioBottomWaveCrest {
@@ -6559,42 +6620,42 @@ html[data-perf-mode="lite"] .answerStrapDiv {
 #studioStageBackdrop.is-cue-correct-sweep::after,
 #studioStageBackdrop.is-outcome-hit-win::after {
 	opacity: 1;
-	background: radial-gradient(ellipse 90% 72% at 50% 56%, rgba(74, 222, 128, 0.42) 0%, rgba(16, 185, 129, 0.22) 44%, transparent 76%);
-	animation: stageCorrectShockwave 1.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+	background: radial-gradient(ellipse 90% 72% at 50% 56%, rgba(74, 222, 128, 0.22) 0%, rgba(16, 185, 129, 0.12) 44%, transparent 76%);
+	animation: stageCorrectShockwave 2.1s ease-in-out both;
 }
 
 #studioStageBackdrop.is-outcome-hit-grand::after {
 	opacity: 1;
-	background: radial-gradient(ellipse 95% 80% at 50% 50%, rgba(254, 240, 138, 0.55) 0%, rgba(245, 158, 11, 0.30) 42%, rgba(22, 163, 74, 0.14) 68%, transparent 88%);
-	animation: stageGrandGoldBloom 2.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+	background: radial-gradient(ellipse 95% 80% at 50% 50%, rgba(254, 240, 138, 0.26) 0%, rgba(245, 158, 11, 0.16) 44%, rgba(22, 163, 74, 0.08) 70%, transparent 88%);
+	animation: stageGrandGoldBloom 2.6s ease-in-out both;
 }
 
 @keyframes stageCorrectShockwave {
-	0%   { opacity: 0; transform: scale(0.84); }
-	20%  { opacity: 1; transform: scale(1.02); }
-	100% { opacity: 0; transform: scale(1.12); }
+	0%   { opacity: 0; }
+	35%  { opacity: 0.78; }
+	100% { opacity: 0; }
 }
 
 @keyframes stageGrandGoldBloom {
-	0%   { opacity: 0; transform: scale(0.8); }
-	24%  { opacity: 1; transform: scale(1.05); }
-	65%  { opacity: 0.72; transform: scale(1.08); }
-	100% { opacity: 0; transform: scale(1.14); }
+	0%   { opacity: 0; }
+	32%  { opacity: 0.82; }
+	68%  { opacity: 0.52; }
+	100% { opacity: 0; }
 }
 
 #studioStageBackdrop.is-cue-wrong-sweep::after,
 #studioStageBackdrop.is-outcome-hit-wrong::after {
 	opacity: 1;
 	background:
-		radial-gradient(ellipse 85% 68% at 50% 55%, rgba(220, 38, 38, 0.46) 0%, rgba(127, 29, 29, 0.32) 46%, rgba(8, 2, 6, 0.72) 100%);
-	animation: stageWrongImpactWash 1.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+		radial-gradient(ellipse 85% 68% at 50% 55%, rgba(220, 38, 38, 0.26) 0%, rgba(127, 29, 29, 0.18) 46%, rgba(8, 2, 6, 0.45) 100%);
+	animation: stageWrongImpactWash 2.0s ease-in-out both;
 }
 
 @keyframes stageWrongImpactWash {
 	0%   { opacity: 0; }
-	14%  { opacity: 1; }
-	45%  { opacity: 0.78; }
-	100% { opacity: 0.28; }
+	30%  { opacity: 0.82; }
+	65%  { opacity: 0.62; }
+	100% { opacity: 0.22; }
 }
 
 /* Subtle polish on side-mode answer options */
@@ -9266,6 +9327,474 @@ html[data-option-align="center"] .rightAnswerDiv .answerP {
 	color: #fef3c7;
 }
 
+/* ==========================================================================
+   AUDIO MIXER POPOVER SLIDERS, DUCK TOGGLE & SOUNDTRACK PACK SWITCHER
+   ========================================================================== */
+.qa-slider-list {
+	display: flex !important;
+	flex-direction: column !important;
+	gap: 7px !important;
+	padding: 2px 0 !important;
+}
+
+.qa-slider-row {
+	display: flex !important;
+	flex-direction: column !important;
+	gap: 3px !important;
+}
+
+.qa-slider-head {
+	display: flex !important;
+	justify-content: space-between !important;
+	align-items: center !important;
+	font-size: 11px !important;
+	font-weight: 700 !important;
+	color: #cbd5e1 !important;
+}
+
+.qa-slider-val {
+	color: #fde68a !important;
+	font-variant-numeric: tabular-nums !important;
+}
+
+.qa-range {
+	width: 100% !important;
+	height: 5px !important;
+	accent-color: #38bdf8 !important;
+	cursor: pointer !important;
+	margin: 0 !important;
+}
+
+.qa-pack-row {
+	display: grid !important;
+	grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+	gap: 6px !important;
+}
+
+.qa-duck-btn {
+	width: 100% !important;
+}
+
+/* ==========================================================================
+   HOME SAVED CUSTOM TOPIC QUICK-PICK CHIPS
+   ========================================================================== */
+#homeSaveTopicBtn {
+	height: 30px !important;
+	min-height: 30px !important;
+	padding: 0 10px !important;
+	border-radius: 7px !important;
+	border: 1px solid rgba(251, 191, 36, 0.55) !important;
+	background: rgba(120, 53, 15, 0.42) !important;
+	color: #fde68a !important;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+	font-size: 11.5px !important;
+	font-weight: 700 !important;
+	cursor: pointer !important;
+	white-space: nowrap !important;
+	align-items: center !important;
+	justify-content: center !important;
+	transition: background 0.15s ease, border-color 0.15s ease !important;
+}
+
+#homeSaveTopicBtn:hover {
+	background: rgba(180, 83, 9, 0.58) !important;
+	border-color: rgba(253, 224, 71, 0.85) !important;
+	color: #ffffff !important;
+}
+
+#homeSavedTopicsBar {
+	display: none;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin-top: 6px;
+	width: 100%;
+	justify-content: flex-end;
+}
+
+.saved-topic-chip {
+	display: inline-flex;
+	align-items: center;
+	border-radius: 6px;
+	border: 1px solid rgba(148, 163, 184, 0.35);
+	background: rgba(15, 23, 42, 0.86);
+	overflow: hidden;
+	transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.saved-topic-chip.is-active {
+	border-color: rgba(251, 191, 36, 0.8);
+	background: rgba(146, 64, 14, 0.38);
+}
+
+.saved-topic-apply {
+	border: 0;
+	background: transparent;
+	color: #e2e8f0;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	font-size: 11px;
+	font-weight: 600;
+	padding: 4px 8px;
+	cursor: pointer;
+	max-width: 140px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.saved-topic-apply:hover {
+	color: #ffffff;
+}
+
+.saved-topic-remove {
+	border: 0;
+	border-left: 1px solid rgba(148, 163, 184, 0.24);
+	background: transparent;
+	color: #94a3b8;
+	font-size: 12px;
+	font-weight: 700;
+	padding: 4px 6px;
+	cursor: pointer;
+	line-height: 1;
+}
+
+.saved-topic-remove:hover {
+	color: #fca5a5;
+	background: rgba(127, 29, 29, 0.35);
+}
+
+/* ==========================================================================
+   DECK PACING SELECTOR & PER-LANGUAGE FONT CONTROLS
+   ========================================================================== */
+#hostControlPanel #hcpPaneLive .deck-pacing-select {
+	height: 28px;
+	padding: 0 8px;
+	border-radius: 6px;
+	border: 1px solid rgba(148, 163, 184, 0.36);
+	background: rgba(15, 23, 42, 0.85);
+	color: #e2e8f0;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	font-size: 11.5px;
+	font-weight: 700;
+	cursor: pointer;
+	outline: none;
+}
+
+#hostControlPanel #hcpPaneLive .deck-font-group {
+	display: inline-flex;
+	align-items: center;
+	height: 28px;
+	border-radius: 6px;
+	border: 1px solid rgba(148, 163, 184, 0.36);
+	background: rgba(15, 23, 42, 0.78);
+	overflow: hidden;
+	flex-shrink: 0;
+}
+
+#hostControlPanel #hcpPaneLive .deck-font-btn {
+	border: 0;
+	background: transparent;
+	color: #e2e8f0;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	font-size: 11px;
+	font-weight: 800;
+	padding: 0 7px;
+	height: 100%;
+	cursor: pointer;
+}
+
+#hostControlPanel #hcpPaneLive .deck-font-btn:hover {
+	background: rgba(56, 189, 248, 0.22);
+	color: #ffffff;
+}
+
+#hostControlPanel #hcpPaneLive .deck-font-val {
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	font-size: 11px;
+	font-weight: 700;
+	color: #fde68a;
+	padding: 0 6px;
+	min-width: 36px;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+	border-left: 1px solid rgba(148, 163, 184, 0.22);
+	border-right: 1px solid rgba(148, 163, 184, 0.22);
+	line-height: 28px;
+	cursor: pointer;
+}
+
+/* ==========================================================================
+   COMPACT ON-SCREEN KEYBOARD LEGEND BAR
+   ========================================================================== */
+#compactKeyLegendBar {
+	position: fixed;
+	left: 14px;
+	bottom: 14px;
+	z-index: 95000;
+	display: none;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	max-width: calc(100vw - 28px);
+	padding: 7px 12px;
+	border-radius: 9px;
+	background: rgba(3, 10, 26, 0.86);
+	border: 1px solid rgba(217, 164, 65, 0.42);
+	box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	color: #e2e8f0;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	font-size: 11px;
+	font-weight: 600;
+	pointer-events: auto;
+}
+
+#compactKeyLegendBar.is-open {
+	display: flex;
+}
+
+#compactKeyLegendBar .ckl-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	white-space: nowrap;
+}
+
+#compactKeyLegendBar kbd {
+	display: inline-block;
+	min-width: 18px;
+	padding: 1px 5px;
+	border-radius: 4px;
+	border: 1px solid rgba(148, 163, 184, 0.45);
+	background: rgba(30, 41, 59, 0.9);
+	color: #fde68a;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 10.5px;
+	font-weight: 700;
+	text-align: center;
+}
+
+#compactKeyLegendBar .ckl-close {
+	border: 0;
+	background: transparent;
+	color: #94a3b8;
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+	padding: 0 2px;
+	margin-left: 2px;
+	line-height: 1;
+}
+
+#compactKeyLegendBar .ckl-close:hover {
+	color: #f8fafc;
+}
+
+/* ============================================================================
+   Easter Egg Studio Light Show (Key 'G') — Photosensitive-safe & steady base
+   Smooth slow pure-rotate() sweeps on the six light beams only; no flashing,
+   no scaling, and bottom floor pools, wave rings, and horizon stay still.
+   ============================================================================ */
+.studio-lighting-rig.is-easter-egg-lightshow {
+	opacity: 0.92;
+	filter: saturate(1.12) brightness(1.03);
+	transition: filter 1.0s ease, opacity 1.0s ease;
+}
+
+.studio-lighting-rig.is-easter-egg-lightshow::before {
+	animation: none;
+}
+
+.studio-lighting-rig.is-easter-egg-lightshow .studio-spot-beam--left {
+	opacity: 0.84;
+	animation: easterEggSpotSweepLeft 6.4s ease-in-out infinite;
+}
+
+.studio-lighting-rig.is-easter-egg-lightshow .studio-spot-beam--right {
+	opacity: 0.84;
+	animation: easterEggSpotSweepRight 6.4s ease-in-out infinite;
+}
+
+.studio-lighting-rig.is-easter-egg-lightshow .studio-floor-light--left {
+	opacity: 0.86;
+	animation: easterEggFloorSweepLeft 6.8s ease-in-out infinite;
+}
+
+.studio-lighting-rig.is-easter-egg-lightshow .studio-floor-light--right {
+	opacity: 0.86;
+	animation: easterEggFloorSweepRight 6.8s ease-in-out infinite;
+}
+
+.studio-lighting-rig.is-easter-egg-lightshow .studio-bw-beam--left {
+	opacity: 0.72;
+	animation: easterEggLaserLeft 5.6s ease-in-out infinite;
+}
+
+.studio-lighting-rig.is-easter-egg-lightshow .studio-bw-beam--right {
+	opacity: 0.72;
+	animation: easterEggLaserRight 5.6s ease-in-out infinite;
+}
+
+.studio-lighting-rig.is-easter-egg-lightshow .studio-spot-beam--center,
+.studio-lighting-rig.is-easter-egg-lightshow .studio-floor-pool--left,
+.studio-lighting-rig.is-easter-egg-lightshow .studio-floor-pool--right,
+.studio-lighting-rig.is-easter-egg-lightshow .studio-horizon-glow {
+	animation: none;
+}
+
+.studio-lighting-rig.is-easter-egg-lightshow .studio-floor-wave--left,
+.studio-lighting-rig.is-easter-egg-lightshow .studio-floor-wave--right,
+.studio-lighting-rig.is-easter-egg-lightshow .studio-celebration-sweep {
+	opacity: 0;
+	animation: none;
+}
+
+@keyframes easterEggSpotSweepLeft {
+	0%, 100% { transform: rotate(-16deg); }
+	50%      { transform: rotate(15deg); }
+}
+
+@keyframes easterEggSpotSweepRight {
+	0%, 100% { transform: rotate(16deg); }
+	50%      { transform: rotate(-15deg); }
+}
+
+@keyframes easterEggFloorSweepLeft {
+	0%, 100% { transform: rotate(-9deg); }
+	50%      { transform: rotate(17deg); }
+}
+
+@keyframes easterEggFloorSweepRight {
+	0%, 100% { transform: rotate(9deg); }
+	50%      { transform: rotate(-17deg); }
+}
+
+@keyframes easterEggLaserLeft {
+	0%, 100% { transform: rotate(-11deg); }
+	50%      { transform: rotate(19deg); }
+}
+
+@keyframes easterEggLaserRight {
+	0%, 100% { transform: rotate(11deg); }
+	50%      { transform: rotate(-19deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.studio-lighting-rig.is-easter-egg-lightshow .studio-spot-beam,
+	.studio-lighting-rig.is-easter-egg-lightshow .studio-floor-light,
+	.studio-lighting-rig.is-easter-egg-lightshow .studio-bw-beam {
+		animation: none !important;
+	}
+}
+
+/* ==========================================================================
+   LIFETIME STATS & PERSONAL BESTS MODAL
+   ========================================================================== */
+#lifetimeStatsModal {
+	position: fixed;
+	inset: 0;
+	z-index: 9850;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+	background: rgba(2, 6, 18, 0.78);
+	backdrop-filter: blur(6px);
+	-webkit-backdrop-filter: blur(6px);
+}
+#lifetimeStatsModal.is-open {
+	display: flex;
+}
+#lifetimeStatsModal .ls-card {
+	width: min(640px, calc(100vw - 28px));
+	background: linear-gradient(180deg, rgba(8, 20, 48, 0.98) 0%, rgba(3, 10, 26, 0.99) 100%);
+	border: 1px solid rgba(217, 164, 65, 0.5);
+	border-radius: 14px;
+	box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+	padding: 20px 22px;
+	color: #f1f5f9;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+#lifetimeStatsModal .ls-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 16px;
+}
+#lifetimeStatsModal .ls-title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 800;
+	color: #fde68a;
+	letter-spacing: 0.02em;
+}
+#lifetimeStatsModal .ls-subtitle {
+	font-size: 12px;
+	color: #94a3b8;
+	margin-top: 2px;
+}
+#lifetimeStatsModal .ls-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 10px;
+	margin-bottom: 14px;
+}
+@media (max-width: 600px) {
+	#lifetimeStatsModal .ls-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+#lifetimeStatsModal .ls-stat {
+	background: rgba(15, 23, 42, 0.72);
+	border: 1px solid rgba(148, 163, 184, 0.22);
+	border-radius: 10px;
+	padding: 11px 12px;
+}
+#lifetimeStatsModal .ls-stat-label {
+	font-size: 10.5px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: #94a3b8;
+	margin-bottom: 4px;
+}
+#lifetimeStatsModal .ls-stat-val {
+	font-size: 18px;
+	font-weight: 800;
+	color: #f8fafc;
+	font-variant-numeric: tabular-nums;
+}
+#lifetimeStatsModal .ls-stat.is-gold .ls-stat-val {
+	color: #fde047;
+}
+#lifetimeStatsModal .ls-modes {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding: 10px 12px;
+	border-radius: 10px;
+	background: rgba(15, 23, 42, 0.55);
+	border: 1px solid rgba(148, 163, 184, 0.16);
+	font-size: 12px;
+	color: #cbd5e1;
+	margin-bottom: 16px;
+}
+#lifetimeStatsModal .ls-mode-item strong {
+	color: #7dd3fc;
+	font-variant-numeric: tabular-nums;
+}
+#lifetimeStatsModal .ls-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+#btnDeckUndoLifeline:disabled {
+	opacity: 0.42;
+	cursor: not-allowed;
+}
 
 
 

@@ -180,6 +180,9 @@ function hideQuestionAndAnswerStraps(){
 	if(typeof window.hideStageExplanation === 'function'){
 		window.hideStageExplanation();
 	}
+	if(window.LifelineUndo && typeof window.LifelineUndo.clear === 'function'){
+		window.LifelineUndo.clear();
+	}
 	if(typeof window.syncLifelineAvailabilityPulse === 'function'){
 		window.syncLifelineAvailabilityPulse();
 	}
@@ -303,16 +306,18 @@ function showFinalToCorrectAnswerStep1(answer){
 		'color': '#000000',
 		'text-shadow': '0px 0px 0px transparent'
 	});
+	var _ps = (typeof window.getPacingScale === 'function') ? window.getPacingScale() : 1;
 	window.GameVariables.ShowAnswerTimeout = setTimeout(function(){
 		showFinalToCorrectAnswerStep2(opt);
-	}, 165);
+	}, Math.round(165 * _ps));
 }
 
 function showFinalToCorrectAnswerStep2(answer){
 	$('#answer' + answer + ' .correctImg').css('opacity', 0);
+	var _ps = (typeof window.getPacingScale === 'function') ? window.getPacingScale() : 1;
 	window.GameVariables.ShowAnswerTimeout = setTimeout(function(){
 		showFinalToCorrectAnswerStep3(answer);
-	}, 165);
+	}, Math.round(165 * _ps));
 }
 
 function showFinalToCorrectAnswerStep3(answer){
@@ -321,16 +326,18 @@ function showFinalToCorrectAnswerStep3(answer){
 		'color': '#000000',
 		'text-shadow': '0px 0px 0px transparent'
 	});
+	var _ps = (typeof window.getPacingScale === 'function') ? window.getPacingScale() : 1;
 	window.GameVariables.ShowAnswerTimeout = setTimeout(function(){
 		showFinalToCorrectAnswerStep4(answer);
-	}, 165);
+	}, Math.round(165 * _ps));
 }
 
 function showFinalToCorrectAnswerStep4(answer){
 	$('#answer' + answer + ' .correctImg').css('opacity', 0);
+	var _ps = (typeof window.getPacingScale === 'function') ? window.getPacingScale() : 1;
 	window.GameVariables.ShowAnswerTimeout = setTimeout(function(){
 		showFinalToCorrectAnswerStep5(answer);
-	}, 165);
+	}, Math.round(165 * _ps));
 }
 
 function showFinalToCorrectAnswerStep5(answer){
@@ -356,18 +363,20 @@ function revealNormalToCorrectAnswerStep1(answer){
 		'color': '#000000',
 		'text-shadow': '0px 0px 0px transparent'
 	});
+	var _ps = (typeof window.getPacingScale === 'function') ? window.getPacingScale() : 1;
 	window.GameVariables.ShowAnswerTimeout = setTimeout(function(){
 		revealNormalToCorrectAnswerStep2(opt);
-	}, 165);
+	}, Math.round(165 * _ps));
 }
 
 function revealNormalToCorrectAnswerStep2(answer){
 	$('#answer' + answer + ' .correctImg').css('opacity', 0);
 	$('#answer' + answer + ' .letterP').css({ 'color': '#EA932C', 'text-shadow': '2px 2px 0px black' });
 	$('#answer' + answer + ' .answerP').css({ 'color': '#FFFFFF', 'text-shadow': '2px 2px 0px black' });
+	var _ps = (typeof window.getPacingScale === 'function') ? window.getPacingScale() : 1;
 	window.GameVariables.ShowAnswerTimeout = setTimeout(function(){
 		revealNormalToCorrectAnswerStep3(answer);
-	}, 165);
+	}, Math.round(165 * _ps));
 }
 
 function revealNormalToCorrectAnswerStep3(answer){
@@ -376,18 +385,20 @@ function revealNormalToCorrectAnswerStep3(answer){
 		'color': '#000000',
 		'text-shadow': '0px 0px 0px transparent'
 	});
+	var _ps = (typeof window.getPacingScale === 'function') ? window.getPacingScale() : 1;
 	window.GameVariables.ShowAnswerTimeout = setTimeout(function(){
 		revealNormalToCorrectAnswerStep4(answer);
-	}, 200);
+	}, Math.round(200 * _ps));
 }
 
 function revealNormalToCorrectAnswerStep4(answer){
 	$('#answer' + answer + ' .correctImg').css('opacity', 0);
 	$('#answer' + answer + ' .letterP').css({ 'color': '#EA932C', 'text-shadow': '2px 2px 0px black' });
 	$('#answer' + answer + ' .answerP').css({ 'color': '#FFFFFF', 'text-shadow': '2px 2px 0px black' });
+	var _ps = (typeof window.getPacingScale === 'function') ? window.getPacingScale() : 1;
 	window.GameVariables.ShowAnswerTimeout = setTimeout(function(){
 		revealNormalToCorrectAnswerStep5(answer);
-	}, 200);
+	}, Math.round(200 * _ps));
 }
 
 function revealNormalToCorrectAnswerStep5(answer){

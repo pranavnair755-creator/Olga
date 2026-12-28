@@ -78,12 +78,29 @@ function playLightsDownSound(){
 	}
 }
 
+function cancelPendingQuestionReveal(stopAudio){
+	clearTimeout(window._questionRevealDelayTimeout);
+	window._questionRevealDelayTimeout = null;
+	clearInterval(window._questionRevealPollTimer);
+	window._questionRevealPollTimer = null;
+	window._questionRevealPending = false;
+	window._flushPendingQuestionReveal = null;
+	if(stopAudio && typeof stopShortActiveSound === 'function'){
+		stopShortActiveSound();
+	}
+}
+
 function playBackgroundSound(){
 	var level = (window.GameVariables && window.GameVariables.QuestionLevel) ? window.GameVariables.QuestionLevel : 1;
 	var isTenQ = !!(window.GameVariables && ((window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length === 10) || window.GameVariables.IsTenQuestionFormat));
 	var isSuperpowerActive = !!(window.GameVariables && window.GameVariables.IsSuperpowerActiveOnQuestion);
 	clearTimeout(window._lightsDownStopTimeout);
 	clearTimeout(window._bgStopActiveTimeout);
+	clearTimeout(window._finalAnswerStopPassiveTimeout);
+	window._finalAnswerStopPassiveTimeout = null;
+	if(typeof window.setMusicDucking === 'function'){
+		window.setMusicDucking(false);
+	}
 
 	var targetTrack = isSuperpowerActive
 		? '/public/assets/aistudio/2x_Super_Power_a62b7bf8.mpeg'
@@ -110,12 +127,32 @@ function playBackgroundSound(){
 
 function playFinalAnswerSound(){
 	var level = (window.GameVariables && window.GameVariables.QuestionLevel) ? window.GameVariables.QuestionLevel : 1;
+	var isTenQ = !!(window.GameVariables && ((window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length === 10) || window.GameVariables.IsTenQuestionFormat));
 	var customCue = (window.GameVariables && window.GameVariables.FinalAnswerSounds) ? window.GameVariables.FinalAnswerSounds[level - 1] : "";
 	clearTimeout(window._finalAnswerStopPassiveTimeout);
 	window._finalAnswerStopPassiveTimeout = null;
 	if(level > 5 || customCue){
+		if(typeof window.setMusicDucking === 'function'){
+			window.setMusicDucking(true);
+		}
 		startLongActiveSound(customCue || "final_answer_1.mp3");
-		window._finalAnswerStopPassiveTimeout = setTimeout(stopLongPassiveSound, 200);
+		var activeFa = window.GameVariables && window.GameVariables.LongActiveSound;
+		if(activeFa && typeof activeFa.addEventListener === 'function'){
+			activeFa.addEventListener('ended', function(){
+				if(window.GameVariables && window.GameVariables.LongActiveSound === activeFa && typeof window.setMusicDucking === 'function'){
+					window.setMusicDucking(false);
+				}
+			}, { once: true });
+		}
+		if(isTenQ || level > 5){
+			window._finalAnswerStopPassiveTimeout = setTimeout(function(){
+				window._finalAnswerStopPassiveTimeout = null;
+				if(window.GameVariables){
+					window.GameVariables.FirstTierBackgroundSoundPlaying = false;
+				}
+				stopLongPassiveSound();
+			}, 200);
+		}
 	}
 	if(typeof window.triggerStudioLedCue === 'function'){
 		window.triggerStudioLedCue('lock-in');
@@ -125,6 +162,9 @@ function playFinalAnswerSound(){
 function playCorrectAnswerSound(){
 	clearTimeout(window._finalAnswerStopPassiveTimeout);
 	window._finalAnswerStopPassiveTimeout = null;
+	if(typeof window.setMusicDucking === 'function'){
+		window.setMusicDucking(false);
+	}
 	var level = (window.GameVariables && window.GameVariables.QuestionLevel) ? window.GameVariables.QuestionLevel : 1;
 	var isTenQ = !!(window.GameVariables && ((window.GameVariables.PrizeAmounts && window.GameVariables.PrizeAmounts.length === 10) || window.GameVariables.IsTenQuestionFormat));
 	// In 10-question round (45sec_UK cue), stop music when right answer is revealed so it plays again on next question.
@@ -176,6 +216,9 @@ function playCorrectAnswerSound(){
 function playWrongAnswerSound(){
 	clearTimeout(window._finalAnswerStopPassiveTimeout);
 	window._finalAnswerStopPassiveTimeout = null;
+	if(typeof window.setMusicDucking === 'function'){
+		window.setMusicDucking(false);
+	}
 	// Immediately stop all background suspense music, beds, and hot-seat cues
 	stopLongPassiveSound();
 	stopLongActiveSound();

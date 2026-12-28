@@ -343,6 +343,12 @@
 		if (!normalizedInput) return false;
 
 		var candidates = [targetObj.answer].concat(Array.isArray(targetObj.aliases) ? targetObj.aliases : []);
+		if (targetObj._localized) {
+			if (targetObj._localized.answer) candidates.push(targetObj._localized.answer);
+			if (Array.isArray(targetObj._localized.aliases)) {
+				candidates = candidates.concat(targetObj._localized.aliases);
+			}
+		}
 		for (var i = 0; i < candidates.length; i++) {
 			var normCand = normalizeAnswerString(candidates[i]);
 			if (!normCand) continue;
@@ -684,6 +690,118 @@
 		window.updateSuperpowerHud();
 	};
 
+	var sqTranslationCache = {};
+	var sqTranslateSeq = 0;
+	var SQ_RTL_LANGS = { ar: true, fa: true, ur: true };
+
+	function getSqDisplayPack(langCode) {
+		if (!activeSuperQuestion) return null;
+		var code = String(langCode || 'en').toLowerCase();
+		if (code === 'en') {
+			return {
+				title: 'SUPER QUESTION',
+				category: activeSuperQuestion.category || 'GENERAL',
+				question: activeSuperQuestion.question || '',
+				answer: activeSuperQuestion.answer || '',
+				aliases: Array.isArray(activeSuperQuestion.aliases) ? activeSuperQuestion.aliases : [],
+				placeholder: 'Type your answer here...'
+			};
+		}
+		var cacheKey = (activeSuperQuestion.question || '') + '|' + code;
+		return sqTranslationCache[cacheKey] || null;
+	}
+
+	function renderSqTextPack(pack, langCode) {
+		if (!pack || !activeSuperQuestion) return;
+		var code = String(langCode || 'en').toLowerCase();
+		var isRtl = !!SQ_RTL_LANGS[code];
+		var fontScale = (typeof window.getLanguageFontScale === 'function') ? window.getLanguageFontScale(code) : 1;
+		var qText = pack.question || activeSuperQuestion.question || '';
+		var basePt = qText.length > 105 ? 23 : (qText.length > 78 ? 26 : 29);
+		var finalPt = (basePt * fontScale).toFixed(1) + 'pt';
+		$('#sqQuestionText')
+			.attr('dir', isRtl ? 'rtl' : 'ltr')
+			.css({ 'font-size': finalPt, 'line-height': fontScale > 1.05 ? '1.16' : '' })
+			.text(qText);
+		$('#sqAnswerInput')
+			.attr('dir', isRtl ? 'rtl' : 'ltr')
+			.attr('placeholder', pack.placeholder || 'Type your answer here...');
+		activeSuperQuestion._localized = (code === 'en') ? null : pack;
+		setSuperQuestionSideStraps(
+			(pack.title || 'SUPER QUESTION').toUpperCase(),
+			(pack.category || activeSuperQuestion.category || 'GENERAL').toUpperCase(),
+			false
+		);
+		if (superQuestionStage === 'revealed') {
+			var ansShow = pack.answer || activeSuperQuestion.answer || '';
+			var $bottomResult = $('#sqBottomResultDisplay');
+			if (superQuestionResultState === 'correct') {
+				$bottomResult.html('<span>' + escapeHtmlSafe(ansShow) + '</span>').css('display', 'flex');
+			} else if (superQuestionResultState === 'wrong') {
+				$bottomResult.html(
+					'<span>Answer: ' + escapeHtmlSafe(ansShow) + '</span>' +
+					'<span class="sq-bottom-result-sub">· You typed: ' + escapeHtmlSafe(lockedRawAnswer) + '</span>'
+				).css('display', 'flex');
+			}
+		}
+	}
+
+	window.applySuperQuestionLanguage = function (targetLang, opts) {
+		opts = opts || {};
+		var gv = window.GameVariables || {};
+		if (!gv.IsSuperQuestionOpen || !activeSuperQuestion) return false;
+		var code = String(targetLang || (typeof window.getGameLanguage === 'function' ? window.getGameLanguage() : 'en')).toLowerCase();
+		var hit = getSqDisplayPack(code);
+		if (hit) {
+			sqTranslateSeq++;
+			renderSqTextPack(hit, code);
+			if (!opts.silent && typeof window.showToastNotification === 'function') {
+				window.showToastNotification('Super Question switched to ' + code.toUpperCase() + '.');
+			}
+			return true;
+		}
+		var mySeq = ++sqTranslateSeq;
+		fetch('/api/translate-super-question', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json; charset=utf-8' },
+			body: JSON.stringify({
+				category: activeSuperQuestion.category || 'General Knowledge',
+				question: activeSuperQuestion.question || '',
+				answer: activeSuperQuestion.answer || '',
+				aliases: Array.isArray(activeSuperQuestion.aliases) ? activeSuperQuestion.aliases : [],
+				targetLanguage: code
+			})
+		})
+			.then(function (r) { return r.json(); })
+			.then(function (data) {
+				if (mySeq !== sqTranslateSeq || !window.GameVariables || !window.GameVariables.IsSuperQuestionOpen || !activeSuperQuestion) return;
+				if (!data || !data.success || !data.question || !data.answer) {
+					if (!opts.silent && typeof window.showToastNotification === 'function') {
+						window.showToastNotification('Live translation unavailable right now for Super Question.');
+					}
+					return;
+				}
+				var pack = {
+					title: String(data.title || 'SUPER QUESTION').trim(),
+					category: String(data.category || activeSuperQuestion.category || 'GENERAL').trim(),
+					question: String(data.question).trim(),
+					answer: String(data.answer).trim(),
+					aliases: Array.isArray(data.aliases) ? data.aliases : [],
+					placeholder: String(data.placeholder || 'Type your answer here...').trim()
+				};
+				var cacheKey = (activeSuperQuestion.question || '') + '|' + code;
+				sqTranslationCache[cacheKey] = pack;
+				renderSqTextPack(pack, code);
+			})
+			.catch(function () {
+				if (mySeq !== sqTranslateSeq) return;
+				if (!opts.silent && typeof window.showToastNotification === 'function') {
+					window.showToastNotification('Live translation unavailable right now for Super Question.');
+				}
+			});
+		return false;
+	};
+
 	function setSuperQuestionSideStraps(topText, bottomCategoryText, shouldSlideIn) {
 		var $topText = $('.currentLevelStrapAmountDiv');
 		if ($topText.length) {
@@ -749,12 +867,14 @@
 		if (typeof hideAmountWon === 'function') hideAmountWon();
 		if (typeof hideQuestionAndAnswerStraps === 'function') hideQuestionAndAnswerStraps();
 
+		var activeLang = (typeof window.getGameLanguage === 'function') ? window.getGameLanguage() : (gv.SelectedLanguage || 'en');
 		var qText = activeSuperQuestion.question || '';
-		var qFontSize = qText.length > 105 ? '23pt' : (qText.length > 78 ? '26pt' : '29pt');
+		var qFontScale = (typeof window.getLanguageFontScale === 'function') ? window.getLanguageFontScale(activeLang) : 1;
+		var qBasePt = qText.length > 105 ? 23 : (qText.length > 78 ? 26 : 29);
 		var catLabel = (activeSuperQuestion.category || 'GENERAL').toUpperCase();
 
-		$('#sqQuestionText').css('font-size', qFontSize).text(qText);
-		$('#sqAnswerInput').val('').prop('disabled', false).show();
+		$('#sqQuestionText').attr('dir', SQ_RTL_LANGS[activeLang] ? 'rtl' : 'ltr').css('font-size', (qBasePt * qFontScale).toFixed(1) + 'pt').text(qText);
+		$('#sqAnswerInput').attr('dir', SQ_RTL_LANGS[activeLang] ? 'rtl' : 'ltr').attr('placeholder', 'Type your answer here...').val('').prop('disabled', false).show();
 		$('#sqBottomResultDisplay').hide().empty();
 
 		var $overlay = $('#superQuestionStageOverlay');
@@ -763,10 +883,14 @@
 
 		$overlay.find('.sq-tpm-green-fill').css('opacity', 0);
 		$overlay.removeClass('sq-state-locked sq-state-correct sq-state-wrong').show();
+		$('.stageContainerDiv').addClass('superpower-gold-glint');
 		$qStrap.stop(true, true).transition({ perspective: 4096, bottom: '-192px', rotateX: '0deg' }, 0);
 		$tpmStrap.stop(true, true).transition({ perspective: 4096, bottom: '-200px' }, 0);
 
 		setSuperQuestionSideStraps('SUPER QUESTION', catLabel, false);
+		if (activeLang && activeLang !== 'en') {
+			window.applySuperQuestionLanguage(activeLang, { silent: true });
+		}
 
 		// Play Lights Down music before revealing the Super Question; press [→] to reveal question + start Super Question bed
 		window.__lightsDownLightingTheme = null;
@@ -808,8 +932,10 @@
 			window.triggerStudioLedCue('reveal');
 		}
 
-		var catLabel = (activeSuperQuestion && activeSuperQuestion.category ? activeSuperQuestion.category : 'GENERAL').toUpperCase();
-		setSuperQuestionSideStraps('SUPER QUESTION', catLabel, true);
+		var locPack = activeSuperQuestion && activeSuperQuestion._localized;
+		var catLabel = ((locPack && locPack.category) || (activeSuperQuestion && activeSuperQuestion.category) || 'GENERAL').toUpperCase();
+		var titleLabel = ((locPack && locPack.title) || 'SUPER QUESTION').toUpperCase();
+		setSuperQuestionSideStraps(titleLabel, catLabel, true);
 
 		$('#sqQuestionStrap').stop(true, false).transition({ perspective: 4096, bottom: '62px' }, 700, 'cubic-bezier(0.5, 2, 0.5, 1)');
 		if (typeof window.triggerOneTimeStrapGlint === 'function') {
@@ -929,6 +1055,7 @@
 		var $overlay = $('#superQuestionStageOverlay');
 		var $bottomResult = $('#sqBottomResultDisplay');
 
+		var displayAns = (activeSuperQuestion._localized && activeSuperQuestion._localized.answer) ? activeSuperQuestion._localized.answer : activeSuperQuestion.answer;
 		if (isCorrect) {
 			superQuestionResultState = 'correct';
 			window.GameVariables.IsSuperpowerUnlocked = true;
@@ -938,7 +1065,7 @@
 
 			$overlay.addClass('sq-state-correct');
 			$bottomResult.html(
-				'<span>' + escapeHtmlSafe(activeSuperQuestion.answer) + '</span>'
+				'<span>' + escapeHtmlSafe(displayAns) + '</span>'
 			).css('display', 'flex');
 
 			runGreenBlinkSteps(1, function () {
@@ -947,6 +1074,9 @@
 
 			if (typeof window.setStudioLightsMilestonePulse === 'function') {
 				window.setStudioLightsMilestonePulse(true);
+			}
+			if (window.StudioStats && typeof window.StudioStats.recordSuperQuestionWin === 'function') {
+				window.StudioStats.recordSuperQuestionWin();
 			}
 
 			if (typeof startGeneralSound === 'function') {
@@ -970,7 +1100,7 @@
 			$overlay.removeClass('sq-state-locked').addClass('sq-state-wrong');
 			$overlay.find('.sq-tpm-green-fill').css('opacity', 0);
 			$bottomResult.html(
-				'<span>Answer: ' + escapeHtmlSafe(activeSuperQuestion.answer) + '</span>' +
+				'<span>Answer: ' + escapeHtmlSafe(displayAns) + '</span>' +
 				'<span class="sq-bottom-result-sub">· You typed: ' + escapeHtmlSafe(lockedRawAnswer) + '</span>'
 			).css('display', 'flex');
 
@@ -981,7 +1111,7 @@
 				window.AudienceAudio.playGasp({ intensity: 0.78 });
 			}
 			if (typeof showToastNotification === 'function') {
-				showToastNotification('Incorrect (Answer: ' + activeSuperQuestion.answer + '). Press [→] Next to continue to Question 6.');
+				showToastNotification('Incorrect (Answer: ' + displayAns + '). Press [→] Next to continue to Question 6.');
 			}
 		}
 
@@ -1083,6 +1213,7 @@
 		$('#sqQuestionStrap').stop(true, true).transition({ perspective: 4096, bottom: '-192px' }, 375, 'linear', function () {
 			$overlay.find('.sq-tpm-green-fill').css('opacity', 0);
 			$overlay.hide().removeClass('sq-state-locked sq-state-correct sq-state-wrong');
+			$('.stageContainerDiv').removeClass('superpower-gold-glint');
 			$('.currentLevelStrapAmountDiv').removeClass('sq-side-strap-title').css({ 'font-size': '', 'letter-spacing': '', 'line-height': '' });
 			if (window.GameVariables && window.GameVariables.SoloRunId === runIdExit) {
 				gv.QuestionInProgress = false;
@@ -1197,6 +1328,13 @@
 		gv.IsSuperpowerActiveOnQuestion = true;
 		gv.TimerReady = false;
 		superpowerPromptDismissedOnQuestion = true;
+		if (window.LifelineUndo && typeof window.LifelineUndo.capture === 'function') {
+			window.LifelineUndo.capture({
+				type: 'superpower',
+				level: level,
+				savedTimerSeconds: gv.SuperpowerSavedTimerSeconds || 0
+			});
+		}
 
 		if (typeof pauseTimer === 'function') pauseTimer();
 		if (typeof hideTimer === 'function') hideTimer();
@@ -1243,14 +1381,24 @@
 	};
 
 	function getDefaultTierSecondsForLevel(level) {
+		if (typeof window.getConfiguredTierTimerSeconds === 'function') {
+			return window.getConfiguredTierTimerSeconds(level);
+		}
 		var gv = window.GameVariables || {};
-		var setting = level < 6 ? (gv.FirstTierTimer || 3) : (gv.SecondTierTimer || 4);
+		var setting = level < 6
+			? (gv.FirstTierTimer !== undefined ? gv.FirstTierTimer : 3)
+			: (level < 11
+				? (gv.SecondTierTimer !== undefined ? gv.SecondTierTimer : 4)
+				: (gv.ThirdTierTimer !== undefined ? gv.ThirdTierTimer : 0));
+		if (setting == 0) return 0;
+		if (setting == 10) return 10;
 		if (setting == 1) return 15;
+		if (setting == 20) return 20;
 		if (setting == 2) return 30;
 		if (setting == 3) return 45;
 		if (setting == 4) return 60;
 		if (setting == 5) return 90;
-		return level < 6 ? 45 : 60;
+		return level < 6 ? 45 : (level < 11 ? 60 : 0);
 	}
 
 	window.completeSuperpowerOnQuestionWin = function () {
@@ -1304,7 +1452,7 @@
 		var unlockedAndAvailable = gv.IsSuperpowerUnlocked && !gv.IsSuperpowerConsumed && !gv.IsSuperpowerExpired;
 		var activeNow = isSolo && gv.IsSuperpowerActiveOnQuestion;
 
-		$('.stageContainerDiv').toggleClass('superpower-gold-glint', !!activeNow);
+		$('.stageContainerDiv').toggleClass('superpower-gold-glint', !!(activeNow || gv.IsSuperQuestionOpen));
 		$('#btn5050, #btnPAF, #btnATA, #btnSTQ').toggleClass('btn-sp-locked', !!activeNow);
 
 		// Hide on commercial break, welcome screen, money tree, or outside Q6-Q10

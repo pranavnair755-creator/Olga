@@ -46,8 +46,9 @@
 	gameVariables.TPMTextScale = 100;				/* DEFAULT: 100%; The percentage of scale on the X axis (left and right) for the text that shows the total prize money. */
 	
 	/* Timer Settings */
-	gameVariables.FirstTierTimer = 3;				/* The amount of seconds for Tier 1 (Questions 1 to 5): 45 seconds. */
-	gameVariables.SecondTierTimer = 4;				/* The amount of seconds for Tier 2 (Questions 6 to 10): 60 seconds. (Questions 11 to 15: no timer) */
+	gameVariables.FirstTierTimer = 3;				/* Tier 1 (Q1-Q5): 0=Off, 10=10s, 1=15s, 20=20s, 2=30s, 3=45s, 4=60s, 5=90s */
+	gameVariables.SecondTierTimer = 4;				/* Tier 2 (Q6-Q10): default 60s */
+	gameVariables.ThirdTierTimer = 0;				/* Tier 3 (Q11-Q15): default Off */
 	/* 1 = 15 seconds */
 	/* 2 = 30 seconds */
 	/* 3 = 45 seconds */
@@ -186,7 +187,15 @@
 		"/public/assets/aistudio/Q14_Music_21900ae7.mp3",
 		"/public/assets/aistudio/Q15_Music_2fa1f24b.mp3"
 	];
-	gameVariables.FinalAnswerSounds = ["","","","","","final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3","final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3"];
+	gameVariables.FinalAnswerSounds = [
+		"/public/assets/aistudio/15_Q1_-_Final_Answer_053f410f.ogg",
+		"/public/assets/aistudio/16_Q2_-_Final_Answer_97fbbaee.ogg",
+		"/public/assets/aistudio/17_Q3_-_Final_Answer_8f32ebb3.ogg",
+		"/public/assets/aistudio/18_Q4_-_Final_Answer_76c1f883.ogg",
+		"/public/assets/aistudio/19_Q5_-_Final_Answer_eec1301b.ogg",
+		"final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3",
+		"final_answer_1.mp3","final_answer_2.mp3","final_answer_3.mp3","final_answer_4.mp3","final_answer_5.mp3"
+	];
 	gameVariables.CorrectAnswerSounds = ["q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q1_to_q4_correct.mp3","q5_correct.mp3","q6_correct.mp3","q7_correct.mp3","q8_correct.mp3","q9_correct.mp3","q10_correct.mp3","q11_correct.mp3","q12_correct.mp3","q13_correct.mp3","q14_correct.mp3","q15_correct.mp3"];
 	gameVariables.WrongAnswerSounds = ["q1_to_q5_lose.mp3","q1_to_q5_lose.mp3","q1_to_q5_lose.mp3","q1_to_q5_lose.mp3","q1_to_q5_lose.mp3","q6_lose.mp3","q7_lose.mp3","q8_lose.mp3","q9_lose.mp3","q10_lose.mp3","q11_lose.mp3","q12_lose.mp3","q13_lose.mp3","q14_lose.mp3","q15_lose.mp3"];
 
@@ -214,6 +223,7 @@
 	gameVariables.TouchBarEnabled = true;
 	gameVariables._userFirstTierTimer = gameVariables.FirstTierTimer;
 	gameVariables._userSecondTierTimer = gameVariables.SecondTierTimer;
+	gameVariables._userThirdTierTimer = gameVariables.ThirdTierTimer;
 
 	var SETTINGS_STORAGE_KEY = 'wwtbam_studio_settings_v1';
 	var PERF_STORAGE_KEY = 'wwtbam_perf_mode';
@@ -222,6 +232,7 @@
 		topicFilter: 'all',
 		firstTierTimer: 3,
 		secondTierTimer: 4,
+		thirdTierTimer: 0,
 		revealAllBeforeTimer: true,
 		classicFastMode: false,
 		classicAutoPlay: false,
@@ -360,8 +371,9 @@
 			var payload = {
 				difficultyFilter: gameVariables.QuestionDifficultyFilter || 'progressive',
 				topicFilter: gameVariables.QuestionTopicFilter || 'all',
-				firstTierTimer: Number(gameVariables._userFirstTierTimer || gameVariables.FirstTierTimer || 3),
-				secondTierTimer: Number(gameVariables._userSecondTierTimer || gameVariables.SecondTierTimer || 4),
+				firstTierTimer: (gameVariables._userFirstTierTimer !== undefined ? Number(gameVariables._userFirstTierTimer) : Number(gameVariables.FirstTierTimer !== undefined ? gameVariables.FirstTierTimer : 3)),
+				secondTierTimer: (gameVariables._userSecondTierTimer !== undefined ? Number(gameVariables._userSecondTierTimer) : Number(gameVariables.SecondTierTimer !== undefined ? gameVariables.SecondTierTimer : 4)),
+				thirdTierTimer: (gameVariables._userThirdTierTimer !== undefined ? Number(gameVariables._userThirdTierTimer) : Number(gameVariables.ThirdTierTimer !== undefined ? gameVariables.ThirdTierTimer : 0)),
 				revealAllBeforeTimer: !!gameVariables.RevealAllAnswersBeforeStartingTimer,
 				classicFastMode: !!gameVariables.ClassicFastMode,
 				classicAutoPlay: !!gameVariables.ClassicAutoPlay,
@@ -423,18 +435,28 @@
 				}
 			}
 		}
+		var saveTopicBtn = document.getElementById('homeSaveTopicBtn');
+		if (saveTopicBtn) {
+			saveTopicBtn.style.display = (selectVal === 'custom') ? 'inline-flex' : 'none';
+		}
+		if (typeof window.renderSavedCustomTopics === 'function') {
+			window.renderSavedCustomTopics();
+		}
 		var packBtns = document.querySelectorAll('.welcome-pack-btn');
 		for (var pi = 0; pi < packBtns.length; pi++) {
 			var pTopic = packBtns[pi].getAttribute('data-topic') || 'all';
 			packBtns[pi].classList.toggle('is-active', pTopic === topicVal);
 			packBtns[pi].setAttribute('aria-pressed', pTopic === topicVal ? 'true' : 'false');
 		}
-		var t1 = String(gameVariables._userFirstTierTimer || gameVariables.FirstTierTimer || 3);
-		var t2 = String(gameVariables._userSecondTierTimer || gameVariables.SecondTierTimer || 4);
+		var t1 = String(gameVariables._userFirstTierTimer !== undefined ? gameVariables._userFirstTierTimer : (gameVariables.FirstTierTimer !== undefined ? gameVariables.FirstTierTimer : 3));
+		var t2 = String(gameVariables._userSecondTierTimer !== undefined ? gameVariables._userSecondTierTimer : (gameVariables.SecondTierTimer !== undefined ? gameVariables.SecondTierTimer : 4));
+		var t3 = String(gameVariables._userThirdTierTimer !== undefined ? gameVariables._userThirdTierTimer : (gameVariables.ThirdTierTimer !== undefined ? gameVariables.ThirdTierTimer : 0));
 		var elT1 = document.getElementById('hostTier1TimerSelect');
 		if (elT1 && elT1.value !== t1) elT1.value = t1;
 		var elT2 = document.getElementById('hostTier2TimerSelect');
 		if (elT2 && elT2.value !== t2) elT2.value = t2;
+		var elT3 = document.getElementById('hostTier3TimerSelect');
+		if (elT3 && elT3.value !== t3) elT3.value = t3;
 
 		var elRev = document.getElementById('hostRevealModeSelect');
 		if (elRev) elRev.value = gameVariables.RevealAllAnswersBeforeStartingTimer ? 'all' : 'sequential';
@@ -654,13 +676,20 @@
 
 		gameVariables.QuestionDifficultyFilter = diffVal;
 		gameVariables.QuestionTopicFilter = String(saved.topicFilter || 'all').trim().slice(0, 60) || 'all';
-		var t1 = Math.min(5, Math.max(1, parseInt(saved.firstTierTimer, 10) || 3));
-		var t2 = Math.min(5, Math.max(1, parseInt(saved.secondTierTimer, 10) || 4));
+		var allowedTimerCodes = [0, 1, 2, 3, 4, 5, 10, 20];
+		var rawT1 = parseInt(saved.firstTierTimer, 10);
+		var rawT2 = parseInt(saved.secondTierTimer, 10);
+		var rawT3 = parseInt(saved.thirdTierTimer, 10);
+		var t1 = allowedTimerCodes.indexOf(rawT1) !== -1 ? rawT1 : 3;
+		var t2 = allowedTimerCodes.indexOf(rawT2) !== -1 ? rawT2 : 4;
+		var t3 = allowedTimerCodes.indexOf(rawT3) !== -1 ? rawT3 : 0;
 		gameVariables._userFirstTierTimer = t1;
 		gameVariables._userSecondTierTimer = t2;
+		gameVariables._userThirdTierTimer = t3;
 		if (!gameVariables.IsTenQuestionFormat) {
 			gameVariables.FirstTierTimer = t1;
 			gameVariables.SecondTierTimer = t2;
+			gameVariables.ThirdTierTimer = t3;
 		}
 		gameVariables.RevealAllAnswersBeforeStartingTimer = (saved.revealAllBeforeTimer !== false);
 		gameVariables.ClassicFastMode = !!saved.classicFastMode;
@@ -761,13 +790,20 @@
 				showToastNotification('📚 Quiz Topic set to ' + tLabel + ' — applies on next New Game / Mode Launch.');
 			}
 		} else if (key === 'firstTierTimer') {
-			var t1 = Math.min(5, Math.max(1, parseInt(value, 10) || 3));
+			var vt1 = parseInt(value, 10);
+			var t1 = [0, 1, 2, 3, 4, 5, 10, 20].indexOf(vt1) !== -1 ? vt1 : 3;
 			gameVariables._userFirstTierTimer = t1;
 			if (!gameVariables.IsTenQuestionFormat) gameVariables.FirstTierTimer = t1;
 		} else if (key === 'secondTierTimer') {
-			var t2 = Math.min(5, Math.max(1, parseInt(value, 10) || 4));
+			var vt2 = parseInt(value, 10);
+			var t2 = [0, 1, 2, 3, 4, 5, 10, 20].indexOf(vt2) !== -1 ? vt2 : 4;
 			gameVariables._userSecondTierTimer = t2;
 			if (!gameVariables.IsTenQuestionFormat) gameVariables.SecondTierTimer = t2;
+		} else if (key === 'thirdTierTimer') {
+			var vt3 = parseInt(value, 10);
+			var t3 = [0, 1, 2, 3, 4, 5, 10, 20].indexOf(vt3) !== -1 ? vt3 : 0;
+			gameVariables._userThirdTierTimer = t3;
+			if (!gameVariables.IsTenQuestionFormat) gameVariables.ThirdTierTimer = t3;
 		} else if (key === 'revealAllBeforeTimer') {
 			gameVariables.RevealAllAnswersBeforeStartingTimer = (value === true || value === 'true' || value === 'all');
 		} else if (key === 'classicFastMode') {

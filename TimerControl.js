@@ -179,6 +179,32 @@ function subtractTimerBarSecond(){
 	}
 }
 
+window.getConfiguredTierTimerSeconds = function(level){
+	var gv = window.GameVariables || {};
+	var lvl = Number(level || gv.QuestionLevel || 1);
+	var codeMap = { 0: 0, 1: 15, 2: 30, 3: 45, 4: 60, 5: 90, 10: 10, 20: 20 };
+	var setting;
+	if(lvl <= 5){
+		setting = (gv.FirstTierTimer !== undefined) ? gv.FirstTierTimer : 3;
+	} else if(lvl <= 10){
+		setting = (gv.SecondTierTimer !== undefined) ? gv.SecondTierTimer : 4;
+	} else {
+		setting = (gv.ThirdTierTimer !== undefined) ? gv.ThirdTierTimer : 0;
+	}
+	setting = Number(setting);
+	return Object.prototype.hasOwnProperty.call(codeMap, setting) ? codeMap[setting] : (lvl <= 5 ? 45 : (lvl <= 10 ? 60 : 0));
+};
+
+function applyCustomSecondsTimer(sec){
+	var s = Math.max(5, Math.min(180, Math.round(Number(sec) || 30)));
+	renderTimerDigits(s);
+	seconds = s;
+	tierSetting = 0;
+	resetTimer();
+	timerBarMilliSeconds = (s * 100) / 60 - 0.1;
+	timerBottomBarMilliseconds = s * 100;
+}
+
 function startTimer(){
 	if((window.TournamentEngine && window.TournamentEngine.isActive) || (window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.ShuffleEngine && window.ShuffleEngine.isActive)){
 		return;
@@ -188,23 +214,20 @@ function startTimer(){
 		return;
 	}
 	var level = (window.GameVariables && window.GameVariables.QuestionLevel) ? window.GameVariables.QuestionLevel : 1;
-	if(level > 10){
+	var configuredSec = window.getConfiguredTierTimerSeconds(level);
+	if(configuredSec <= 0){
 		hideTimer();
 		return;
 	}
 	stopSoloTimerLoops();
 
 	if(seconds <= 0){
-		var setting = level < 6
-			? (window.GameVariables ? window.GameVariables.FirstTierTimer : 3)
-			: (window.GameVariables ? window.GameVariables.SecondTierTimer : 4);
-		if(setting == 1) tier1Timer();
-		else if(setting == 2) tier2Timer();
-		else if(setting == 3) tier3Timer();
-		else if(setting == 4) tier4Timer();
-		else if(setting == 5) tier5Timer();
-		else if(level < 6) tier3Timer();
-		else tier4Timer();
+		if(configuredSec === 15) tier1Timer();
+		else if(configuredSec === 30) tier2Timer();
+		else if(configuredSec === 45) tier3Timer();
+		else if(configuredSec === 60) tier4Timer();
+		else if(configuredSec === 90) tier5Timer();
+		else applyCustomSecondsTimer(configuredSec);
 	}
 	soloTimerTotalMs = timerBottomBarMilliseconds > 0 ? (timerBottomBarMilliseconds * 10) : (seconds * 1000);
 	soloTimerStartRemainingMs = (soloTimerExactRemainingMs > 0) ? Math.min(soloTimerTotalMs, soloTimerExactRemainingMs) : (seconds * 1000);
@@ -300,16 +323,17 @@ window.getTimerRemainingSeconds = function(){
 
 window.restoreTimerSeconds = function(targetSeconds){
 	var level = (window.GameVariables && window.GameVariables.QuestionLevel) ? window.GameVariables.QuestionLevel : 6;
-	var setting = level < 6
-		? (window.GameVariables ? window.GameVariables.FirstTierTimer : 3)
-		: (window.GameVariables ? window.GameVariables.SecondTierTimer : 4);
-	if(setting == 1) tier1Timer();
-	else if(setting == 2) tier2Timer();
-	else if(setting == 3) tier3Timer();
-	else if(setting == 4) tier4Timer();
-	else if(setting == 5) tier5Timer();
-	else if(level < 6) tier3Timer();
-	else tier4Timer();
+	var configuredSec = window.getConfiguredTierTimerSeconds(level);
+	if(configuredSec <= 0){
+		hideTimer();
+		return;
+	}
+	if(configuredSec === 15) tier1Timer();
+	else if(configuredSec === 30) tier2Timer();
+	else if(configuredSec === 45) tier3Timer();
+	else if(configuredSec === 60) tier4Timer();
+	else if(configuredSec === 90) tier5Timer();
+	else applyCustomSecondsTimer(configuredSec);
 
 	var totalSec = seconds || 60;
 	var clamped = Math.max(1, Math.min(totalSec, Math.round(Number(targetSeconds) || totalSec)));

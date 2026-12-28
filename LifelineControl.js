@@ -869,29 +869,34 @@ function switchOutToNewQuestion(){
 	$('.answerGroupADiv').transition({perspective:4096, 'bottom':'-256px'}, 0);
 	$('.questionStrapDiv').transition({perspective:4096, 'bottom':'-192px', 'rotateX':'0deg'}, 0);
 	$('.timerStrapDiv').transition({perspective:0, opacity: 0, 'bottom':'241px'}, 0);
-	if((window.GameVariables.QuestionLevel >= 11 || window.GameVariables.IsNoTimerMode) && typeof hideTimer === 'function'){
+	var _stqCfgSecs = (typeof window.getConfiguredTierTimerSeconds === 'function')
+		? window.getConfiguredTierTimerSeconds(window.GameVariables.QuestionLevel)
+		: (window.GameVariables.QuestionLevel < 11 ? 45 : 0);
+	if((_stqCfgSecs <= 0 || window.GameVariables.IsNoTimerMode) && typeof hideTimer === 'function'){
 		hideTimer();
 	}
 	$('.questionStrapDiv').transition({perspective:4096, 'bottom':'62px'}, 700, 'cubic-bezier(0.5, 2, 0.5, 1)', function(){
 		if(window.GameVariables && (window.GameVariables.IsSuperpowerActiveOnQuestion || window.GameVariables.IsNoTimerMode)) return;
-		if(window.GameVariables.QuestionLevel < 6){
-			if(window.GameVariables.FirstTierTimer == 1) tier1Timer();
-			else if(window.GameVariables.FirstTierTimer == 2) tier2Timer();
-			else if(window.GameVariables.FirstTierTimer == 3) tier3Timer();
-			else if(window.GameVariables.FirstTierTimer == 4) tier4Timer();
-			else if(window.GameVariables.FirstTierTimer == 5) tier5Timer();
-			else tier3Timer();
-			$('.timerStrapDiv').show().transition({perspective:0, opacity: 1, 'bottom':'241px'}, 500, 'linear');
+		var secs = (typeof window.getConfiguredTierTimerSeconds === 'function')
+			? window.getConfiguredTierTimerSeconds(window.GameVariables.QuestionLevel)
+			: (window.GameVariables.QuestionLevel < 11 ? 45 : 0);
+		if(secs <= 0){
+			if(typeof hideTimer === 'function') hideTimer();
+			return;
 		}
-		else if(window.GameVariables.QuestionLevel < 11){
-			if(window.GameVariables.SecondTierTimer == 1) tier1Timer();
-			else if(window.GameVariables.SecondTierTimer == 2) tier2Timer();
-			else if(window.GameVariables.SecondTierTimer == 3) tier3Timer();
-			else if(window.GameVariables.SecondTierTimer == 4) tier4Timer();
-			else if(window.GameVariables.SecondTierTimer == 5) tier5Timer();
-			else tier4Timer();
-			$('.timerStrapDiv').show().transition({perspective:0, opacity: 1, 'bottom':'241px'}, 500, 'linear');
-		}
+		var lvl = window.GameVariables.QuestionLevel;
+		var code = lvl < 6
+			? (window.GameVariables.FirstTierTimer !== undefined ? window.GameVariables.FirstTierTimer : 3)
+			: (lvl < 11
+				? (window.GameVariables.SecondTierTimer !== undefined ? window.GameVariables.SecondTierTimer : 4)
+				: (window.GameVariables.ThirdTierTimer !== undefined ? window.GameVariables.ThirdTierTimer : 0));
+		if(code == 1) tier1Timer();
+		else if(code == 2) tier2Timer();
+		else if(code == 3) tier3Timer();
+		else if(code == 4) tier4Timer();
+		else if(code == 5) tier5Timer();
+		else if(typeof applyCustomSecondsTimer === 'function') applyCustomSecondsTimer(secs);
+		$('.timerStrapDiv').show().transition({perspective:0, opacity: 1, 'bottom':'241px'}, 500, 'linear');
 	});
 }
 

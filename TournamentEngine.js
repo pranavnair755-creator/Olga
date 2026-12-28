@@ -683,6 +683,9 @@
           });
         }
         $('#tourneyStageFeedback').html('<span style="color:#10b981;font-weight:700;">✓ CORRECT (' + elapsed.toFixed(2) + 's)</span>');
+        if (window.StudioStats && typeof window.StudioStats.recordAnswer === 'function') {
+          window.StudioStats.recordAnswer(true, 0);
+        }
       } else {
         // Flash correct answer green, keep user wrong answer highlighted
         if (typeof window.triggerWrongAnswerLighting === 'function') {
@@ -700,6 +703,13 @@
           window.AudienceAudio.playGasp({ intensity: 0.76 });
         }
         $('#tourneyStageFeedback').html('<span style="color:#ef4444;font-weight:700;">✕ WRONG · Answer: (' + correctUpper + ')</span>');
+        if (window.StudioStats && typeof window.StudioStats.recordAnswer === 'function') {
+          window.StudioStats.recordAnswer(false, 0);
+        }
+      }
+      var tFact = q && (q.explanation || q.Explanation) ? String(q.explanation || q.Explanation).trim() : '';
+      if (tFact && typeof window.showStageExplanation === 'function') {
+        window.showStageExplanation(tFact, { isWrong: !isCorrect, label: isCorrect ? 'Fun Fact' : 'Did You Know?', durationMs: 7000 });
       }
 
       // Check Knockout Cuts
@@ -1042,6 +1052,13 @@
           outcome: isUserWinner ? 'winner' : (userMadeTop4 ? 'top4' : 'eliminated')
         });
       }
+      if (userPlayer && window.StudioStats && typeof window.StudioStats.recordGameEnd === 'function') {
+        window.StudioStats.recordGameEnd({
+          mode: 'tournament',
+          prize: 0,
+          won: isUserWinner
+        });
+      }
 
       $('#tournamentStageBanner').hide();
       var $coronation = $('#tournamentStageCoronation');
@@ -1162,8 +1179,9 @@
         window.GameVariables.TopPrizeQuestionNumber = 10;
         window.GameVariables.TopPrizeLevelStrapQuestionNumber = 10;
         window.GameVariables.STQUnlockedLevel = 6;
-        window.GameVariables.FirstTierTimer = 4;  // 60 seconds for Q1-Q5
-        window.GameVariables.SecondTierTimer = 5; // 90 seconds for Q6-Q10
+        window.GameVariables.FirstTierTimer = Number(window.GameVariables._userFirstTierTimer !== undefined ? window.GameVariables._userFirstTierTimer : 4);
+        window.GameVariables.SecondTierTimer = Number(window.GameVariables._userSecondTierTimer !== undefined ? window.GameVariables._userSecondTierTimer : 5);
+        window.GameVariables.ThirdTierTimer = Number(window.GameVariables._userThirdTierTimer !== undefined ? window.GameVariables._userThirdTierTimer : 0);
         window.GameVariables.TopPrizeText = [
           "Pts 1,000", "Pts 2,000", "Pts 5,000", "Pts 10,000", "Pts 25,000",
           "Pts 50,000", "Pts 100,000", "Pts 250,000", "Pts 500,000", "Pts 1 MILLION"
