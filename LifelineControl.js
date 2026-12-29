@@ -123,6 +123,19 @@ window.syncLifelineAvailabilityPulse = function(options){
 		}
 		__prevLifelineAvailability[key] = isAvail;
 	});
+
+	// Keep Switch The Question Host Deck button clearly locked until after Q10 (or format's STQUnlockedLevel)
+	var $btnStq = $('#btnSTQ');
+	if($btnStq.length){
+		var stqUnlockNum = Number(gv.STQUnlockedLevel) || 11;
+		var stqCurNum = Number(gv.QuestionLevel) || 1;
+		var stqLocked = (!isShuffle && !isTournament && !isRapidFire && !gv.IsSTQLifeLineUsed && stqCurNum < stqUnlockNum);
+		$btnStq.toggleClass('btn-stq-locked', stqLocked);
+		$btnStq.find('.btn-text').text(stqLocked ? ('Switch (Q' + stqUnlockNum + ')') : 'Switch');
+		$btnStq.attr('title', stqLocked
+			? ('Unlocks after Question ' + (stqUnlockNum - 1) + ' (Key: S)')
+			: 'Switch The Question (Key: S)');
+	}
 };
 
 window.triggerTemporaryLifelineGlint = function(durationMs){

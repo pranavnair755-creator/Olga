@@ -5440,18 +5440,19 @@ html[data-perf-mode="lite"] #studioStageBackdrop .studio-volumetric-cones {
 .leftAnswerDiv,
 .rightAnswerDiv {
 	pointer-events: auto;
+	touch-action: manipulation;
 	-webkit-user-drag: none;
 	user-select: none;
 	-webkit-user-select: none;
 }
-.leftAnswerDiv > img,
-.rightAnswerDiv > img,
-.leftAnswerDiv > p,
-.rightAnswerDiv > p,
-.leftAnswerDiv > .ataPercentStrapDiv,
-.rightAnswerDiv > .ataPercentStrapDiv {
+.leftAnswerDiv *,
+.rightAnswerDiv *,
+.answerStrapDiv > img {
 	pointer-events: none;
 	-webkit-user-drag: none;
+}
+.answerStrapDiv {
+	pointer-events: none;
 }
 .answerStrapDiv[style*="opacity: 0"],
 .answerStrapDiv[style*="opacity: 0"] .leftAnswerDiv,
@@ -7094,6 +7095,10 @@ html[data-perf-mode="lite"] #studioStageBackdrop::after {
 html[data-touch-mode="on"] {
 	-webkit-tap-highlight-color: transparent;
 }
+html[data-touch-mode="on"] .stageContainerDiv {
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
 html[data-touch-mode="on"] button,
 html[data-touch-mode="on"] a,
 html[data-touch-mode="on"] [role="button"],
@@ -7419,13 +7424,31 @@ html[data-perf-mode="lite"] #touchActionBar {
 	text-decoration: line-through;
 	cursor: not-allowed;
 }
+.touch-action-btn.is-locked {
+	opacity: 0.62;
+	border-style: dashed;
+	border-color: rgba(148, 163, 184, 0.45);
+	color: #cbd5e1;
+	background: rgba(15, 23, 42, 0.72);
+}
+.touch-btn-warn {
+	border-color: rgba(251, 146, 60, 0.58);
+	background: rgba(124, 45, 18, 0.62);
+	color: #fed7aa;
+}
+#tabTimerBtn.is-paused {
+	border-color: rgba(74, 222, 128, 0.65);
+	background: rgba(20, 83, 45, 0.72);
+	color: #bbf7d0;
+}
 .touch-bar-collapse {
-	min-width: 38px;
+	min-width: 44px;
+	min-height: 44px;
 	padding: 0 10px;
 	border-radius: 9px;
 	background: rgba(15, 23, 42, 0.82);
 	color: #93c5fd;
-	font-size: 12px;
+	font-size: 13px;
 }
 #touchActionBar.is-collapsed .touch-bar-collapse {
 	min-height: 40px;
@@ -7474,7 +7497,7 @@ html[data-perf-mode="lite"] #touchActionBar {
 
 @media (max-width: 720px) {
 	.touch-action-btn {
-		min-height: 40px;
+		min-height: 42px;
 		min-width: 48px;
 		padding: 0 10px;
 		font-size: 11.5px;
@@ -7485,14 +7508,56 @@ html[data-perf-mode="lite"] #touchActionBar {
 		font-size: 12.5px;
 	}
 }
+#hostControlPanel button.btn-stq-locked {
+	opacity: 0.56;
+	border-style: dashed !important;
+	color: #cbd5e1 !important;
+}
+.touch-bar-inner {
+	scroll-snap-type: x proximity;
+	-webkit-overflow-scrolling: touch;
+	mask-image: linear-gradient(90deg, #000 0%, #000 94%, transparent 100%);
+	-webkit-mask-image: linear-gradient(90deg, #000 0%, #000 94%, transparent 100%);
+}
+.touch-action-btn {
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+	scroll-snap-align: start;
+}
 
+#touchGestureBadge {
+	position: fixed;
+	left: 50%;
+	bottom: max(74px, calc(env(safe-area-inset-bottom, 0px) + 66px));
+	transform: translateX(-50%) translateY(8px);
+	z-index: 99992;
+	padding: 6px 14px;
+	border-radius: 999px;
+	background: rgba(6, 16, 38, 0.92);
+	border: 1px solid rgba(253, 224, 71, 0.58);
+	box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+	color: #fef3c7;
+	font-family: system-ui, -apple-system, sans-serif;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.25px;
+	white-space: nowrap;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#touchGestureBadge.is-visible {
+	opacity: 1;
+	transform: translateX(-50%) translateY(0);
+}
 @media (prefers-reduced-motion: reduce) {
 	.touch-ripple-ring.is-bursting {
 		animation: none !important;
 		display: none !important;
 	}
 	#touchVirtualCursor,
-	#touchActionBar {
+	#touchActionBar,
+	#touchGestureBadge {
 		transition: none !important;
 	}
 }

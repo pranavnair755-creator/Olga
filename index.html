@@ -61,7 +61,7 @@
 
 		<link rel="stylesheet" type="text/css" href="Styles/reset.css" />
 		<link rel="stylesheet" type="text/css" href="Styles/bodyStyles.css" />
-		<link rel="stylesheet" type="text/css" href="Styles/divStyles.css?v=20270114" />
+		<link rel="stylesheet" type="text/css" href="Styles/divStyles.css?v=20270117" />
 		<link rel="stylesheet" type="text/css" href="Styles/pStyles.css?v=20261228" />
 		<link rel="stylesheet" type="text/css" href="Styles/imgStyles.css?v=20261228" />
 		<link rel="stylesheet" type="text/css" href="Styles/tableStyles.css" />
@@ -81,11 +81,11 @@
 		<script type="text/javascript" src="Scripts/QuestionAndAnswerControl.js?v=20270114"></script>
 		<script type="text/javascript" src="Scripts/WinningsControl.js?v=20261228"></script>
 		<script type="text/javascript" src="Scripts/MoneyTreeControl.js?v=20261228"></script>
-		<script type="text/javascript" src="Scripts/LifelineControl.js?v=20270114"></script>
+		<script type="text/javascript" src="Scripts/LifelineControl.js?v=20270116"></script>
 		<script type="text/javascript" src="Scripts/ContestantsControl.js"></script>
 		<script type="text/javascript" src="Scripts/TimerControl.js?v=20270114"></script>
 		<script type="text/javascript" src="Scripts/SuperQuestionControl.js?v=20270114"></script>
-		<script type="text/javascript" src="Scripts/KeyboardController.js?v=20270114"></script>
+		<script type="text/javascript" src="Scripts/KeyboardController.js?v=20270116"></script>
 		<script type="text/javascript" src="Scripts/Init.js?v=20270108"></script>
 		<script type="text/javascript" src="StudioEnhancements.js?v=20270114"></script>
 		<script type="text/javascript" src="MillionaireFeatures.js?v=20261228"></script>
@@ -93,7 +93,7 @@
 		<script type="text/javascript" src="RapidFireEngine.js?v=20270114"></script>
 		<script type="text/javascript" src="ShuffleEngine.js?v=20270114"></script>
 		<script type="text/javascript" src="StudioLightingController.js?v=20270113"></script>
-		<script type="text/javascript" src="TouchController.js"></script>
+		<script type="text/javascript" src="TouchController.js?v=20270117"></script>
 
 		<style>
 			html, body {
@@ -7165,10 +7165,13 @@
 					</div>
 					<div style="grid-column:1 / -1;background:rgba(15,23,42,0.72);border:1px solid rgba(251,191,36,0.32);border-radius:8px;padding:12px;">
 						<div style="font-weight:700;color:#fde68a;margin-bottom:6px;">MOUSE, FINGER TOUCH &amp; KEYBOARD (ALL ACTIVE)</div>
-						<div style="display:flex;flex-wrap:wrap;gap:8px 18px;color:#cbd5e1;font-size:12px;">
-							<div><strong>Tap / Click</strong> Question Strap to reveal options, A–D lozenges to lock in, Win Strap to advance, and Lifeline icons to trigger.</div>
-							<div><strong>Swipe Left / Right</strong> on empty stage to open or close the Money Tree.</div>
-							<div><strong>Touch Cursor</strong> turns mouse/trackpad clicks into a tactile touch ring with tap ripples — toggle anytime from <strong>Touch</strong> in the top bar or <strong>Studio Settings</strong>.</div>
+						<div style="display:flex;flex-wrap:wrap;gap:6px 18px;color:#cbd5e1;font-size:12px;">
+							<div><strong>Double Tap / Double Click</strong> empty stage → Next / Reveal.</div>
+							<div><strong>Full Option Lozenge</strong> clickable edge-to-edge for A, B, C, D.</div>
+							<div><strong>Swipe Left</strong> → Reveal Money Tree · <strong>Swipe Right</strong> → Close Tree or Toggle Money &amp; Category lozenge.</div>
+							<div><strong>Swipe Up</strong> → Show Lifelines · <strong>Swipe Down</strong> → Hide Lifelines.</div>
+							<div><strong>Two-Finger Tap</strong> → Pause / Resume Timer · <strong>Three-Finger Tap</strong> → Control Deck.</div>
+							<div><strong>Long-Press</strong> locked answer → Undo Lock · <strong>Long-Press</strong> empty stage → Total Winnings.</div>
 						</div>
 					</div>
 				</div>

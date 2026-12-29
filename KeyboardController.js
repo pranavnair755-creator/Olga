@@ -996,14 +996,23 @@ $(document).ready(function(){
 						if(typeof window.checkExpireSuperpowerAfterQ10 === 'function'){
 							window.checkExpireSuperpowerAfterQ10();
 						}
+						var justUnlockedStq = false;
 						if(window.GameVariables.QuestionLevel >= window.GameVariables.STQUnlockedLevel && typeof stqLifeLineSlideIn === 'function'){
+							if(window.GameVariables.QuestionLevel === window.GameVariables.STQUnlockedLevel && !window.GameVariables.IsSTQLifeLineUsed){
+								justUnlockedStq = true;
+							}
 							stqLifeLineSlideIn();
+						}
+						if(typeof window.syncLifelineAvailabilityPulse === 'function'){
+							window.syncLifelineAvailabilityPulse({ forceStqUnlock: justUnlockedStq });
 						}
 						window.GameVariables.QuestionSequenceCounter = -1;
 						var pendingSuperQ = (typeof window.shouldTriggerSuperQuestionBeforeQ6 === 'function' && window.shouldTriggerSuperQuestionBeforeQ6());
 						if(typeof showToastNotification === 'function'){
 							if(pendingSuperQ){
 								showToastNotification("⚡ Q5 Milestone Reached! Press [→] or [Next →] to play the SUPER QUESTION mini-game.");
+							} else if(justUnlockedStq){
+								showToastNotification("🔄 Switch the Question is now unlocked for Q" + window.GameVariables.QuestionLevel + "+! Press [→] or [Next →] to continue.");
 							} else if(isAutoSolo){
 								showToastNotification("Advancing to Question " + window.GameVariables.QuestionLevel + "...");
 							} else {
@@ -1514,9 +1523,17 @@ $(document).ready(function(){
 		else if(e.keyCode == 83) // key 's' for switch the question animations
 		{
 			if(window.GameVariables.IsMoneyTreeShowing == true){
-				if(window.GameVariables.QuestionLevel <= window.GameVariables.STQUnlockedLevel){
+				var stqTreeUnlock = Number(window.GameVariables.STQUnlockedLevel) || 11;
+				var stqTreeCur = Number(window.GameVariables.QuestionLevel) || 1;
+				if(stqTreeCur < stqTreeUnlock){
+					if(typeof showToastNotification === 'function'){
+						showToastNotification("🔒 Switch the Question unlocks after Question " + (stqTreeUnlock - 1) + "!");
+					}
+					return;
+				}
+				if(stqTreeCur === stqTreeUnlock){
 					if(window.GameVariables.LifeLineAnimationCounter == 0){
-						setLevelOnMoneyTree(window.GameVariables.STQUnlockedLevel);
+						setLevelOnMoneyTree(stqTreeUnlock);
 					}
 					else if(window.GameVariables.LifeLineAnimationCounter == 1){
 						stqLifeLineSlideIn();
@@ -1536,6 +1553,14 @@ $(document).ready(function(){
 			}
 			else if(window.GameVariables.QuestionInProgress == true){
 				if(window.GameVariables.stqLifeLineSequenceCounter == 0){
+					var stqUnlockLvl = Number(window.GameVariables.STQUnlockedLevel) || 11;
+					var stqCurLvl = Number(window.GameVariables.QuestionLevel) || 1;
+					if(stqCurLvl < stqUnlockLvl){
+						if(typeof showToastNotification === 'function'){
+							showToastNotification("🔒 Switch the Question unlocks after Question " + (stqUnlockLvl - 1) + "!");
+						}
+						return;
+					}
 					if(window.GameVariables.IsSTQLifeLineUsed == true){
 						if(typeof showToastNotification === 'function'){
 							showToastNotification("⚠️ Switch the Question lifeline already used!");
