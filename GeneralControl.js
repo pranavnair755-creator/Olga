@@ -132,7 +132,7 @@ function playFinalAnswerSound(){
 	clearTimeout(window._finalAnswerStopPassiveTimeout);
 	window._finalAnswerStopPassiveTimeout = null;
 	if(level > 5 || customCue){
-		if(typeof window.setMusicDucking === 'function'){
+		if(level > 5 && typeof window.setMusicDucking === 'function'){
 			window.setMusicDucking(true);
 		}
 		startLongActiveSound(customCue || "final_answer_1.mp3");
