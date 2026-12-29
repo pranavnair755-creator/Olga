@@ -447,6 +447,12 @@
           en: q.en || null
         });
       }
+      if (window.QuestionMedia && typeof window.QuestionMedia.apply === 'function') {
+        window.QuestionMedia.apply(q);
+      }
+      if (window.QuestionMemory && typeof window.QuestionMemory.remember === 'function' && !q.isCustomImported) {
+        window.QuestionMemory.remember(q.q);
+      }
       var activeLangT = (typeof window.getGameLanguage === 'function') ? window.getGameLanguage() : (q._langCode || 'en');
       if (activeLangT !== (q._langCode || 'en') && typeof window.applyLiveLozengeLanguage === 'function') {
         window.applyLiveLozengeLanguage(activeLangT, { silent: true });
@@ -630,12 +636,13 @@
         }
       }
 
-      // Wait for user to manually trigger the answer reveal via controls
+      // Wait for user to manually trigger the answer reveal via controls (scaled TV suspense beat)
+      var _tps = (typeof window.getPacingScale === 'function') ? window.getPacingScale() : 1.0;
       this.pendingReveal = { optUpper: optUpper, isCorrect: isCorrect, q: q, elapsed: elapsed, earnedPts: earnedPts };
       if (window.AudienceAudio && typeof window.AudienceAudio.playMurmur === 'function') {
-        window.AudienceAudio.playMurmur({ durationMs: 1700, intensity: 0.62, tension: 0.45 });
+        window.AudienceAudio.playMurmur({ durationMs: Math.round(1900 * Math.max(0.6, _tps)), intensity: 0.68, tension: 0.56 });
       }
-      $('#tourneyStageFeedback').html('<span style="color:#fbbf24;font-weight:700;">🔒 (' + optUpper + ') locked · → to reveal</span>');
+      $('#tourneyStageFeedback').html('<span style="color:#fbbf24;font-weight:700;">🔒 Final Answer (' + optUpper + ') — build suspense, then → Reveal</span>');
       $('#tourneyStageNextBtn').show().text('Reveal Answer →');
     },
 

@@ -123,8 +123,13 @@ function setQuestion(isSettingSwitchQuestion){
 			en: targetQuestion.EnglishPair || null
 		});
 	}
-	if(typeof window.displayQuestionImage === 'function'){
+	if(typeof window.QuestionMedia === 'object' && typeof window.QuestionMedia.apply === 'function'){
+		window.QuestionMedia.apply(targetQuestion);
+	} else if(typeof window.displayQuestionImage === 'function'){
 		window.displayQuestionImage(targetQuestion.ImageUrl);
+	}
+	if(window.QuestionMemory && typeof window.QuestionMemory.remember === 'function' && !targetQuestion.isCustomImported){
+		window.QuestionMemory.remember(targetQuestion.Question);
 	}
 	var loadedLang = window.GameVariables._loadedQuestionLang || 'en';
 	var activeLang = (typeof window.getGameLanguage === 'function') ? window.getGameLanguage() : loadedLang;

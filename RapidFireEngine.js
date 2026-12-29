@@ -441,6 +441,12 @@
           en: q.en || null
         });
       }
+      if (window.QuestionMedia && typeof window.QuestionMedia.apply === 'function') {
+        window.QuestionMedia.apply(q);
+      }
+      if (window.QuestionMemory && typeof window.QuestionMemory.remember === 'function' && !q.isCustomImported) {
+        window.QuestionMemory.remember(q.q);
+      }
       var activeLangR = (typeof window.getGameLanguage === 'function') ? window.getGameLanguage() : (q._langCode || 'en');
       if (activeLangR !== (q._langCode || 'en') && typeof window.applyLiveLozengeLanguage === 'function') {
         window.applyLiveLozengeLanguage(activeLangR, { silent: true });

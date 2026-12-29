@@ -1768,31 +1768,36 @@
   // PACING SELECTOR (Slow / Normal / Fast)
   // =========================================================================
   var PACING_MODE_KEY = 'wwtbam_pacing_mode';
-  var PACING_SCALES = { slow: 1.4, normal: 1.0, fast: 0.52 };
+  var PACING_SCALES = { slow: 1.65, normal: 1.0, fast: 0.52 };
 
   window.getPacingMode = function () {
     try {
       var v = localStorage.getItem(PACING_MODE_KEY);
-      return (v === 'slow' || v === 'fast' || v === 'normal') ? v : 'normal';
+      return (v === 'slow' || v === 'fast' || v === 'normal') ? v : 'slow';
     } catch (_e) {
-      return 'normal';
+      return 'slow';
     }
   };
 
   window.getPacingScale = function () {
     var mode = window.getPacingMode();
-    return PACING_SCALES[mode] || 1.0;
+    return PACING_SCALES[mode] || 1.65;
   };
 
   window.setPacingMode = function (mode, silent) {
-    var clean = (mode === 'slow' || mode === 'fast' || mode === 'normal') ? mode : 'normal';
+    var clean = (mode === 'slow' || mode === 'fast' || mode === 'normal') ? mode : 'slow';
     try { localStorage.setItem(PACING_MODE_KEY, clean); } catch (_e) {}
-    var sel = document.getElementById('deckPacingSelect');
-    if (sel && sel.value !== clean) sel.value = clean;
+    ['deckPacingSelect', 'toolsPacingSelect', 'hcsPacingSelect', 'chmPacingSelect'].forEach(function (id) {
+      var sel = document.getElementById(id);
+      if (sel && sel.value !== clean) sel.value = clean;
+    });
     document.documentElement.setAttribute('data-pacing', clean);
     if (!silent && typeof window.showToastNotification === 'function') {
-      var lbl = clean === 'slow' ? 'Slow (Dramatic)' : (clean === 'fast' ? 'Fast (Snappy)' : 'Normal (Classic)');
+      var lbl = clean === 'slow' ? 'Authentic TV (Suspenseful)' : (clean === 'fast' ? 'Fast (Snappy)' : 'Classic (Balanced)');
       window.showToastNotification('Pacing set to ' + lbl + '.');
+    }
+    if (window.HostMonitor && typeof window.HostMonitor.broadcast === 'function') {
+      try { window.HostMonitor.broadcast(); } catch (_e) {}
     }
     return clean;
   };

@@ -826,6 +826,12 @@
           en: q.en || null
         });
       }
+      if (window.QuestionMedia && typeof window.QuestionMedia.apply === 'function') {
+        window.QuestionMedia.apply(q);
+      }
+      if (window.QuestionMemory && typeof window.QuestionMemory.remember === 'function' && !q.isCustomImported) {
+        window.QuestionMemory.remember(q.q);
+      }
       var activeLangS = (typeof window.getGameLanguage === 'function') ? window.getGameLanguage() : (this._activeLangCode || 'en');
       if (activeLangS !== (this._activeLangCode || 'en') && typeof window.applyLiveLozengeLanguage === 'function') {
         window.applyLiveLozengeLanguage(activeLangS, { silent: true });
@@ -939,9 +945,10 @@
       // Close any open lifeline graphics cleanly when locking in an answer
       this.closeAllActiveLifelineOverlays(true);
 
+      var _sps = (typeof window.getPacingScale === 'function') ? window.getPacingScale() : 1.0;
       this.phase = 'locked';
       this.lockedOption = letter;
-      this._lockSecondsLeft = 10;
+      this._lockSecondsLeft = Math.max(5, Math.round(10 * Math.min(1.5, _sps)));
       var upper = letter.toUpperCase();
       if (typeof lockInFinalAnswer === 'function') {
         lockInFinalAnswer(upper);
@@ -964,7 +971,7 @@
       }, 180);
 
       if (window.AudienceAudio && typeof window.AudienceAudio.playMurmur === 'function') {
-        window.AudienceAudio.playMurmur({ durationMs: 1600, intensity: 0.62, tension: 0.58 });
+        window.AudienceAudio.playMurmur({ durationMs: Math.round(1900 * Math.max(0.6, _sps)), intensity: 0.68, tension: 0.64 });
       }
 
       if (this._lockTimerId) {

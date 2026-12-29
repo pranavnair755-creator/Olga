@@ -219,7 +219,17 @@
    * 1B. RECENT QUESTION MEMORY (Prevents repeated questions across games)
    * ========================================================================= */
   var RECENT_QS_KEY = 'wwtbam_recent_questions_v1';
-  var MAX_RECENT_QS = 250;
+  var NO_REPEAT_PREF_KEY = 'wwtbam_no_repeat_v1';
+  var MAX_RECENT_QS = 1000;
+
+  function isStrictNoRepeat() {
+    try {
+      var v = window.localStorage ? window.localStorage.getItem(NO_REPEAT_PREF_KEY) : null;
+      return v === null ? true : (v !== '0' && v !== 'false');
+    } catch (e) {
+      return true;
+    }
+  }
 
   function normalizeQuestionStem(raw) {
     var text = '';
@@ -267,7 +277,21 @@
         store.push(stem);
         changed = true;
       }
-      if (changed) writeRecentQuestions(store);
+      if (changed) {
+        writeRecentQuestions(store);
+        if (window.StudioAccessibility && typeof window.StudioAccessibility.refreshSeenCount === 'function') {
+          window.StudioAccessibility.refreshSeenCount();
+        }
+      }
+    },
+    isStrict: isStrictNoRepeat,
+    setStrict: function(enabled) {
+      try {
+        if (window.localStorage) window.localStorage.setItem(NO_REPEAT_PREF_KEY, enabled ? '1' : '0');
+      } catch (e) {}
+      if (typeof window.showToastNotification === 'function') {
+        window.showToastNotification(enabled ? 'No-Repeat Mode ON — avoids recently seen questions.' : 'No-Repeat Mode OFF — all questions eligible.');
+      }
     },
     hasSeen: function(item) {
       var stem = normalizeQuestionStem(item);
@@ -277,6 +301,7 @@
     filterFresh: function(list, minKeep) {
       var src = Array.isArray(list) ? list : [];
       if (!src.length) return [];
+      if (!isStrictNoRepeat()) return src.slice();
       var store = readRecentQuestions();
       var seenSet = {};
       for (var s = 0; s < store.length; s++) seenSet[store[s]] = true;
@@ -291,7 +316,8 @@
       return fresh.length >= keep ? fresh : fresh.concat(stale);
     },
     getExcludeList: function(maxCount) {
-      var limit = Math.max(10, Math.min(100, Number(maxCount) || 80));
+      if (!isStrictNoRepeat()) return [];
+      var limit = Math.max(10, Math.min(400, Number(maxCount) || 120));
       return readRecentQuestions().slice(-limit);
     },
     count: function() {
@@ -299,6 +325,9 @@
     },
     clear: function() {
       writeRecentQuestions([]);
+      if (window.StudioAccessibility && typeof window.StudioAccessibility.refreshSeenCount === 'function') {
+        window.StudioAccessibility.refreshSeenCount();
+      }
     }
   };
 

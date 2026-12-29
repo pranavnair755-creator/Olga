@@ -61,7 +61,7 @@
 
 		<link rel="stylesheet" type="text/css" href="Styles/reset.css" />
 		<link rel="stylesheet" type="text/css" href="Styles/bodyStyles.css" />
-		<link rel="stylesheet" type="text/css" href="Styles/divStyles.css?v=20270117" />
+		<link rel="stylesheet" type="text/css" href="Styles/divStyles.css?v=20270127" />
 		<link rel="stylesheet" type="text/css" href="Styles/pStyles.css?v=20261228" />
 		<link rel="stylesheet" type="text/css" href="Styles/imgStyles.css?v=20261228" />
 		<link rel="stylesheet" type="text/css" href="Styles/tableStyles.css" />
@@ -70,7 +70,7 @@
 		<script type="text/javascript" src="Scripts/jquery.3d.js"></script>
 		<script type="text/javascript" src="Scripts/accounting.js"></script>
 		<script type="text/javascript" src="Scripts/Variables.js?v=20270114"></script>
-		<script type="text/javascript" src="LanguageBank.js?v=20270109"></script>
+		<script type="text/javascript" src="LanguageBank.js?v=20270127"></script>
 		<script type="text/javascript" src="WorldLanguageBanks.js?v=20261228"></script>
 		<script type="text/javascript" src="CustomQuestionImporter.js"></script>
 		<script type="text/javascript" src="Scripts/CameraControl.js"></script>
@@ -81,19 +81,20 @@
 		<script type="text/javascript" src="Scripts/QuestionAndAnswerControl.js?v=20270114"></script>
 		<script type="text/javascript" src="Scripts/WinningsControl.js?v=20261228"></script>
 		<script type="text/javascript" src="Scripts/MoneyTreeControl.js?v=20261228"></script>
-		<script type="text/javascript" src="Scripts/LifelineControl.js?v=20270116"></script>
+		<script type="text/javascript" src="Scripts/LifelineControl.js?v=20270121"></script>
 		<script type="text/javascript" src="Scripts/ContestantsControl.js"></script>
 		<script type="text/javascript" src="Scripts/TimerControl.js?v=20270114"></script>
 		<script type="text/javascript" src="Scripts/SuperQuestionControl.js?v=20270114"></script>
-		<script type="text/javascript" src="Scripts/KeyboardController.js?v=20270116"></script>
+		<script type="text/javascript" src="Scripts/KeyboardController.js?v=20270128"></script>
 		<script type="text/javascript" src="Scripts/Init.js?v=20270108"></script>
 		<script type="text/javascript" src="StudioEnhancements.js?v=20270114"></script>
 		<script type="text/javascript" src="MillionaireFeatures.js?v=20261228"></script>
-		<script type="text/javascript" src="TournamentEngine.js?v=20270114"></script>
+		<script type="text/javascript" src="TournamentEngine.js?v=20270127"></script>
 		<script type="text/javascript" src="RapidFireEngine.js?v=20270114"></script>
-		<script type="text/javascript" src="ShuffleEngine.js?v=20270114"></script>
-		<script type="text/javascript" src="StudioLightingController.js?v=20270113"></script>
-		<script type="text/javascript" src="TouchController.js?v=20270117"></script>
+		<script type="text/javascript" src="ShuffleEngine.js?v=20270127"></script>
+		<script type="text/javascript" src="StudioLightingController.js?v=20270126"></script>
+		<script type="text/javascript" src="TouchController.js?v=20270126"></script>
+		<script type="text/javascript" src="StudioSuite.js?v=20270127"></script>
 
 		<style>
 			html, body {
@@ -6160,21 +6161,9 @@
 					<button id="btnTopShuffle" class="topbar-mode-btn mode-inactive">Shuffle</button>
 				</nav>
 
-				<!-- Zone 3: Streamlined Primary Actions, Audio & Compact Tools Popover -->
+				<!-- Zone 3: Streamlined Primary Actions, Audio & Clean Tools Menu -->
 				<div class="topbar-zone topbar-actions-zone">
-					<span id="topbarLangIndicator" class="topbar-lang-pill" onclick="if(typeof window.toggleSelectedAndEnglish==='function')window.toggleSelectedAndEnglish();" title="Press K to toggle between selected language and English">EN [K]</span>
-					<button id="btnTopMenu" class="topbar-action-btn" onclick="if(typeof window.showMainMenu==='function')window.showMainMenu();" title="Return to Main Menu / Language Selector">Menu</button>
 					<button id="btnTopNext" class="topbar-action-btn" title="Next step / Reveal options (Right Arrow / Enter)">Next →</button>
-					<button type="button" id="btnTopTouchMode" class="topbar-action-btn" aria-pressed="false" onclick="if(window.TouchStudio)window.TouchStudio.toggleTouchMode();" title="Toggle Touch Mode, Touch Cursor &amp; On-Stage Touch Bar (Mouse &amp; Keyboard stay active)"><span class="touch-btn-label">Touch</span></button>
-					<button id="btnToggleDeckTop" class="topbar-action-btn" aria-expanded="false" title="Open Broadcast Control Deck &amp; Difficulty Settings">Deck</button>
-					<div class="topbar-lights-wrap" id="topbarLightsWrap" role="group" aria-label="Studio Lights">
-						<button type="button" id="btnTopLightPrev" class="topbar-action-btn topbar-light-step" onclick="if(typeof window.cycleCustomStudioLightPair==='function')window.cycleCustomStudioLightPair(-1);" title="Previous Studio Light (Shift+H)">‹</button>
-						<button type="button" id="btnTopStudioLights" class="topbar-action-btn topbar-lights-pinned" onclick="if(typeof window.openStudioLightPickerModal==='function')window.openStudioLightPickerModal();" title="Choose from 100 Studio Lights (Press H to cycle)">
-							<span id="topLightSwatch" class="topbar-light-swatch"></span>
-							<span id="topLightBtnLabel">Lights · Auto</span>
-						</button>
-						<button type="button" id="btnTopLightNext" class="topbar-action-btn topbar-light-step" onclick="if(typeof window.cycleCustomStudioLightPair==='function')window.cycleCustomStudioLightPair(1);" title="Next Studio Light (H)">›</button>
-					</div>
 					<div class="topbar-audio-wrap" id="topbarAudioWrap">
 						<button id="btnQuickMute" class="topbar-action-btn" aria-pressed="false" title="Mute / Unmute game sound"><span>Sound</span></button>
 						<button type="button" id="btnQuickAudioMenu" class="topbar-action-btn" aria-expanded="false" aria-controls="topbarAudioPopover" title="Switch music track or mute music only">▾</button>
@@ -6219,23 +6208,47 @@
 						</div>
 					</div>
 					<div class="topbar-tools-wrap" id="topbarToolsWrap">
-						<button type="button" id="btnTopToolsMenu" class="topbar-action-btn" aria-expanded="false" aria-controls="topbarToolsPopover" title="Studio audio, records, and session tools">Tools ▾</button>
+						<button type="button" id="btnTopToolsMenu" class="topbar-action-btn" aria-expanded="false" aria-controls="topbarToolsPopover" title="Host tools, display controls, audio, and game utilities">Tools ▾</button>
 						<div class="topbar-tools-popover" id="topbarToolsPopover" role="menu" aria-label="Studio &amp; Game Tools">
 							<div class="topbar-tools-group">
-								<span class="topbar-tools-heading">Studio &amp; Audio</span>
+								<span class="topbar-tools-heading">Host &amp; Party</span>
+								<button type="button" id="btnTopHostSheet" class="topbar-action-btn" onclick="if(window.HostMonitor)window.HostMonitor.toggleCheatSheet();" title="Open live Host Cheat-Sheet Drawer">Host View</button>
+								<a class="topbar-action-btn topbar-tools-link" href="?view=host" target="_blank" rel="noopener" title="Open dual-screen Companion Host Monitor in a new tab">Host Tab ↗</a>
+								<button type="button" id="btnTopSoundboard" class="topbar-action-btn" onclick="if(window.StudioSoundboard)window.StudioSoundboard.open();" title="Open Quick Show Soundboard">Soundboard</button>
+								<button type="button" id="btnTopLadder" class="topbar-action-btn" onclick="if(window.CustomLadderEditor)window.CustomLadderEditor.open();" title="Edit custom 15-level prize ladder">Edit Ladder</button>
+								<select id="toolsPacingSelect" class="topbar-tools-select" aria-label="Show pacing speed" onchange="if(window.setPacingMode)window.setPacingMode(this.value);">
+									<option value="slow" selected>Pace: Authentic TV</option>
+									<option value="normal">Pace: Classic</option>
+									<option value="fast">Pace: Fast</option>
+								</select>
+							</div>
+							<div class="topbar-tools-group">
+								<span class="topbar-tools-heading">Stage &amp; Display</span>
+								<div class="topbar-lights-wrap topbar-tools-lights" id="topbarLightsWrap" role="group" aria-label="Studio Lights">
+									<button type="button" id="btnTopLightPrev" class="topbar-action-btn topbar-light-step" onclick="if(typeof window.cycleCustomStudioLightPair==='function')window.cycleCustomStudioLightPair(-1);" title="Previous Studio Light (Shift+H)">‹</button>
+									<button type="button" id="btnTopStudioLights" class="topbar-action-btn topbar-lights-pinned" onclick="if(typeof window.openStudioLightPickerModal==='function')window.openStudioLightPickerModal();" title="Choose from 100 Studio Lights (Press H to cycle)">
+										<span id="topLightSwatch" class="topbar-light-swatch"></span>
+										<span id="topLightBtnLabel">Lights · Auto</span>
+									</button>
+									<button type="button" id="btnTopLightNext" class="topbar-action-btn topbar-light-step" onclick="if(typeof window.cycleCustomStudioLightPair==='function')window.cycleCustomStudioLightPair(1);" title="Next Studio Light (H)">›</button>
+								</div>
+								<button type="button" id="btnTopTouchMode" class="topbar-action-btn" aria-pressed="false" onclick="if(window.TouchStudio)window.TouchStudio.toggleTouchMode();" title="Toggle Touch Mode, Touch Cursor &amp; On-Stage Touch Bar"><span class="touch-btn-label">Touch</span></button>
+								<span id="topbarLangIndicator" class="topbar-lang-pill topbar-tools-lang" onclick="if(typeof window.toggleSelectedAndEnglish==='function')window.toggleSelectedAndEnglish();" title="Press K to toggle between selected language and English">EN [K]</span>
 								<button id="btnTopTree" class="topbar-action-btn" onclick="if(typeof toggleMoneyTreeDisplay==='function')toggleMoneyTreeDisplay();else pressKey(37);" title="Toggle Money Tree (Left Arrow)">Money Tree</button>
-								<button id="btnTopRemixStudio" class="topbar-action-btn" title="Soundtrack Remix Studio">Audio Remix</button>
+								<button id="btnFullscreenToggle" class="topbar-action-btn" title="Toggle fullscreen view">Fullscreen</button>
 							</div>
 							<div class="topbar-tools-group">
 								<span class="topbar-tools-heading">Game &amp; Help</span>
+								<button id="btnTopMenu" class="topbar-action-btn" onclick="if(typeof window.showMainMenu==='function')window.showMainMenu();" title="Return to Main Menu / Language Selector">Main Menu</button>
 								<button id="btnTopNewGame" class="topbar-action-btn" onclick="if(typeof resetAndStartNewGame==='function')resetAndStartNewGame();" title="Start a fresh game">New Game</button>
+								<button id="btnTopRemixStudio" class="topbar-action-btn" title="Soundtrack Remix Studio">Audio Remix</button>
 								<button id="btnTopRandomQuestion" class="topbar-action-btn" onclick="if(typeof window.openRandomQuestionModal==='function')window.openRandomQuestionModal();" title="Open Random Question Generator">Random Q</button>
 								<button id="btnOpenHistory" class="topbar-action-btn" title="View group rankings, personal bests &amp; history">Rankings</button>
-								<button id="btnFullscreenToggle" class="topbar-action-btn" title="Toggle fullscreen view">Fullscreen</button>
 								<button id="btnOpenShortcuts" class="topbar-action-btn" title="Keyboard shortcuts guide (?)">Shortcuts (?)</button>
 							</div>
 						</div>
 					</div>
+					<button id="btnToggleDeckTop" class="topbar-action-btn" aria-expanded="false" title="Open Broadcast Control Deck &amp; Difficulty Settings">Deck</button>
 					<button id="userAuthBtn" class="topbar-primary-btn">Sign In</button>
 				</div>
 			</div>
@@ -6307,8 +6320,8 @@
 					<button type="button" id="btnDeckUndoLifeline" class="deck-tool-btn is-warn" disabled onclick="if(window.undoLastLifeline)window.undoLastLifeline();" title="Undo the most recently triggered lifeline on the current question (Key: Shift+Z)">Undo LL [&#8679;Z]</button>
 					<button type="button" id="btnDeckSkipTransition" class="deck-tool-btn" onclick="if(window.skipActiveTransition)window.skipActiveTransition();" title="Skip active reveal or transition animation (Key: Shift + Right Arrow)">Skip &#8594;</button>
 					<select id="deckPacingSelect" class="deck-pacing-select" aria-label="Animation pacing speed" title="Question &amp; option animation speed" onchange="if(window.setPacingMode)window.setPacingMode(this.value);">
-						<option value="slow">Pace: Slow</option>
-						<option value="normal" selected>Pace: Normal</option>
+						<option value="slow" selected>Pace: Authentic TV</option>
+						<option value="normal">Pace: Classic</option>
 						<option value="fast">Pace: Fast</option>
 					</select>
 					<div class="deck-font-group" role="group" aria-label="Per-language text size">
@@ -6387,6 +6400,9 @@
 									<button id="btnVoiceAnswer" title="Speak to answer or command"><span class="btn-text">Voice</span></button>
 									<button id="btnAIPictureQ" class="btn-cyan" title="Generate Picture Question"><span class="btn-text">Picture Q</span></button>
 									<button id="btnHostImportQs" onclick="if(window.CustomQuestionDeck)window.CustomQuestionDeck.openModal();" title="Open Custom Deck Studio to build, generate, or import questions"><span class="btn-text">Decks<span id="hostImportBadge" class="cqi-active-badge" style="display:none;">0</span></span></button>
+									<button type="button" id="btnHostCheatSheet" class="btn-cyan" onclick="if(window.HostMonitor)window.HostMonitor.toggleCheatSheet();" title="Open Host Cheat-Sheet with highlighted answer &amp; dual-screen Host Tab"><span class="btn-text">Cheat-Sheet</span></button>
+									<button type="button" id="btnHostSoundboard" class="btn-gold" onclick="if(window.StudioSoundboard)window.StudioSoundboard.open();" title="Open Quick Show Soundboard cues"><span class="btn-text">Soundboard</span></button>
+									<button type="button" id="btnHostCustomLadder" onclick="if(window.CustomLadderEditor)window.CustomLadderEditor.open();" title="Customize the 15-level Money Ladder offline"><span class="btn-text">Ladder</span></button>
 								</div>
 							</div>
 						</div>
@@ -6552,6 +6568,42 @@
 						</div>
 						<div class="hcp-setting-row" style="justify-content:flex-end;gap:6px;padding-top:2px;">
 							<button type="button" class="btn-gold" onclick="if(typeof resetAndStartNewGame==='function')resetAndStartNewGame();" title="Start a fresh game using the selected Difficulty and rules">🔄 Apply &amp; New Game</button>
+						</div>
+					</div>
+
+					<div class="hcp-setting-card">
+						<span class="group-label">ACCESSIBILITY &amp; NO-REPEAT</span>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="a11yHighContrastToggle">High Contrast Mode</label>
+							<input id="a11yHighContrastToggle" type="checkbox" style="width:16px;height:16px;accent-color:#fde047;cursor:pointer;" onchange="if(window.StudioAccessibility)window.StudioAccessibility.setOption('highContrast', this.checked);" />
+						</div>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="a11yLargeTextSelect">Readable Text Size</label>
+							<select id="a11yLargeTextSelect" onchange="if(window.StudioAccessibility)window.StudioAccessibility.setOption('largeText', this.value);">
+								<option value="1" selected>Standard (100%)</option>
+								<option value="1.12">Large (112%)</option>
+								<option value="1.24">Extra Large (124%)</option>
+							</select>
+						</div>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="a11yClearFontToggle">Clear Sans Font</label>
+							<input id="a11yClearFontToggle" type="checkbox" style="width:16px;height:16px;accent-color:#38bdf8;cursor:pointer;" onchange="if(window.StudioAccessibility)window.StudioAccessibility.setOption('clearFont', this.checked);" />
+						</div>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="a11yReducedMotionToggle">Reduced Motion</label>
+							<input id="a11yReducedMotionToggle" type="checkbox" style="width:16px;height:16px;accent-color:#34d399;cursor:pointer;" onchange="if(window.StudioAccessibility)window.StudioAccessibility.setOption('reducedMotion', this.checked);" />
+						</div>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="a11yFocusRingsToggle">Strong Focus Rings</label>
+							<input id="a11yFocusRingsToggle" type="checkbox" checked style="width:16px;height:16px;accent-color:#fde047;cursor:pointer;" onchange="if(window.StudioAccessibility)window.StudioAccessibility.setOption('focusRings', this.checked);" />
+						</div>
+						<div class="hcp-setting-row">
+							<label class="hcp-setting-label" for="hostStrictNoRepeatToggle">No-Repeat Questions (<span id="hostSeenQuestionsCount">0</span> seen)</label>
+							<input id="hostStrictNoRepeatToggle" type="checkbox" checked style="width:16px;height:16px;accent-color:#fbbf24;cursor:pointer;" onchange="if(window.QuestionMemory &amp;&amp; window.QuestionMemory.setStrict)window.QuestionMemory.setStrict(this.checked);" />
+						</div>
+						<div class="hcp-setting-row" style="justify-content:space-between;gap:6px;padding-top:2px;">
+							<button type="button" onclick="if(window.CustomLadderEditor)window.CustomLadderEditor.open();">Edit Prize Ladder</button>
+							<button type="button" onclick="if(window.QuestionMemory){window.QuestionMemory.clear();if(window.StudioAccessibility)window.StudioAccessibility.refreshSeenCount();if(typeof showToastNotification==='function')showToastNotification('Seen question history cleared.');}">Reset Seen Qs</button>
 						</div>
 					</div>
 
@@ -6922,6 +6974,8 @@
 					<button class="bed-play-btn milestone" onclick="window.playSoundboardCue('q15_correct.mp3', 'Pts 1 Million Jackpot Win', false);">🏆 Pts 1 Million Win</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('q10_lose.mp3', 'High-Stakes Wrong', false);">❌ Wrong Answer</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('time_up.mp3', 'Time Up Buzzer', false);">⏰ Time Up</button>
+					<button class="bed-play-btn" onclick="window.playSoundboardCue('/public/assets/aistudio/ClockStop_bc907229.ogg', 'Clock Stop', false);">⏸️ Clock Stop</button>
+					<button class="bed-play-btn" onclick="window.playSoundboardCue('/public/assets/aistudio/Clock_Resumed_87916bbd.ogg', 'Clock Resumed', false);">▶️ Clock Resumed</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('fifty_fifty.mp3', '50:50 Lifeline', false);">✂️ 50:50</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('close_theme.mp3', 'Closing Theme', false);">🎬 Close Theme</button>
 				</div>
@@ -9598,6 +9652,9 @@
 				if (typeof window.applyCurrencyToGameVariables === 'function') {
 					window.applyCurrencyToGameVariables(typeof window.getGameLanguage === 'function' ? window.getGameLanguage() : 'en');
 				}
+				if (window.CustomLadderEditor && typeof window.CustomLadderEditor.applySaved === 'function') {
+					window.CustomLadderEditor.applySaved(true);
+				}
 				window.GameVariables.LightsDownSounds = [
 					"q1_to_q5_lights_down.mp3",
 					"",
@@ -9685,6 +9742,9 @@
 				window.GameVariables.TopPrizeLevelStrapText = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Pts 1 MILLION"];
 				if (typeof window.applyCurrencyToGameVariables === 'function') {
 					window.applyCurrencyToGameVariables(typeof window.getGameLanguage === 'function' ? window.getGameLanguage() : 'en');
+				}
+				if (window.CustomLadderEditor && typeof window.CustomLadderEditor.applySaved === 'function') {
+					window.CustomLadderEditor.applySaved(true);
 				}
 				window.GameVariables.LightsDownSounds = [
 					"q1_to_q5_lights_down.mp3",
@@ -10236,9 +10296,9 @@
 					setOpen(!wrap.classList.contains('is-open'));
 				});
 				popover.addEventListener('click', function(e) {
-					var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+					var btn = e.target && e.target.closest ? e.target.closest('button, a') : null;
 					if (!btn) return;
-					if (btn.id !== 'btnTopLightsDown') {
+					if (btn.id !== 'btnTopLightsDown' && btn.id !== 'btnTopLightPrev' && btn.id !== 'btnTopLightNext' && btn.id !== 'btnTopTouchMode') {
 						setOpen(false);
 					}
 				});
@@ -10682,7 +10742,10 @@
 						CorrectAnswer: correctUpper,
 						Category: resolvedCat,
 						CategoryTag: resolvedCat,
-						Explanation: String(q.explanation || '').trim()
+						Explanation: String(q.explanation || '').trim(),
+						ImageUrl: String(q.imageUrl || q.ImageUrl || '').trim(),
+						AudioUrl: String(q.audioUrl || q.AudioUrl || '').trim(),
+						AudioLabel: String(q.audioLabel || q.AudioLabel || '').trim()
 					};
 
 					window.GameVariables.IsInCommercial = false;
@@ -11185,6 +11248,10 @@
 									<option value="d">Correct: Option D</option>
 								</select>
 								<input id="cqiFormCategory" type="text" class="cqi-input" maxlength="40" placeholder="Category (optional)" />
+							</div>
+							<div class="cqi-field-grid">
+								<input id="cqiFormImageUrl" type="text" class="cqi-input" maxlength="500" placeholder="Image clue URL or data:image/... (optional)" />
+								<input id="cqiFormAudioUrl" type="text" class="cqi-input" maxlength="500" placeholder="Audio clue URL or synth:ode / synth:fifth (optional)" />
 							</div>
 							<div class="cqi-row">
 								<input id="cqiFormExplanation" type="text" class="cqi-input" maxlength="220" placeholder="Short host note / explanation (optional)" />

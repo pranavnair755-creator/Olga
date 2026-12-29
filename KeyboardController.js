@@ -753,7 +753,7 @@ $(document).ready(function(){
 							showToastNotification("✨ Lights Down for Question " + ldLevel + "! Press [→] or [Next →] to reveal the question.");
 						}
 						if(isAutoSolo && typeof window.scheduleSoloAutoAdvance === 'function'){
-							window.scheduleSoloAutoAdvance(1, Math.round(1300 * _ps), soloRunIdNow);
+							window.scheduleSoloAutoAdvance(1, Math.round(1500 * _ps), soloRunIdNow);
 						}
 					} else if(typeof window.presentNextSoloQuestion === 'function'){
 						window.presentNextSoloQuestion({ skipLightsDown: true });
@@ -863,7 +863,7 @@ $(document).ready(function(){
 							}
 						}
 						if(isAutoSolo && typeof window.scheduleSoloAutoAdvance === 'function'){
-							window.scheduleSoloAutoAdvance(8, Math.round((isFastSolo ? 520 : 1350) * _ps), runIdStep7);
+							window.scheduleSoloAutoAdvance(8, Math.round((isFastSolo ? 520 : 1500) * _ps), runIdStep7);
 						}
 					}
 					else if(window.GameVariables.CurrentTargetAnswer != window.GameVariables.CurrentCorrectAnswer){
@@ -916,7 +916,7 @@ $(document).ready(function(){
 							});
 							showTotalPrizeMoneyStrap();
 							showToastNotification("Game Over! Total Winnings: " + finalWonText + " • Press [🔄 New Game] to restart");
-						}, 1250);
+						}, Math.round(1450 * _ps));
 					}
 
 					hideLifeLineCentered();
@@ -1098,14 +1098,16 @@ $(document).ready(function(){
 				}
 			}
 		}
-		else if(e.keyCode == 48) // key '0' to pause and resume the timer (or active PAF 30s clock)
+		else if(e.keyCode == 48 || e.keyCode == 96) // key '0' or Numpad 0 to pause and resume the timer (or active PAF 30s clock)
 		{
 			if(window.GameVariables.QuestionInProgress == true && window.GameVariables.pafLifeLineSequenceCounter >= 2){
 				if(window.GameVariables.PAFClockPaused){
 					if(typeof pafResumeCountdown === 'function') pafResumeCountdown();
+					if(typeof startGeneralSound === 'function') startGeneralSound('/public/assets/aistudio/Clock_Resumed_87916bbd.ogg', false);
 					if(typeof showToastNotification === 'function') showToastNotification("▶️ Phone-A-Friend Clock Resumed!");
 				} else {
 					if(typeof pafPauseCountdown === 'function') pafPauseCountdown();
+					if(typeof startGeneralSound === 'function') startGeneralSound('/public/assets/aistudio/ClockStop_bc907229.ogg', false);
 					if(typeof showToastNotification === 'function') showToastNotification("⏸️ Phone-A-Friend Clock Paused! Press [0] to Resume or [P] to Hang Up.");
 				}
 			}
@@ -1114,9 +1116,11 @@ $(document).ready(function(){
 					if(typeof showToastNotification === 'function') showToastNotification("⚡ Timer is removed while 2x Superpower is active!");
 				} else if(window.GameVariables.TimerPaused == false){
 					pauseTimer();
+					if(typeof startGeneralSound === 'function') startGeneralSound('/public/assets/aistudio/ClockStop_bc907229.ogg', false);
 					if(typeof showToastNotification === 'function') showToastNotification("⏸️ Timer Paused");
 				} else {
 					startTimer();
+					if(typeof startGeneralSound === 'function') startGeneralSound('/public/assets/aistudio/Clock_Resumed_87916bbd.ogg', false);
 					if(typeof showToastNotification === 'function') showToastNotification("▶️ Timer Resumed");
 				}
 			} else if(window.GameVariables.QuestionInProgress == true && window.GameVariables.QuestionLevel >= 11){

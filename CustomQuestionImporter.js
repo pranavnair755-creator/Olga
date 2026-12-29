@@ -115,6 +115,9 @@
     var correct = normalizeCorrect(correctRaw, opts);
     if (!correct) return null;
 
+    var imgUrl = sanitizeText(raw.imageUrl || raw.ImageUrl || raw.image || '');
+    var audUrl = sanitizeText(raw.audioUrl || raw.AudioUrl || raw.audio || '');
+    var audLabel = sanitizeText(raw.audioLabel || raw.AudioLabel || '');
     return {
       question: q,
       a: opts.a,
@@ -123,7 +126,10 @@
       d: opts.d,
       correct: correct,
       category: sanitizeText(raw.category || raw.Category) || 'Custom Deck',
-      explanation: sanitizeText(decodeBasicEntities(raw.explanation || raw.note))
+      explanation: sanitizeText(decodeBasicEntities(raw.explanation || raw.note)),
+      imageUrl: imgUrl,
+      audioUrl: audUrl,
+      audioLabel: audLabel
     };
   }
 
@@ -182,10 +188,14 @@
           var mAns = ln.match(/^(?:Ans(?:wer)?|Correct)\s*[:\-\=]\s*(.+)$/i);
           var mCat = ln.match(/^Category\s*[:\-]\s*(.+)$/i);
           var mExp = ln.match(/^(?:Explanation|Note)\s*[:\-]\s*(.+)$/i);
+          var mImg = ln.match(/^(?:Image|ImageUrl|Picture)\s*[:\-]\s*(.+)$/i);
+          var mAud = ln.match(/^(?:Audio|AudioUrl|Sound)\s*[:\-]\s*(.+)$/i);
           if (mOpt) obj[mOpt[1].toLowerCase()] = mOpt[2].trim();
           else if (mAns) obj.correct = mAns[1].trim();
           else if (mCat) obj.category = mCat[1].trim();
           else if (mExp) obj.explanation = mExp[1].trim();
+          else if (mImg) obj.imageUrl = mImg[1].trim();
+          else if (mAud) obj.audioUrl = mAud[1].trim();
         }
         var nb = normalizeItem(obj);
         if (nb) validB.push(nb); else skipB++;
@@ -213,7 +223,9 @@
         d: cols[4],
         correct: cols[5],
         category: cols[6] || 'Custom Deck',
-        explanation: cols[7] || ''
+        explanation: cols[7] || '',
+        imageUrl: cols[8] || '',
+        audioUrl: cols[9] || ''
       });
       if (item) validL.push(item); else skipL++;
     }
@@ -293,6 +305,12 @@
         d: escapeTextForHtml(q.d),
         correct: (q.correct || 'a').toLowerCase(),
         explanation: q.explanation || '',
+        imageUrl: q.imageUrl || q.ImageUrl || '',
+        ImageUrl: q.imageUrl || q.ImageUrl || '',
+        audioUrl: q.audioUrl || q.AudioUrl || '',
+        AudioUrl: q.audioUrl || q.AudioUrl || '',
+        audioLabel: q.audioLabel || q.AudioLabel || '',
+        AudioLabel: q.audioLabel || q.AudioLabel || '',
         isCustomImported: true
       };
     });
@@ -593,7 +611,7 @@
 
   function clearQuestionForm() {
     editingQuestionIdx = -1;
-    var ids = ['cqiFormQuestion', 'cqiFormOptA', 'cqiFormOptB', 'cqiFormOptC', 'cqiFormOptD', 'cqiFormCategory', 'cqiFormExplanation'];
+    var ids = ['cqiFormQuestion', 'cqiFormOptA', 'cqiFormOptB', 'cqiFormOptC', 'cqiFormOptD', 'cqiFormCategory', 'cqiFormExplanation', 'cqiFormImageUrl', 'cqiFormAudioUrl'];
     ids.forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.value = '';
@@ -625,6 +643,8 @@
     setVal('cqiFormCorrect', (q.correct || 'a').toLowerCase());
     setVal('cqiFormCategory', q.category || deck.name || 'Custom Deck');
     setVal('cqiFormExplanation', q.explanation || '');
+    setVal('cqiFormImageUrl', q.imageUrl || q.ImageUrl || '');
+    setVal('cqiFormAudioUrl', q.audioUrl || q.AudioUrl || '');
     var heading = document.getElementById('cqiFormHeading');
     if (heading) heading.textContent = 'Editing Q' + (idx + 1);
     var saveBtn = document.getElementById('cqiFormSaveBtn');
@@ -649,7 +669,9 @@
       d: getVal('cqiFormOptD'),
       correct: getVal('cqiFormCorrect') || 'a',
       category: getVal('cqiFormCategory') || 'Custom Deck',
-      explanation: getVal('cqiFormExplanation')
+      explanation: getVal('cqiFormExplanation'),
+      imageUrl: getVal('cqiFormImageUrl'),
+      audioUrl: getVal('cqiFormAudioUrl')
     });
     if (!item) {
       setStatus('cqiBuilderStatus', 'Please fill in the question and all 4 answer options (A–D).', 'error');
