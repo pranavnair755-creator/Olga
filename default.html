@@ -1519,7 +1519,7 @@
 		</div>
 
 		<!-- Autoplay Sound Hint Banner -->
-		<div id="soundEnableHint" onclick="unlockAudioEngine(); if(window.GameVariables && window.GameVariables.IsInCommercial) { startGeneralSound('main_theme.mp3', true); }" style="display:none;position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:999999;background:linear-gradient(135deg, #1e3a8a, #2563eb);color:#fff;padding:10px 22px;border-radius:24px;font-family:sans-serif;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.6);cursor:pointer;align-items:center;gap:8px;border:1px solid rgba(255,255,255,0.4);letter-spacing:0.3px;">
+		<div id="soundEnableHint" onclick="unlockAudioEngine();" style="display:none;position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:999999;background:linear-gradient(135deg, #1e3a8a, #2563eb);color:#fff;padding:10px 22px;border-radius:24px;font-family:sans-serif;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.6);cursor:pointer;align-items:center;gap:8px;border:1px solid rgba(255,255,255,0.4);letter-spacing:0.3px;">
 			🔊 Click anywhere to enable sound & music
 		</div>
 
@@ -1587,10 +1587,6 @@
 						<button id="btnFastestFinger" title="Activate or Step Fastest Finger First (Key: X)">
 							<span class="btn-key">X</span>
 							<span class="btn-text">FFF Step</span>
-						</button>
-						<button id="btnPlayTheme" class="btn-primary" title="Play or loop Main Theme Music">
-							<span class="btn-icon">🎵</span>
-							<span class="btn-text">Theme</span>
 						</button>
 						<button id="btnComm" title="Toggle commercial break (Key: C)">
 							<span class="btn-key">C</span>
@@ -2072,17 +2068,6 @@
 					pressKey(88);
 				}
 			});
-			document.getElementById('btnPlayTheme').addEventListener('click', function(e) {
-				e.stopPropagation();
-				var gs = window.GameVariables && window.GameVariables.GeneralSound;
-				if (gs && !gs.paused && (gs.src || '').indexOf('main_theme') !== -1) {
-					try { gs.pause(); } catch (err) {}
-					if (typeof showToastNotification === 'function') showToastNotification("🔇 Theme Music Paused");
-				} else {
-					startGeneralSound("main_theme.mp3", true);
-					if (typeof showToastNotification === 'function') showToastNotification("🎵 Playing Main Theme");
-				}
-			});
 			document.getElementById('btnComm').addEventListener('click', function() { pressKey(67); });
 			document.getElementById('btnNext').addEventListener('click', function() { pressKey(39); });
 			document.getElementById('btnTree').addEventListener('click', function() {
@@ -2201,13 +2186,10 @@
 				}
 			});
 
-			// On user click anywhere, unlock audio and start main theme if on initial welcome screen
+			// On user click anywhere, unlock audio engine (no intro music autoplay)
 			document.addEventListener('click', function() {
 				if (typeof unlockAudioEngine === 'function') {
 					unlockAudioEngine();
-				}
-				if ((!window.TournamentEngine || !window.TournamentEngine.isActive) && $('#stageWelcomeOverlay').is(':visible') && window.GameVariables && window.GameVariables.IsInCommercial && (!window.GameVariables.GeneralSound || window.GameVariables.GeneralSound.paused)) {
-					startGeneralSound("main_theme.mp3", true);
 				}
 			});
 

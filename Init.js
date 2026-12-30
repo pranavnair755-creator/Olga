@@ -73,8 +73,6 @@ function init(){
 	document.querySelector('.totalPrizeMoneyWonDiv').style.scale = window.GameVariables.TPMTextScale + '% 100%';
 	
 	pafPulseLifeLine();
-	
-	startGeneralSound("main_theme.mp3", true);
 }
 
 function QuestionAndAnswer(){

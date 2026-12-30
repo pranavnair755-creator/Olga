@@ -61,7 +61,7 @@
 
 		<link rel="stylesheet" type="text/css" href="Styles/reset.css" />
 		<link rel="stylesheet" type="text/css" href="Styles/bodyStyles.css" />
-		<link rel="stylesheet" type="text/css" href="Styles/divStyles.css?v=20270127" />
+		<link rel="stylesheet" type="text/css" href="Styles/divStyles.css?v=20270205" />
 		<link rel="stylesheet" type="text/css" href="Styles/pStyles.css?v=20261228" />
 		<link rel="stylesheet" type="text/css" href="Styles/imgStyles.css?v=20261228" />
 		<link rel="stylesheet" type="text/css" href="Styles/tableStyles.css" />
@@ -74,7 +74,7 @@
 		<script type="text/javascript" src="WorldLanguageBanks.js?v=20261228"></script>
 		<script type="text/javascript" src="CustomQuestionImporter.js"></script>
 		<script type="text/javascript" src="Scripts/CameraControl.js"></script>
-		<script type="text/javascript" src="Scripts/AudioControl.js?v=20270107"></script>
+		<script type="text/javascript" src="Scripts/AudioControl.js?v=20270131"></script>
 		<script type="text/javascript" src="Scripts/AudienceAudio.js"></script>
 		<script type="text/javascript" src="Scripts/FastestFingerControl.js"></script>
 		<script type="text/javascript" src="Scripts/GeneralControl.js?v=20270115"></script>
@@ -84,9 +84,9 @@
 		<script type="text/javascript" src="Scripts/LifelineControl.js?v=20270121"></script>
 		<script type="text/javascript" src="Scripts/ContestantsControl.js"></script>
 		<script type="text/javascript" src="Scripts/TimerControl.js?v=20270114"></script>
-		<script type="text/javascript" src="Scripts/SuperQuestionControl.js?v=20270114"></script>
+		<script type="text/javascript" src="Scripts/SuperQuestionControl.js?v=20270202"></script>
 		<script type="text/javascript" src="Scripts/KeyboardController.js?v=20270128"></script>
-		<script type="text/javascript" src="Scripts/Init.js?v=20270108"></script>
+		<script type="text/javascript" src="Scripts/Init.js?v=20270131"></script>
 		<script type="text/javascript" src="StudioEnhancements.js?v=20270114"></script>
 		<script type="text/javascript" src="MillionaireFeatures.js?v=20261228"></script>
 		<script type="text/javascript" src="TournamentEngine.js?v=20270127"></script>
@@ -94,7 +94,7 @@
 		<script type="text/javascript" src="ShuffleEngine.js?v=20270127"></script>
 		<script type="text/javascript" src="StudioLightingController.js?v=20270126"></script>
 		<script type="text/javascript" src="TouchController.js?v=20270126"></script>
-		<script type="text/javascript" src="StudioSuite.js?v=20270127"></script>
+		<script type="text/javascript" src="StudioSuite.js?v=20270203"></script>
 
 		<style>
 			html, body {
@@ -4753,8 +4753,13 @@
 
 		<div id="stageWingOverlay" aria-hidden="true"></div>
 
-		<!-- New Asymmetric Broadcast Home Screen & Mode Selector -->
+		<!-- Prime-Time Broadcast Studio Home Screen & Mode Selector -->
 		<div id="stageWelcomeOverlay" class="home-stage">
+			<div class="home-arena-backdrop" aria-hidden="true">
+				<img src="/src/assets/images/main_studio_arena_1798649879049.jpg" alt="" class="home-arena-bg-img" referrerpolicy="no-referrer" onerror="this.style.display='none';" />
+				<div class="home-arena-scrim"></div>
+			</div>
+
 			<div class="welcome-studio-shell home-shell">
 				<header class="home-header">
 					<div class="home-brand-lockup">
@@ -4767,9 +4772,10 @@
 						</div>
 						<div class="home-brand-copy">
 							<h1 class="home-title">Who Wants To Be A Millionaire</h1>
-							<p class="home-subtitle">Select a format to step onto the studio floor.</p>
+							<p class="home-subtitle">Step onto the studio floor or host a live two-player broadcast.</p>
 						</div>
 					</div>
+
 					<div class="home-lang-bar" id="homeLangBar" role="group" aria-label="Game Language">
 						<label for="homeLangSelect" class="home-lang-label">Language</label>
 						<input type="search" id="homeLangSearch" class="home-lang-search" placeholder="Search..." aria-label="Search languages" oninput="if(window.filterLanguageDropdown)window.filterLanguageDropdown(this.value,'home');" onkeydown="if(window.handleLanguageSearchKeydown)window.handleLanguageSearchKeydown(event,'home');" />
@@ -4809,98 +4815,92 @@
 						<button type="button" class="home-lang-step" onclick="if(window.cycleGameLanguage)window.cycleGameLanguage(1);" title="Next language" aria-label="Next language">&#8250;</button>
 						<button type="button" class="home-lang-kbd" onclick="if(window.toggleSelectedAndEnglish)window.toggleSelectedAndEnglish();" title="Press K to toggle between selected language and English">K</button>
 					</div>
-					<div class="home-filters-bar" id="homeFiltersBar" role="group" aria-label="Difficulty and Topic">
-						<label for="introDifficultySelect" class="home-filter-label">Difficulty</label>
-						<select id="introDifficultySelect" class="home-filter-select" aria-label="Select difficulty" onchange="if(typeof window.updateDifficultyAndNotify==='function')window.updateDifficultyAndNotify(this.value);">
-							<option value="progressive">Progressive</option>
-							<option value="easy">Easy</option>
-							<option value="medium">Medium</option>
-							<option value="hard">Hard</option>
-							<option value="expert">Expert</option>
-						</select>
-						<label for="introTopicSelect" class="home-filter-label">Topic</label>
-						<select id="introTopicSelect" class="home-filter-select" aria-label="Select quiz topic" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', this.value);">
-							<option value="all">All Topics</option>
-							<option value="Science &amp; Space">Science &amp; Space</option>
-							<option value="History &amp; Myth">History &amp; Myth</option>
-							<option value="World Geography">World Geography</option>
-							<option value="Film, TV &amp; Music">Film, TV &amp; Music</option>
-							<option value="Literature &amp; Arts">Literature &amp; Arts</option>
-							<option value="Sports &amp; Games">Sports &amp; Games</option>
-							<option value="Technology &amp; AI">Technology &amp; AI</option>
-							<option value="Nature &amp; Animals">Nature &amp; Animals</option>
-							<option value="Food, Travel &amp; Culture">Food, Travel &amp; Culture</option>
-							<option value="custom">Custom Topic...</option>
-						</select>
-						<input id="introCustomTopicInput" type="text" class="home-filter-custom" maxlength="55" placeholder="e.g. 90s Cinema, Physics" style="display:none;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', this.value, {silent:true});" onkeydown="if(event.key==='Enter'&&typeof window.saveCurrentCustomTopic==='function'){event.preventDefault();window.saveCurrentCustomTopic();}" />
-						<button type="button" id="homeSaveTopicBtn" style="display:none;" onclick="if(typeof window.saveCurrentCustomTopic==='function')window.saveCurrentCustomTopic();" title="Save this custom topic as a quick-pick button">+ Save</button>
-					</div>
-					<div id="homeSavedTopicsBar" role="group" aria-label="Saved custom topics"></div>
 				</header>
 
 				<div class="home-main-grid">
 					<!-- Left Dominant Anchor: Classic Hot Seat -->
 					<section class="home-feature" aria-label="Classic Hot Seat">
-						<div class="home-feature-top">
-							<div class="home-section-label">Flagship format</div>
-							<h2 class="home-feature-title">Classic Hot Seat</h2>
-							<div class="home-feature-specs" id="homeClassicSpecs">
-								<span>15 Questions</span>
-								<span class="home-spec-sep" aria-hidden="true">&middot;</span>
-								<span>4 Lifelines</span>
-								<span class="home-spec-sep" aria-hidden="true">&middot;</span>
-								<span>Pts 1,000,000 Top Prize</span>
+						<div class="home-feature-hero">
+							<img src="/src/assets/images/classic_hotseat_stage_1798649881676.jpg" alt="Classic Hot Seat studio podium under gold overhead spotlights" class="home-feature-hero-img" referrerpolicy="no-referrer" onerror="this.style.display='none';" />
+							<div class="home-feature-hero-scrim" aria-hidden="true"></div>
+							<div class="home-feature-hero-content">
+								<div class="home-section-label">Flagship format</div>
+								<h2 class="home-feature-title">Classic Hot Seat</h2>
+								<div class="home-feature-specs" id="homeClassicSpecs">
+									<span>15 Questions</span>
+									<span class="home-spec-sep" aria-hidden="true">&middot;</span>
+									<span>4 Lifelines</span>
+									<span class="home-spec-sep" aria-hidden="true">&middot;</span>
+									<span>Pts 1,000,000 Top Prize</span>
+								</div>
 							</div>
+						</div>
+
+						<div class="home-feature-body">
 							<p class="home-feature-desc" id="homeClassicDesc">Climb the fifteen-step ladder with Ask the Audience, 50:50, Phone a Friend, and Switch the Question.</p>
-						</div>
 
-						<div class="home-feature-actions">
-							<button type="button" class="home-cta-primary" onclick="window.dismissWelcomeOverlay(function(){ if(typeof window.switchToClassicSoloMode==='function'){window.switchToClassicSoloMode();}else{window.launchSoloGame();} });">
-								Play Classic Hot Seat
-							</button>
-							<button type="button" id="homeNoTimerBtn" class="home-cta-secondary" onclick="window.dismissWelcomeOverlay(function(){ if(typeof window.switchToNoTimerMode==='function'){window.switchToNoTimerMode();} });">
-								No Timer Mode (Pts 100&ndash;1M)
-							</button>
-						</div>
-
-						<div class="home-feature-setup">
-							<div class="home-field">
-								<label for="introDifficultySelect">Difficulty</label>
-								<select id="introDifficultySelect" onchange="if(typeof window.updateDifficultyAndNotify==='function')window.updateDifficultyAndNotify(this.value);">
-									<option value="progressive">Progressive</option>
-									<option value="easy">Easy</option>
-									<option value="medium">Medium</option>
-									<option value="hard">Hard</option>
-									<option value="expert">Expert</option>
-								</select>
+							<div class="home-feature-actions">
+								<button type="button" class="home-cta-primary" onclick="window.dismissWelcomeOverlay(function(){ if(typeof window.switchToClassicSoloMode==='function'){window.switchToClassicSoloMode();}else{window.launchSoloGame();} });">
+									Play Classic Hot Seat
+								</button>
+								<button type="button" id="homeNoTimerBtn" class="home-cta-secondary" onclick="window.dismissWelcomeOverlay(function(){ if(typeof window.switchToNoTimerMode==='function'){window.switchToNoTimerMode();} });">
+									No Timer Mode (Pts 100&ndash;1M)
+								</button>
 							</div>
-							<div class="home-field home-field--topic">
-								<label for="introTopicSelect">Topic Pack</label>
-								<select id="introTopicSelect" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', this.value);">
-									<option value="all">All Topics (Mix)</option>
-									<option value="Science &amp; Space">Science &amp; Space</option>
-									<option value="History &amp; Myth">History &amp; Myth</option>
-									<option value="World Geography">World Geography</option>
-									<option value="Film, TV &amp; Music">Film, TV &amp; Music</option>
-									<option value="Literature &amp; Arts">Literature &amp; Arts</option>
-									<option value="Sports &amp; Games">Sports &amp; Games</option>
-									<option value="Technology &amp; AI">Technology &amp; AI</option>
-									<option value="Nature &amp; Animals">Nature &amp; Animals</option>
-									<option value="Food, Travel &amp; Culture">Food, Travel &amp; Culture</option>
-									<option value="custom">Custom Topic...</option>
-								</select>
-								<input id="introCustomTopicInput" type="text" maxlength="55" placeholder="e.g. 90s Cinema, Physics" style="display:none;margin-top:6px;width:100%;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', this.value, {silent:true});" />
+
+							<div class="home-feature-setup">
+								<div class="home-field">
+									<label for="introDifficultySelect">Difficulty</label>
+									<select id="introDifficultySelect" aria-label="Select difficulty" onchange="if(typeof window.updateDifficultyAndNotify==='function')window.updateDifficultyAndNotify(this.value);">
+										<option value="progressive">Progressive</option>
+										<option value="easy">Easy</option>
+										<option value="medium">Medium</option>
+										<option value="hard">Hard</option>
+										<option value="expert">Expert</option>
+									</select>
+								</div>
+								<div class="home-field home-field--topic">
+									<label for="introTopicSelect">Topic Pack</label>
+									<select id="introTopicSelect" aria-label="Select quiz topic" onchange="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', this.value);">
+										<option value="all">All Topics (Mix)</option>
+										<option value="Science &amp; Space">Science &amp; Space</option>
+										<option value="History &amp; Myth">History &amp; Myth</option>
+										<option value="World Geography">World Geography</option>
+										<option value="Film, TV &amp; Music">Film, TV &amp; Music</option>
+										<option value="Literature &amp; Arts">Literature &amp; Arts</option>
+										<option value="Sports &amp; Games">Sports &amp; Games</option>
+										<option value="Technology &amp; AI">Technology &amp; AI</option>
+										<option value="Nature &amp; Animals">Nature &amp; Animals</option>
+										<option value="Food, Travel &amp; Culture">Food, Travel &amp; Culture</option>
+										<option value="custom">Custom Topic...</option>
+									</select>
+								</div>
+								<div class="home-custom-topic-row">
+									<input id="introCustomTopicInput" type="text" class="home-filter-custom" maxlength="55" placeholder="e.g. 90s Cinema, Physics" style="display:none;" oninput="if(typeof window.updateStudioSetting==='function')window.updateStudioSetting('topicFilter', this.value, {silent:true});" onkeydown="if(event.key==='Enter'&&typeof window.saveCurrentCustomTopic==='function'){event.preventDefault();window.saveCurrentCustomTopic();}" />
+									<button type="button" id="homeSaveTopicBtn" style="display:none;" onclick="if(typeof window.saveCurrentCustomTopic==='function')window.saveCurrentCustomTopic();" title="Save this custom topic as a quick-pick button">+ Save</button>
+								</div>
+								<div id="homeSavedTopicsBar" role="group" aria-label="Saved custom topics"></div>
+							</div>
+
+							<div class="home-lifeline-note" aria-label="Included lifelines">
+								<span>50:50</span>
+								<span class="home-spec-sep" aria-hidden="true">&middot;</span>
+								<span>Phone a Friend</span>
+								<span class="home-spec-sep" aria-hidden="true">&middot;</span>
+								<span>Ask the Audience</span>
+								<span class="home-spec-sep" aria-hidden="true">&middot;</span>
+								<span>Switch the Question</span>
 							</div>
 						</div>
 					</section>
 
-					<!-- Right Editorial Mode Roster -->
+					<!-- Right Editorial Format Roster -->
 					<aside class="home-roster" aria-label="More game modes">
-						<div class="home-section-label">More formats</div>
+						<div class="home-section-label">Additional formats</div>
 						<div class="home-roster-list">
 							<div class="home-roster-row">
 								<div class="home-roster-info">
-									<h3 class="home-roster-title">Shuffle Format</h3>
+									<h3 class="home-roster-title"><span class="home-roster-num">01.</span> Shuffle Format</h3>
 									<div class="home-roster-meta" id="homeShuffleMeta">14 Questions &middot; Hidden Prizes &middot; Pts 1M Finale</div>
 									<p class="home-roster-desc">Randomized values in Round 1 with two Jumps, then four escalating stakes to the million.</p>
 								</div>
@@ -4909,7 +4909,7 @@
 
 							<div class="home-roster-row">
 								<div class="home-roster-info">
-									<h3 class="home-roster-title">Tournament</h3>
+									<h3 class="home-roster-title"><span class="home-roster-num">02.</span> Tournament</h3>
 									<div class="home-roster-meta">10 Players &middot; Knockout Bracket</div>
 									<p class="home-roster-desc">Eliminate contenders round by round until one finalist stands for the 10-question summit.</p>
 								</div>
@@ -4918,12 +4918,25 @@
 
 							<div class="home-roster-row">
 								<div class="home-roster-info">
-									<h3 class="home-roster-title">Rapid Fire</h3>
+									<h3 class="home-roster-title"><span class="home-roster-num">03.</span> Rapid Fire</h3>
 									<div class="home-roster-meta">Up to 100 Questions &middot; Speed Streak</div>
 									<p class="home-roster-desc">Nonstop high-tempo trivia. Keep your streak alive with fast reads and zero lifelines.</p>
 								</div>
 								<button type="button" class="home-row-btn" onclick="window.dismissWelcomeOverlay(function(){ if(window.RapidFireEngine){RapidFireEngine.startRapidFireGame();} });">Play Rapid Fire</button>
 							</div>
+						</div>
+
+						<div class="home-roster-divider">
+							<span class="home-section-label">Two-player broadcast</span>
+						</div>
+
+						<div class="home-roster-row home-roster-row--live">
+							<div class="home-roster-info">
+								<h3 class="home-roster-title">Live 2-Player Room</h3>
+								<div class="home-roster-meta home-roster-meta--gold">Host + Player &middot; Separate Tabs</div>
+								<p class="home-roster-desc">Share a Player Link and open a separate Host tab with answers and live remote controls.</p>
+							</div>
+							<button type="button" id="homeLiveRoomBtn" class="home-row-btn home-row-btn--gold" onclick="if(window.HostMonitor){window.HostMonitor.openLiveRoom();}">Open Live Room</button>
 						</div>
 					</aside>
 				</div>
@@ -6121,8 +6134,8 @@
 		</div>
 
 		<!-- Autoplay Sound Hint Banner -->
-		<div id="soundEnableHint" onclick="unlockAudioEngine(); if(window.GameVariables && window.GameVariables.IsInCommercial) { startGeneralSound('main_theme.mp3', true); }" style="display:none;position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:999999;background:linear-gradient(135deg, #1e3a8a, #2563eb);color:#fff;padding:9px 20px;border-radius:10px;font-family:sans-serif;font-size:13.5px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.6);cursor:pointer;align-items:center;gap:8px;border:1px solid rgba(255,255,255,0.35);letter-spacing:0.3px;">
-			🔊 Click anywhere to enable sound &amp; music
+		<div id="soundEnableHint" onclick="unlockAudioEngine();" style="display:none;position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:999999;background:linear-gradient(135deg, #1e3a8a, #2563eb);color:#fff;padding:9px 20px;border-radius:10px;font-family:sans-serif;font-size:13.5px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.6);cursor:pointer;align-items:center;gap:8px;border:1px solid rgba(255,255,255,0.35);letter-spacing:0.3px;">
+			🔊 Click anywhere to enable sound
 		</div>
 
 		<!-- Top Bar: Sleek 3-Zone Broadcast Studio Header + Responsive Mobile Drawer -->
@@ -6214,6 +6227,7 @@
 								<span class="topbar-tools-heading">Host &amp; Party</span>
 								<button type="button" id="btnTopHostSheet" class="topbar-action-btn" onclick="if(window.HostMonitor)window.HostMonitor.toggleCheatSheet();" title="Open live Host Cheat-Sheet Drawer">Host View</button>
 								<a class="topbar-action-btn topbar-tools-link" href="?view=host" target="_blank" rel="noopener" title="Open dual-screen Companion Host Monitor in a new tab">Host Tab ↗</a>
+								<button type="button" id="btnTopLiveRoom" class="topbar-action-btn" onclick="if(window.HostMonitor)window.HostMonitor.openLiveRoom();" title="Create a 2-player Host + Player room link">Live Room</button>
 								<button type="button" id="btnTopSoundboard" class="topbar-action-btn" onclick="if(window.StudioSoundboard)window.StudioSoundboard.open();" title="Open Quick Show Soundboard">Soundboard</button>
 								<button type="button" id="btnTopLadder" class="topbar-action-btn" onclick="if(window.CustomLadderEditor)window.CustomLadderEditor.open();" title="Edit custom 15-level prize ladder">Edit Ladder</button>
 								<select id="toolsPacingSelect" class="topbar-tools-select" aria-label="Show pacing speed" onchange="if(window.setPacingMode)window.setPacingMode(this.value);">
@@ -6419,9 +6433,6 @@
 							</button>
 							<button type="button" id="hcpAudienceToggleBtn" class="hcp-audio-toggle is-audio-on" onclick="if(typeof window.updateStudioSetting==='function' && window.GameVariables)window.updateStudioSetting('audienceReactionsEnabled', window.GameVariables.AudienceReactionsEnabled === false);" aria-pressed="true" title="Toggle crowd applause and reactions">
 								<span class="btn-text">Audience: On</span>
-							</button>
-							<button type="button" id="btnPlayTheme" class="btn-primary" title="Play or loop Main Theme Music">
-								<span class="btn-text">Theme</span>
 							</button>
 						</div>
 						<div class="hcp-audio-vol-row">
@@ -6959,7 +6970,6 @@
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('/public/assets/aistudio/30sec_UK_41885c7f.mp3', 'Tournament Elimination Cue', true);">⚡ Tourney Elim Cue</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('/public/assets/aistudio/15sec_UK_7897513c.mp3', 'Tournament 10Q Q1–Q5 Cue', true);">🎵 10Q Q1–Q5 Cue</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('/public/assets/aistudio/45sec_UK_1eea5d72.mp3', 'Tournament 10Q Q6–Q10 Cue', true);">🔥 10Q Q6–Q10 Cue</button>
-					<button class="bed-play-btn" onclick="window.playSoundboardCue('main_theme.mp3', 'Main Theme', false);">🎺 Main Theme</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('q1_to_q5_lights_down.mp3', 'Q1 Lights Down', false);">💡 Q1 Lights Down</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('lights_down_1.mp3', 'Q6 Lights Down', false);">💡 Q6 Lights Down</button>
 					<button class="bed-play-btn" onclick="window.playSoundboardCue('lights_down_5.mp3', 'Q10 Finale Lights Down', false);">💡 Q10 Lights Down</button>
@@ -9158,17 +9168,6 @@
 					pressKey(88);
 				}
 			});
-			document.getElementById('btnPlayTheme').addEventListener('click', function(e) {
-				e.stopPropagation();
-				var gs = window.GameVariables && window.GameVariables.GeneralSound;
-				if (gs && !gs.paused && (gs.src || '').indexOf('main_theme') !== -1) {
-					try { gs.pause(); } catch (err) {}
-					if (typeof showToastNotification === 'function') showToastNotification("🔇 Theme Music Paused");
-				} else {
-					startGeneralSound("main_theme.mp3", true);
-					if (typeof showToastNotification === 'function') showToastNotification("🎵 Playing Main Theme");
-				}
-			});
 			document.getElementById('btnComm').addEventListener('click', function() { pressKey(67); });
 			document.getElementById('btnNext').addEventListener('click', function() { pressKey(39); });
 			var btnLightsDownDeck = document.getElementById('btnLightsDown');
@@ -9395,14 +9394,10 @@
 				}
 			});
 
-			// On user click anywhere, unlock audio and start main theme only if still idle on welcome overlay
-			document.addEventListener('click', function(e) {
+			// On user click anywhere, unlock audio engine (no intro music autoplay)
+			document.addEventListener('click', function() {
 				if (typeof unlockAudioEngine === 'function') {
 					unlockAudioEngine();
-				}
-				var clickedControlOrButton = !!(e && e.target && $(e.target).closest('button, a, input, select, label, #topAppBar, #hostControlPanel, #mobileTopDrawerBackdrop').length);
-				if (!clickedControlOrButton && !$('#stageWelcomeOverlay').data('dismissed') && (!window.TournamentEngine || !window.TournamentEngine.isActive) && (!window.RapidFireEngine || !window.RapidFireEngine.isActive) && (!window.ShuffleEngine || !window.ShuffleEngine.isActive) && $('#stageWelcomeOverlay').is(':visible') && window.GameVariables && window.GameVariables.IsInCommercial && (!window.GameVariables.GeneralSound || window.GameVariables.GeneralSound.paused)) {
-					startGeneralSound("main_theme.mp3", true);
 				}
 			});
 

@@ -883,12 +883,15 @@ function stopGeneralSound(){
 function startGeneralSound(filename, loop){
 	try{
 		stopGeneralSound();
+		var fnLowerGen = String(filename || '').toLowerCase();
+		if(fnLowerGen.indexOf('main_theme') !== -1){
+			return;
+		}
 		window.GameVariables.GeneralSound = new Audio(resolveAudioSrc(filename));
 		window.GameVariables.GeneralSound._cancelled = false;
 		if(loop === true){
 			window.GameVariables.GeneralSound.loop = true;
 		}
-		var fnLowerGen = String(filename || '').toLowerCase();
 		if((fnLowerGen.indexOf('lights_down') !== -1 || fnLowerGen.indexOf('before_q') !== -1) && typeof window.trackLightsDownAudioBrightness === 'function'){
 			window.trackLightsDownAudioBrightness(window.GameVariables.GeneralSound);
 		}

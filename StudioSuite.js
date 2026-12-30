@@ -45,7 +45,6 @@
   };
 
   var SOUNDBOARD_CUES = [
-    { id: 'theme', label: 'Main Theme', file: 'main_theme.mp3', cat: 'show' },
     { id: 'lights_down', label: 'Lights Down', file: 'lights_down_classic.mp3', cat: 'tension' },
     { id: 'q1_ld', label: 'Q1–Q5 Bed', file: 'q1_to_q5_lights_down.mp3', cat: 'tension' },
     { id: 'fff_stabs', label: 'FFF Stabs', file: 'fastest_finger_3_stabs.mp3', cat: 'show' },
@@ -137,13 +136,61 @@
       window.showToastNotification(msg);
     }
   }
+  function getRoomIdFromUrl() {
+    try {
+      var params = new URLSearchParams(window.location.search || '');
+      var raw = String(params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+      return raw.length >= 4 ? raw : '';
+    } catch (e) {
+      var m = /[?&]room=([A-Za-z0-9]{4,12})(?:&|$)/.exec(String(window.location.search || ''));
+      return m ? m[1].toUpperCase() : '';
+    }
+  }
   function isHostMonitorMode() {
     try {
       var params = new URLSearchParams(window.location.search || '');
-      return params.get('view') === 'host';
+      return params.get('view') === 'host' || params.get('role') === 'host';
     } catch (e) {
-      return /[?&]view=host(?:&|$)/.test(String(window.location.search || ''));
+      return /[?&](?:view=host|role=host)(?:&|$)/.test(String(window.location.search || ''));
     }
+  }
+  function buildRoomUrls(roomId) {
+    var base = window.location.origin + window.location.pathname;
+    return {
+      hostUrl: base + '?view=host&room=' + encodeURIComponent(roomId),
+      playerUrl: base + '?room=' + encodeURIComponent(roomId) + '&role=player'
+    };
+  }
+  function copyTextWithFeedback(text, btnEl, origLabel) {
+    var done = function () {
+      if (btnEl) {
+        var prev = origLabel || btnEl.textContent;
+        btnEl.textContent = 'Copied!';
+        setTimeout(function () { btnEl.textContent = prev; }, 1600);
+      }
+      notify('Link copied to clipboard.');
+    };
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(text).then(done).catch(function () {
+        fallbackCopy(text);
+        done();
+      });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
+  }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (e) {}
   }
 
   /* =========================================================================
@@ -882,6 +929,20 @@
   var cheatHideAnswer = false;
   var cheatDrawerOpen = false;
   var lastBroadcastAt = 0;
+  var roomWs = null;
+  var roomReconnectTimer = null;
+  var roomReconnectDelay = 1000;
+  var isRemoteExecution = false;
+  var roomState = {
+    roomId: getRoomIdFromUrl(),
+    role: isHostMonitorMode() ? 'host' : 'player',
+    connected: false,
+    hostCount: 0,
+    playerCount: 0,
+    playerLocked: true,
+    lastBuzz: null,
+    seenEventIds: {}
+  };
 
   try {
     if (typeof window.BroadcastChannel === 'function') {
@@ -889,14 +950,429 @@
     }
   } catch (e) {}
 
+  function makeEventId() {
+    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function sendWsJson(obj) {
+    if (!roomWs || roomWs.readyState !== 1) return false;
+    try {
+      roomWs.send(JSON.stringify(obj));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function updateRoomPresenceUI() {
+    // Host Monitor room bar
+    var chmBar = document.getElementById('chmRoomBar');
+    if (chmBar) {
+      var codeEl = document.getElementById('chmRoomCode');
+      var presEl = document.getElementById('chmRoomPresence');
+      var lockBtn = document.getElementById('chmTogglePlayerLockBtn');
+      var buzzEl = document.getElementById('chmPlayerBuzz');
+      var activeWrap = document.getElementById('chmRoomActiveWrap');
+      var createBtn = document.getElementById('chmCreateRoomBtn');
+      if (roomState.roomId) {
+        if (activeWrap) activeWrap.style.display = 'flex';
+        if (createBtn) createBtn.style.display = 'none';
+        if (codeEl) codeEl.textContent = roomState.roomId;
+        if (presEl) {
+          presEl.textContent = roomState.connected
+            ? (roomState.playerCount > 0 ? ('Player Connected (' + roomState.playerCount + ')') : 'Waiting for Player…')
+            : 'Reconnecting…';
+          presEl.classList.toggle('is-online', roomState.connected && roomState.playerCount > 0);
+        }
+        if (lockBtn) {
+          lockBtn.textContent = roomState.playerLocked ? 'Host Controls: ON' : 'Host Controls: OFF';
+          lockBtn.classList.toggle('is-locked-on', !!roomState.playerLocked);
+        }
+      } else {
+        if (activeWrap) activeWrap.style.display = 'none';
+        if (createBtn) createBtn.style.display = '';
+      }
+      if (buzzEl) {
+        if (roomState.lastBuzz && roomState.lastBuzz.choice) {
+          buzzEl.style.display = '';
+          buzzEl.textContent = 'Player Pick: ' + roomState.lastBuzz.choice;
+        } else {
+          buzzEl.style.display = 'none';
+        }
+      }
+    }
+
+    // Player Stage live room bar
+    var pBar = document.getElementById('liveRoomPlayerBar');
+    if (pBar && roomState.roomId) {
+      var pMeta = document.getElementById('lrpMeta');
+      var pLock = document.getElementById('lrpLockState');
+      var pBuzz = document.getElementById('lrpBuzzGroup');
+      if (pMeta) {
+        pMeta.textContent = 'Room ' + roomState.roomId + ' · ' + (roomState.connected ? (roomState.hostCount > 0 ? 'Host Connected' : 'Waiting for Host…') : 'Reconnecting…');
+      }
+      if (pLock) {
+        pLock.textContent = roomState.playerLocked ? 'Host Controlled' : 'Free Play';
+        pLock.classList.toggle('is-host-locked', !!roomState.playerLocked);
+      }
+      if (pBuzz) {
+        pBuzz.style.display = roomState.playerLocked ? 'inline-flex' : 'none';
+      }
+    }
+  }
+
+  function connectLiveRoomWs(explicitRoomId) {
+    if (explicitRoomId) roomState.roomId = explicitRoomId;
+    if (!roomState.roomId || typeof window.WebSocket !== 'function') return;
+    if (roomReconnectTimer) { clearTimeout(roomReconnectTimer); roomReconnectTimer = null; }
+    if (roomWs) {
+      try { roomWs.onclose = null; roomWs.close(); } catch (e) {}
+      roomWs = null;
+    }
+    var proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    var url = proto + '//' + window.location.host + '/ws/live-room?room=' + encodeURIComponent(roomState.roomId) + '&role=' + encodeURIComponent(roomState.role);
+    try {
+      roomWs = new window.WebSocket(url);
+    } catch (e) {
+      return;
+    }
+
+    roomWs.onopen = function () {
+      roomState.connected = true;
+      roomReconnectDelay = 1000;
+      updateRoomPresenceUI();
+      if (roomState.role === 'host') {
+        sendWsJson({ type: 'request:snapshot' });
+      } else {
+        setTimeout(function () { broadcastSnapshot(true); }, 120);
+      }
+    };
+
+    roomWs.onmessage = function (ev) {
+      var msg = safeJsonParse(ev.data, null);
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'room:state') {
+        roomState.hostCount = Number(msg.hostCount) || 0;
+        roomState.playerCount = Number(msg.playerCount) || 0;
+        roomState.playerLocked = !!msg.playerLocked;
+        if (msg.lastBuzz) roomState.lastBuzz = msg.lastBuzz;
+        updateRoomPresenceUI();
+        if (roomState.role === 'host') {
+          addHostFeedEvent('Connected to Room ' + roomState.roomId + ' (' + (roomState.playerCount ? 'Player online' : 'Waiting for Player') + ')', 'room');
+          if (msg.snapshot) {
+            applyHostMonitorSnapshot(msg.snapshot, 'Live Room Synced');
+          }
+        }
+        return;
+      }
+      if (msg.type === 'room:presence') {
+        var prevHosts = roomState.hostCount;
+        var prevPlayers = roomState.playerCount;
+        var prevLocked = roomState.playerLocked;
+        roomState.hostCount = Number(msg.hostCount) || 0;
+        roomState.playerCount = Number(msg.playerCount) || 0;
+        roomState.playerLocked = !!msg.playerLocked;
+        if (msg.lastBuzz !== undefined) roomState.lastBuzz = msg.lastBuzz;
+        updateRoomPresenceUI();
+        if (roomState.role === 'host') {
+          if (roomState.playerCount > prevPlayers) addHostFeedEvent('Player joined the room', 'room');
+          else if (roomState.playerCount < prevPlayers) addHostFeedEvent('Player disconnected', 'warn');
+          if (roomState.playerLocked !== prevLocked) {
+            addHostFeedEvent('Host Controls turned ' + (roomState.playerLocked ? 'ON' : 'OFF'), 'control');
+          }
+        }
+        if (roomState.role === 'player' && roomState.hostCount > prevHosts) {
+          broadcastSnapshot(true);
+        }
+        return;
+      }
+      if (msg.type === 'snapshot' && roomState.role === 'host' && msg.payload) {
+        applyHostMonitorSnapshot(msg.payload, 'Synced ' + new Date().toLocaleTimeString());
+        return;
+      }
+      if (msg.type === 'request:snapshot' && roomState.role === 'player') {
+        broadcastSnapshot(true);
+        return;
+      }
+      if (msg.type === 'player:buzz' && roomState.role === 'host') {
+        var ch = String(msg.choice || '');
+        roomState.lastBuzz = { choice: ch, ts: msg.ts || Date.now() };
+        updateRoomPresenceUI();
+        if (ch) addHostFeedEvent('Player buzzed option ' + ch, 'buzz');
+        return;
+      }
+      if (msg.type === 'command' && roomState.role === 'player') {
+        if (msg.eventId && roomState.seenEventIds[msg.eventId]) return;
+        if (msg.eventId) roomState.seenEventIds[msg.eventId] = true;
+        if (msg.action === 'lock' || msg.action === 'next' || msg.action === 'newGame') {
+          roomState.lastBuzz = null;
+          updateRoomPresenceUI();
+        }
+        executeRemoteCommand(msg.action, msg.value);
+      }
+    };
+
+    roomWs.onclose = function () {
+      roomState.connected = false;
+      updateRoomPresenceUI();
+      var wait = roomReconnectDelay;
+      roomReconnectDelay = Math.min(5000, roomReconnectDelay * 1.6);
+      roomReconnectTimer = setTimeout(function () { connectLiveRoomWs(); }, wait);
+    };
+  }
+
+  function createNewLiveRoom(onDone) {
+    fetch('/api/live-room/create', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.ok && data.roomId) {
+          onDone(null, data.roomId, buildRoomUrls(data.roomId));
+        } else {
+          onDone(new Error('Could not create room.'));
+        }
+      })
+      .catch(function (err) {
+        onDone(err);
+      });
+  }
+
+  function mountPlayerLiveRoomBar() {
+    if (isHostMonitorMode() || !roomState.roomId) return;
+    if (document.getElementById('liveRoomPlayerBar')) return;
+    var bar = document.createElement('div');
+    bar.id = 'liveRoomPlayerBar';
+    bar.className = 'live-room-player-bar';
+    bar.innerHTML =
+      '<span id="lrpMeta" class="lrp-meta">Room ' + escHtml(roomState.roomId) + ' · Connecting…</span>' +
+      '<span id="lrpLockState" class="lrp-lock">Host Controlled</span>' +
+      '<div id="lrpBuzzGroup" class="lrp-buzz-group" role="group" aria-label="Send pick to host">' +
+        '<span class="lrp-buzz-lbl">Buzz:</span>' +
+        '<button type="button" class="lrp-buzz-btn" data-buzz="A">A</button>' +
+        '<button type="button" class="lrp-buzz-btn" data-buzz="B">B</button>' +
+        '<button type="button" class="lrp-buzz-btn" data-buzz="C">C</button>' +
+        '<button type="button" class="lrp-buzz-btn" data-buzz="D">D</button>' +
+      '</div>';
+    document.body.appendChild(bar);
+    bar.querySelectorAll('[data-buzz]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var ch = btn.getAttribute('data-buzz');
+        sendWsJson({ type: 'player:buzz', choice: ch });
+        bar.querySelectorAll('[data-buzz]').forEach(function (b) { b.classList.toggle('is-buzzed', b === btn); });
+        notify('Sent pick ' + ch + ' to the Host!');
+      });
+    });
+    updateRoomPresenceUI();
+  }
+
+  function installPlayerHostLockGuard() {
+    if (isHostMonitorMode() || !roomState.roomId) return;
+    var isBlockedClickTarget = function (t) {
+      if (!t || typeof t.closest !== 'function') return false;
+      if (t.closest('#liveRoomPlayerBar') || t.closest('#topbarAudioPopover') || t.closest('#btnQuickAudioMenu') || t.closest('#btnToggleMute') || t.closest('#btnTopAudioToggle') || t.closest('#liveRoomModal')) {
+        return false;
+      }
+      return !!t.closest('#answerA, #answerB, #answerC, #answerD, .leftAnswerDiv, .rightAnswerDiv, #tabNextBtn, #btnNext, #btnAnsA, #btnAnsB, #btnAnsC, #btnAnsD, #btn5050, #btnPAF, #btnATA, #btnSTQ, #btnTimer, #btnTree, #btnLightsDown, #btnTPM, #btnNewGame');
+    };
+    document.addEventListener('click', function (e) {
+      if (isRemoteExecution || !roomState.playerLocked || !roomState.roomId) return;
+      if (isBlockedClickTarget(e.target)) {
+        e.preventDefault();
+        e.stopPropagation();
+        notify('Host controls this game — use Buzz A/B/C/D below to send your pick.');
+      }
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (isRemoteExecution || !roomState.playerLocked || !roomState.roomId) return;
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
+      var k = String(e.key || '').toLowerCase();
+      var blockedKeys = { '1': 1, '2': 1, '3': 1, '4': 1, '0': 1, 'f': 1, 'p': 1, 'a': 1, 's': 1, 'arrowright': 1, 'arrowleft': 1, 'arrowdown': 1, 'enter': 1 };
+      if (blockedKeys[k]) {
+        e.preventDefault();
+        e.stopPropagation();
+        notify('Host controls this game — use Buzz A/B/C/D below to send your pick.');
+      }
+    }, true);
+  }
+
+  function closeLiveRoomModal() {
+    var m = document.getElementById('liveRoomModal');
+    if (m) { m.classList.remove('is-open'); m.style.display = 'none'; }
+  }
+
+  function openLiveRoomModal() {
+    var modal = document.getElementById('liveRoomModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'liveRoomModal';
+      modal.className = 'custom-modal-overlay';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.addEventListener('click', function (e) { if (e.target === modal) closeLiveRoomModal(); });
+      modal.innerHTML =
+        '<div class="custom-modal-card clm-card lrm-card" onclick="event.stopPropagation();">' +
+          '<div class="clm-head">' +
+            '<div>' +
+              '<h3>Live 2-Player Room (Host + Player)</h3>' +
+              '<p>Share the Player Link with your contestant, then open the Host Tab to run and control their screen live.</p>' +
+            '</div>' +
+            '<button type="button" class="clm-close-btn" id="lrmCloseBtn" aria-label="Close">✕</button>' +
+          '</div>' +
+          '<div id="lrmBody" class="lrm-body">' +
+            '<div class="lrm-status">Creating live room…</div>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(modal);
+      document.getElementById('lrmCloseBtn').addEventListener('click', closeLiveRoomModal);
+    }
+    modal.style.display = 'flex';
+    modal.classList.add('is-open');
+
+    var renderRoom = function (roomId) {
+      var urls = buildRoomUrls(roomId);
+      var body = document.getElementById('lrmBody');
+      body.innerHTML =
+        '<div class="lrm-code-row">' +
+          '<span class="lrm-label">Room Code</span>' +
+          '<strong class="lrm-code">' + escHtml(roomId) + '</strong>' +
+          '<button type="button" class="clm-btn clm-btn-ghost" id="lrmRegenBtn">New Room</button>' +
+        '</div>' +
+        '<div class="lrm-link-group">' +
+          '<label class="lrm-label" for="lrmPlayerUrlInput">Player Link (send to player tab / device)</label>' +
+          '<div class="lrm-link-row">' +
+            '<input id="lrmPlayerUrlInput" type="text" readonly class="hcs-callout-input" value="' + escHtml(urls.playerUrl) + '" />' +
+            '<button type="button" class="clm-btn clm-btn-ghost" id="lrmCopyPlayerBtn">Copy</button>' +
+            '<a class="clm-btn clm-btn-ghost lrm-open-link" href="' + escHtml(urls.playerUrl) + '" target="_blank" rel="noopener">Open ↗</a>' +
+          '</div>' +
+        '</div>' +
+        '<div class="lrm-link-group">' +
+          '<label class="lrm-label" for="lrmHostUrlInput">Host Control Link (separate tab with answers &amp; remote controls)</label>' +
+          '<div class="lrm-link-row">' +
+            '<input id="lrmHostUrlInput" type="text" readonly class="hcs-callout-input" value="' + escHtml(urls.hostUrl) + '" />' +
+            '<button type="button" class="clm-btn clm-btn-ghost" id="lrmCopyHostBtn">Copy</button>' +
+            '<a class="clm-btn clm-btn-gold lrm-open-link" href="' + escHtml(urls.hostUrl) + '" target="_blank" rel="noopener">Open Host Tab ↗</a>' +
+          '</div>' +
+        '</div>' +
+        '<div class="clm-foot">' +
+          '<button type="button" class="clm-btn clm-btn-ghost" id="lrmConnectThisTabBtn">Use This Tab as Player</button>' +
+          '<button type="button" class="clm-btn clm-btn-ghost" id="lrmDoneBtn">Done</button>' +
+        '</div>';
+      document.getElementById('lrmCopyPlayerBtn').addEventListener('click', function (e) { copyTextWithFeedback(urls.playerUrl, e.currentTarget, 'Copy'); });
+      document.getElementById('lrmCopyHostBtn').addEventListener('click', function (e) { copyTextWithFeedback(urls.hostUrl, e.currentTarget, 'Copy'); });
+      document.getElementById('lrmRegenBtn').addEventListener('click', function () {
+        createNewLiveRoom(function (err, newId) { if (!err && newId) renderRoom(newId); else notify('Could not create room.'); });
+      });
+      document.getElementById('lrmConnectThisTabBtn').addEventListener('click', function () {
+        roomState.roomId = roomId;
+        roomState.role = 'player';
+        try { window.history.replaceState(null, '', urls.playerUrl); } catch (e) {}
+        connectLiveRoomWs(roomId);
+        mountPlayerLiveRoomBar();
+        installPlayerHostLockGuard();
+        closeLiveRoomModal();
+        notify('This tab is now connected to Room ' + roomId + ' as Player.');
+      });
+      document.getElementById('lrmDoneBtn').addEventListener('click', closeLiveRoomModal);
+    };
+
+    if (roomState.roomId) {
+      renderRoom(roomState.roomId);
+    } else {
+      createNewLiveRoom(function (err, newId) {
+        if (err || !newId) {
+          var body = document.getElementById('lrmBody');
+          if (body) body.innerHTML = '<div class="lrm-status">Could not start a live room right now. Please try again.</div>';
+          return;
+        }
+        renderRoom(newId);
+      });
+    }
+  }
+
+  var hostFeed = [];
+  var lastHostSnap = null;
+
+  function formatMoneyCompact(val) {
+    var n = Number(val);
+    if (!isFinite(n) || n <= 0) return 'Pts 0';
+    return 'Pts ' + Math.round(n).toLocaleString();
+  }
+
+  function addHostFeedEvent(text, kind) {
+    var msg = String(text || '').trim();
+    if (!msg) return;
+    var now = new Date();
+    var hh = String(now.getHours()).padStart(2, '0');
+    var mm = String(now.getMinutes()).padStart(2, '0');
+    var ss = String(now.getSeconds()).padStart(2, '0');
+    hostFeed.unshift({ time: hh + ':' + mm + ':' + ss, text: msg, kind: kind || 'info' });
+    if (hostFeed.length > 24) hostFeed.length = 24;
+    renderHostFeedList();
+  }
+
+  function renderHostFeedList() {
+    var list = document.getElementById('chmUpdatesList');
+    if (!list) return;
+    if (!hostFeed.length) {
+      list.innerHTML = '<div class="chm-feed-empty">Live updates will appear here as the player selects a mode and plays.</div>';
+      return;
+    }
+    list.innerHTML = hostFeed.map(function (ev) {
+      return '<div class="chm-feed-item is-' + escHtml(ev.kind || 'info') + '">' +
+        '<span class="chm-feed-time">' + escHtml(ev.time) + '</span>' +
+        '<span class="chm-feed-msg">' + escHtml(ev.text) + '</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  function readEliminatedOptions(isShuffle) {
+    var out = { A: false, B: false, C: false, D: false };
+    if (isShuffle && window.ShuffleEngine && window.ShuffleEngine.eliminated) {
+      var se = window.ShuffleEngine.eliminated;
+      out.A = !!se.a; out.B = !!se.b; out.C = !!se.c; out.D = !!se.d;
+      return out;
+    }
+    ['A', 'B', 'C', 'D'].forEach(function (ltr) {
+      var el = document.getElementById('answer' + ltr);
+      if (!el) return;
+      var txt = el.querySelector('.answerP');
+      if (el.classList.contains('is-eliminated') || el.getAttribute('aria-disabled') === 'true' || (txt && txt.style.opacity === '0')) {
+        out[ltr] = true;
+      }
+    });
+    return out;
+  }
+
   function readLiveGameSnapshot() {
     var gv = window.GameVariables || {};
+    var welcomeEl = document.getElementById('stageWelcomeOverlay');
+    var welcomeVisible = !!(welcomeEl && !welcomeEl.getAttribute('data-hidden') && window.getComputedStyle(welcomeEl).display !== 'none' && window.getComputedStyle(welcomeEl).visibility !== 'hidden' && Number(window.getComputedStyle(welcomeEl).opacity || '1') > 0.05);
+
     var isShuffle = !!(window.ShuffleEngine && window.ShuffleEngine.isActive);
     var isTourney = !!(window.TournamentEngine && window.TournamentEngine.isActive);
     var isRF = !!(window.RapidFireEngine && window.RapidFireEngine.isActive);
     var isFFF = !!gv.IsPlayingFasestFinger;
     var isSQ = !!gv.IsSuperQuestionOpen;
-    var mode = isShuffle ? 'Shuffle Format' : (isTourney ? 'Tournament' : (isRF ? 'Rapid Fire' : (isFFF ? 'Fastest Finger' : (isSQ ? 'Super Question' : (gv.IsNoTimerMode ? 'No-Timer Solo' : 'Classic Solo')))));
+    var isNoTimer = !!gv.IsNoTimerMode && !isShuffle && !isTourney && !isRF && !isFFF && !isSQ;
+
+    var modeKey = isShuffle ? 'shuffle'
+      : (isTourney ? 'tournament'
+      : (isRF ? 'rapidfire'
+      : (isFFF ? 'fff'
+      : (isSQ ? 'superq'
+      : ((welcomeVisible && !gv.QuestionInProgress) ? 'lobby'
+      : (isNoTimer ? 'notimer' : 'classic'))))));
+
+    var modeNames = {
+      lobby: 'Main Screen',
+      classic: 'Classic Solo',
+      notimer: 'No-Timer Solo',
+      shuffle: 'Shuffle Format',
+      tournament: 'Tournament',
+      rapidfire: 'Rapid Fire',
+      fff: 'Fastest Finger',
+      superq: 'Super Question'
+    };
+    var mode = modeNames[modeKey] || 'Classic Solo';
 
     var levelLabel = '';
     var qObj = null;
@@ -904,30 +1380,133 @@
     var scoreboard = [];
     var locked = String(gv.CurrentTargetAnswer || '').toUpperCase();
     var timerText = '';
+    var timerLabel = 'Question Clock';
+    var timerMax = 0;
+    var timerRemaining = null;
+    var timerActive = false;
+    var timerPaused = !!gv.TimerPaused;
+    var phaseLabel = 'Question Live';
+    var progressCur = 0;
+    var progressTotal = 15;
+    var modeMeta = {};
+    var eliminated = readEliminatedOptions(isShuffle);
 
-    if (isShuffle && window.ShuffleEngine) {
-      var si = Number(window.ShuffleEngine.qIndex) || 0;
-      levelLabel = 'Round ' + (Number(window.ShuffleEngine.round) || 1) + ' · Q' + (si + 1);
-      var sList = window.ShuffleEngine.questions || [];
+    var pafEl = document.querySelector('.pafClockDiv');
+    var pafOpen = !!(pafEl && pafEl.classList.contains('is-open'));
+    var sqState = (typeof window.getSuperQuestionHostState === 'function') ? window.getSuperQuestionHostState() : null;
+    var superQInfo = null;
+
+    if (modeKey === 'lobby') {
+      levelLabel = 'Waiting';
+      phaseLabel = 'Choosing Mode';
+      timerText = '—';
+      timerLabel = 'Waiting to Start';
+      hostCue = 'Player is on the main screen choosing a mode. Stand by or start a new Classic game.';
+      progressCur = 0;
+      progressTotal = 15;
+    } else if (modeKey === 'superq') {
+      var sqDomQ = document.getElementById('sqQuestionText');
+      var sqDomInp = document.getElementById('sqAnswerInput');
+      var sqStage = (sqState && sqState.stage) || 'lights_down';
+      var sqStageLabels = {
+        lights_down: 'Lights Down',
+        question: 'Question Shown',
+        typing: 'Player Typing',
+        locked: 'Answer Locked',
+        revealed: (sqState && sqState.resultState === 'correct') ? 'Correct!' : 'Incorrect'
+      };
+      var sqCues = {
+        lights_down: 'Lights down for the Super Question! Press Next → to reveal the question.',
+        question: 'Read the Super Question aloud (no options). Press Next → to open the answer box.',
+        typing: 'Player is typing their answer. Wait for them to lock it in with Enter.',
+        locked: 'Answer locked in! Hold suspense, then press Next → to reveal if they win 2x Superpower!',
+        revealed: (sqState && sqState.resultState === 'correct')
+          ? 'Correct! 2x Superpower unlocked for Q6–Q10. Press Next → for Question 6.'
+          : 'Incorrect. Press Next → to continue to Question 6.'
+      };
+      levelLabel = 'Bonus · After Q5';
+      phaseLabel = sqStageLabels[sqStage] || 'Super Question';
+      progressCur = 5;
+      progressTotal = 15;
+      timerLabel = 'Untimed · Bonus';
+      timerText = 'OFF';
+      hostCue = sqCues[sqStage] || 'Super Question in progress — no multiple-choice options.';
+      locked = (sqState && sqState.lockedAnswer) ? sqState.lockedAnswer : '';
+      superQInfo = {
+        stage: sqStage,
+        resultState: (sqState && sqState.resultState) || null,
+        category: (sqState && sqState.category) || 'General Knowledge',
+        question: (sqState && sqState.question) || (sqDomQ ? sqDomQ.textContent.trim() : ''),
+        answer: (sqState && sqState.answer) || '',
+        aliases: (sqState && sqState.aliases) || [],
+        hint: (sqState && sqState.hint) || '',
+        typedAnswer: (sqState && sqState.typedAnswer) || (sqDomInp ? String(sqDomInp.value || '').trim() : ''),
+        lockedAnswer: locked,
+        superpowerUnlocked: !!(sqState && sqState.superpowerUnlocked)
+      };
+      modeMeta = {
+        superStage: phaseLabel,
+        resultState: superQInfo.resultState,
+        reward: '2x Superpower (Q6–Q10)',
+        nextLevel: 'Q6'
+      };
+    } else if (isShuffle && window.ShuffleEngine) {
+      var sh = window.ShuffleEngine;
+      var si = Number(sh.qIndex) || 0;
+      var sRound = Number(sh.round) || 1;
+      var sList = sh.questions || [];
+      var sPhase = String(sh.phase || 'question');
+      var sJumps = (sh.jumpsRemaining != null) ? Math.max(0, Number(sh.jumpsRemaining) || 0) : Math.max(0, 2 - (Number(sh.jumpsUsed) || 0));
+      var sJumpStep = Number(sh._jumpStep) || 0;
+      var sCanJump = typeof sh.canJumpNow === 'function' ? !!sh.canJumpNow() : (sJumps > 0 && si < 13 && !sh.lockedOption);
+      var sBank = Number(sh.bank) || 0;
+      levelLabel = 'Round ' + sRound + ' · Q' + (si + 1) + ' / 14';
+      progressCur = Math.min(14, si + 1);
+      progressTotal = 14;
+      phaseLabel = sPhase.replace(/_/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
       if (sList[si]) qObj = sList[si];
-      if (window.ShuffleEngine.lockedOption) locked = String(window.ShuffleEngine.lockedOption).toUpperCase();
-      hostCue = locked ? 'Ask: "Final answer?" Hold the beat, then reveal!' : 'Keep energy high — invite the room before locking in.';
+      if (sh.lockedOption) locked = String(sh.lockedOption).toUpperCase();
+      timerLabel = 'Untimed Format';
+      timerText = 'OFF';
+      hostCue = sJumpStep > 0
+        ? 'Jump in progress — press Jump or Next → to continue revealing.'
+        : (locked ? 'Ask: "Final answer?" Hold the beat, then reveal!' : 'Keep energy high — ' + sJumps + ' Jump' + (sJumps === 1 ? '' : 's') + ' left.');
+      modeMeta = {
+        round: sRound,
+        bank: sBank,
+        jumpsRemaining: sJumps,
+        jumpStep: sJumpStep,
+        canJump: sCanJump,
+        ataUsed: !!(sh.usedLifelines && sh.usedLifelines.ata),
+        phase: sPhase
+      };
     } else if (isTourney && window.TournamentEngine) {
-      var ti = Number(window.TournamentEngine.currentQuestionIndex != null ? window.TournamentEngine.currentQuestionIndex : (window.TournamentEngine.questionIndex || window.TournamentEngine.qIndex)) || 0;
-      var tList = (window.TournamentEngine.activeQuestions && window.TournamentEngine.activeQuestions.length)
-        ? window.TournamentEngine.activeQuestions
-        : (window.TournamentEngine.questions || []);
-      levelLabel = 'Q' + (ti + 1) + (tList.length ? ' / ' + tList.length : '');
+      var te = window.TournamentEngine;
+      var ti = Number(te.currentQuestionIndex != null ? te.currentQuestionIndex : (te.questionIndex || te.qIndex)) || 0;
+      var tList = (te.activeQuestions && te.activeQuestions.length)
+        ? te.activeQuestions
+        : (te.questions || []);
+      progressCur = Math.min(tList.length || 10, ti + 1);
+      progressTotal = tList.length || 10;
+      levelLabel = 'Q' + progressCur + ' / ' + progressTotal;
       if (tList[ti]) qObj = tList[ti];
-      if (window.TournamentEngine.pendingReveal && window.TournamentEngine.pendingReveal.optUpper) {
-        locked = String(window.TournamentEngine.pendingReveal.optUpper).toUpperCase();
+      if (te.pendingReveal && te.pendingReveal.optUpper) {
+        locked = String(te.pendingReveal.optUpper).toUpperCase();
       }
       var tTimerEl = document.getElementById('tourneyStageTimerDisplay');
-      if (tTimerEl && tTimerEl.textContent) timerText = tTimerEl.textContent.trim();
-      var tPlayers = Array.isArray(window.TournamentEngine.players) ? window.TournamentEngine.players : [];
+      if (tTimerEl && tTimerEl.textContent) {
+        timerText = tTimerEl.textContent.trim();
+        var parsedT = parseFloat(timerText);
+        if (isFinite(parsedT)) timerRemaining = parsedT;
+      }
+      timerLabel = 'Reaction Timer';
+      timerActive = !!timerText && timerText !== '0.00s';
+      var tPlayers = Array.isArray(te.players) ? te.players : [];
+      var aliveCount = tPlayers.filter(function (p) { return !p.isEliminated; }).length;
       scoreboard = tPlayers.slice().sort(function (a, b) {
+        if (!!a.isEliminated !== !!b.isEliminated) return a.isEliminated ? 1 : -1;
         return (Number(b.score) || 0) - (Number(a.score) || 0);
-      }).slice(0, 5).map(function (p) {
+      }).slice(0, 10).map(function (p) {
         return {
           name: p.name || (p.isUser ? 'Player' : 'CPU'),
           score: Number(p.score) || 0,
@@ -935,21 +1514,68 @@
           eliminated: !!p.isEliminated
         };
       });
-      hostCue = locked ? 'Pause for dramatic effect, then reveal everyone\'s fate!' : 'Call out the standings before unlocking options.';
+      phaseLabel = locked ? 'Answer Locked' : 'Knockout Live';
+      hostCue = locked ? 'Pause for dramatic effect, then reveal everyone\'s fate!' : 'Call out the standings (' + aliveCount + ' left) before revealing options.';
+      modeMeta = {
+        playersAlive: aliveCount,
+        playersTotal: tPlayers.length || 10,
+        leaderScore: scoreboard.length ? scoreboard[0].score : 0
+      };
     } else if (isRF && window.RapidFireEngine) {
-      var ri = Number(window.RapidFireEngine.currentIndex != null ? window.RapidFireEngine.currentIndex : window.RapidFireEngine.qIndex) || 0;
-      var rStreak = Number(window.RapidFireEngine.streak) || 0;
-      levelLabel = 'Streak ' + rStreak + ' · Q' + (ri + 1);
-      var rList = window.RapidFireEngine.questions || [];
+      var rf = window.RapidFireEngine;
+      var ri = Number(rf.currentIndex != null ? rf.currentIndex : rf.qIndex) || 0;
+      var rMax = Number(rf.maxQuestions) || 100;
+      var rStreak = Number(rf.streak) || 0;
+      var rBest = Number(rf.bestStreak) || 0;
+      progressCur = Math.min(rMax, ri + 1);
+      progressTotal = rMax;
+      levelLabel = 'Streak ' + rStreak + ' · Q' + progressCur + ' / ' + rMax;
+      var rList = rf.questions || [];
       if (rList[ri]) qObj = rList[ri];
-      hostCue = 'Fast blitz! Keep reading rapidly to keep the streak alive.';
+      phaseLabel = 'Speed Blitz';
+      timerLabel = 'No Countdown';
+      timerText = 'OFF';
+      hostCue = 'Fast blitz! Keep reading rapidly to extend the streak of ' + rStreak + '.';
+      modeMeta = {
+        streak: rStreak,
+        bestStreak: rBest,
+        maxQuestions: rMax
+      };
     } else {
       var lvl = Number(gv.QuestionLevel) || 1;
-      var maxLvl = (Array.isArray(gv.PrizeAmounts) && gv.PrizeAmounts.length) ? gv.PrizeAmounts.length : 15;
+      var ladder = isNoTimer && Array.isArray(gv.NoTimerPrizeAmounts) && gv.NoTimerPrizeAmounts.length
+        ? gv.NoTimerPrizeAmounts
+        : ((Array.isArray(gv.PrizeAmounts) && gv.PrizeAmounts.length) ? gv.PrizeAmounts : [500, 1000, 1500, 2000, 2500, 5000, 10000, 20000, 30000, 50000, 75000, 125000, 250000, 500000, 1000000]);
+      var maxLvl = ladder.length;
+      progressCur = Math.min(maxLvl, lvl);
+      progressTotal = maxLvl;
       levelLabel = 'Q' + lvl + ' / ' + maxLvl;
       if (Array.isArray(gv.QuestionsAndAnswers) && gv.QuestionsAndAnswers[lvl - 1]) {
         qObj = gv.QuestionsAndAnswers[lvl - 1];
       }
+      var safeVal = lvl > 10 ? ladder[9] : (lvl > 5 ? ladder[4] : 0);
+      var currentPrize = ladder[Math.max(0, lvl - 1)] || 0;
+
+      if (gv.IsInCommercial) phaseLabel = 'Commercial Break';
+      else if (locked) phaseLabel = 'Answer Locked';
+      else if (gv.QuestionInProgress) phaseLabel = 'Question Live';
+      else phaseLabel = 'Lights Down / Ready';
+
+      if (isNoTimer) {
+        timerLabel = 'No-Timer Mode';
+        timerText = 'OFF';
+      } else {
+        if (typeof window.getConfiguredTierTimerSeconds === 'function') {
+          timerMax = Number(window.getConfiguredTierTimerSeconds(lvl)) || 0;
+        } else {
+          timerMax = lvl >= 11 ? 0 : (lvl < 6 ? 45 : 60);
+        }
+        if (timerMax <= 0) {
+          timerLabel = 'Untimed Level';
+          timerText = 'OFF';
+        }
+      }
+
       if (locked) {
         hostCue = lvl >= 10
           ? 'Big money! Hold silence after "Final answer?" before revealing.'
@@ -957,45 +1583,108 @@
       } else if (lvl >= 11) {
         hostCue = 'High-stakes zone. Let the tension breathe before offering a lifeline.';
       } else if (lvl === 5 || lvl === 10) {
-        hostCue = 'Milestone question! Remind the room of the guaranteed safety net.';
+        hostCue = 'Milestone question! Remind the room of the guaranteed safety net (' + formatMoneyCompact(currentPrize) + ').';
+      }
+
+      modeMeta = {
+        currentPrize: currentPrize,
+        safeHaven: safeVal,
+        lifelines: {
+          '5050': !!gv.IsFFLifeLineUsed,
+          paf: !!gv.IsPAFLifeLineUsed,
+          ata: !!gv.IsATALifeLineUsed,
+          stq: !!gv.IsSTQLifeLineUsed
+        }
+      };
+    }
+
+    // Host Tab prominent clock strictly shows Question Timers (never Phone-a-Friend)
+    if (!isTourney && !isShuffle && !isRF && !isNoTimer && modeKey !== 'lobby' && modeKey !== 'superq') {
+      var tDigits = document.getElementById('timerSecondsText') || document.querySelector('.timerSecondsDiv > span') || document.querySelector('.timerSecondsP');
+      var strap = document.querySelector('.timerStrapDiv');
+      var strapVisible = !!(strap && window.getComputedStyle(strap).display !== 'none' && Number(window.getComputedStyle(strap).opacity || '1') > 0.05);
+      timerLabel = 'Question Clock';
+      if (tDigits && tDigits.textContent && tDigits.textContent.trim()) {
+        var rawTxt = tDigits.textContent.trim();
+        var numVal = parseFloat(rawTxt.replace(/[^0-9.]/g, ''));
+        if (isFinite(numVal)) {
+          timerText = rawTxt;
+          timerRemaining = numVal;
+          timerActive = strapVisible && !timerPaused && numVal > 0;
+        }
+      }
+      if (!timerText && timerMax > 0) {
+        timerText = String(timerMax);
+        timerRemaining = timerMax;
+      }
+      if (timerMax <= 0) {
+        timerLabel = 'Untimed Level';
+        timerText = 'OFF';
+        timerActive = false;
       }
     }
 
-    var prompt = stripHtml((qObj && (qObj.Question || qObj.q || qObj.question)) || document.querySelector('.questionTd')?.textContent || '');
-    var optA = stripHtml((qObj && (qObj.AnswerA || qObj.a || (qObj.options && qObj.options.A))) || document.querySelector('#answerA .answerP')?.textContent || '');
-    var optB = stripHtml((qObj && (qObj.AnswerB || qObj.b || (qObj.options && qObj.options.B))) || document.querySelector('#answerB .answerP')?.textContent || '');
-    var optC = stripHtml((qObj && (qObj.AnswerC || qObj.c || (qObj.options && qObj.options.C))) || document.querySelector('#answerC .answerP')?.textContent || '');
-    var optD = stripHtml((qObj && (qObj.AnswerD || qObj.d || (qObj.options && qObj.options.D))) || document.querySelector('#answerD .answerP')?.textContent || '');
-    var correct = String((qObj && (qObj.CorrectAnswer || qObj.correct)) || gv.CurrentCorrectAnswer || '').replace(/[^a-dA-D]/g, '').toUpperCase().slice(0, 1);
-    var category = stripHtml((qObj && (qObj.Category || qObj.category)) || gv.CurrentQuestionCategory || 'General Knowledge');
-    var explanation = stripHtml((qObj && (qObj.Explanation || qObj.explanation || qObj.note || qObj.fact)) || '');
-    var hasImage = !!((qObj && (qObj.ImageUrl || qObj.imageUrl)) || (document.getElementById('questionImageFrame')?.style.display === 'block'));
-    var hasAudio = !!((qObj && (qObj.AudioUrl || qObj.audioUrl)) || !!clueAudioUrl);
+    var timerUrgent = !!(timerActive && !isTourney && isFinite(timerRemaining) && timerRemaining !== null && timerRemaining > 0 && timerRemaining <= 10);
+
+    var prompt = modeKey === 'lobby' ? ''
+      : (modeKey === 'superq' && superQInfo ? stripHtml(superQInfo.question)
+      : stripHtml((qObj && (qObj.Question || qObj.q || qObj.question)) || document.querySelector('.questionTd')?.textContent || ''));
+    var optA = (modeKey === 'lobby' || modeKey === 'superq') ? '' : stripHtml((qObj && (qObj.AnswerA || qObj.a || (qObj.options && qObj.options.A))) || document.querySelector('#answerA .answerP')?.textContent || '');
+    var optB = (modeKey === 'lobby' || modeKey === 'superq') ? '' : stripHtml((qObj && (qObj.AnswerB || qObj.b || (qObj.options && qObj.options.B))) || document.querySelector('#answerB .answerP')?.textContent || '');
+    var optC = (modeKey === 'lobby' || modeKey === 'superq') ? '' : stripHtml((qObj && (qObj.AnswerC || qObj.c || (qObj.options && qObj.options.C))) || document.querySelector('#answerC .answerP')?.textContent || '');
+    var optD = (modeKey === 'lobby' || modeKey === 'superq') ? '' : stripHtml((qObj && (qObj.AnswerD || qObj.d || (qObj.options && qObj.options.D))) || document.querySelector('#answerD .answerP')?.textContent || '');
+    var correct = modeKey === 'lobby' ? ''
+      : (modeKey === 'superq' && superQInfo ? superQInfo.answer
+      : String((qObj && (qObj.CorrectAnswer || qObj.correct)) || gv.CurrentCorrectAnswer || '').replace(/[^a-dA-D]/g, '').toUpperCase().slice(0, 1));
+    var category = modeKey === 'lobby' ? 'Ready'
+      : (modeKey === 'superq' && superQInfo ? stripHtml(superQInfo.category)
+      : stripHtml((qObj && (qObj.Category || qObj.category)) || gv.CurrentQuestionCategory || 'General Knowledge'));
+    var explanation = modeKey === 'lobby' ? ''
+      : (modeKey === 'superq' && superQInfo ? stripHtml(superQInfo.hint)
+      : stripHtml((qObj && (qObj.Explanation || qObj.explanation || qObj.note || qObj.fact)) || ''));
+    var hasImage = modeKey !== 'lobby' && modeKey !== 'superq' && !!((qObj && (qObj.ImageUrl || qObj.imageUrl)) || (document.getElementById('questionImageFrame')?.style.display === 'block'));
+    var hasAudio = modeKey !== 'lobby' && modeKey !== 'superq' && !!((qObj && (qObj.AudioUrl || qObj.audioUrl)) || !!clueAudioUrl);
 
     var seenCount = (window.QuestionMemory && typeof window.QuestionMemory.count === 'function') ? window.QuestionMemory.count() : 0;
-    if (!timerText) {
-      var tDigits = document.getElementById('timerSecondsText') || document.querySelector('.timerSecondsDiv > span') || document.querySelector('.timerSecondsP');
-      if (tDigits && tDigits.textContent) timerText = tDigits.textContent.trim();
-    }
     var pacing = (typeof window.getPacingMode === 'function') ? window.getPacingMode() : 'slow';
+    var fullName = ((gv.ContestantFirstName || '') + ' ' + (gv.ContestantLastName || '')).trim();
+    if (!fullName || fullName === 'Contestant Name') fullName = 'Contestant';
+    var diffFilter = String(gv.QuestionDifficultyFilter || 'progressive');
+    var langCode = (typeof window.getGameLanguage === 'function') ? String(window.getGameLanguage() || 'en') : String(gv.SelectedLanguage || 'en');
 
     return {
       ts: Date.now(),
+      modeKey: modeKey,
       mode: mode,
       levelLabel: levelLabel,
+      phaseLabel: phaseLabel,
       category: category,
       prompt: prompt,
       options: { A: optA, B: optB, C: optC, D: optD },
+      eliminated: eliminated,
       correct: correct,
       locked: locked,
+      superQ: superQInfo,
       explanation: explanation,
       hostCue: hostCue,
       scoreboard: scoreboard,
       pacing: pacing,
       hasImage: hasImage,
       hasAudio: hasAudio,
-      timerPaused: !!gv.TimerPaused,
+      timerPaused: timerPaused,
+      timerActive: timerActive,
+      timerUrgent: timerUrgent,
       timerText: timerText,
+      timerLabel: timerLabel,
+      timerMax: timerMax,
+      timerRemaining: timerRemaining,
+      pafOpen: pafOpen,
+      progressCur: progressCur,
+      progressTotal: progressTotal,
+      modeMeta: modeMeta,
+      contestantName: fullName,
+      difficulty: diffFilter,
+      language: langCode.toUpperCase(),
       seenCount: seenCount,
       questionInProgress: !!gv.QuestionInProgress
     };
@@ -1020,11 +1709,15 @@
     if (modeEl) modeEl.textContent = snap.mode || 'Classic Solo';
     if (lvlEl) lvlEl.textContent = snap.levelLabel || '—';
     if (catEl) catEl.textContent = snap.category || 'General Knowledge';
-    if (qEl) qEl.textContent = snap.prompt || 'Waiting for active question...';
+    if (qEl) {
+      qEl.textContent = snap.modeKey === 'lobby'
+        ? 'Player is on the main screen choosing a game mode. This view will update automatically as soon as they start.'
+        : (snap.prompt || 'Waiting for active question...');
+    }
     if (seenEl) seenEl.textContent = String(snap.seenCount || 0);
     if (paceSel && snap.pacing && paceSel.value !== snap.pacing) paceSel.value = snap.pacing;
     if (timerEl) {
-      timerEl.textContent = snap.timerText ? ('⏱ ' + snap.timerText + (snap.timerPaused ? ' (Paused)' : '')) : '⏱ —';
+      timerEl.textContent = snap.timerText ? ('⏱ ' + snap.timerText + (snap.timerPaused && snap.timerText !== 'OFF' && snap.timerText !== '—' ? ' (Paused)' : '')) : '⏱ —';
     }
     if (cueEl) cueEl.textContent = snap.hostCue || 'Read the question aloud and build suspense before revealing.';
     if (lockEl) {
@@ -1038,19 +1731,27 @@
       mediaEl.textContent = tags.length ? tags.join(' · ') : 'Text Only';
     }
     if (optsEl) {
-      var letters = ['A', 'B', 'C', 'D'];
-      optsEl.innerHTML = letters.map(function (ltr) {
-        var isCorrect = !cheatHideAnswer && snap.correct === ltr;
-        var isLocked = snap.locked === ltr;
-        return '<div class="hcs-opt' + (isCorrect ? ' is-correct' : '') + (isLocked ? ' is-locked' : '') + '">' +
-          '<span class="hcs-opt-ltr">' + ltr + '</span>' +
-          '<span class="hcs-opt-txt">' + escHtml((snap.options && snap.options[ltr]) || '—') + '</span>' +
-          (isCorrect ? '<span class="hcs-opt-badge">✓ ANSWER</span>' : (isLocked ? '<span class="hcs-opt-badge lock">LOCKED</span>' : '')) +
-        '</div>';
-      }).join('');
+      if (snap.modeKey === 'lobby' || snap.modeKey === 'superq') {
+        optsEl.innerHTML = '';
+        optsEl.style.display = 'none';
+      } else {
+        optsEl.style.display = '';
+        var letters = ['A', 'B', 'C', 'D'];
+        var elim = snap.eliminated || {};
+        optsEl.innerHTML = letters.map(function (ltr) {
+          var isCorrect = !cheatHideAnswer && snap.correct === ltr;
+          var isLocked = snap.locked === ltr;
+          var isOut = !!elim[ltr];
+          return '<div class="hcs-opt' + (isCorrect ? ' is-correct' : '') + (isLocked ? ' is-locked' : '') + (isOut ? ' is-out' : '') + '">' +
+            '<span class="hcs-opt-ltr">' + ltr + '</span>' +
+            '<span class="hcs-opt-txt">' + escHtml((snap.options && snap.options[ltr]) || '—') + '</span>' +
+            (isOut ? '<span class="hcs-opt-badge out">OUT</span>' : (isCorrect ? '<span class="hcs-opt-badge">✓ ANSWER</span>' : (isLocked ? '<span class="hcs-opt-badge lock">LOCKED</span>' : ''))) +
+          '</div>';
+        }).join('');
+      }
     }
     if (expEl) {
-      expEl.textContent = snap.explanation || 'No extra host note for this question.';
+      expEl.textContent = snap.explanation || (snap.modeKey === 'lobby' ? 'Stand by for the player to pick a format.' : (snap.modeKey === 'superq' ? 'Typed-answer bonus round.' : 'No extra host note for this question.'));
     }
     if (boardWrapEl && boardEl) {
       if (Array.isArray(snap.scoreboard) && snap.scoreboard.length) {
@@ -1063,6 +1764,261 @@
         }).join('');
       } else {
         boardWrapEl.style.display = 'none';
+      }
+    }
+  }
+
+  function applyHostMonitorSnapshot(snap, statusLabel) {
+    if (!snap) return;
+    var prev = lastHostSnap;
+    lastHostSnap = snap;
+
+    // Generate concise live feed updates when state transitions happen
+    if (!prev) {
+      addHostFeedEvent('Synced with player (' + (snap.mode || 'Lobby') + (snap.levelLabel ? ' · ' + snap.levelLabel : '') + ')', 'room');
+    } else {
+      if (snap.modeKey !== prev.modeKey) {
+        addHostFeedEvent('Mode changed to ' + (snap.mode || snap.modeKey), 'mode');
+      }
+      if (snap.prompt && snap.prompt !== prev.prompt) {
+        addHostFeedEvent('New question: ' + (snap.levelLabel || '—') + ' (' + (snap.category || 'Trivia') + ')', 'question');
+      }
+      if (snap.locked && snap.locked !== prev.locked) {
+        addHostFeedEvent('Answer locked: ' + snap.locked, 'lock');
+      }
+      if (snap.pafOpen && !prev.pafOpen) {
+        addHostFeedEvent('Phone-a-Friend 30s clock started', 'lifeline');
+      }
+      if (snap.timerText !== 'OFF' && snap.timerText !== '—' && snap.modeKey !== 'lobby') {
+        if (snap.timerPaused !== prev.timerPaused) {
+          addHostFeedEvent(snap.timerPaused ? 'Clock paused at ' + (snap.timerText || '—') : 'Clock resumed (' + (snap.timerText || '—') + ')', 'timer');
+        }
+        if (snap.timerUrgent && !prev.timerUrgent) {
+          addHostFeedEvent('Timer under 10 seconds (' + snap.timerText + ')', 'warn');
+        }
+      }
+      var prevLL = (prev.modeMeta && prev.modeMeta.lifelines) || {};
+      var curLL = (snap.modeMeta && snap.modeMeta.lifelines) || {};
+      var llNames = { '5050': '50:50', paf: 'Phone-a-Friend', ata: 'Ask the Audience', stq: 'Switch Question' };
+      Object.keys(llNames).forEach(function (k) {
+        if (curLL[k] && !prevLL[k]) addHostFeedEvent('Lifeline used: ' + llNames[k], 'lifeline');
+      });
+      if (snap.modeKey === 'shuffle' && prev.modeKey === 'shuffle') {
+        if ((snap.modeMeta.jumpsRemaining || 0) < (prev.modeMeta.jumpsRemaining || 0)) {
+          addHostFeedEvent('Jump the Question used (' + snap.modeMeta.jumpsRemaining + ' left)', 'lifeline');
+        }
+        if (snap.modeMeta.round && snap.modeMeta.round !== prev.modeMeta.round) {
+          addHostFeedEvent('Advanced to Shuffle Round ' + snap.modeMeta.round, 'mode');
+        }
+      }
+      if (snap.modeKey === 'rapidfire' && prev.modeKey === 'rapidfire') {
+        if ((snap.modeMeta.streak || 0) > (prev.modeMeta.streak || 0) && (snap.modeMeta.streak % 5 === 0)) {
+          addHostFeedEvent('Rapid Fire streak hit ' + snap.modeMeta.streak + '!', 'mode');
+        }
+      }
+    }
+
+    var root = document.getElementById('companionHostMonitor');
+    if (root) root.setAttribute('data-chm-mode', snap.modeKey || 'classic');
+
+    renderHostCheatSheetInto('chm', snap);
+
+    var st = document.getElementById('chmSyncStatus');
+    if (st && statusLabel) st.textContent = statusLabel;
+
+    // Mode Banner + Context Strip
+    var badgeEl = document.getElementById('chmModeBadge');
+    if (badgeEl) badgeEl.textContent = snap.mode || 'Classic Solo';
+    var phaseEl = document.getElementById('chmPhasePill');
+    if (phaseEl) phaseEl.textContent = snap.phaseLabel || 'Live';
+    var metaLineEl = document.getElementById('chmPlayerMeta');
+    if (metaLineEl) {
+      metaLineEl.textContent = [snap.contestantName || 'Contestant', String(snap.difficulty || 'progressive').toUpperCase(), snap.language || 'EN'].join(' · ');
+    }
+
+    // Prominent Live Timer Card
+    var timerCard = document.getElementById('chmTimerCard');
+    var timerBig = document.getElementById('chmTimerBig');
+    var timerLbl = document.getElementById('chmTimerLabel');
+    var timerState = document.getElementById('chmTimerState');
+    var timerBarFill = document.getElementById('chmTimerBarFill');
+    var timerToggleBtn = document.getElementById('chmTimerToggleBtn');
+
+    var isTimedNumeric = snap.timerText && snap.timerText !== 'OFF' && snap.timerText !== '—';
+    var stateText = snap.modeKey === 'lobby' ? 'LOBBY'
+      : (!isTimedNumeric ? 'UNTIMED'
+      : (snap.timerPaused ? 'PAUSED'
+      : (snap.timerUrgent ? 'HURRY'
+      : (snap.timerActive ? 'RUNNING' : 'READY'))));
+
+    if (timerBig) {
+      timerBig.textContent = !isTimedNumeric
+        ? (snap.timerText || '—')
+        : (snap.modeKey === 'tournament' ? snap.timerText : (snap.timerText.indexOf('s') !== -1 ? snap.timerText : snap.timerText + 's'));
+    }
+    if (timerLbl) timerLbl.textContent = snap.timerLabel || 'Question Clock';
+    if (timerState) timerState.textContent = stateText;
+    if (timerCard) {
+      timerCard.classList.toggle('is-running', !!snap.timerActive && !snap.timerUrgent);
+      timerCard.classList.toggle('is-urgent', !!snap.timerUrgent);
+      timerCard.classList.toggle('is-paused', !!snap.timerPaused && isTimedNumeric);
+      timerCard.classList.toggle('is-untimed', !isTimedNumeric);
+    }
+    if (timerBarFill) {
+      if (snap.timerMax > 0 && snap.timerRemaining !== null && isFinite(snap.timerRemaining)) {
+        var pct = Math.max(0, Math.min(100, (snap.timerRemaining / snap.timerMax) * 100));
+        timerBarFill.style.width = pct.toFixed(1) + '%';
+      } else {
+        timerBarFill.style.width = isTimedNumeric ? '100%' : '0%';
+      }
+    }
+    if (timerToggleBtn) {
+      timerToggleBtn.disabled = !isTimedNumeric || snap.modeKey === 'tournament' || snap.modeKey === 'lobby';
+      timerToggleBtn.textContent = snap.timerPaused ? 'Resume Clock' : 'Pause Clock';
+    }
+
+    // Mode-Adaptive Stats & Progress Card
+    var statsGrid = document.getElementById('chmModeStatsGrid');
+    var progFill = document.getElementById('chmModeProgressFill');
+    var progText = document.getElementById('chmModeProgressText');
+    var modeBadges = document.getElementById('chmModeStatusBadges');
+    var mm = snap.modeMeta || {};
+    var pCur = Number(snap.progressCur) || 0;
+    var pTot = Number(snap.progressTotal) || 15;
+    var progPct = pTot > 0 ? Math.max(0, Math.min(100, (pCur / pTot) * 100)) : 0;
+    if (progFill) progFill.style.width = progPct.toFixed(1) + '%';
+    if (progText) progText.textContent = snap.modeKey === 'lobby' ? 'Waiting to begin' : (pCur + ' / ' + pTot);
+
+    var cards = [];
+    var badgesHtml = '';
+    if (snap.modeKey === 'superq') {
+      cards = [
+        { k: 'Stage', v: mm.superStage || snap.phaseLabel || 'Live' },
+        { k: 'Reward', v: mm.reward || '2x Superpower' },
+        { k: 'Typed', v: (snap.superQ && (snap.superQ.lockedAnswer || snap.superQ.typedAnswer)) ? (snap.superQ.lockedAnswer || snap.superQ.typedAnswer) : '—' },
+        { k: 'Next', v: mm.nextLevel || 'Q6' }
+      ];
+      badgesHtml = '<span class="chm-ll-chip is-ready">Super Question · Typed Answer</span>';
+    } else if (snap.modeKey === 'shuffle') {
+      var shJumps = mm.jumpsRemaining != null ? mm.jumpsRemaining : 2;
+      cards = [
+        { k: 'Round', v: 'R' + (mm.round || 1) },
+        { k: 'Question', v: pCur + ' / 14' },
+        { k: 'Bank', v: formatMoneyCompact(mm.bank || 0) },
+        { k: 'Jumps', v: shJumps + ' left' }
+      ];
+      badgesHtml = '<span class="chm-ll-chip ' + (mm.ataUsed ? 'is-used' : 'is-ready') + '">Audience: ' + (mm.ataUsed ? 'Used' : 'Ready') + '</span>' +
+        '<span class="chm-ll-chip ' + (shJumps > 0 || mm.jumpStep > 0 ? 'is-ready' : 'is-used') + '">Jump: ' + (mm.jumpStep > 0 ? 'Active' : (shJumps > 0 ? shJumps + ' Left' : 'Used')) + '</span>';
+    } else if (snap.modeKey === 'tournament') {
+      cards = [
+        { k: 'Question', v: pCur + ' / ' + pTot },
+        { k: 'Alive', v: (mm.playersAlive != null ? mm.playersAlive : 10) + ' / ' + (mm.playersTotal || 10) },
+        { k: 'Leader', v: String(mm.leaderScore || 0) + ' pts' },
+        { k: 'Clock', v: snap.timerText || '0.00s' }
+      ];
+      badgesHtml = '<span class="chm-ll-chip is-ready">Bracket Knockout</span>';
+    } else if (snap.modeKey === 'rapidfire') {
+      cards = [
+        { k: 'Question', v: pCur + ' / ' + (mm.maxQuestions || 100) },
+        { k: 'Streak', v: String(mm.streak || 0) },
+        { k: 'Best Streak', v: String(mm.bestStreak || 0) },
+        { k: 'Lifelines', v: 'None' }
+      ];
+      badgesHtml = '<span class="chm-ll-chip is-ready">No Timer · Speed Streak</span>';
+    } else if (snap.modeKey === 'lobby') {
+      cards = [
+        { k: 'Status', v: 'Main Screen' },
+        { k: 'Contestant', v: snap.contestantName || 'Contestant' },
+        { k: 'Difficulty', v: String(snap.difficulty || 'progressive').toUpperCase() },
+        { k: 'Language', v: snap.language || 'EN' }
+      ];
+      badgesHtml = '<span class="chm-ll-chip is-ready">Updates automatically on mode start</span>';
+    } else {
+      var ll = mm.lifelines || {};
+      var leftCount = ['5050', 'paf', 'ata', 'stq'].filter(function (k) { return !ll[k]; }).length;
+      cards = [
+        { k: 'Question', v: pCur + ' / ' + pTot },
+        { k: 'Playing For', v: formatMoneyCompact(mm.currentPrize || 0) },
+        { k: 'Safe Haven', v: mm.safeHaven ? formatMoneyCompact(mm.safeHaven) : 'None yet' },
+        { k: 'Lifelines', v: leftCount + ' / 4' }
+      ];
+      var defs = [
+        { k: '5050', l: '50:50' },
+        { k: 'paf', l: 'Phone' },
+        { k: 'ata', l: 'Audience' },
+        { k: 'stq', l: 'Switch' }
+      ];
+      badgesHtml = defs.map(function (d) {
+        return '<span class="chm-ll-chip ' + (ll[d.k] ? 'is-used' : 'is-ready') + '">' + d.l + ': ' + (ll[d.k] ? 'Used' : 'Ready') + '</span>';
+      }).join('');
+    }
+    if (statsGrid) {
+      statsGrid.innerHTML = cards.map(function (c) {
+        return '<div class="chm-stat-tile"><span class="chm-stat-k">' + escHtml(c.k) + '</span><strong class="chm-stat-v">' + escHtml(c.v) + '</strong></div>';
+      }).join('');
+    }
+    if (modeBadges) modeBadges.innerHTML = badgesHtml;
+
+    // Super Question Answer & Live Input Card (only visible during Super Question)
+    var sqCard = document.getElementById('chmSuperQCard');
+    var lockRow = document.getElementById('chmLockRow');
+    if (lockRow) lockRow.style.display = (snap.modeKey === 'superq' || snap.modeKey === 'lobby') ? 'none' : '';
+    if (sqCard) {
+      if (snap.modeKey === 'superq' && snap.superQ) {
+        sqCard.style.display = '';
+        var sq = snap.superQ;
+        var sqAnsEl = document.getElementById('chmSqAnswer');
+        var sqTypedEl = document.getElementById('chmSqTyped');
+        var sqAliasesEl = document.getElementById('chmSqAliases');
+        var sqStateEl = document.getElementById('chmSqResult');
+        if (sqAnsEl) sqAnsEl.textContent = cheatHideAnswer ? 'Hidden (click Show Answer)' : (sq.answer || '—');
+        if (sqTypedEl) {
+          sqTypedEl.textContent = sq.lockedAnswer
+            ? (sq.lockedAnswer + ' (Locked)')
+            : (sq.typedAnswer ? (sq.typedAnswer + ' (Typing…)') : 'Nothing typed yet');
+        }
+        if (sqAliasesEl) {
+          sqAliasesEl.textContent = (Array.isArray(sq.aliases) && sq.aliases.length && !cheatHideAnswer)
+            ? ('Accepted: ' + sq.aliases.join(', '))
+            : (cheatHideAnswer ? 'Aliases hidden' : 'Accepted: exact answer');
+        }
+        if (sqStateEl) {
+          sqStateEl.textContent = sq.resultState === 'correct' ? 'CORRECT' : (sq.resultState === 'wrong' ? 'INCORRECT' : (sq.lockedAnswer ? 'LOCKED IN' : (snap.phaseLabel || 'LIVE').toUpperCase()));
+          sqStateEl.className = 'chm-sq-state' + (sq.resultState === 'correct' ? ' is-correct' : (sq.resultState === 'wrong' ? ' is-wrong' : ''));
+        }
+      } else {
+        sqCard.style.display = 'none';
+      }
+    }
+
+    // Adapt Remote Lifelines section to the player's chosen mode
+    var llWrap = document.getElementById('chmLifelinesWrap');
+    if (llWrap) {
+      var showLL = (snap.modeKey === 'classic' || snap.modeKey === 'notimer' || snap.modeKey === 'shuffle');
+      llWrap.style.display = showLL ? '' : 'none';
+      if (showLL) {
+        var llMap = snap.modeKey === 'shuffle'
+          ? { '5050': true, paf: true, ata: !!(mm.ataUsed), stq: true, jump: !(mm.canJump || mm.jumpStep > 0) }
+          : (mm.lifelines || {});
+        llWrap.querySelectorAll('[data-chm-cmd="lifeline"]').forEach(function (btn) {
+          var key = btn.getAttribute('data-chm-val');
+          if (snap.modeKey === 'shuffle') {
+            var showInShuffle = (key === 'ata' || key === 'jump');
+            btn.style.display = showInShuffle ? '' : 'none';
+            if (key === 'jump') {
+              var rem = mm.jumpsRemaining != null ? mm.jumpsRemaining : 2;
+              btn.textContent = mm.jumpStep > 0 ? 'Jump Step →' : ('Jump (' + rem + ' left)');
+              btn.disabled = !(mm.canJump || mm.jumpStep > 0);
+              btn.classList.toggle('is-used-ll', rem <= 0 && !mm.jumpStep);
+              return;
+            }
+          } else {
+            btn.style.display = (key === 'jump') ? 'none' : '';
+          }
+          var isUsed = !!llMap[key];
+          btn.disabled = isUsed;
+          btn.classList.toggle('is-used-ll', isUsed);
+        });
       }
     }
   }
@@ -1096,11 +2052,23 @@
     try {
       if (syncChannel) syncChannel.postMessage({ type: 'snapshot', payload: snap });
     } catch (e) {}
+    if (roomState.roomId && roomState.role === 'player') {
+      sendWsJson({ type: 'snapshot', payload: snap });
+    }
     safeSet(SYNC_STORAGE_KEY, JSON.stringify(snap));
   }
 
   function sendRemoteCommand(action, value) {
-    var msg = { type: 'command', action: action, value: value || '', ts: Date.now() };
+    var eventId = makeEventId();
+    var msg = { type: 'command', eventId: eventId, action: action, value: value || '', ts: Date.now() };
+    if (roomState.roomId && roomState.role === 'host') {
+      sendWsJson(msg);
+      if (action === 'lock' || action === 'next' || action === 'newGame') {
+        roomState.lastBuzz = null;
+        updateRoomPresenceUI();
+      }
+      return;
+    }
     try {
       if (syncChannel) syncChannel.postMessage(msg);
     } catch (e) {}
@@ -1109,34 +2077,70 @@
 
   function executeRemoteCommand(action, value) {
     if (isHostMonitorMode()) return;
-    if (action === 'next') {
-      var nextBtn = document.getElementById('tabNextBtn');
-      if (nextBtn) nextBtn.click();
-      else if (typeof window.pressKey === 'function') window.pressKey(39);
-    } else if (action === 'timer') {
-      if (typeof window.pressKey === 'function') window.pressKey(48);
-    } else if (action === 'tree') {
-      if (typeof window.toggleMoneyTreeDisplay === 'function') window.toggleMoneyTreeDisplay();
-    } else if (action === 'undoLock') {
-      if (typeof window.undoLockedAnswer === 'function') window.undoLockedAnswer();
-    } else if (action === 'undoLl') {
-      if (typeof window.undoLastLifeline === 'function') window.undoLastLifeline();
-    } else if (action === 'playClue') {
-      toggleClueAudio();
-    } else if (action === 'soundboard') {
-      playSoundboardCue(value);
-    } else if (action === 'pacing' && typeof window.setPacingMode === 'function') {
-      window.setPacingMode(value);
-    } else if (action === 'callout') {
-      showHostStageCallout(value);
-    } else if (action === 'audience') {
-      if (value === 'applause' && window.AudienceAudio && window.AudienceAudio.playApplause) window.AudienceAudio.playApplause({ durationMs: 2600, intensity: 0.88 });
-      else if (value === 'gasp' && window.AudienceAudio && window.AudienceAudio.playGasp) window.AudienceAudio.playGasp({ intensity: 0.85 });
-      else if (value === 'murmur' && window.AudienceAudio && window.AudienceAudio.playMurmur) window.AudienceAudio.playMurmur({ durationMs: 2400, intensity: 0.72, tension: 0.65 });
-      else if (value === 'lightsDown') playSoundboardCue('lights_down');
-    } else if (action === 'lock' && /^[ABCD]$/.test(String(value || ''))) {
-      var el = document.getElementById('answer' + value);
-      if (el) el.click();
+    isRemoteExecution = true;
+    try {
+      if (action === 'next') {
+        var nextBtn = document.getElementById('tabNextBtn') || document.getElementById('btnNext');
+        if (nextBtn) nextBtn.click();
+        else if (typeof window.pressKey === 'function') window.pressKey(39);
+      } else if (action === 'timer') {
+        if (typeof window.pressKey === 'function') window.pressKey(48);
+      } else if (action === 'tree') {
+        if (typeof window.toggleMoneyTreeDisplay === 'function') window.toggleMoneyTreeDisplay();
+        else { var tBtn = document.getElementById('btnTree'); if (tBtn) tBtn.click(); }
+      } else if (action === 'lightsDown') {
+        var ldBtn = document.getElementById('btnLightsDown');
+        if (ldBtn) ldBtn.click();
+      } else if (action === 'winnings') {
+        var wBtn = document.getElementById('btnTPM');
+        if (wBtn) wBtn.click();
+        else if (typeof window.pressKey === 'function') window.pressKey(40);
+      } else if (action === 'newGame') {
+        if (typeof window.dismissWelcomeOverlay === 'function') {
+          window.dismissWelcomeOverlay(function () {
+            var ng = document.getElementById('btnNewGame');
+            if (ng) ng.click();
+          });
+        } else {
+          var ng2 = document.getElementById('btnNewGame');
+          if (ng2) ng2.click();
+        }
+      } else if (action === 'lifeline') {
+        if (value === 'jump') {
+          if (window.ShuffleEngine && window.ShuffleEngine.isActive && typeof window.ShuffleEngine.useJump === 'function') {
+            window.ShuffleEngine.useJump();
+          } else {
+            var jBtn = document.getElementById('shuffleBtnJump');
+            if (jBtn) jBtn.click();
+          }
+        } else {
+          var map = { '5050': 'btn5050', paf: 'btnPAF', ata: 'btnATA', stq: 'btnSTQ' };
+          var llBtn = map[value] ? document.getElementById(map[value]) : null;
+          if (llBtn) llBtn.click();
+        }
+      } else if (action === 'undoLock') {
+        if (typeof window.undoLockedAnswer === 'function') window.undoLockedAnswer();
+      } else if (action === 'undoLl') {
+        if (typeof window.undoLastLifeline === 'function') window.undoLastLifeline();
+      } else if (action === 'playClue') {
+        toggleClueAudio();
+      } else if (action === 'soundboard') {
+        playSoundboardCue(value);
+      } else if (action === 'pacing' && typeof window.setPacingMode === 'function') {
+        window.setPacingMode(value);
+      } else if (action === 'callout') {
+        showHostStageCallout(value);
+      } else if (action === 'audience') {
+        if (value === 'applause' && window.AudienceAudio && window.AudienceAudio.playApplause) window.AudienceAudio.playApplause({ durationMs: 2600, intensity: 0.88 });
+        else if (value === 'gasp' && window.AudienceAudio && window.AudienceAudio.playGasp) window.AudienceAudio.playGasp({ intensity: 0.85 });
+        else if (value === 'murmur' && window.AudienceAudio && window.AudienceAudio.playMurmur) window.AudienceAudio.playMurmur({ durationMs: 2400, intensity: 0.72, tension: 0.65 });
+        else if (value === 'lightsDown') playSoundboardCue('lights_down');
+      } else if (action === 'lock' && /^[ABCD]$/.test(String(value || ''))) {
+        var el = document.getElementById('answer' + value);
+        if (el) el.click();
+      }
+    } finally {
+      isRemoteExecution = false;
     }
     setTimeout(function () { broadcastSnapshot(true); }, 120);
   }
@@ -1272,96 +2276,209 @@
 
   function mountCompanionHostMonitorPage() {
     document.documentElement.setAttribute('data-view-mode', 'host-monitor');
+    var savedCompact = safeGet('wwtbam_host_compact') === '1';
     var root = document.createElement('div');
     root.id = 'companionHostMonitor';
+    root.setAttribute('data-chm-mode', 'lobby');
+    root.setAttribute('data-chm-density', savedCompact ? 'compact' : 'standard');
     root.innerHTML =
       '<div class="chm-shell">' +
         '<header class="chm-head">' +
-          '<div>' +
-            '<h1>Companion Host Monitor</h1>' +
-            '<p><span id="chmMode">Waiting for stage tab...</span> · <span id="chmLevel">—</span> · <span id="chmCat">—</span></p>' +
+          '<div class="chm-head-left">' +
+            '<div class="chm-head-title-row">' +
+              '<h1>Host Console</h1>' +
+              '<span id="chmModeBadge" class="chm-mode-badge">Waiting…</span>' +
+              '<span id="chmPhasePill" class="chm-phase-pill">Main Screen</span>' +
+            '</div>' +
+            '<p class="chm-head-sub"><span id="chmMode">Waiting for player...</span> · <span id="chmLevel">—</span> · <span id="chmCat">—</span> · <span id="chmPlayerMeta">Contestant</span></p>' +
           '</div>' +
           '<div class="chm-head-right">' +
-            '<span class="chm-live-dot" id="chmSyncStatus">Offline Sync Ready</span>' +
+            '<span class="chm-live-dot" id="chmSyncStatus">Ready</span>' +
+            '<button type="button" class="hcs-pill-btn" id="chmCompactBtn" title="Toggle compact minimized layout">' + (savedCompact ? 'Full' : 'Compact') + '</button>' +
             '<button type="button" class="hcs-pill-btn" id="chmHideAnsBtn">Hide Answer</button>' +
           '</div>' +
         '</header>' +
+        '<div id="chmRoomBar" class="chm-room-bar">' +
+          '<div id="chmRoomActiveWrap" class="chm-room-active" style="display:none;">' +
+            '<span class="chm-room-code-badge">Room <strong id="chmRoomCode">—</strong></span>' +
+            '<span id="chmRoomPresence" class="chm-room-presence">Waiting for Player…</span>' +
+            '<button type="button" class="hcs-act-btn" id="chmCopyPlayerLinkBtn">Player Link</button>' +
+            '<button type="button" class="hcs-act-btn" id="chmCopyHostLinkBtn">Host Link</button>' +
+            '<button type="button" class="hcs-act-btn is-warn" id="chmTogglePlayerLockBtn">Host Controls: ON</button>' +
+          '</div>' +
+          '<button type="button" class="hcs-act-btn is-gold" id="chmCreateRoomBtn">Create 2-Player Room Link</button>' +
+        '</div>' +
         '<main class="chm-grid">' +
           '<section class="chm-card chm-main">' +
-            '<div class="hcs-pill-row">' +
+            '<div class="hcs-pill-row chm-pill-row">' +
               '<span class="hcs-pill" id="chmLocked">Not locked yet</span>' +
+              '<span class="hcs-pill is-buzz" id="chmPlayerBuzz" style="display:none;">Player Pick: —</span>' +
               '<span class="hcs-pill" id="chmTimer">⏱ —</span>' +
-              '<span class="hcs-pill" id="chmMedia">Text Only</span>' +
-              '<span class="hcs-pill">Seen: <strong id="chmSeenCount">0</strong></span>' +
-              '<select id="chmPacingSelect" class="hcs-pace-select" aria-label="Show pacing">' +
+              '<span class="hcs-pill chm-hide-compact" id="chmMedia">Text Only</span>' +
+              '<span class="hcs-pill chm-hide-compact">Seen: <strong id="chmSeenCount">0</strong></span>' +
+              '<select id="chmPacingSelect" class="hcs-pace-select chm-hide-compact" aria-label="Show pacing">' +
                 '<option value="slow">Authentic TV</option>' +
                 '<option value="normal">Classic</option>' +
                 '<option value="fast">Fast</option>' +
               '</select>' +
             '</div>' +
-            '<div class="hcs-cue-card" style="margin-top:10px;">' +
-              '<div class="hcs-sub">LIVE HOST CUE</div>' +
-              '<div id="chmCue" class="hcs-cue-text">Open the Stage window in another tab to sync live.</div>' +
+            '<div class="hcs-cue-card chm-cue-card">' +
+              '<span class="hcs-sub chm-cue-k">CUE</span>' +
+              '<span id="chmCue" class="hcs-cue-text">Open the Player Link in another tab or device to sync live.</span>' +
             '</div>' +
-            '<div id="chmQuestion" class="chm-q-text">Open the Stage window in another tab to begin live offline syncing.</div>' +
+            '<div id="chmQuestion" class="chm-q-text">Waiting for the Player tab to join and start a game.</div>' +
             '<div id="chmOptions" class="hcs-opts chm-opts"></div>' +
-            '<div class="hcs-lock-row" style="margin-top:10px;" aria-label="Remote Lock Option">' +
+            '<div id="chmSuperQCard" class="chm-sq-card" style="display:none;">' +
+              '<div class="chm-sq-head">' +
+                '<span class="hcs-sub">SUPER QUESTION — ANSWER KEY</span>' +
+                '<span id="chmSqResult" class="chm-sq-state">LIVE</span>' +
+              '</div>' +
+              '<div class="chm-sq-grid">' +
+                '<div class="chm-stat-tile is-sq-ans"><span class="chm-stat-k">Correct Answer</span><strong id="chmSqAnswer" class="chm-stat-v">—</strong></div>' +
+                '<div class="chm-stat-tile"><span class="chm-stat-k">Player Input</span><strong id="chmSqTyped" class="chm-stat-v">Nothing typed yet</strong></div>' +
+              '</div>' +
+              '<div id="chmSqAliases" class="chm-sq-aliases">Accepted: —</div>' +
+            '</div>' +
+            '<div id="chmLockRow" class="hcs-lock-row" aria-label="Remote Lock Option">' +
               '<button type="button" class="hcs-lock-btn" data-chm-cmd="lock" data-chm-val="A">Lock A</button>' +
               '<button type="button" class="hcs-lock-btn" data-chm-cmd="lock" data-chm-val="B">Lock B</button>' +
               '<button type="button" class="hcs-lock-btn" data-chm-cmd="lock" data-chm-val="C">Lock C</button>' +
               '<button type="button" class="hcs-lock-btn" data-chm-cmd="lock" data-chm-val="D">Lock D</button>' +
             '</div>' +
-            '<div class="hcs-note-card" id="chmScoreboardWrap" style="display:none;margin-top:12px;">' +
+            '<div class="hcs-note-card" id="chmScoreboardWrap" style="display:none;">' +
               '<div class="hcs-sub">PARTY STANDINGS</div>' +
               '<div id="chmScoreboard" class="hcs-scoreboard"></div>' +
             '</div>' +
-            '<div class="hcs-note-card" style="margin-top:12px;">' +
-              '<div class="hcs-sub">HOST NOTE / FUN FACT</div>' +
-              '<div id="chmExplanation" class="chm-note-text">—</div>' +
-            '</div>' +
             '<div class="chm-actions">' +
-              '<button type="button" class="hcs-act-btn is-gold" data-chm-cmd="next">Next / Reveal →</button>' +
+              '<button type="button" class="hcs-act-btn is-gold" data-chm-cmd="next">Next →</button>' +
               '<button type="button" class="hcs-act-btn" data-chm-cmd="timer">Timer ‖</button>' +
               '<button type="button" class="hcs-act-btn" data-chm-cmd="tree">Tree</button>' +
-              '<button type="button" class="hcs-act-btn" data-chm-cmd="playClue">♪ Play Clue</button>' +
+              '<button type="button" class="hcs-act-btn" data-chm-cmd="lightsDown">Lights ↓</button>' +
+              '<button type="button" class="hcs-act-btn" data-chm-cmd="winnings">Winnings</button>' +
+              '<button type="button" class="hcs-act-btn chm-hide-compact" data-chm-cmd="playClue">Play Clue</button>' +
               '<button type="button" class="hcs-act-btn is-warn" data-chm-cmd="undoLock">Undo Lock</button>' +
               '<button type="button" class="hcs-act-btn is-warn" data-chm-cmd="undoLl">Undo LL</button>' +
+              '<button type="button" class="hcs-act-btn" data-chm-cmd="newGame">New Game</button>' +
             '</div>' +
-            '<div class="hcs-callout-row" style="margin-top:12px;">' +
-              '<input type="text" id="chmCalloutInput" class="hcs-callout-input" maxlength="64" placeholder="Send stage banner to audience screen (e.g. Drumroll please!)" />' +
-              '<button type="button" class="hcs-act-btn is-gold" id="chmCalloutSendBtn">Flash Stage</button>' +
+            '<div id="chmLifelinesWrap" class="chm-lifelines-wrap">' +
+              '<div class="hcs-sub">LIFELINES</div>' +
+              '<div class="chm-ll-btn-row" aria-label="Remote Lifelines">' +
+                '<button type="button" class="hcs-act-btn" data-chm-cmd="lifeline" data-chm-val="5050">50:50</button>' +
+                '<button type="button" class="hcs-act-btn" data-chm-cmd="lifeline" data-chm-val="paf">Phone</button>' +
+                '<button type="button" class="hcs-act-btn" data-chm-cmd="lifeline" data-chm-val="ata">Audience</button>' +
+                '<button type="button" class="hcs-act-btn" data-chm-cmd="lifeline" data-chm-val="stq">Switch</button>' +
+                '<button type="button" class="hcs-act-btn chm-jump-btn" id="chmJumpBtn" data-chm-cmd="lifeline" data-chm-val="jump" style="display:none;">Jump (2 left)</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="hcs-note-card chm-hide-compact" id="chmHostNoteCard">' +
+              '<div class="hcs-sub">HOST NOTE</div>' +
+              '<div id="chmExplanation" class="chm-note-text">—</div>' +
+            '</div>' +
+            '<div class="hcs-callout-row chm-hide-compact" id="chmCalloutRow">' +
+              '<input type="text" id="chmCalloutInput" class="hcs-callout-input" maxlength="64" placeholder="Send stage banner to player screen..." />' +
+              '<button type="button" class="hcs-act-btn is-gold" id="chmCalloutSendBtn">Flash</button>' +
             '</div>' +
           '</section>' +
           '<aside class="chm-card chm-side">' +
-            '<div class="hcs-sub" style="margin-bottom:8px;">PARTY REACTIONS</div>' +
-            '<div class="hcs-party-row" style="margin-bottom:14px;">' +
-              '<button type="button" class="hcs-act-btn" data-chm-cmd="audience" data-chm-val="applause">Applause</button>' +
-              '<button type="button" class="hcs-act-btn" data-chm-cmd="audience" data-chm-val="murmur">Tension</button>' +
-              '<button type="button" class="hcs-act-btn" data-chm-cmd="audience" data-chm-val="gasp">Gasp</button>' +
-              '<button type="button" class="hcs-act-btn" data-chm-cmd="audience" data-chm-val="lightsDown">Lights ↓</button>' +
+            '<div id="chmTimerCard" class="chm-timer-card is-untimed">' +
+              '<div class="chm-timer-top">' +
+                '<span id="chmTimerLabel" class="hcs-sub">WAITING TO START</span>' +
+                '<span id="chmTimerState" class="chm-timer-state">LOBBY</span>' +
+              '</div>' +
+              '<div class="chm-timer-main-row">' +
+                '<strong id="chmTimerBig" class="chm-timer-big">—</strong>' +
+                '<button type="button" id="chmTimerToggleBtn" class="hcs-act-btn" data-chm-cmd="timer" disabled>Pause</button>' +
+              '</div>' +
+              '<div class="chm-timer-bar"><div id="chmTimerBarFill" class="chm-timer-bar-fill" style="width:0%;"></div></div>' +
             '</div>' +
-            '<div class="hcs-sub" style="margin-bottom:8px;">REMOTE SOUNDBOARD</div>' +
-            '<div class="sb-grid" id="chmSoundboardGrid"></div>' +
+            '<div class="chm-side-section">' +
+              '<div class="chm-side-head">' +
+                '<span class="hcs-sub">MODE &amp; PROGRESS</span>' +
+                '<span id="chmModeProgressText" class="chm-progress-txt">0 / 15</span>' +
+              '</div>' +
+              '<div class="chm-mode-progress"><div id="chmModeProgressFill" class="chm-mode-progress-fill" style="width:0%;"></div></div>' +
+              '<div id="chmModeStatsGrid" class="chm-stats-grid"></div>' +
+              '<div id="chmModeStatusBadges" class="chm-ll-row"></div>' +
+            '</div>' +
+            '<div class="chm-side-section chm-hide-compact" id="chmReactionsSection">' +
+              '<div class="hcs-sub">REACTIONS</div>' +
+              '<div class="hcs-party-row">' +
+                '<button type="button" class="hcs-act-btn" data-chm-cmd="audience" data-chm-val="applause">Applause</button>' +
+                '<button type="button" class="hcs-act-btn" data-chm-cmd="audience" data-chm-val="murmur">Tension</button>' +
+                '<button type="button" class="hcs-act-btn" data-chm-cmd="audience" data-chm-val="gasp">Gasp</button>' +
+                '<button type="button" class="hcs-act-btn" data-chm-cmd="audience" data-chm-val="lightsDown">Lights ↓</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="chm-side-section chm-feed-section chm-hide-compact" id="chmFeedSection">' +
+              '<div class="chm-side-head">' +
+                '<span class="hcs-sub">LIVE UPDATES</span>' +
+                '<button type="button" class="hcs-link-btn" id="chmClearFeedBtn">Clear</button>' +
+              '</div>' +
+              '<div id="chmUpdatesList" class="chm-feed-list">' +
+                '<div class="chm-feed-empty">Live updates will appear here as the player plays.</div>' +
+              '</div>' +
+            '</div>' +
           '</aside>' +
         '</main>' +
       '</div>';
     document.body.innerHTML = '';
     document.body.appendChild(root);
 
-    renderSoundboardButtons(document.getElementById('chmSoundboardGrid'));
+    document.getElementById('chmCompactBtn').addEventListener('click', function (e) {
+      var isCompact = root.getAttribute('data-chm-density') === 'compact';
+      var next = isCompact ? 'standard' : 'compact';
+      root.setAttribute('data-chm-density', next);
+      safeSet('wwtbam_host_compact', next === 'compact' ? '1' : '0');
+      e.currentTarget.textContent = next === 'compact' ? 'Full' : 'Compact';
+    });
     document.getElementById('chmHideAnsBtn').addEventListener('click', function (e) {
       cheatHideAnswer = !cheatHideAnswer;
       e.currentTarget.textContent = cheatHideAnswer ? 'Show Answer' : 'Hide Answer';
-      var saved = safeJsonParse(safeGet(SYNC_STORAGE_KEY), null);
-      if (saved) renderHostCheatSheetInto('chm', saved);
+      if (lastHostSnap) renderHostCheatSheetInto('chm', lastHostSnap);
+      else {
+        var saved = safeJsonParse(safeGet(SYNC_STORAGE_KEY), null);
+        if (saved) renderHostCheatSheetInto('chm', saved);
+      }
+    });
+    document.getElementById('chmClearFeedBtn').addEventListener('click', function () {
+      hostFeed.length = 0;
+      renderHostFeedList();
     });
     document.getElementById('chmPacingSelect').addEventListener('change', function (e) {
       sendRemoteCommand('pacing', e.target.value);
+      addHostFeedEvent('Pacing set to ' + e.target.options[e.target.selectedIndex].text, 'control');
+    });
+    document.getElementById('chmCreateRoomBtn').addEventListener('click', function () {
+      createNewLiveRoom(function (err, newId, urls) {
+        if (err || !newId) { notify('Could not create room.'); return; }
+        roomState.roomId = newId;
+        try { window.history.replaceState(null, '', urls.hostUrl); } catch (e) {}
+        connectLiveRoomWs(newId);
+        updateRoomPresenceUI();
+        addHostFeedEvent('Created Live Room ' + newId, 'room');
+      });
+    });
+    document.getElementById('chmCopyPlayerLinkBtn').addEventListener('click', function (e) {
+      if (!roomState.roomId) return;
+      copyTextWithFeedback(buildRoomUrls(roomState.roomId).playerUrl, e.currentTarget, 'Copy Player Link');
+    });
+    document.getElementById('chmCopyHostLinkBtn').addEventListener('click', function (e) {
+      if (!roomState.roomId) return;
+      copyTextWithFeedback(buildRoomUrls(roomState.roomId).hostUrl, e.currentTarget, 'Copy Host Link');
+    });
+    document.getElementById('chmTogglePlayerLockBtn').addEventListener('click', function () {
+      var nextLocked = !roomState.playerLocked;
+      roomState.playerLocked = nextLocked;
+      sendWsJson({ type: 'control:lock', locked: nextLocked });
+      updateRoomPresenceUI();
+      addHostFeedEvent('Host Controls turned ' + (nextLocked ? 'ON' : 'OFF'), 'control');
     });
     var sendChmCallout = function () {
       var inp = document.getElementById('chmCalloutInput');
       if (!inp || !inp.value.trim()) return;
-      sendRemoteCommand('callout', inp.value.trim());
+      var msg = inp.value.trim();
+      sendRemoteCommand('callout', msg);
+      addHostFeedEvent('Flashed banner: "' + msg + '"', 'control');
       inp.value = '';
     };
     document.getElementById('chmCalloutSendBtn').addEventListener('click', sendChmCallout);
@@ -1370,26 +2487,31 @@
     });
     root.querySelectorAll('[data-chm-cmd]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        sendRemoteCommand(btn.getAttribute('data-chm-cmd'), btn.getAttribute('data-chm-val') || '');
+        var cmd = btn.getAttribute('data-chm-cmd');
+        var val = btn.getAttribute('data-chm-val') || '';
+        sendRemoteCommand(cmd, val);
+        var label = (btn.textContent || cmd).trim();
+        addHostFeedEvent('Host sent: ' + label, 'control');
       });
     });
 
-    var applySnap = function (snap) {
-      if (!snap) return;
-      renderHostCheatSheetInto('chm', snap);
-      var st = document.getElementById('chmSyncStatus');
-      if (st) st.textContent = 'Synced ' + new Date().toLocaleTimeString();
-    };
-    var savedSnap = safeJsonParse(safeGet(SYNC_STORAGE_KEY), null);
-    if (savedSnap) applySnap(savedSnap);
+    if (!roomState.roomId) {
+      var savedSnap = safeJsonParse(safeGet(SYNC_STORAGE_KEY), null);
+      if (savedSnap) applyHostMonitorSnapshot(savedSnap, 'Synced ' + new Date().toLocaleTimeString());
+    } else {
+      connectLiveRoomWs(roomState.roomId);
+    }
+    updateRoomPresenceUI();
     if (syncChannel) {
       syncChannel.addEventListener('message', function (ev) {
-        if (ev && ev.data && ev.data.type === 'snapshot') applySnap(ev.data.payload);
+        if (!roomState.roomId && ev && ev.data && ev.data.type === 'snapshot') {
+          applyHostMonitorSnapshot(ev.data.payload, 'Synced ' + new Date().toLocaleTimeString());
+        }
       });
     }
     window.addEventListener('storage', function (ev) {
-      if (ev.key === SYNC_STORAGE_KEY && ev.newValue) {
-        applySnap(safeJsonParse(ev.newValue, null));
+      if (!roomState.roomId && ev.key === SYNC_STORAGE_KEY && ev.newValue) {
+        applyHostMonitorSnapshot(safeJsonParse(ev.newValue, null), 'Synced ' + new Date().toLocaleTimeString());
       }
     });
   }
@@ -1398,6 +2520,8 @@
     toggleCheatSheet: toggleCheatSheet,
     openCheatSheet: function () { toggleCheatSheet(true); },
     closeCheatSheet: function () { toggleCheatSheet(false); },
+    openLiveRoom: openLiveRoomModal,
+    closeLiveRoom: closeLiveRoomModal,
     broadcast: function () { broadcastSnapshot(true); },
     isHostMode: isHostMonitorMode
   };
@@ -1438,35 +2562,42 @@
       };
     }
 
+    if (roomState.roomId) {
+      connectLiveRoomWs(roomState.roomId);
+      mountPlayerLiveRoomBar();
+      installPlayerHostLockGuard();
+    }
+
     if (syncChannel) {
       syncChannel.addEventListener('message', function (ev) {
-        if (ev && ev.data && ev.data.type === 'command') {
+        if (!roomState.roomId && ev && ev.data && ev.data.type === 'command') {
           executeRemoteCommand(ev.data.action, ev.data.value);
         }
       });
     }
     window.addEventListener('storage', function (ev) {
-      if (ev.key === CMD_STORAGE_KEY && ev.newValue) {
+      if (!roomState.roomId && ev.key === CMD_STORAGE_KEY && ev.newValue) {
         var cmd = safeJsonParse(ev.newValue, null);
         if (cmd && cmd.action) executeRemoteCommand(cmd.action, cmd.value);
       }
     });
 
-    // Keyboard Escape closes Cheat-Sheet / Soundboard / Ladder modals
+    // Keyboard Escape closes Cheat-Sheet / Soundboard / Ladder / Live Room modals
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         closeLadderModal();
         closeSoundboardModal();
+        closeLiveRoomModal();
         if (cheatDrawerOpen) toggleCheatSheet(false);
       }
     });
 
-    // Lightweight snapshot heartbeat while Cheat-Sheet or Host Tab could be listening
+    // Live snapshot heartbeat while Cheat-Sheet, Host Tab, or Live Room could be listening
     setInterval(function () {
-      if (!document.hidden && (cheatDrawerOpen || syncChannel)) {
+      if (!document.hidden && (cheatDrawerOpen || syncChannel || roomState.connected)) {
         broadcastSnapshot(false);
       }
-    }, 1000);
+    }, 400);
 
     document.addEventListener('click', function () {
       setTimeout(function () { broadcastSnapshot(false); }, 90);

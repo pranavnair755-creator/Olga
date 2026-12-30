@@ -1490,6 +1490,32 @@
 		}
 	};
 
+	window.getSuperQuestionHostState = function () {
+		var gv = window.GameVariables || {};
+		var active = !!gv.IsSuperQuestionOpen;
+		var sq = activeSuperQuestion;
+		var loc = (sq && sq._localized) ? sq._localized : null;
+		var inp = document.getElementById('sqAnswerInput');
+		var typedVal = inp ? String(inp.value || '').trim() : '';
+		return {
+			active: active,
+			completed: !!gv.SuperQuestionCompleted,
+			stage: superQuestionStage || 'lights_down',
+			resultState: superQuestionResultState || null,
+			category: (loc && loc.category) || (sq && sq.category) || 'General Knowledge',
+			question: (loc && loc.question) || (sq && sq.question) || '',
+			answer: (loc && loc.answer) || (sq && sq.answer) || '',
+			aliases: (loc && Array.isArray(loc.aliases) && loc.aliases.length)
+				? loc.aliases.slice(0, 6)
+				: (sq && Array.isArray(sq.aliases) ? sq.aliases.slice(0, 6) : []),
+			hint: (sq && sq.hint) || '',
+			typedAnswer: typedVal,
+			lockedAnswer: lockedRawAnswer || '',
+			superpowerUnlocked: !!gv.IsSuperpowerUnlocked,
+			superpowerActive: !!gv.IsSuperpowerActiveOnQuestion
+		};
+	};
+
 	function escapeHtmlSafe(str) {
 		return String(str || '')
 			.replace(/&/g, '&amp;')

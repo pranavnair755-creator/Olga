@@ -1,7 +1,10 @@
 import express from 'express';
+import http from 'http';
 import path from 'path';
 import fs from 'fs';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
+import { WebSocketServer } from 'ws';
 import { GoogleGenAI, Type } from '@google/genai';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -2605,8 +2608,263 @@ async function warmPrefetchQuestionSet({ mode = 'solo', languageCode = 'en', dif
   aiPrefetchInFlight.set(key, promise);
 }
 
-// Start server
-app.listen(PORT, HOST, () => {
+// =============================================================================
+// LIVE 2-PLAYER HOST & PLAYER ROOM SERVER (WebSocket on /ws/live-room)
+// =============================================================================
+const LIVE_ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const LIVE_ROOM_TTL_MS = 3 * 60 * 60 * 1000;
+const LIVE_ROOM_MAX_ROOMS = 200;
+const LIVE_ALLOWED_COMMANDS = new Set([
+  'next', 'lock', 'timer', 'tree', 'lifeline', 'lightsDown', 'winnings',
+  'undoLock', 'undoLl', 'playClue', 'soundboard', 'pacing', 'callout',
+  'audience', 'newGame'
+]);
+const liveRooms = new Map();
+
+function sanitizeRoomId(raw) {
+  const clean = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+  return clean.length >= 4 ? clean : '';
+}
+
+function generateRoomCode() {
+  for (let attempt = 0; attempt < 20; attempt++) {
+    let code = '';
+    const bytes = crypto.randomBytes(6);
+    for (let i = 0; i < 6; i++) {
+      code += LIVE_ROOM_ALPHABET[bytes[i] % LIVE_ROOM_ALPHABET.length];
+    }
+    if (!liveRooms.has(code)) return code;
+  }
+  return crypto.randomBytes(4).toString('hex').toUpperCase();
+}
+
+function pruneStaleRooms() {
+  const now = Date.now();
+  for (const [id, room] of liveRooms.entries()) {
+    const empty = room.hosts.size === 0 && room.players.size === 0;
+    if (empty && (now - room.updatedAt) > LIVE_ROOM_TTL_MS) {
+      liveRooms.delete(id);
+    }
+  }
+  if (liveRooms.size > LIVE_ROOM_MAX_ROOMS) {
+    const sorted = Array.from(liveRooms.entries()).sort((a, b) => a[1].updatedAt - b[1].updatedAt);
+    for (let i = 0; i < sorted.length && liveRooms.size > LIVE_ROOM_MAX_ROOMS; i++) {
+      const [id, room] = sorted[i];
+      if (room.hosts.size === 0 && room.players.size === 0) liveRooms.delete(id);
+    }
+  }
+}
+
+function getOrCreateLiveRoom(roomId) {
+  const id = sanitizeRoomId(roomId);
+  if (!id) return null;
+  let room = liveRooms.get(id);
+  if (!room) {
+    pruneStaleRooms();
+    room = {
+      id,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      playerLocked: true,
+      lastSnapshot: null,
+      lastBuzz: null,
+      hosts: new Set(),
+      players: new Set(),
+      seenEventIds: new Set(),
+      seenEventOrder: [],
+    };
+    liveRooms.set(id, room);
+  }
+  room.updatedAt = Date.now();
+  return room;
+}
+
+function recordRoomEventId(room, eventId) {
+  if (!eventId) return true;
+  if (room.seenEventIds.has(eventId)) return false;
+  room.seenEventIds.add(eventId);
+  room.seenEventOrder.push(eventId);
+  if (room.seenEventOrder.length > 250) {
+    const old = room.seenEventOrder.shift();
+    if (old) room.seenEventIds.delete(old);
+  }
+  return true;
+}
+
+function sendJsonSafe(ws, obj) {
+  if (!ws || ws.readyState !== 1) return;
+  try {
+    ws.send(JSON.stringify(obj));
+  } catch (_e) {}
+}
+
+function broadcastRoomPresence(room) {
+  const payload = {
+    type: 'room:presence',
+    roomId: room.id,
+    hostCount: room.hosts.size,
+    playerCount: room.players.size,
+    playerLocked: !!room.playerLocked,
+    lastBuzz: room.lastBuzz || null,
+    ts: Date.now(),
+  };
+  for (const client of room.hosts) sendJsonSafe(client, payload);
+  for (const client of room.players) sendJsonSafe(client, payload);
+}
+
+app.get('/api/live-room/create', (_req, res) => {
+  pruneStaleRooms();
+  const roomId = generateRoomCode();
+  const room = getOrCreateLiveRoom(roomId);
+  if (!room) return res.status(500).json({ ok: false, error: 'Could not create room.' });
+  res.json({
+    ok: true,
+    roomId: room.id,
+    hostUrl: `?view=host&room=${room.id}`,
+    playerUrl: `?room=${room.id}&role=player`,
+  });
+});
+
+app.get('/api/live-room/:roomId/status', (req, res) => {
+  const id = sanitizeRoomId(req.params.roomId);
+  const room = id ? liveRooms.get(id) : null;
+  if (!room) return res.json({ ok: true, exists: false, hostCount: 0, playerCount: 0, playerLocked: true });
+  res.json({
+    ok: true,
+    exists: true,
+    roomId: room.id,
+    hostCount: room.hosts.size,
+    playerCount: room.players.size,
+    playerLocked: !!room.playerLocked,
+  });
+});
+
+// Start HTTP + WebSocket server on port 3000
+const httpServer = http.createServer(app);
+const wss = new WebSocketServer({
+  server: httpServer,
+  path: '/ws/live-room',
+  maxPayload: 65536,
+});
+
+wss.on('connection', (ws, req) => {
+  let reqUrl;
+  try {
+    reqUrl = new URL(req.url || '/', 'http://localhost');
+  } catch (_e) {
+    ws.close(1008, 'Invalid URL');
+    return;
+  }
+  const roomId = sanitizeRoomId(reqUrl.searchParams.get('room'));
+  const role = reqUrl.searchParams.get('role') === 'host' ? 'host' : 'player';
+  if (!roomId) {
+    ws.close(1008, 'Invalid room code');
+    return;
+  }
+  const room = getOrCreateLiveRoom(roomId);
+  if (!room) {
+    ws.close(1008, 'Room unavailable');
+    return;
+  }
+  ws._roomId = room.id;
+  ws._role = role;
+  ws._isAlive = true;
+
+  if (role === 'host') room.hosts.add(ws);
+  else room.players.add(ws);
+
+  sendJsonSafe(ws, {
+    type: 'room:state',
+    roomId: room.id,
+    role,
+    hostCount: room.hosts.size,
+    playerCount: room.players.size,
+    playerLocked: !!room.playerLocked,
+    lastBuzz: room.lastBuzz || null,
+    snapshot: room.lastSnapshot || null,
+    ts: Date.now(),
+  });
+  broadcastRoomPresence(room);
+
+  ws.on('pong', () => {
+    ws._isAlive = true;
+  });
+
+  ws.on('message', (raw) => {
+    let msg;
+    try {
+      msg = JSON.parse(String(raw || ''));
+    } catch (_e) {
+      return;
+    }
+    if (!msg || typeof msg !== 'object') return;
+    room.updatedAt = Date.now();
+
+    if (msg.type === 'snapshot' && role === 'player' && msg.payload && typeof msg.payload === 'object') {
+      room.lastSnapshot = msg.payload;
+      const out = { type: 'snapshot', roomId: room.id, payload: msg.payload, ts: Date.now() };
+      for (const h of room.hosts) sendJsonSafe(h, out);
+      return;
+    }
+
+    if (msg.type === 'command' && role === 'host') {
+      const action = String(msg.action || '');
+      if (!LIVE_ALLOWED_COMMANDS.has(action)) return;
+      const eventId = typeof msg.eventId === 'string' ? msg.eventId.slice(0, 80) : '';
+      if (!recordRoomEventId(room, eventId)) return;
+      const value = typeof msg.value === 'string' ? msg.value.slice(0, 120) : '';
+      if (action === 'lock' || action === 'next' || action === 'newGame') {
+        room.lastBuzz = null;
+      }
+      const out = { type: 'command', roomId: room.id, eventId, action, value, ts: Date.now() };
+      for (const p of room.players) sendJsonSafe(p, out);
+      return;
+    }
+
+    if (msg.type === 'control:lock' && role === 'host') {
+      room.playerLocked = !!msg.locked;
+      broadcastRoomPresence(room);
+      return;
+    }
+
+    if (msg.type === 'player:buzz' && role === 'player') {
+      const choice = String(msg.choice || '').toUpperCase().slice(0, 16);
+      if (!choice) return;
+      room.lastBuzz = { choice, ts: Date.now() };
+      const out = { type: 'player:buzz', roomId: room.id, choice, ts: room.lastBuzz.ts };
+      for (const h of room.hosts) sendJsonSafe(h, out);
+      return;
+    }
+
+    if (msg.type === 'request:snapshot' && role === 'host') {
+      if (room.lastSnapshot) {
+        sendJsonSafe(ws, { type: 'snapshot', roomId: room.id, payload: room.lastSnapshot, ts: Date.now() });
+      }
+      for (const p of room.players) sendJsonSafe(p, { type: 'request:snapshot', roomId: room.id, ts: Date.now() });
+    }
+  });
+
+  ws.on('close', () => {
+    if (role === 'host') room.hosts.delete(ws);
+    else room.players.delete(ws);
+    room.updatedAt = Date.now();
+    broadcastRoomPresence(room);
+  });
+});
+
+const liveHeartbeat = setInterval(() => {
+  for (const ws of wss.clients) {
+    if (ws._isAlive === false) {
+      ws.terminate();
+      continue;
+    }
+    ws._isAlive = false;
+    try { ws.ping(); } catch (_e) {}
+  }
+}, 25000);
+wss.on('close', () => clearInterval(liveHeartbeat));
+
+httpServer.listen(PORT, HOST, () => {
   console.log(`Who Wants To Be A Millionaire server running at http://${HOST}:${PORT}`);
   setTimeout(() => {
     warmPrefetchQuestionSet({ mode: 'solo', languageCode: 'en', difficultyFilter: 'progressive', topicFilter: 'all' }).catch(() => {});
