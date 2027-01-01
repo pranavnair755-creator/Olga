@@ -184,18 +184,45 @@ $(document).ready(function(){
 				window.RapidFireEngine.handleAnswer('d');
 				return;
 			}
-			else if((e.keyCode == 13 || e.keyCode == 32) && !$(e.target).is('button, a, select') && window.RapidFireEngine.roundOver) { // Enter or Space replays after round ends
+			else if(e.keyCode == 39) { // Right Arrow advances reveal / outcome / slide-down next question
 				e.preventDefault();
-				window.RapidFireEngine.startRapidFireGame();
+				if(window.RapidFireEngine.roundOver) {
+					window.RapidFireEngine.startRapidFireGame();
+				} else if(typeof window.RapidFireEngine.advanceStep === 'function') {
+					window.RapidFireEngine.advanceStep();
+				}
+				return;
+			}
+			else if((e.keyCode == 13 || e.keyCode == 32) && !$(e.target).is('button, a, select')) { // Enter or Space advances or replays
+				e.preventDefault();
+				if(window.RapidFireEngine.roundOver) {
+					window.RapidFireEngine.startRapidFireGame();
+				} else if(typeof window.RapidFireEngine.advanceStep === 'function') {
+					window.RapidFireEngine.advanceStep();
+				}
+				return;
+			}
+			else if(e.keyCode == 48) { // 0 pauses/resumes the 30s synced timer
+				e.preventDefault();
+				if(typeof window.RapidFireEngine.toggleTimerPause === 'function') {
+					window.RapidFireEngine.toggleTimerPause();
+				}
+				return;
+			}
+			else if(e.keyCode == 70) { // F triggers 10s Freeze Timer lifeline in Rapid Fire
+				e.preventDefault();
+				if(typeof window.RapidFireEngine.triggerFreezeTimer === 'function') {
+					window.RapidFireEngine.triggerFreezeTimer();
+				}
 				return;
 			}
 			else if(e.keyCode == 27) { // Escape exits Rapid Fire
 				window.RapidFireEngine.exitToSoloMode();
 				return;
 			}
-			else if([37, 38, 39, 40, 48, 65, 67, 69, 70, 71, 76, 77, 78, 80, 81, 83, 85, 87, 88].indexOf(e.keyCode) !== -1 || e.fromControlDeck) {
+			else if([37, 38, 40, 65, 67, 69, 71, 76, 77, 78, 80, 81, 83, 85, 87, 88].indexOf(e.keyCode) !== -1 || e.fromControlDeck) {
 				if(typeof showToastNotification === 'function') {
-					showToastNotification("🔥 Rapid Fire Active: Press 1-4 / A-D to answer, or Esc to Exit.");
+					showToastNotification("🔥 Rapid Fire: 1–4 / A–D Lock In · → Advance / Next · F Freeze 10s · 0 Pause Clock · Esc Exit.");
 				}
 				return;
 			}
@@ -353,6 +380,13 @@ $(document).ready(function(){
 
 		if(window.GameVariables && window.GameVariables.IsPlayingFasestFinger && !e.fromControlDeck && [65, 66, 67, 68].indexOf(e.keyCode) !== -1){
 			if(typeof window.handleFffOptionPick === 'function' && window.handleFffOptionPick(String.fromCharCode(e.keyCode))){
+				return;
+			}
+		}
+
+		if(e.keyCode == 73 && !e.ctrlKey && !e.metaKey && !e.altKey) { // I = Freeze Timer (10s) in Classic timed mode
+			if(typeof window.triggerClassicFreezeTimer === 'function' && window.triggerClassicFreezeTimer()) {
+				e.preventDefault();
 				return;
 			}
 		}
@@ -767,6 +801,9 @@ $(document).ready(function(){
 					}
 				}
 				else if(window.GameVariables.QuestionSequenceCounter == 2){
+					if(window.GameVariables.RevealAllAnswersBeforeStartingTimer == true || isFastSolo){
+						$('.answerGroupADiv .letterP, .answerGroupADiv .answerP, .answerGroupADiv .diagonalImg, .answerGroupBDiv .letterP, .answerGroupBDiv .answerP, .answerGroupBDiv .diagonalImg').stop(true, true).css('opacity', 1);
+					}
 					$('.questionStrapDiv').transition({perspective:4096, 'bottom':'229px'}, Math.round(250 * _ps), 'linear', function(){
 						$('.questionStrapDiv').transition({perspective:4096, 'bottom':'220px'}, Math.round(375 * _ps), 'linear');
 					});
@@ -1646,6 +1683,9 @@ $(document).ready(function(){
 				}
 				else if(window.GameVariables.stqLifeLineSequenceCounter == 4){
 					var stqRunId = window.GameVariables.SoloRunId;
+					if(window.GameVariables.RevealAllAnswersBeforeStartingTimer == true){
+						$('.answerGroupADiv .letterP, .answerGroupADiv .answerP, .answerGroupADiv .diagonalImg, .answerGroupBDiv .letterP, .answerGroupBDiv .answerP, .answerGroupBDiv .diagonalImg').stop(true, true).css('opacity', 1);
+					}
 					$('.questionStrapDiv').transition({perspective:4096, 'bottom':'229px'}, 250, 'linear', function(){
 						$('.questionStrapDiv').transition({perspective:4096, 'bottom':'220px'}, 375, 'linear');
 					});

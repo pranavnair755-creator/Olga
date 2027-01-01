@@ -1,13 +1,19 @@
 /**
  * RapidFireEngine.js
- * High-speed Rapid Fire Mode:
- *  - Answer questions back-to-back until you get one wrong OR reach 100/100!
- *  - Live Streak Counter & Best Streak persistence
- *  - Plays the uploaded Rapid Fire Rave Style cue in an infinite loop during the streak
+ * Rapid Fire Mode:
+ *  - Answer questions back-to-back until you miss, time out, OR reach 100/100!
+ *  - Authentic Shuffle-style reveal for every question: Question strap -> Options A-D + 30s Timer
+ *  - 30-second countdown synced directly to the uploaded KBC 2013-2014 Timer MP3
+ *  - Uses Q2 Final Answer cue for every lock-in
+ *  - After a correct answer, Right Arrow slides the question and options straight DOWN off-screen
  */
 
 (function() {
-  const RAPID_FIRE_BED_CUE = "/public/assets/aistudio/Fastest_Finger_First_Correct_Order__Rave_Style_ver._1__-_Who_Wants_to_Be_a_Millionaire__fanmade___cOtlBPwMR20__556cf530.mp3";
+  const RAPID_FIRE_TIMER_AUDIO = "Sounds/timer_bed.mp3";
+  const RAPID_FIRE_BED_AUDIO = "/public/assets/aistudio/Q1-5_bed.mp3_4a64197d.mpeg";
+  const RAPID_FIRE_FINAL_ANSWER_CUE = "/public/assets/aistudio/16_Q2_-_Final_Answer_97fbbaee.ogg";
+  const RAPID_FIRE_TIMER_SECONDS = 30;
+  const RAPID_FIRE_TIMER_MS = RAPID_FIRE_TIMER_SECONDS * 1000;
   const BEST_STREAK_STORAGE_KEY = "wwtbam_rapid_best_streak";
   const MAX_QUESTIONS_PER_ROUND = 100;
 
@@ -21,42 +27,42 @@
   }
 
   const RAPID_FIRE_LOCAL_FALLBACK = [
-    { category: "Geography", question: "Which iconic African river flows north through Sudan and Egypt toward the Mediterranean?", a: "Niger", b: "Nile", c: "Congo", d: "Limpopo", correct: "b" },
-    { category: "Science", question: "Which vitamin is produced naturally by human skin upon exposure to sunlight?", a: "Vitamin B12", b: "Vitamin D", c: "Vitamin C", d: "Vitamin E", correct: "b" },
-    { category: "Cinema", question: "Who composed the sweeping orchestral scores for 'Gladiator' and 'Interstellar'?", a: "John Williams", b: "Hans Zimmer", c: "Howard Shore", d: "James Horner", correct: "b" },
-    { category: "Sports", question: "In rugby union, how many points does scoring a try award before any conversion kick?", a: "Four", b: "Five", c: "Six", d: "Seven", correct: "b" },
-    { category: "Literature", question: "Which George Orwell fable portrays barnyard animals rising up against Farmer Jones?", a: "Brave New World", b: "Animal Farm", c: "Watership Down", d: "Lord of the Flies", correct: "b" },
-    { category: "Chemistry", question: "Which metallic element has the chemical symbol 'Cu', drawn from Latin cuprum?", a: "Cobalt", b: "Copper", c: "Cadmium", d: "Chromium", correct: "b" },
-    { category: "Music", question: "How many musicians make up a traditional classical string quartet?", a: "4", b: "3", c: "5", d: "6", correct: "a" },
-    { category: "World Capitals", question: "What is the capital city of Sweden?", a: "Gothenburg", b: "Malmo", c: "Stockholm", d: "Uppsala", correct: "c" },
-    { category: "Human Body", question: "How many chambers make up a healthy adult human heart?", a: "Two", b: "Three", c: "Four", d: "Five", correct: "c" },
-    { category: "Technology", question: "Which compact solid-state drive interface replaced spinning hard disk platters in laptops?", a: "CRT", b: "SSD", c: "DVD", d: "VGA", correct: "b" },
-    { category: "History", question: "In which Swedish capital are the Nobel Prizes in Physics, Chemistry, and Medicine awarded?", a: "Stockholm", b: "Copenhagen", c: "Helsinki", d: "Tallinn", correct: "a" },
-    { category: "Cuisine", question: "Which nutty Swiss alpine cheese melts smoothly to form the base of traditional fondue?", a: "Brie", b: "Gruyere", c: "Feta", d: "Halloumi", correct: "b" },
-    { category: "Astronomy", question: "What glowing halo of charged solar particles paints northern skies near the Arctic?", a: "Corona", b: "Aurora borealis", c: "Zodiacal light", d: "Airglow", correct: "b" },
-    { category: "Mathematics", question: "What is the square root of 144?", a: "10", b: "11", c: "12", d: "14", correct: "c" },
-    { category: "Wildlife", question: "Which oversized burrowing rodent native to South America is the world's largest living rodent?", a: "Nutria", b: "Capybara", c: "Beaver", d: "Marmot", correct: "b" },
-    { category: "Art", question: "Which Mexican painter became world-renowned for vibrant self-portraits featuring flowers and monkeys?", a: "Tamara de Lempicka", b: "Frida Kahlo", c: "Georgia O'Keeffe", d: "Remedios Varo", correct: "b" },
-    { category: "Physics", question: "Which SI unit measures acoustic frequency in cycles per second?", a: "Watt", b: "Joule", c: "Hertz", d: "Lumen", correct: "c" },
-    { category: "World Landmarks", question: "In which Asian country stands the ornate white-marble Taj Mahal mausoleum?", a: "Pakistan", b: "India", c: "Bangladesh", d: "Nepal", correct: "b" },
-    { category: "Mythology", question: "In Norse mythology, which massive mythical ash tree connects all Nine Realms?", a: "Bifrost", b: "Yggdrasil", c: "Valhalla", d: "Asgard", correct: "b" },
-    { category: "Languages", question: "Which major East Asian language uses logographic Hanzi characters alongside pinyin romanization?", a: "Korean", b: "Mandarin Chinese", c: "Vietnamese", d: "Thai", correct: "b" },
-    { category: "Currencies", question: "What is the official national currency of Mexico?", a: "Real", b: "Sol", c: "Mexican peso", d: "Colón", correct: "c" },
-    { category: "Earth Science", question: "Which meteorological scale categorizes Atlantic hurricanes from Category 1 to Category 5?", a: "Beaufort scale", b: "Richter scale", c: "Saffir-Simpson scale", d: "Fujita scale", correct: "c" },
-    { category: "Botany", question: "Which sturdy desert succulent stores water inside thick pleated stems instead of leaves?", a: "Moss", b: "Cactus", c: "Fern", d: "Clover", correct: "b" },
-    { category: "Sports", question: "Which country hosts the prestigious annual Melbourne Cup horse race and Australian Open?", a: "New Zealand", b: "Australia", c: "England", d: "Ireland", correct: "b" },
-    { category: "Inventions", question: "Which Italian pioneer demonstrated long-range wireless radio transmission across the Atlantic in 1901?", a: "Guglielmo Marconi", b: "Alessandro Volta", c: "Enrico Fermi", d: "Galileo Galilei", correct: "a" },
-    { category: "Indian Geography", question: "Which vibrant desert state of northwestern India is known for Jaipur, Jodhpur, and Udaipur?", a: "Gujarat", b: "Rajasthan", c: "Madhya Pradesh", d: "Punjab", correct: "b" },
-    { category: "Music", question: "Which legendary American jazz trumpeter recorded the landmark 1959 album 'Kind of Blue'?", a: "Chet Baker", b: "Miles Davis", c: "Dizzy Gillespie", d: "Clifford Brown", correct: "b" },
-    { category: "Biology", question: "Which double-stranded nucleic acid molecule stores genetic blueprints in living organisms?", a: "RNA", b: "DNA", c: "ATP", d: "ADP", correct: "b" },
-    { category: "Cinema", question: "Which Japanese animator directed 'My Neighbor Totoro' and 'Princess Mononoke'?", a: "Makoto Shinkai", b: "Hayao Miyazaki", c: "Satoshi Kon", d: "Isao Takahata", correct: "b" },
-    { category: "Space", question: "Which bright blue-white star is the brightest night-sky star visible from Earth?", a: "Polaris", b: "Sirius", c: "Procyon", d: "Deneb", correct: "b" },
-    { category: "Indian History", question: "Which Mughal emperor built the Red Fort in Delhi during the 17th century?", a: "Akbar", b: "Shah Jahan", c: "Babur", d: "Humayun", correct: "b" },
-    { category: "Geography", question: "Which island republic sits off the southeastern tip of India across the Palk Strait?", a: "Maldives", b: "Madagascar", c: "Sri Lanka", d: "Mauritius", correct: "c" },
-    { category: "Chemistry", question: "Which chemical element carries the atomic symbol 'Zn'?", a: "Zirconium", b: "Zinc", c: "Xenon", d: "Nitrogen", correct: "b" },
-    { category: "Literature", question: "Which American poet authored the haunting 1845 narrative poem 'The Raven'?", a: "Walt Whitman", b: "Emily Dickinson", c: "Edgar Allan Poe", d: "Robert Frost", correct: "c" },
-    { category: "Architecture", question: "Which iconic sail-roofed performing arts venue overlooks Sydney Harbour in Australia?", a: "Royal Albert Hall", b: "Sydney Opera House", c: "Walt Disney Hall", d: "Elbphilharmonie", correct: "b" },
-    { category: "Computing", question: "Which data structure processes elements in First-In, First-Out (FIFO) order?", a: "Stack", b: "Queue", c: "Tree", d: "Hash set", correct: "b" }
+    { category: "Geography", question: "What is the capital city of France?", a: "Madrid", b: "Paris", c: "Rome", d: "Berlin", correct: "b" },
+    { category: "Space", question: "Which planet in our solar system is known as the Red Planet?", a: "Venus", b: "Mars", c: "Jupiter", d: "Saturn", correct: "b" },
+    { category: "Animals", question: "How many legs does a spider normally have?", a: "Six", b: "Eight", c: "Ten", d: "Four", correct: "b" },
+    { category: "Oceans", question: "Which is the largest ocean on Earth?", a: "Atlantic Ocean", b: "Pacific Ocean", c: "Indian Ocean", d: "Arctic Ocean", correct: "b" },
+    { category: "Calendar", question: "How many days are there in one week?", a: "Six", b: "Seven", c: "Eight", d: "Five", correct: "b" },
+    { category: "Science", question: "At what temperature in Celsius does water freeze into ice?", a: "10°C", b: "0°C", c: "50°C", d: "100°C", correct: "b" },
+    { category: "Colors", question: "Which color do you get when you mix red and yellow paint?", a: "Orange", b: "Purple", c: "Green", d: "Blue", correct: "a" },
+    { category: "Animals", question: "Which large animal is known as the 'King of the Jungle'?", a: "Tiger", b: "Elephant", c: "Lion", d: "Bear", correct: "c" },
+    { category: "Human Body", question: "Which part of the body do humans use to see?", a: "Ears", b: "Nose", c: "Eyes", d: "Hands", correct: "c" },
+    { category: "Food", question: "Which yellow curved fruit do monkeys famously love to eat?", a: "Apple", b: "Banana", c: "Orange", d: "Grape", correct: "b" },
+    { category: "Math", question: "What is 5 + 7?", a: "12", b: "10", c: "11", d: "13", correct: "a" },
+    { category: "Landmarks", question: "In which country is the Eiffel Tower located?", a: "Italy", b: "France", c: "Spain", d: "Germany", correct: "b" },
+    { category: "Animals", question: "Which animal is famous for having a very long neck to reach high leaves?", a: "Zebra", b: "Giraffe", c: "Hippo", d: "Panda", correct: "b" },
+    { category: "Calendar", question: "How many months are there in a single year?", a: "10", b: "11", c: "12", d: "14", correct: "c" },
+    { category: "Sports", question: "In soccer (football), how many players per team are on the field at once?", a: "9", b: "11", c: "7", d: "15", correct: "b" },
+    { category: "Space", question: "Which star shines at the center of our solar system?", a: "Polaris", b: "The Sun", c: "The Moon", d: "Mars", correct: "b" },
+    { category: "Time", question: "How many hours are there in one full day?", a: "12", b: "18", c: "24", d: "30", correct: "c" },
+    { category: "Landmarks", question: "In which country would you find the Taj Mahal?", a: "China", b: "India", c: "Japan", d: "Egypt", correct: "b" },
+    { category: "Animals", question: "What is a baby dog called?", a: "Kitten", b: "Puppy", c: "Calf", d: "Cub", correct: "b" },
+    { category: "Science", question: "What gas do humans breathe in to stay alive?", a: "Helium", b: "Oxygen", c: "Argon", d: "Neon", correct: "b" },
+    { category: "Math", question: "How many sides does a triangle have?", a: "Four", b: "Five", c: "Three", d: "Six", correct: "c" },
+    { category: "Movies", question: "In the movie 'The Lion King', what is the name of the young lion prince?", a: "Mufasa", b: "Scar", c: "Simba", d: "Timon", correct: "c" },
+    { category: "Geography", question: "Which continent is the coldest and located at the South Pole?", a: "Europe", b: "Antarctica", c: "Africa", d: "Asia", correct: "b" },
+    { category: "Food", question: "Which sweet golden food is made by honeybees?", a: "Butter", b: "Honey", c: "Jam", d: "Sugar", correct: "b" },
+    { category: "Time", question: "How many minutes are in one hour?", a: "60", b: "30", c: "45", d: "100", correct: "a" },
+    { category: "Animals", question: "Which bird cannot fly and loves swimming in icy Antarctic waters?", a: "Eagle", b: "Penguin", c: "Parrot", d: "Owl", correct: "b" },
+    { category: "Colors", question: "What color is a clear daytime sky?", a: "Green", b: "Blue", c: "Red", d: "Brown", correct: "b" },
+    { category: "Sports", question: "Which sport uses a hoop and a bouncing orange ball?", a: "Tennis", b: "Basketball", c: "Golf", d: "Cricket", correct: "b" },
+    { category: "Geography", question: "In which country are the Great Pyramids of Giza?", a: "Mexico", b: "Egypt", c: "Greece", d: "Brazil", correct: "b" },
+    { category: "Nature", question: "What falls from clouds as frozen white flakes in winter?", a: "Rain", b: "Snow", c: "Sand", d: "Leaves", correct: "b" },
+    { category: "Colors", question: "Mixing blue and yellow paint creates which color?", a: "Orange", b: "Green", c: "Purple", d: "Pink", correct: "b" },
+    { category: "Geography", question: "Which country is home to kangaroos and koalas?", a: "Canada", b: "France", c: "Australia", d: "Egypt", correct: "c" },
+    { category: "Shapes", question: "How many corners does a rectangle have?", a: "Three", b: "Four", c: "Five", d: "Six", correct: "b" },
+    { category: "Nature", question: "What colorful arc appears in the sky when sunshine hits falling rain?", a: "Tornado", b: "Earthquake", c: "Rainbow", d: "Comet", correct: "c" },
+    { category: "Music", question: "How many strings does a standard acoustic guitar usually have?", a: "Four", b: "Six", c: "Ten", d: "Twelve", correct: "b" },
+    { category: "Human Body", question: "How many fingers and thumbs do most people have in total on both hands?", a: "Eight", b: "Ten", c: "Twelve", d: "Six", correct: "b" }
   ];
 
   function loadBestStreak() {
@@ -84,8 +90,91 @@
       d: item.d || "",
       correct: (item.correct || "a").toLowerCase(),
       category: item.category || "General Knowledge",
+      explanation: item.explanation || item.Explanation || "",
+      imageUrl: item.imageUrl || item.ImageUrl || "",
+      ImageUrl: item.ImageUrl || item.imageUrl || "",
+      isVisualClue: !!item.isVisualClue,
       en: (item.en && typeof item.en === 'object') ? item.en : null
     };
+  }
+
+  function computeEffectiveTrackVolume(src, fallbackScale) {
+    if (window.isGameMuted || window.isMusicMuted) return 0;
+    var base = (typeof window.musicVolumeLevel === 'number') ? window.musicVolumeLevel : 1;
+    var scale = (typeof window.getTrackVolumeScale === 'function')
+      ? window.getTrackVolumeScale(src)
+      : fallbackScale;
+    return Math.max(0, Math.min(1, base * scale));
+  }
+
+  function computeEffectiveTimerMusicVolume() {
+    if (window.isGameMuted || window.isMusicMuted) return 0;
+    var base = (typeof window.musicVolumeLevel === 'number') ? window.musicVolumeLevel : 1;
+    // Keep original timer_bed.mp3 balanced underneath the continuous Q1-5 bed music
+    return Math.max(0, Math.min(1, base * 0.50));
+  }
+
+  function computeEffectiveBedMusicVolume() {
+    return computeEffectiveTrackVolume(RAPID_FIRE_BED_AUDIO, 0.72);
+  }
+
+  function getRfTimerDom() {
+    var barImgs = new Array(60);
+    for (var i = 1; i <= 60; i++) {
+      barImgs[i - 1] = document.getElementById('timerBar' + i + 'Img');
+    }
+    return {
+      strapEl: document.querySelector('.timerStrapDiv'),
+      fillEl: document.querySelector('.timerBarFillDiv'),
+      secondsDiv: document.querySelector('.timerSecondsDiv'),
+      secondsSpans: document.querySelectorAll('.timerSecondsDiv > span'),
+      barImgs: barImgs
+    };
+  }
+
+  function renderRfTimerDigits(secVal) {
+    var v = Math.max(0, Math.min(RAPID_FIRE_TIMER_SECONDS, Math.round(Number(secVal) || 0)));
+    var text = (typeof formatTimerDigit === 'function') ? formatTimerDigit(v) : String(v);
+    var dom = getRfTimerDom();
+    if (dom.secondsSpans && dom.secondsSpans.length) {
+      for (var i = 0; i < dom.secondsSpans.length; i++) {
+        dom.secondsSpans[i].textContent = text;
+      }
+    }
+  }
+
+  function resetRfTimerVisuals() {
+    var dom = getRfTimerDom();
+    renderRfTimerDigits(RAPID_FIRE_TIMER_SECONDS);
+    if (dom.fillEl) dom.fillEl.style.scale = '0% 1';
+    if (dom.secondsDiv) {
+      dom.secondsDiv.classList.remove('timer-countdown-active', 'timer-warning', 'timer-critical');
+    }
+    for (var i = 0; i < 60; i++) {
+      if (dom.barImgs[i]) dom.barImgs[i].style.opacity = '0';
+    }
+    var backdrop = document.getElementById('studioStageBackdrop');
+    if (backdrop) backdrop.classList.remove('is-timer-warning', 'is-timer-critical');
+    if (typeof window.setStudioLightsTimerPulse === 'function') {
+      window.setStudioLightsTimerPulse(false);
+    }
+  }
+
+  function applyRfTimerProgress(elapsedMs, activeBarIdxRef) {
+    var clampedElapsed = Math.max(0, Math.min(RAPID_FIRE_TIMER_MS, elapsedMs));
+    var pct = (clampedElapsed / RAPID_FIRE_TIMER_MS) * 100;
+    var dom = getRfTimerDom();
+    if (dom.fillEl) dom.fillEl.style.scale = pct.toFixed(2) + '% 1';
+
+    var showIdx = Math.min(59, Math.max(0, Math.floor((clampedElapsed / RAPID_FIRE_TIMER_MS) * 60)));
+    if (clampedElapsed >= RAPID_FIRE_TIMER_MS) showIdx = 59;
+    if (activeBarIdxRef.value !== showIdx) {
+      if (activeBarIdxRef.value >= 0 && dom.barImgs[activeBarIdxRef.value]) {
+        dom.barImgs[activeBarIdxRef.value].style.opacity = '0';
+      }
+      if (dom.barImgs[showIdx]) dom.barImgs[showIdx].style.opacity = '1';
+      activeBarIdxRef.value = showIdx;
+    }
   }
 
   window.RapidFireEngine = {
@@ -96,27 +185,486 @@
     maxQuestions: MAX_QUESTIONS_PER_ROUND,
     questions: [],
     seenQuestionTexts: {},
+    phase: 'idle', // idle | loading | question_ready | question_prompt | question | locked | correct_revealed | wrong_revealed | timed_out | sliding_out | summary
+    lockedOption: '',
     isAnsweringLocked: false,
     isFetchingMore: false,
     roundOver: false,
     startTime: 0,
+    timerSecondsLeft: RAPID_FIRE_TIMER_SECONDS,
+    timerRunning: false,
+    timerPaused: false,
     _runId: 0,
+    _qToken: 0,
     _nextTimeout: null,
+    _revealTimeout: null,
     _streakPopTimeout: null,
     _waitingForBatchIndex: null,
+    _timerAudio: null,
+    _bedAudio: null,
+    _bedVolInterval: 0,
+    _timerRafId: 0,
+    _timerStartMs: 0,
+    _timerPausedElapsedMs: 0,
+    _timerLastSec: RAPID_FIRE_TIMER_SECONDS,
+    _timerBarRef: { value: -1 },
+    _timerAudioReadyForSync: false,
+    _timerUsingAudioClock: false,
+    _pendingAutoSummary: null,
+    _lastTierKey: 'warmup',
+    _activeLangCode: 'en',
+    freezeUsed: false,
+    isFrozen: false,
+    freezeSecondsLeft: 0,
+    _freezeInterval: 0,
 
-    ensureBedMusicPlaying: function() {
-      var lps = window.GameVariables && window.GameVariables.LongPassiveSound;
-      var curSrc = (lps && lps.src) || '';
-      var isAlreadyPlaying = curSrc.indexOf(RAPID_FIRE_BED_CUE) !== -1 && lps && !lps.paused;
-      if (typeof startLongPassiveSound !== 'function') return;
-      if (!isAlreadyPlaying) {
-        startLongPassiveSound(RAPID_FIRE_BED_CUE, true);
+    ensureTimerAudioPreloaded: function() {
+      if (!this._timerAudio) {
+        try {
+          var a = new Audio(RAPID_FIRE_TIMER_AUDIO);
+          a.preload = 'auto';
+          a.loop = true;
+          this._timerAudio = a;
+        } catch (e) {
+          this._timerAudio = null;
+        }
+      }
+      return this._timerAudio;
+    },
+
+    ensureBedAudioPreloaded: function() {
+      if (!this._bedAudio) {
+        try {
+          var b = new Audio(RAPID_FIRE_BED_AUDIO);
+          b.preload = 'auto';
+          b.loop = true;
+          this._bedAudio = b;
+        } catch (e) {
+          this._bedAudio = null;
+        }
+      }
+      return this._bedAudio;
+    },
+
+    _startBedVolSync: function() {
+      var self = this;
+      if (this._bedVolInterval) return;
+      this._bedVolInterval = setInterval(function() {
+        var b = self._bedAudio;
+        if (!b || b.paused) {
+          self._stopBedVolSync();
+          return;
+        }
+        var targetVol = computeEffectiveBedMusicVolume();
+        if (Math.abs(b.volume - targetVol) > 0.01) {
+          try { b.volume = targetVol; } catch (e) {}
+        }
+      }, 200);
+    },
+
+    _stopBedVolSync: function() {
+      if (this._bedVolInterval) {
+        clearInterval(this._bedVolInterval);
+        this._bedVolInterval = 0;
       }
     },
 
+    startBedAudio: function() {
+      if (this.isFrozen) return;
+      var b = this.ensureBedAudioPreloaded();
+      if (!b) return;
+      try {
+        b.loop = true;
+        b.muted = !!(window.isGameMuted || window.isMusicMuted || window.__isFreezeQuestionBedMuted);
+        b.volume = computeEffectiveBedMusicVolume();
+        if (!b.paused && !b.ended) {
+          this._startBedVolSync();
+          return;
+        }
+        var playPromise = b.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          var self = this;
+          playPromise.then(function() {
+            if (!self.isActive || self.isFrozen) {
+              try { b.pause(); } catch (e) {}
+              return;
+            }
+            self._startBedVolSync();
+          }).catch(function() {});
+        } else {
+          this._startBedVolSync();
+        }
+      } catch (e) {}
+    },
+
+    pauseBedAudio: function() {
+      this._stopBedVolSync();
+      if (this._bedAudio) {
+        try { this._bedAudio.pause(); } catch (e) {}
+      }
+    },
+
+    stopBedAudio: function() {
+      this._stopBedVolSync();
+      if (this._bedAudio) {
+        try {
+          this._bedAudio.pause();
+          this._bedAudio.currentTime = 0;
+        } catch (e) {}
+      }
+    },
+
+    stopTimerAudio: function() {
+      if (this._timerAudio) {
+        try {
+          this._timerAudio.pause();
+          this._timerAudio.currentTime = 0;
+        } catch (e) {}
+      }
+      this._timerUsingAudioClock = false;
+      this._timerAudioReadyForSync = false;
+    },
+
+    pauseTimerAudio: function() {
+      if (this._timerAudio) {
+        try {
+          this._timerAudio.pause();
+        } catch (e) {}
+      }
+    },
+
+    stopTimerLoop: function() {
+      if (this._timerRafId) {
+        cancelAnimationFrame(this._timerRafId);
+        this._timerRafId = 0;
+      }
+      this.timerRunning = false;
+    },
+
+    hideTimerStrap: function(animateDown, targetBottom) {
+      var $t = $('.timerStrapDiv');
+      var dom = getRfTimerDom();
+      if (dom.secondsDiv) {
+        dom.secondsDiv.classList.remove('timer-countdown-active', 'timer-warning', 'timer-critical');
+      }
+      var backdrop = document.getElementById('studioStageBackdrop');
+      if (backdrop) backdrop.classList.remove('is-timer-warning', 'is-timer-critical');
+      if (typeof window.setStudioLightsTimerPulse === 'function') {
+        window.setStudioLightsTimerPulse(false);
+      }
+      var dest = targetBottom || '-41px';
+      if (animateDown && $t.is(':visible')) {
+        $t.stop(true, true).transition({ perspective: 0, bottom: dest }, 380, 'cubic-bezier(0.32, 0, 0.67, 0)', function() {
+          $(this).css({ transition: 'none', opacity: 0 }).hide();
+        });
+      } else {
+        $t.stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
+      }
+    },
+
+    startQuestionTimer: function(resumeFromElapsedMs) {
+      var self = this;
+      var runId = this._runId;
+      var qToken = this._qToken;
+      var resumeMs = Math.max(0, Math.min(RAPID_FIRE_TIMER_MS - 10, Number(resumeFromElapsedMs) || 0));
+
+      this.stopTimerLoop();
+      if (resumeMs <= 0) {
+        this._timerBarRef = { value: -1 };
+        resetRfTimerVisuals();
+      }
+
+      // Stop any lingering Classic bed channels so the Rapid Fire Q1-5 music + original timer_bed.mp3 lead cleanly
+      try { if (typeof stopLongPassiveSound === 'function') stopLongPassiveSound(); } catch (e) {}
+      try { if (typeof stopLifelineActiveSound === 'function') stopLifelineActiveSound(); } catch (e) {}
+
+      var audio = this.ensureTimerAudioPreloaded();
+      this._timerAudioReadyForSync = false;
+      this._timerUsingAudioClock = false;
+
+      if (audio) {
+        try {
+          audio.loop = true;
+          audio.volume = computeEffectiveTimerMusicVolume();
+          if (resumeMs === 0) {
+            audio.currentTime = 0;
+          }
+          var playPromise = audio.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise.then(function() {
+              if (!self.isActive || self._runId !== runId || self._qToken !== qToken || !self.timerRunning || self.timerPaused) {
+                try { audio.pause(); } catch (e) {}
+                return;
+              }
+              self._timerAudioReadyForSync = true;
+            }).catch(function() {
+              self._timerAudioReadyForSync = false;
+            });
+          } else {
+            this._timerAudioReadyForSync = true;
+          }
+        } catch (e) {
+          this._timerAudioReadyForSync = false;
+        }
+      }
+
+      this._timerStartMs = Date.now() - resumeMs;
+      this._timerPausedElapsedMs = resumeMs;
+      this.timerRunning = true;
+      this.timerPaused = false;
+      this._timerLastSec = Math.max(1, Math.min(RAPID_FIRE_TIMER_SECONDS, Math.ceil((RAPID_FIRE_TIMER_MS - resumeMs) / 1000)));
+      this.timerSecondsLeft = this._timerLastSec;
+      renderRfTimerDigits(this.timerSecondsLeft);
+      applyRfTimerProgress(resumeMs, this._timerBarRef);
+
+      var dom = getRfTimerDom();
+      if (dom.secondsDiv) {
+        dom.secondsDiv.classList.add('timer-countdown-active');
+        dom.secondsDiv.classList.toggle('timer-warning', this.timerSecondsLeft > 5 && this.timerSecondsLeft <= 10);
+        dom.secondsDiv.classList.toggle('timer-critical', this.timerSecondsLeft > 0 && this.timerSecondsLeft <= 5);
+      }
+      if (typeof window.setStudioLightsTimerPulse === 'function') {
+        window.setStudioLightsTimerPulse(true);
+      }
+      if (window.GameVariables) {
+        window.GameVariables.TimerPaused = false;
+      }
+
+      function tick() {
+        if (!self.isActive || self._runId !== runId || self._qToken !== qToken || self.phase !== 'question' || self.timerPaused) {
+          self._timerRafId = 0;
+          return;
+        }
+
+        // Keep original timer_bed.mp3 volume synced with live Mute/Volume sliders
+        if (audio) {
+          var targetVol = computeEffectiveTimerMusicVolume();
+          if (Math.abs(audio.volume - targetVol) > 0.01) {
+            try { audio.volume = targetVol; } catch (e) {}
+          }
+        }
+
+        // Wall-clock 30s countdown (original timer_bed.mp3 is a continuous 420s looping clock bed)
+        var elapsedMs = Math.max(0, Date.now() - self._timerStartMs);
+        self._timerPausedElapsedMs = elapsedMs;
+        var remainingMs = Math.max(0, RAPID_FIRE_TIMER_MS - elapsedMs);
+        var displaySec = remainingMs > 0 ? Math.min(RAPID_FIRE_TIMER_SECONDS, Math.ceil(remainingMs / 1000)) : 0;
+
+        applyRfTimerProgress(elapsedMs, self._timerBarRef);
+
+        if (displaySec !== self._timerLastSec) {
+          self._timerLastSec = displaySec;
+          self.timerSecondsLeft = displaySec;
+          renderRfTimerDigits(displaySec);
+
+          var isWarn = displaySec > 5 && displaySec <= 10;
+          var isCrit = displaySec > 0 && displaySec <= 5;
+          var curDom = getRfTimerDom();
+          if (curDom.secondsDiv) {
+            curDom.secondsDiv.classList.toggle('timer-warning', isWarn);
+            curDom.secondsDiv.classList.toggle('timer-critical', isCrit);
+          }
+          var backdrop = document.getElementById('studioStageBackdrop');
+          if (backdrop) {
+            backdrop.classList.toggle('is-timer-warning', isWarn);
+            backdrop.classList.toggle('is-timer-critical', isCrit);
+          }
+          if (typeof window.updateStudioLighting === 'function') {
+            window.updateStudioLighting({
+              timerUrgent: isCrit,
+              timerPressure: isCrit ? 1 : (isWarn ? 0.55 : 0)
+            });
+          }
+          if (displaySec > 0 && window.StudioSFX) {
+            if (isCrit && typeof window.StudioSFX.timerCriticalTick === 'function') {
+              window.StudioSFX.timerCriticalTick(displaySec);
+            } else if (isWarn && typeof window.StudioSFX.timerWarningTick === 'function') {
+              window.StudioSFX.timerWarningTick(displaySec);
+            }
+          }
+        }
+
+        if (remainingMs <= 0) {
+          self.handleTimeout();
+          return;
+        }
+
+        self._timerRafId = requestAnimationFrame(tick);
+      }
+
+      this._timerRafId = requestAnimationFrame(tick);
+    },
+
+    pauseQuestionTimer: function() {
+      this.stopTimerLoop();
+      this.timerPaused = true;
+      this.pauseTimerAudio();
+      var dom = getRfTimerDom();
+      if (dom.secondsDiv) {
+        dom.secondsDiv.classList.remove('timer-countdown-active', 'timer-warning', 'timer-critical');
+      }
+      var backdrop = document.getElementById('studioStageBackdrop');
+      if (backdrop) backdrop.classList.remove('is-timer-warning', 'is-timer-critical');
+      if (typeof window.setStudioLightsTimerPulse === 'function') {
+        window.setStudioLightsTimerPulse(false);
+      }
+      if (window.GameVariables) {
+        window.GameVariables.TimerPaused = true;
+      }
+    },
+
+    toggleTimerPause: function() {
+      if (!this.isActive || this.phase !== 'question') return;
+      if (this.timerPaused) {
+        this.startQuestionTimer(this._timerPausedElapsedMs || 0);
+        if (typeof showToastNotification === 'function') {
+          showToastNotification("▶️ Rapid Fire Clock Resumed (" + this.timerSecondsLeft + "s left)");
+        }
+      } else {
+        this.pauseQuestionTimer();
+        if (typeof showToastNotification === 'function') {
+          showToastNotification("⏸️ Rapid Fire Clock Paused (" + this.timerSecondsLeft + "s left) — Press [0] to resume.");
+        }
+      }
+      this.updateBannerControls();
+    },
+
+    clearAsyncHandles: function() {
+      clearTimeout(this._nextTimeout);
+      this._nextTimeout = null;
+      clearTimeout(this._revealTimeout);
+      this._revealTimeout = null;
+      clearTimeout(this._streakPopTimeout);
+      this._streakPopTimeout = null;
+      clearTimeout(this._pendingAutoSummary);
+      this._pendingAutoSummary = null;
+      this.cancelFreezeTimer(false);
+      this.stopTimerLoop();
+    },
+
+    updateFreezeButtonUI: function() {
+      var $btns = $('#rapidFireFreezeBtn, #rapidFireBannerFreezeBtn');
+      if (!$btns.length) return;
+      // Hide Time Freeze icon completely after Question 10 (Q11+)
+      if (this.currentIndex >= 10) {
+        $btns.hide();
+        return;
+      }
+      $('#rapidFireFreezeBtn').css('display', 'flex');
+      $('#rapidFireBannerFreezeBtn').css('display', 'inline-flex');
+      var setLabel = function(txt) {
+        $btns.each(function() {
+          var $b = $(this);
+          var $label = $b.find('.rf-freeze-label');
+          if ($label.length) $label.text(txt);
+          else $b.text(txt);
+        });
+      };
+      if (this.isFrozen) {
+        $btns.prop('disabled', true).addClass('is-frozen').removeClass('is-used');
+        setLabel('FROZEN: ' + this.freezeSecondsLeft + 's');
+      } else if (this.freezeUsed) {
+        $btns.prop('disabled', true).removeClass('is-frozen').addClass('is-used');
+        setLabel('FREEZE USED');
+      } else {
+        var canUse = this.isActive && this.phase === 'question' && this.timerRunning && !this.timerPaused;
+        $btns.prop('disabled', !canUse).removeClass('is-frozen is-used');
+        setLabel('FREEZE 10s [F]');
+      }
+      if (typeof window.syncLifelineAvailabilityPulse === 'function') {
+        window.syncLifelineAvailabilityPulse();
+      }
+    },
+
+    cancelFreezeTimer: function(restoreClock) {
+      if (this._freezeInterval) {
+        clearInterval(this._freezeInterval);
+        this._freezeInterval = 0;
+      }
+      var wasFrozen = !!this.isFrozen;
+      var shouldResume = !!(wasFrozen && restoreClock && this.isActive && this.phase === 'question' && !this.roundOver);
+      this.isFrozen = false;
+      this.freezeSecondsLeft = 0;
+      if (typeof window.stopFreezeTimerAudio === 'function') {
+        window.stopFreezeTimerAudio(shouldResume);
+      }
+      var dom = getRfTimerDom();
+      if (dom.secondsDiv) dom.secondsDiv.classList.remove('timer-frozen');
+      var backdrop = document.getElementById('studioStageBackdrop');
+      if (backdrop) backdrop.classList.remove('is-timer-frozen');
+      if (shouldResume) {
+        if (this._bedAudio) {
+          try { this._bedAudio.muted = !!(window.isGameMuted || window.isMusicMuted); } catch (e) {}
+        }
+        this.startBedAudio();
+        this.startQuestionTimer(this._timerPausedElapsedMs || 0);
+        $('#rapidFireStageFeedback').html('<span style="color:#cbd5e1;">' + this.timerSecondsLeft + 's • Lock in A–D (1–4)</span>');
+        if (typeof showToastNotification === 'function') {
+          showToastNotification("⏱️ Freeze ended — 30s clock resumed!");
+        }
+      }
+      this.updateFreezeButtonUI();
+    },
+
+    triggerFreezeTimer: function() {
+      if (!this.isActive || this.roundOver || this.phase !== 'question') return false;
+      if (this.currentIndex >= 10) return false;
+      if (this.freezeUsed || this.isFrozen) {
+        if (typeof showToastNotification === 'function') {
+          showToastNotification(this.isFrozen ? "❄️ Timer is already frozen!" : "❄️ Time Freeze already used this run.");
+        }
+        return false;
+      }
+      var self = this;
+      var runId = this._runId;
+      var qToken = this._qToken;
+      this.freezeUsed = true;
+      this.isFrozen = true;
+      this.freezeSecondsLeft = 10;
+
+      // Mute & pause 30s countdown, timer_bed.mp3 ticking, and Q1-5 bed; play ClockStop + boosted freeze bed
+      this.pauseQuestionTimer();
+      if (this._bedAudio) {
+        try { this._bedAudio.muted = true; } catch (e) {}
+      }
+      this.pauseBedAudio();
+      if (typeof window.startFreezeTimerAudio === 'function') {
+        window.startFreezeTimerAudio();
+      }
+      var dom = getRfTimerDom();
+      if (dom.secondsDiv) dom.secondsDiv.classList.add('timer-frozen');
+      var backdrop = document.getElementById('studioStageBackdrop');
+      if (backdrop) backdrop.classList.add('is-timer-frozen');
+
+      $('#rapidFireStageFeedback').html('<span style="color:#7dd3fc;font-weight:800;">❄️ FROZEN • ' + this.freezeSecondsLeft + 's</span>');
+      this.updateFreezeButtonUI();
+      if (typeof showToastNotification === 'function') {
+        showToastNotification("❄️ Clock Frozen for 10 seconds!");
+      }
+
+      this._freezeInterval = setInterval(function() {
+        if (!self.isActive || self._runId !== runId || self._qToken !== qToken || self.phase !== 'question' || self.roundOver) {
+          self.cancelFreezeTimer(false);
+          return;
+        }
+        self.freezeSecondsLeft -= 1;
+        if (self.freezeSecondsLeft <= 0) {
+          self.cancelFreezeTimer(true);
+        } else {
+          $('#rapidFireStageFeedback').html('<span style="color:#7dd3fc;font-weight:800;">❄️ FROZEN • ' + self.freezeSecondsLeft + 's</span>');
+          self.updateFreezeButtonUI();
+        }
+      }, 1000);
+      return true;
+    },
+
+    updateBannerControls: function() {
+      // Orange banner button removed per design; keyboard Right Arrow / Enter / Space drives transitions.
+      this.updateFreezeButtonUI();
+    },
+
     startRapidFireGame: function() {
-      // Exit Tournament mode cleanly if active
+      // Exit other special modes cleanly if active
       if (window.TournamentEngine && window.TournamentEngine.isActive) {
         window.TournamentEngine.exitToSoloMode(false);
       }
@@ -124,8 +672,9 @@
         window.ShuffleEngine.exitToSoloMode(false);
       }
 
-      clearTimeout(this._nextTimeout);
-      clearTimeout(this._streakPopTimeout);
+      this.clearAsyncHandles();
+      this.stopTimerAudio();
+      this.stopBedAudio();
       this._runId = (this._runId || 0) + 1;
       var runId = this._runId;
 
@@ -176,7 +725,9 @@
       $('#tournamentStageCoronation').stop(true, true).hide();
       $('#tournamentModal').removeClass('open').hide();
       $('.logoContainerDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
-      $('.timerStrapDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
+      this.hideTimerStrap(false);
+      resetRfTimerVisuals();
+
       if (typeof hideAmountWon === 'function') hideAmountWon();
       $('.winStrapDiv').stop(true, true).removeClass('win-sparkle-active win-superpower-gold').css('opacity', 0);
       $('.ataGraphDiv').stop(true, true).css({ right: '-460px', opacity: 0 });
@@ -197,7 +748,15 @@
       if (typeof hideMillionaireTitleStrap === 'function') hideMillionaireTitleStrap();
       if (typeof hideLevelStrap === 'function') hideLevelStrap();
       if (typeof hideLifeLineCentered === 'function') hideLifeLineCentered();
+      if (typeof hideQuestionAndAnswerStraps === 'function') hideQuestionAndAnswerStraps();
       if (typeof resetAnswerStraps === 'function') resetAnswerStraps();
+
+      // Preload uploaded KBC 30s timer audio and Q1-5 bed cleanly
+      if (typeof unlockAudioEngine === 'function') {
+        unlockAudioEngine();
+      }
+      this.ensureTimerAudioPreloaded();
+      this.ensureBedAudioPreloaded();
 
       // Reset Rapid Fire state
       this.isActive = true;
@@ -206,11 +765,22 @@
       this.currentIndex = 0;
       this.questions = [];
       this.seenQuestionTexts = {};
+      this.phase = 'loading';
+      this.lockedOption = '';
       this.isAnsweringLocked = true;
       this.isFetchingMore = false;
       this.roundOver = false;
       this.startTime = Date.now();
+      this.timerSecondsLeft = RAPID_FIRE_TIMER_SECONDS;
+      this.timerRunning = false;
+      this.timerPaused = false;
+      this._timerPausedElapsedMs = 0;
       this._waitingForBatchIndex = null;
+      this._lastWrongMeta = null;
+      this.freezeUsed = false;
+      this.isFrozen = false;
+      this.freezeSecondsLeft = 0;
+      this.updateFreezeButtonUI();
 
       // Show Rapid Fire HUD & Banner
       $('#rapidFireSummaryOverlay').stop(true, true).hide();
@@ -219,6 +789,9 @@
 
       // Update Top Bar & Host Deck indicators
       window.__wrongAnswerLightingActive = false;
+      window.__correctAnswerLightingActive = false;
+      window.__millionaireWinLightingActive = false;
+      window.__walkAwayLightingActive = false;
       window.__lightsDownLightingTheme = null;
       if (typeof window.setActiveModeIndicator === 'function') window.setActiveModeIndicator('rapidfire');
       $('#btnTopRapidFire').html('<span>🔥 Exit Rapid Fire</span>');
@@ -227,15 +800,10 @@
       this.updateStreakUI(false);
       $('#rapidFireBannerQText').html('Q1/100 • LOADING...');
       $('#rapidFireStageFeedback').html('<span style="color:#fda4af;">Preparing Rapid Fire...</span>');
-
-      // Play Solo Mode's Q1-Q5 bed cue continuously
-      if (typeof unlockAudioEngine === 'function') {
-        unlockAudioEngine();
-      }
-      this.ensureBedMusicPlaying();
+      this.updateBannerControls();
 
       if (typeof showToastNotification === 'function') {
-        showToastNotification("🔥 RAPID FIRE STARTED: Answer till you miss — max 100 questions!");
+        showToastNotification("🔥 Rapid Fire Ready: 30s synced timer · Q2 final lock-in · → Reveal & Next!");
       }
 
       var startLangCode = (typeof window.getPreGameLanguage === 'function')
@@ -297,7 +865,6 @@
         : [];
       var excludeList = Object.keys(this.seenQuestionTexts).concat(globalExclude).slice(-95);
 
-      var diffFilter = (window.GameVariables && window.GameVariables.QuestionDifficultyFilter) || 'progressive';
       var topicFilter = (window.GameVariables && window.GameVariables.QuestionTopicFilter) || 'all';
       $.ajax({
         type: "POST",
@@ -306,7 +873,7 @@
         data: JSON.stringify({
           mode: "rapid_fire",
           batchSize: Math.min(batchSize, 25),
-          difficultyFilter: diffFilter,
+          difficultyFilter: 'easy',
           topic: topicFilter,
           language: langCode,
           excludeQuestions: excludeList,
@@ -331,6 +898,10 @@
             rfList = window.QuestionMemory.filterFresh(rfList, Math.min(15, rfList.length));
           }
           if (rfList.length > 0) {
+            // Randomly mix ~30% crisp visual flags & illustrated clue cards into Rapid Fire
+            if (window.VisualClueBank && typeof window.VisualClueBank.mixIntoList === 'function') {
+              rfList = window.VisualClueBank.mixIntoList(rfList, 0.30, self.seenQuestionTexts);
+            }
             for (var i = 0; i < rfList.length; i++) {
               if (self.questions.length >= self.maxQuestions) break;
               var mapped = mapServerQuestion(rfList[i]);
@@ -341,6 +912,9 @@
                 if (window.QuestionMemory && typeof window.QuestionMemory.remember === 'function') {
                   window.QuestionMemory.remember(mapped.rawText);
                 }
+                added++;
+              } else if (mapped.isVisualClue) {
+                self.questions.push(mapped);
                 added++;
               }
             }
@@ -373,10 +947,14 @@
     },
 
     appendFallbackQuestions: function() {
-      for (var i = 0; i < RAPID_FIRE_LOCAL_FALLBACK.length; i++) {
+      var fallbackList = RAPID_FIRE_LOCAL_FALLBACK.slice();
+      if (window.VisualClueBank && typeof window.VisualClueBank.mixIntoList === 'function') {
+        fallbackList = window.VisualClueBank.mixIntoList(fallbackList, 0.30, this.seenQuestionTexts);
+      }
+      for (var i = 0; i < fallbackList.length; i++) {
         if (this.questions.length >= this.maxQuestions) break;
-        var mapped = mapServerQuestion(RAPID_FIRE_LOCAL_FALLBACK[i]);
-        if (!this.seenQuestionTexts[mapped.rawText]) {
+        var mapped = mapServerQuestion(fallbackList[i]);
+        if (mapped.isVisualClue || !this.seenQuestionTexts[mapped.rawText]) {
           this.seenQuestionTexts[mapped.rawText] = true;
           this.questions.push(mapped);
         }
@@ -385,6 +963,9 @@
 
     loadQuestion: function(index) {
       if (!this.isActive || this.roundOver) return;
+      this.clearAsyncHandles();
+      this.stopTimerAudio();
+      this._qToken = (this._qToken || 0) + 1;
       var runId = this._runId;
 
       if (index >= this.maxQuestions) {
@@ -398,10 +979,12 @@
       }
 
       if (index >= this.questions.length) {
+        this.phase = 'loading';
         this.isAnsweringLocked = true;
         this._waitingForBatchIndex = index;
         $('#rapidFireBannerQText').html('Q' + (index + 1) + '/' + this.maxQuestions + ' • LOADING...');
         $('#rapidFireStageFeedback').html('<span style="color:#fbbf24;">Loading next batch...</span>');
+        this.updateBannerControls();
         if (!this.isFetchingMore) {
           this.fetchQuestionBatch(Math.min(50, this.maxQuestions - this.questions.length), runId, false);
         }
@@ -409,19 +992,49 @@
       }
 
       this.currentIndex = index;
-      this.isAnsweringLocked = false;
+      this.phase = 'question_ready';
+      this.lockedOption = '';
+      this.isAnsweringLocked = true;
+      this.timerSecondsLeft = RAPID_FIRE_TIMER_SECONDS;
+      this.timerRunning = false;
+      this.timerPaused = false;
+      this._timerPausedElapsedMs = 0;
+      this._timerLastSec = RAPID_FIRE_TIMER_SECONDS;
+      this._timerBarRef = { value: -1 };
+      this._lastWrongMeta = null;
+
       var q = this.questions[index];
 
-      // Reset lozenge highlights cleanly
+      // Reset audio & highlights cleanly
       if (window.GameVariables) {
         clearTimeout(window.GameVariables.ShowAnswerTimeout);
+        window.GameVariables.CurrentTargetAnswer = '';
+        window.GameVariables.TimerPaused = true;
       }
-      if (typeof resetAnswerStraps === 'function') {
-        resetAnswerStraps();
-      }
-      $('.finalImg, .correctImg, .diagonalImg').css('opacity', 0);
+      try { if (typeof stopLongActiveSound === 'function') stopLongActiveSound(); } catch (e) {}
+      try { if (typeof stopLongPassiveSound === 'function') stopLongPassiveSound(); } catch (e) {}
+      try { if (typeof stopGeneralSound === 'function') stopGeneralSound(); } catch (e) {}
+      if (typeof window.clearAnswerLockAnimation === 'function') window.clearAnswerLockAnimation(true);
+      if (typeof window.clearWrongAnswerLighting === 'function') window.clearWrongAnswerLighting();
+      if (typeof window.setStudioLightsMilestonePulse === 'function') window.setStudioLightsMilestonePulse(false);
 
-      // Populate text
+      this.hideTimerStrap(false);
+      resetRfTimerVisuals();
+
+      if (typeof hideQuestionAndAnswerStraps === 'function') hideQuestionAndAnswerStraps();
+      if (typeof resetAnswerStraps === 'function') resetAnswerStraps();
+      $('.finalImg, .correctImg, .diagonalImg').css('opacity', 0);
+      $('.answerP').css({ color: '#FFFFFF', 'text-shadow': '2px 2px 0px black', opacity: 0 });
+      $('.letterP').css({ color: '#EA932C', 'text-shadow': '2px 2px 0px black', opacity: 0 });
+      $('.answerStrapDiv, #answerA, #answerB, #answerC, #answerD').css('pointer-events', 'auto');
+
+      // Shuffle Format off-screen staging positions before reveal (timer strap parked 179px above question strap)
+      $('.answerGroupBDiv').stop(true, true).transition({ perspective: 4096, bottom: '-331px' }, 0);
+      $('.answerGroupADiv').stop(true, true).transition({ perspective: 4096, bottom: '-256px' }, 0);
+      $('.questionStrapDiv').stop(true, true).transition({ perspective: 4096, bottom: '-192px', rotateX: '0deg' }, 0);
+      $('.timerStrapDiv').stop(true, true).transition({ perspective: 0, bottom: '-13px', opacity: 0 }, 0).hide();
+
+      // Populate question & options text
       var resolvedCat = (typeof window.resolveQuestionCategoryTag === 'function')
         ? window.resolveQuestionCategoryTag(q.category, q.q)
         : (q.category || 'General Knowledge');
@@ -441,8 +1054,8 @@
           en: q.en || null
         });
       }
-      if (window.QuestionMedia && typeof window.QuestionMedia.apply === 'function') {
-        window.QuestionMedia.apply(q);
+      if (typeof window.hideQuestionImage === 'function') {
+        window.hideQuestionImage();
       }
       if (window.QuestionMemory && typeof window.QuestionMemory.remember === 'function' && !q.isCustomImported) {
         window.QuestionMemory.remember(q.q);
@@ -455,25 +1068,6 @@
         window.fitLozengeTextForLanguage();
       }
 
-      // Show straps & all 4 options immediately for true Rapid Fire pacing
-      $('.answerStrapDiv, .questionStrapDiv').css('opacity', 1);
-      $('.questionStrapDiv').stop(true, true).transition({ perspective: 4096, bottom: '220px', rotateX: '0deg' }, 240, 'cubic-bezier(0.16, 1, 0.3, 1)');
-      $('.answerGroupADiv').stop(true, true).transition({ perspective: 4096, bottom: '0px' }, 240, 'cubic-bezier(0.16, 1, 0.3, 1)');
-      $('.answerGroupBDiv').stop(true, true).transition({ perspective: 4096, bottom: '0px' }, 240, 'cubic-bezier(0.16, 1, 0.3, 1)');
-      if (typeof revealAllAnswersAtOnce === 'function') {
-        revealAllAnswersAtOnce();
-      } else {
-        $('.answerP, .letterP, .diagonalImg').css('opacity', 1);
-      }
-      if (typeof window.triggerOneTimeStrapGlint === 'function') {
-        window.triggerOneTimeStrapGlint('.questionStrapDiv, .answerStrapDiv, #rapidFireStageBanner .tourney-template-strap');
-      }
-
-      // Ensure Solo timer stays hidden
-      $('.timerStrapDiv').stop(true, true).css({ transition: 'none', opacity: 0 }).hide();
-
-      // Keep Rapid Fire bed cue playing
-      this.ensureBedMusicPlaying();
       window.__wrongAnswerLightingActive = false;
       window.__correctAnswerLightingActive = false;
       window.__millionaireWinLightingActive = false;
@@ -487,7 +1081,136 @@
       $('#rapidFireBannerQText').html(
         'Q' + (index + 1) + '/' + this.maxQuestions + ' • ' + escHtml((q.category || 'TRIVIA').toUpperCase())
       );
-      $('#rapidFireStageFeedback').html('<span style="color:#cbd5e1;">A–D (1–4)</span>');
+      $('#rapidFireStageFeedback').html('<span style="color:#fde68a;">Press [→] to reveal question</span>');
+      this.updateBannerControls();
+    },
+
+    revealQuestion: function() {
+      if (!this.isActive || this.phase !== 'question_ready') return;
+      this.phase = 'question_prompt';
+      this.isAnsweringLocked = true;
+
+      if (typeof revealQuestionAndAnswerStraps === 'function') {
+        revealQuestionAndAnswerStraps();
+      } else {
+        $('.answerStrapDiv, .questionStrapDiv').css('opacity', 1);
+      }
+      resetRfTimerVisuals();
+      $('.questionStrapDiv').stop(true, true).transition({ perspective: 4096, bottom: '62px', rotateX: '0deg' }, 650, 'cubic-bezier(0.5, 2, 0.5, 1)');
+      // Show the 30s timer strap right above the question at the beginning of the question too (offset +179px: 62 -> 241)
+      $('.timerStrapDiv').stop(true, true).show().css({ perspective: 0, opacity: 1, bottom: '-13px' }).transition({ perspective: 4096, bottom: '241px' }, 650, 'cubic-bezier(0.5, 2, 0.5, 1)');
+
+      var qCur = this.questions[this.currentIndex];
+      if (qCur && window.QuestionMedia && typeof window.QuestionMedia.apply === 'function') {
+        window.QuestionMedia.apply(qCur);
+      }
+
+      // Start (or keep continuously playing) the uploaded Q1-5 bed when question reveals
+      this.startBedAudio();
+
+      $('#rapidFireStageFeedback').html('<span style="color:#38bdf8;">Press [→] for options & 30s timer</span>');
+      this.updateBannerControls();
+    },
+
+    revealOptions: function() {
+      if (!this.isActive || this.phase !== 'question_prompt') return;
+      var self = this;
+      var runId = this._runId;
+      var qToken = this._qToken;
+      this.phase = 'question';
+      this.isAnsweringLocked = false;
+
+      // Keep the Q1-5 bed music playing OVER the original timer_bed.mp3 ticking sound
+      this.startBedAudio();
+
+      // Authentic Shuffle / WWTBAM stage strap geometry: question lifts to 220px, A/B & C/D settle at 0px
+      // Reveal option letters, text, and diamonds immediately alongside their lozenges
+      $('.answerGroupADiv .letterP, .answerGroupADiv .answerP, .answerGroupADiv .diagonalImg').stop(true, true).css('opacity', 1);
+      $('.answerGroupBDiv .letterP, .answerGroupBDiv .answerP, .answerGroupBDiv .diagonalImg').stop(true, true).css('opacity', 1);
+      $('.questionStrapDiv').stop(true, true).transition({ perspective: 4096, bottom: '229px' }, 250, 'linear', function() {
+        $('.questionStrapDiv').transition({ perspective: 4096, bottom: '220px' }, 375, 'linear');
+      });
+      $('.answerGroupADiv').stop(true, true).transition({ perspective: 4096, bottom: '0px' }, 500, 'cubic-bezier(0.5, 1.35, 0.5, 1)');
+      this._revealTimeout = setTimeout(function() {
+        if (!self.isActive || self._runId !== runId || self._qToken !== qToken) return;
+        $('.answerGroupBDiv').stop(true, true).transition({ perspective: 4096, bottom: '0px' }, 500, 'cubic-bezier(0.5, 1.25, 0.5, 1)');
+      }, 50);
+
+      // Lift authentic 30s timer strap seamlessly alongside the question (241px -> 408px -> 399px)
+      $('.timerStrapDiv').stop(true, true).show().css({ perspective: 0, opacity: 1 }).transition({ perspective: 0, bottom: '408px' }, 250, 'linear', function() {
+        $('.timerStrapDiv').transition({ perspective: 4096, bottom: '399px' }, 375, 'linear');
+      });
+
+      if (typeof window.triggerStudioLedCue === 'function') {
+        window.triggerStudioLedCue('reveal', { step: 'all', durationMs: 600 });
+      }
+      if (window.StudioAnalytics && typeof window.StudioAnalytics.markQuestionStart === 'function') {
+        window.StudioAnalytics.markQuestionStart();
+      }
+
+      this.startQuestionTimer(0);
+
+      $('#rapidFireStageFeedback').html('<span style="color:#cbd5e1;">30s • Lock in A–D (1–4)</span>');
+      this.updateBannerControls();
+    },
+
+    slideDownAndHideQA: function(onDone) {
+      var finished = false;
+      var finish = function() {
+        if (finished) return;
+        finished = true;
+        if (typeof hideQuestionAndAnswerStraps === 'function') hideQuestionAndAnswerStraps();
+        if (typeof resetAnswerStraps === 'function') resetAnswerStraps();
+        if (typeof onDone === 'function') onDone();
+      };
+      // Slide timer strap straight down together with question & options (offset +179px: -220 -> -41); keep bed playing continuously
+      this.hideTimerStrap(true, '-41px');
+      $('.questionStrapDiv').stop(true, true).transition({ perspective: 4096, bottom: '-220px', rotateX: '0deg' }, 380, 'cubic-bezier(0.32, 0, 0.67, 0)');
+      $('.answerGroupADiv').stop(true, true).transition({ perspective: 4096, bottom: '-290px' }, 360, 'cubic-bezier(0.32, 0, 0.67, 0)');
+      $('.answerGroupBDiv').stop(true, true).transition({ perspective: 4096, bottom: '-340px' }, 340, 'cubic-bezier(0.32, 0, 0.67, 0)', finish);
+      this._nextTimeout = setTimeout(finish, 420);
+    },
+
+    advanceStep: function() {
+      if (!this.isActive) return;
+      if (this.phase === 'question_ready') {
+        this.revealQuestion();
+      } else if (this.phase === 'question_prompt') {
+        this.revealOptions();
+      } else if (this.phase === 'locked') {
+        this.revealOutcome();
+      } else if (this.phase === 'correct_revealed') {
+        var self = this;
+        var runId = this._runId;
+        this.phase = 'sliding_out';
+        this.updateBannerControls();
+        this.slideDownAndHideQA(function() {
+          if (!self.isActive || self._runId !== runId) return;
+          if (self.streak >= self.maxQuestions) {
+            self.finishRound(true, null, null);
+          } else {
+            self.loadQuestion(self.currentIndex + 1);
+          }
+        });
+      } else if (this.phase === 'wrong_revealed' || this.phase === 'timed_out') {
+        clearTimeout(this._pendingAutoSummary);
+        this._pendingAutoSummary = null;
+        var meta = this._lastWrongMeta || {};
+        var selfW = this;
+        var runIdW = this._runId;
+        this.phase = 'sliding_out';
+        this.updateBannerControls();
+        this.slideDownAndHideQA(function() {
+          if (!selfW.isActive || selfW._runId !== runIdW) return;
+          selfW.finishRound(false, meta.question || null, meta.wrongChoiceUpper || null, !!meta.timedOut);
+        });
+      } else if (this.phase === 'summary') {
+        this.startRapidFireGame();
+      } else if (this.phase === 'question') {
+        if (typeof showToastNotification === 'function') {
+          showToastNotification("⏱️ Timer running (" + this.timerSecondsLeft + "s) — press 1–4 / A–D to lock in!");
+        }
+      }
     },
 
     getDifficultyTier: function(streakVal) {
@@ -526,25 +1249,74 @@
     },
 
     handleAnswer: function(optLetter) {
-      if (!this.isActive || this.roundOver || this.isAnsweringLocked) return;
+      if (!this.isActive || this.roundOver || this.isAnsweringLocked || this.phase !== 'question') return;
       var opt = (optLetter || '').toLowerCase();
       if (['a', 'b', 'c', 'd'].indexOf(opt) === -1) return;
 
       var q = this.questions[this.currentIndex];
       if (!q) return;
 
+      // Stop 30s countdown, freeze state, & ticking immediately upon lock-in
       this.isAnsweringLocked = true;
+      this.cancelFreezeTimer(false);
+      this.pauseQuestionTimer();
+      this.stopTimerAudio();
+
+      this.phase = 'locked';
+      this.lockedOption = opt;
+      var optUpper = opt.toUpperCase();
+
+      if (window.GameVariables) {
+        window.GameVariables.CurrentTargetAnswer = opt;
+      }
+
+      if (typeof lockInFinalAnswer === 'function') {
+        lockInFinalAnswer(optUpper);
+      } else {
+        $('#answer' + optUpper + ' .finalImg').css('opacity', 1);
+        $('#answer' + optUpper + ' .letterP, #answer' + optUpper + ' .answerP').css({ 'color': '#000000', 'text-shadow': 'none' });
+      }
+
+      // Play uploaded Q1-5 bed simultaneously with Q2 Final Answer for EVERY lock-in in Rapid Fire
+      this.startBedAudio();
+      if (typeof startLongActiveSound === 'function') {
+        startLongActiveSound(RAPID_FIRE_FINAL_ANSWER_CUE);
+      }
+      if (typeof window.triggerStudioLedCue === 'function') {
+        window.triggerStudioLedCue('lock-in');
+      }
+
+      $('#rapidFireStageFeedback').html(
+        '<span style="color:#fbbf24;font-weight:800;">FINAL ANSWER: ' + optUpper + ' • Press [→]</span>'
+      );
+      this.updateBannerControls();
+    },
+
+    revealOutcome: function() {
+      if (!this.isActive || this.roundOver || this.phase !== 'locked') return;
+      var q = this.questions[this.currentIndex];
+      if (!q) return;
+
+      var opt = (this.lockedOption || '').toLowerCase();
       var optUpper = opt.toUpperCase();
       var correctLower = (q.correct || 'a').toLowerCase();
       var correctUpper = correctLower.toUpperCase();
       var isCorrect = (opt === correctLower);
       var runId = this._runId;
+      var qToken = this._qToken;
       var self = this;
 
+      if (typeof stopLongActiveSound === 'function') stopLongActiveSound();
+      if (typeof window.clearAnswerLockAnimation === 'function') window.clearAnswerLockAnimation(true);
+
       if (isCorrect) {
-        // Highlight chosen lozenge green immediately
-        $('#answer' + optUpper + ' .correctImg').css('opacity', 1);
-        $('#answer' + optUpper + ' .letterP, #answer' + optUpper + ' .answerP').css({ 'color': '#000000', 'text-shadow': 'none' });
+        // Keep the uploaded Q1-5 bed playing continuously through the correct reveal, slide-down, and next question reveal
+        if (typeof showFinalToCorrectAnswerStep1 === 'function') {
+          showFinalToCorrectAnswerStep1(correctUpper);
+        } else {
+          $('#answer' + correctUpper + ' .correctImg').css('opacity', 1);
+          $('#answer' + correctUpper + ' .letterP, #answer' + correctUpper + ' .answerP').css({ 'color': '#000000', 'text-shadow': 'none' });
+        }
 
         this.streak += 1;
         if (window.StudioStats && typeof window.StudioStats.recordAnswer === 'function') {
@@ -558,19 +1330,20 @@
         }
         this.updateStreakUI(true);
 
-        // Play crisp right-answer chime over Q1-Q5 bed cue without stopping the bed
         if (typeof startGeneralSound === 'function') {
           startGeneralSound("q1_to_q4_correct.mp3", false);
         }
         if (this.streak % 5 === 0 && window.AudienceAudio && typeof window.AudienceAudio.playApplause === 'function') {
           window.AudienceAudio.playApplause({ durationMs: 1800, intensity: 0.72 });
         }
-        this.ensureBedMusicPlaying();
         if (typeof window.updateStudioLighting === 'function') {
           window.updateStudioLighting({ energyLift: true });
         }
+        if (typeof window.triggerCorrectAnswerLighting === 'function') {
+          window.triggerCorrectAnswerLighting({ isMilestone: this.streak % 5 === 0, durationMs: 2200 });
+        }
         if (typeof window.triggerStudioLedCue === 'function') {
-          window.triggerStudioLedCue('correct-sweep', { durationMs: 650 });
+          window.triggerStudioLedCue('correct-sweep', { durationMs: 900 });
         }
 
         var tierBadge = '';
@@ -581,42 +1354,32 @@
 
         var recordTag = isNewRecord ? ' <span style="color:#fde047;">★ BEST!</span>' : '';
         $('#rapidFireStageFeedback').html(
-          '<span style="color:#4ade80;font-weight:800;">CORRECT! Streak: ' + this.streak + '</span>' + tierBadge + recordTag
+          '<span style="color:#4ade80;font-weight:800;">CORRECT! Press [→]</span>' + tierBadge + recordTag
         );
 
-        clearTimeout(this._nextTimeout);
-        if (this.streak >= this.maxQuestions) {
-          this._nextTimeout = setTimeout(function() {
-            if (!self.isActive || self._runId !== runId) return;
-            self.finishRound(true, null, null);
-          }, 760);
-        } else {
-          this._nextTimeout = setTimeout(function() {
-            if (!self.isActive || self._runId !== runId) return;
-            self.loadQuestion(self.currentIndex + 1);
-          }, 540);
-        }
+        this.phase = 'correct_revealed';
+        this.updateBannerControls();
       } else {
-        // Wrong answer: highlight chosen answer orange, reveal correct answer green, and flash studio lights bright red
+        // Wrong answer — stop continuous bed so the losing cue plays clearly
+        this.stopBedAudio();
+        this.hideTimerStrap(true, '-41px');
         if (typeof window.triggerWrongAnswerLighting === 'function') {
           window.triggerWrongAnswerLighting();
         }
         if (typeof window.triggerStudioLedCue === 'function') {
           window.triggerStudioLedCue('wrong-sweep');
         }
-        $('#answer' + optUpper + ' .finalImg').css('opacity', 1);
-        $('#answer' + optUpper + ' .letterP, #answer' + optUpper + ' .answerP').css({ 'color': '#000000', 'text-shadow': 'none' });
-
-        $('#answer' + correctUpper + ' .correctImg').css('opacity', 1);
-        $('#answer' + correctUpper + ' .letterP, #answer' + correctUpper + ' .answerP').css({ 'color': '#000000', 'text-shadow': 'none' });
-
-        // Stop Rapid Fire bed cue & short reveal cue, then play lose stinger
-        if (typeof stopLongPassiveSound === 'function') {
-          stopLongPassiveSound();
+        if (typeof revealNormalToCorrectAnswerStep1 === 'function') {
+          revealNormalToCorrectAnswerStep1(correctUpper, optUpper);
+        } else {
+          $('#answer' + optUpper + ' .finalImg').css('opacity', 1);
+          $('#answer' + optUpper + ' .letterP, #answer' + optUpper + ' .answerP').css({ 'color': '#000000', 'text-shadow': 'none' });
+          $('#answer' + correctUpper + ' .correctImg').css('opacity', 1);
+          $('#answer' + correctUpper + ' .letterP, #answer' + correctUpper + ' .answerP').css({ 'color': '#000000', 'text-shadow': 'none' });
         }
-        if (typeof stopShortActiveSound === 'function') {
-          stopShortActiveSound();
-        }
+
+        if (typeof stopLongPassiveSound === 'function') stopLongPassiveSound();
+        if (typeof stopShortActiveSound === 'function') stopShortActiveSound();
         if (typeof startGeneralSound === 'function') {
           startGeneralSound("q1_to_q5_lose.mp3", false);
         }
@@ -636,22 +1399,95 @@
           window.showStageExplanation(rfFact, { isWrong: true, label: 'Did You Know?', durationMs: 7000 });
         }
 
-        clearTimeout(this._nextTimeout);
-        this._nextTimeout = setTimeout(function() {
-          if (!self.isActive || self._runId !== runId) return;
-          self.finishRound(false, q, optUpper);
-        }, 1250);
+        this.phase = 'wrong_revealed';
+        this._lastWrongMeta = { question: q, wrongChoiceUpper: optUpper, timedOut: false };
+        this.updateBannerControls();
+
+        clearTimeout(this._pendingAutoSummary);
+        this._pendingAutoSummary = setTimeout(function() {
+          if (!self.isActive || self._runId !== runId || self._qToken !== qToken || self.phase !== 'wrong_revealed') return;
+          self.advanceStep();
+        }, 2400);
       }
     },
 
-    finishRound: function(isPerfect100, lastQuestion, wrongChoiceUpper) {
-      this.roundOver = true;
+    handleTimeout: function() {
+      if (!this.isActive || this.roundOver || this.phase !== 'question') return;
+      this.stopTimerLoop();
+      this.stopTimerAudio();
+      this.stopBedAudio();
       this.isAnsweringLocked = true;
-      clearTimeout(this._nextTimeout);
+      this.timerSecondsLeft = 0;
+      this.timerPaused = true;
+      renderRfTimerDigits(0);
+      applyRfTimerProgress(RAPID_FIRE_TIMER_MS, this._timerBarRef);
 
-      if (typeof stopLongPassiveSound === 'function') {
-        stopLongPassiveSound();
+      var dom = getRfTimerDom();
+      if (dom.secondsDiv) {
+        dom.secondsDiv.classList.remove('timer-countdown-active', 'timer-warning', 'timer-critical');
       }
+      if (typeof window.setStudioLightsTimerPulse === 'function') {
+        window.setStudioLightsTimerPulse(false);
+      }
+
+      // Play original time-up sting
+      if (typeof startGeneralSound === 'function') {
+        startGeneralSound("time_up.mp3", false);
+      }
+
+      var q = this.questions[this.currentIndex];
+      if (q) {
+        var correctLower = (q.correct || 'a').toLowerCase();
+        var correctUpper = correctLower.toUpperCase();
+        $('#answer' + correctUpper + ' .correctImg').css('opacity', 1);
+        $('#answer' + correctUpper + ' .letterP, #answer' + correctUpper + ' .answerP').css({ 'color': '#000000', 'text-shadow': 'none' });
+        $('#rapidFireStageFeedback').html(
+          '<span style="color:#f87171;font-weight:800;">⏱️ TIME UP! (' + correctUpper + ') ' + escHtml(q[correctLower] || '') + '</span>'
+        );
+        var rfFact = q && (q.explanation || q.Explanation) ? String(q.explanation || q.Explanation).trim() : '';
+        if (rfFact && typeof window.showStageExplanation === 'function') {
+          window.showStageExplanation(rfFact, { isWrong: true, label: 'Did You Know?', durationMs: 7000 });
+        }
+        this._lastWrongMeta = { question: q, wrongChoiceUpper: 'TIME', timedOut: true };
+      }
+
+      if (typeof window.triggerWrongAnswerLighting === 'function') {
+        window.triggerWrongAnswerLighting();
+      }
+      if (typeof window.triggerStudioLedCue === 'function') {
+        window.triggerStudioLedCue('wrong-sweep');
+      }
+      if (window.AudienceAudio && typeof window.AudienceAudio.playGasp === 'function') {
+        window.AudienceAudio.playGasp({ intensity: 0.72 });
+      }
+      if (window.StudioStats && typeof window.StudioStats.recordAnswer === 'function') {
+        window.StudioStats.recordAnswer(false, 0);
+      }
+
+      this.phase = 'timed_out';
+      this.updateBannerControls();
+
+      var self = this;
+      var runId = this._runId;
+      var qToken = this._qToken;
+      clearTimeout(this._pendingAutoSummary);
+      this._pendingAutoSummary = setTimeout(function() {
+        if (!self.isActive || self._runId !== runId || self._qToken !== qToken || self.phase !== 'timed_out') return;
+        self.advanceStep();
+      }, 2200);
+    },
+
+    finishRound: function(isPerfect100, lastQuestion, wrongChoiceUpper, wasTimeout) {
+      this.clearAsyncHandles();
+      this.stopTimerAudio();
+      this.stopBedAudio();
+      this.hideTimerStrap(false);
+      this.roundOver = true;
+      this.phase = 'summary';
+      this.isAnsweringLocked = true;
+
+      if (typeof stopLongPassiveSound === 'function') stopLongPassiveSound();
+      if (typeof stopLongActiveSound === 'function') stopLongActiveSound();
       if (isPerfect100 && typeof startGeneralSound === 'function') {
         startGeneralSound("q15_correct.mp3", false);
       }
@@ -662,13 +1498,13 @@
       var elapsedSec = Math.max(1, Math.round((Date.now() - this.startTime) / 1000));
       var title = isPerfect100
         ? "🏆 100 / 100 PERFECT"
-        : "RUN ENDED";
+        : (wasTimeout ? "⏱️ TIME UP" : "RUN ENDED");
       var subtitle = isPerfect100
         ? "100 / 100 in " + elapsedSec + "s."
-        : "<strong>" + this.streak + "</strong> streak in " + elapsedSec + "s · Missed Q" + (this.currentIndex + 1);
+        : "<strong>" + this.streak + "</strong> streak in " + elapsedSec + "s · " + (wasTimeout ? "Timed out on Q" : "Missed Q") + (this.currentIndex + 1);
 
       var tier = this.getDifficultyTier(this.streak);
-      $('#rfSummaryIcon').text(isPerfect100 ? '👑' : (this.streak >= 25 ? '🔥' : '⚡'));
+      $('#rfSummaryIcon').text(isPerfect100 ? '👑' : (wasTimeout ? '⏱️' : (this.streak >= 25 ? '🔥' : '⚡')));
       $('#rfSummaryTitle').text(title);
       $('#rfSummarySubtitle').html(subtitle);
       $('#rfSummaryStreak').text(this.streak + ' / ' + this.maxQuestions);
@@ -681,7 +1517,7 @@
           prize: isPerfect100 ? 1000000 : 0,
           level: Math.min(this.maxQuestions || 100, (this.currentIndex || 0) + 1),
           secondaryStat: tier.label + ' · ' + elapsedSec + 's',
-          outcome: isPerfect100 ? 'perfect' : 'ended'
+          outcome: isPerfect100 ? 'perfect' : (wasTimeout ? 'timeout' : 'ended')
         });
       }
       if (window.StudioStats && typeof window.StudioStats.recordGameEnd === 'function') {
@@ -697,11 +1533,14 @@
         var cUpper = cLetter.toUpperCase();
         var wLetter = (wrongChoiceUpper || 'A').toLowerCase();
         var safeQ = escHtml(lastQuestion.rawText || String(lastQuestion.q || '').replace(/<br\s*\/?>/gi, '\n')).replace(/\n/g, '<br />');
+        var yourAnsText = wasTimeout
+          ? 'No answer (30s expired)'
+          : '(' + escHtml(wrongChoiceUpper) + ') ' + escHtml(lastQuestion[wLetter] || '');
         var recapHtml =
-          '<div style="font-size:11px;font-weight:800;color:#fca5a5;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;">MISSED QUESTION #' + (this.currentIndex + 1) + '</div>' +
+          '<div style="font-size:11px;font-weight:800;color:#fca5a5;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;">' + (wasTimeout ? 'TIMED OUT ON' : 'MISSED') + ' QUESTION #' + (this.currentIndex + 1) + '</div>' +
           '<div style="font-size:14px;font-weight:700;color:#f8fafc;margin-bottom:8px;">' + safeQ + '</div>' +
           '<div style="display:flex;justify-content:center;gap:18px;font-size:12.5px;flex-wrap:wrap;">' +
-            '<span style="color:#fca5a5;">Your Answer: <strong>(' + escHtml(wrongChoiceUpper) + ') ' + escHtml(lastQuestion[wLetter] || '') + '</strong></span>' +
+            '<span style="color:#fca5a5;">Your Answer: <strong>' + yourAnsText + '</strong></span>' +
             '<span style="color:#4ade80;">Correct Answer: <strong>(' + cUpper + ') ' + escHtml(lastQuestion[cLetter] || '') + '</strong></span>' +
           '</div>';
         $('#rfSummaryRecap').html(recapHtml).show();
@@ -714,16 +1553,24 @@
     },
 
     exitToSoloMode: function(resetGame) {
-      clearTimeout(this._nextTimeout);
-      clearTimeout(this._streakPopTimeout);
+      this.clearAsyncHandles();
+      this.stopTimerAudio();
+      this.stopBedAudio();
+      this.hideTimerStrap(false);
       this._runId = (this._runId || 0) + 1;
       this.isActive = false;
       this.roundOver = false;
+      this.phase = 'idle';
+      this.lockedOption = '';
       this.isAnsweringLocked = false;
+      this.timerRunning = false;
+      this.timerPaused = false;
       this._waitingForBatchIndex = null;
       this._lastTierKey = 'warmup';
+      this._lastWrongMeta = null;
 
       try { if (typeof stopLongPassiveSound === 'function') stopLongPassiveSound(); } catch (e) {}
+      try { if (typeof stopLongActiveSound === 'function') stopLongActiveSound(); } catch (e) {}
       if (window.AudienceAudio && typeof window.AudienceAudio.stopAll === 'function') {
         window.AudienceAudio.stopAll();
       }

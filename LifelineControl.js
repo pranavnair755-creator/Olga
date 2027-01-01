@@ -98,6 +98,10 @@ window.syncLifelineAvailabilityPulse = function(options){
 		next.ff  = soloReady && !gv.IsFFLifeLineUsed && !window.__ffLifelineActive;
 		next.ata = soloReady && !gv.IsATALifeLineUsed && !(gv.ataLifeLineSequenceCounter > 0);
 		next.stq = soloReady && !gv.IsSTQLifeLineUsed && !(gv.stqLifeLineSequenceCounter > 0) && (level >= stqUnlockLvl || !!opts.forceStqUnlock);
+		var freezeUsed = (typeof window.isClassicFreezeUsed === 'function') ? window.isClassicFreezeUsed() : false;
+		var freezeActive = (typeof window.isClassicFreezeActive === 'function') ? window.isClassicFreezeActive() : false;
+		var showClassicFreeze = (!isShuffle && !isTournament && !isRapidFire && !gv.IsNoTimerMode && !gv.IsSuperpowerActiveOnQuestion && level <= 10);
+		next.freeze = soloReady && showClassicFreeze && !freezeUsed && !freezeActive;
 	}
 
 	var targets = {
@@ -105,11 +109,67 @@ window.syncLifelineAvailabilityPulse = function(options){
 		ff:  $('.ffLifeLine, .ffStrapLifeLine, #btn5050, #shuffleBtnFF'),
 		ata: $('.ataLifeLine, .ataStrapLifeLine, #btnATA, #shuffleBtnATA'),
 		stq: $('.stqLifeLine, .stqStrapLifeLine, #btnSTQ'),
+		freeze: $('.freezeTreeLifeLine, .freezeStrapLifeLine, #btnFreeze'),
 		jump1: $('.jumpLifeLine1'),
 		jump2: $('.jumpLifeLine2')
 	};
 
-	['paf', 'ff', 'ata', 'stq', 'jump1', 'jump2'].forEach(function(key){
+	// Sync Time Freeze oval icon visibility: visible on Q1–Q10 in Classic timed mode, disappears after Question 10
+	var $freezeEls = $('.freezeTreeLifeLine, .freezeStrapLifeLine');
+	if($freezeEls && $freezeEls.length){
+		var curLevelF = Number(gv.QuestionLevel) || 1;
+		var showFreezeIcon = (!isShuffle && !isTournament && !isRapidFire && !gv.IsNoTimerMode && curLevelF <= 10);
+		var isFreezeUsed = (typeof window.isClassicFreezeUsed === 'function') ? window.isClassicFreezeUsed() : false;
+		var isFreezeActive = (typeof window.isClassicFreezeActive === 'function') ? window.isClassicFreezeActive() : false;
+		$freezeEls.toggleClass('is-used', isFreezeUsed).toggleClass('is-frozen', isFreezeActive);
+		if(showFreezeIcon){
+			$freezeEls.show().css('opacity', 1);
+			if(curLevelF < (Number(gv.STQUnlockedLevel) || 11)){
+				$('.pafLifeLine').css('left', '101px');
+				$('.ffLifeLine').css('left', '246px');
+				$('.ataLifeLine').css('left', '391px');
+				$('.ffStrapLifeLine').css('left', '625px');
+				$('.ataStrapLifeLine').css('left', '850px');
+			}
+		} else {
+			$freezeEls.hide().css('opacity', 0).removeClass('lifeline-available lifeline-just-unlocked is-frozen');
+		}
+	}
+
+	// Sync Host Deck #btnFreeze (available on Q1–Q10 in Classic timed mode & Rapid Fire; hides after Q10)
+	var $btnFreeze = $('#btnFreeze');
+	if($btnFreeze.length){
+		var showHostFreeze = false;
+		var hfUsed = false;
+		var hfActive = false;
+		var hfLeft = 0;
+		var hfKey = 'I';
+		if(isRapidFire && rf){
+			showHostFreeze = (Number(rf.currentIndex) || 0) < 10;
+			hfUsed = !!rf.freezeUsed;
+			hfActive = !!rf.isFrozen;
+			hfLeft = Number(rf.freezeSecondsLeft) || 0;
+			hfKey = 'F';
+		} else if(!isShuffle && !isTournament && !gv.IsNoTimerMode){
+			showHostFreeze = (Number(gv.QuestionLevel) || 1) <= 10;
+			hfUsed = (typeof window.isClassicFreezeUsed === 'function') ? window.isClassicFreezeUsed() : false;
+			hfActive = (typeof window.isClassicFreezeActive === 'function') ? window.isClassicFreezeActive() : false;
+			hfLeft = (typeof window.getClassicFreezeSecondsLeft === 'function') ? window.getClassicFreezeSecondsLeft() : 0;
+			hfKey = 'I';
+		}
+		if(showHostFreeze){
+			$btnFreeze.show()
+				.toggleClass('is-frozen', hfActive)
+				.toggleClass('btn-used', hfUsed && !hfActive);
+			$btnFreeze.find('.btn-key').text(hfKey);
+			$btnFreeze.find('.btn-text').text(hfActive ? ('Frozen ' + hfLeft + 's') : (hfUsed ? 'Freeze Used' : 'Freeze 10s'));
+			$btnFreeze.prop('disabled', hfUsed && !hfActive);
+		} else {
+			$btnFreeze.hide().removeClass('is-frozen btn-used lifeline-available lifeline-just-unlocked');
+		}
+	}
+
+	['paf', 'ff', 'ata', 'stq', 'freeze', 'jump1', 'jump2'].forEach(function(key){
 		var isAvail = !!next[key];
 		var wasAvail = !!__prevLifelineAvailability[key];
 		var $els = targets[key];
@@ -810,6 +870,10 @@ function slideOutATAGraph(showAnswerStraps){
 /****************************************************************************************************************/
 
 function stqLifeLineSlideIn(){
+	// Hide Time Freeze icon once Switch the Question slides in (after Q10)
+	$('.freezeTreeLifeLine, .freezeStrapLifeLine').stop(true, true).fadeOut(240, function(){
+		$(this).css('opacity', 0);
+	}).removeClass('lifeline-available lifeline-just-unlocked is-frozen');
 	// 4 Lifelines evenly spaced and centered across the 760px Money Tree (margins 101px, gaps 22px)
 	$('.pafLifeLine').transition({perspective:0, 'left':'101px'}, 500, 'linear');
 	$('.ffLifeLine').transition({perspective:0, 'left':'246px'}, 500, 'linear');
@@ -826,16 +890,31 @@ function stqLifeLineSlideIn(){
 
 function stqLifeLineSlideOut(){
 	window.GameVariables.LifeLineAnimationCounter = 0;
-	// 3 Lifelines evenly spaced and centered inside the 750px usable Money Tree area (x=10..760, center=385)
-	$('.pafLifeLine').transition({perspective:0, 'left':'143px'}, 500, 'linear');
-	$('.ffLifeLine').transition({perspective:0, 'left':'323px'}, 500, 'linear');
-	$('.ataLifeLine').transition({perspective:0, 'left':'503px'}, 500, 'linear');
+	var gv = window.GameVariables || {};
+	var se = window.ShuffleEngine;
+	var te = window.TournamentEngine;
+	var rf = window.RapidFireEngine;
+	var showFreezeSlot = (!(se && se.isActive) && !(te && te.isActive) && !(rf && rf.isActive) && !gv.IsNoTimerMode && ((Number(gv.QuestionLevel) || 1) <= 10));
+	if(showFreezeSlot){
+		$('.pafLifeLine').transition({perspective:0, 'left':'101px'}, 500, 'linear');
+		$('.ffLifeLine').transition({perspective:0, 'left':'246px'}, 500, 'linear');
+		$('.ataLifeLine').transition({perspective:0, 'left':'391px'}, 500, 'linear');
+		$('.ffStrapLifeLine').transition({perspective:0, 'left':'625px'}, 500);
+		$('.ataStrapLifeLine').transition({perspective:0, 'left':'850px'}, 500);
+	} else {
+		// 3 Lifelines evenly spaced and centered inside the 750px usable Money Tree area (x=10..760, center=385)
+		$('.pafLifeLine').transition({perspective:0, 'left':'143px'}, 500, 'linear');
+		$('.ffLifeLine').transition({perspective:0, 'left':'323px'}, 500, 'linear');
+		$('.ataLifeLine').transition({perspective:0, 'left':'503px'}, 500, 'linear');
+		$('.ffStrapLifeLine').transition({perspective:0, 'left':'745px'}, 500);
+		$('.ataStrapLifeLine').transition({perspective:0, 'left':'1090px'}, 500);
+	}
 	$('.stqLifeLine').transition({perspective:0, opacity: 0, 'left':'760px'}, 500, 'linear');
-	
-	$('.ffStrapLifeLine').transition({perspective:0, 'left':'745px'}, 500);
-	$('.ataStrapLifeLine').transition({perspective:0, 'left':'1090px'}, 500);
 	$('.stqStrapLifeLine').transition({perspective:0, 'left':'1870px'}, 500);
 	$('.stqLifeLine, .stqStrapLifeLine, #btnSTQ').removeClass('lifeline-available lifeline-just-unlocked');
+	if(typeof window.syncLifelineAvailabilityPulse === 'function'){
+		window.syncLifelineAvailabilityPulse();
+	}
 }
 
 function stqPulseLifeLine(){

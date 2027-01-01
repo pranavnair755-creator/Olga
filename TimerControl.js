@@ -483,3 +483,294 @@ function setTimerBarMilliSeconds(){
 		timerBottomBarMilliseconds = 0;
 	}
 }
+
+var FREEZE_AUDIO_ASSETS = {
+	stop: '/public/assets/aistudio/ClockStop_bc907229.ogg',
+	bed: '/public/assets/aistudio/Fastest_Finger_First_Question_df3b87c0.ogg',
+	resume: '/public/assets/aistudio/Clock_Resumed_87916bbd.ogg'
+};
+
+var FREEZE_BED_GAIN_BOOST = 2.6;
+
+var _freezeAudioPlayers = {
+	stop: null,
+	bed: null,
+	resume: null,
+	volInterval: 0,
+	ctx: null,
+	bedSource: null,
+	bedGain: null,
+	bedComp: null
+};
+
+function getFreezeAudioVolume(isMusicBed) {
+	if (window.isGameMuted) return 0;
+	if (isMusicBed && window.isMusicMuted) return 0;
+	var master = (window.MillionaireFeatures && typeof window.MillionaireFeatures.masterVolume === 'number')
+		? Math.max(0, Math.min(1, window.MillionaireFeatures.masterVolume))
+		: 1;
+	var channel = isMusicBed
+		? ((typeof window.musicVolumeLevel === 'number') ? window.musicVolumeLevel : 1)
+		: ((typeof window.sfxVolumeLevel === 'number') ? window.sfxVolumeLevel : 1);
+	return Math.max(0, Math.min(1, master * channel));
+}
+
+function getOrCreateFreezeAudio(key, loop) {
+	var existing = _freezeAudioPlayers[key];
+	if (existing) return existing;
+	try {
+		var a = new Audio(FREEZE_AUDIO_ASSETS[key]);
+		a.preload = 'auto';
+		a.loop = !!loop;
+		_freezeAudioPlayers[key] = a;
+		return a;
+	} catch (e) {
+		return null;
+	}
+}
+
+function ensureFreezeBedGainBoost(bedEl) {
+	if (!bedEl) return false;
+	try {
+		if (!_freezeAudioPlayers.bedGain) {
+			var Ctx = window.AudioContext || window.webkitAudioContext;
+			if (!Ctx) return false;
+			var ctx = _freezeAudioPlayers.ctx || new Ctx();
+			var src = ctx.createMediaElementSource(bedEl);
+			var gain = ctx.createGain();
+			var comp = ctx.createDynamicsCompressor();
+			comp.threshold.setValueAtTime(-6, ctx.currentTime);
+			comp.knee.setValueAtTime(12, ctx.currentTime);
+			comp.ratio.setValueAtTime(6, ctx.currentTime);
+			comp.attack.setValueAtTime(0.004, ctx.currentTime);
+			comp.release.setValueAtTime(0.12, ctx.currentTime);
+			src.connect(gain);
+			gain.connect(comp);
+			comp.connect(ctx.destination);
+			_freezeAudioPlayers.ctx = ctx;
+			_freezeAudioPlayers.bedSource = src;
+			_freezeAudioPlayers.bedGain = gain;
+			_freezeAudioPlayers.bedComp = comp;
+		}
+		if (_freezeAudioPlayers.ctx && _freezeAudioPlayers.ctx.state === 'suspended' && typeof _freezeAudioPlayers.ctx.resume === 'function') {
+			_freezeAudioPlayers.ctx.resume().catch(function() {});
+		}
+		var baseVol = getFreezeAudioVolume(true);
+		bedEl.volume = 1.0;
+		_freezeAudioPlayers.bedGain.gain.setValueAtTime(baseVol * FREEZE_BED_GAIN_BOOST, _freezeAudioPlayers.ctx.currentTime);
+		return true;
+	} catch (e) {
+		return false;
+	}
+}
+
+function setQuestionBedFreezeMute(muted) {
+	window.__isFreezeQuestionBedMuted = !!muted;
+	try {
+		if (typeof window.applyMuteToAllAudio === 'function') {
+			window.applyMuteToAllAudio(window.isGameMuted);
+		} else if (window.GameVariables && window.GameVariables.LongPassiveSound) {
+			window.GameVariables.LongPassiveSound.muted = !!(muted || window.isGameMuted || window.isMusicMuted);
+		}
+		if (window.RapidFireEngine && window.RapidFireEngine._bedAudio) {
+			window.RapidFireEngine._bedAudio.muted = !!(muted || window.isGameMuted || window.isMusicMuted);
+		}
+	} catch (e) {}
+}
+
+window.startFreezeTimerAudio = function() {
+	try {
+		setQuestionBedFreezeMute(true);
+		var stopEl = getOrCreateFreezeAudio('stop', false);
+		var bedEl = getOrCreateFreezeAudio('bed', true);
+		var resumeEl = getOrCreateFreezeAudio('resume', false);
+		if (resumeEl) {
+			resumeEl.pause();
+			resumeEl.currentTime = 0;
+		}
+		if (stopEl) {
+			stopEl.pause();
+			stopEl.currentTime = 0;
+			stopEl.muted = !!window.isGameMuted;
+			stopEl.volume = getFreezeAudioVolume(false);
+			var sp = stopEl.play();
+			if (sp && typeof sp.catch === 'function') sp.catch(function() {});
+		}
+		if (bedEl) {
+			bedEl.pause();
+			bedEl.currentTime = 0;
+			bedEl.loop = true;
+			bedEl.muted = !!(window.isGameMuted || window.isMusicMuted);
+			if (!ensureFreezeBedGainBoost(bedEl)) {
+				bedEl.volume = getFreezeAudioVolume(true);
+			}
+			var bp = bedEl.play();
+			if (bp && typeof bp.catch === 'function') bp.catch(function() {});
+		}
+		if (_freezeAudioPlayers.volInterval) {
+			clearInterval(_freezeAudioPlayers.volInterval);
+		}
+		_freezeAudioPlayers.volInterval = setInterval(function() {
+			var b = _freezeAudioPlayers.bed;
+			if (!b || b.paused || b.ended) {
+				clearInterval(_freezeAudioPlayers.volInterval);
+				_freezeAudioPlayers.volInterval = 0;
+				return;
+			}
+			var mutedNow = !!(window.isGameMuted || window.isMusicMuted);
+			b.muted = mutedNow;
+			var baseVol = getFreezeAudioVolume(true);
+			if (_freezeAudioPlayers.bedGain && _freezeAudioPlayers.ctx) {
+				b.volume = 1.0;
+				_freezeAudioPlayers.bedGain.gain.setValueAtTime(baseVol * FREEZE_BED_GAIN_BOOST, _freezeAudioPlayers.ctx.currentTime);
+			} else {
+				b.volume = baseVol;
+			}
+		}, 200);
+	} catch (e) {}
+};
+
+window.stopFreezeTimerAudio = function(playResumeCue) {
+	try {
+		if (_freezeAudioPlayers.volInterval) {
+			clearInterval(_freezeAudioPlayers.volInterval);
+			_freezeAudioPlayers.volInterval = 0;
+		}
+		var bedEl = _freezeAudioPlayers.bed;
+		if (bedEl) {
+			bedEl.pause();
+			bedEl.currentTime = 0;
+		}
+		setQuestionBedFreezeMute(false);
+		if (playResumeCue) {
+			var stopEl = _freezeAudioPlayers.stop;
+			if (stopEl) {
+				stopEl.pause();
+				stopEl.currentTime = 0;
+			}
+			var resumeEl = getOrCreateFreezeAudio('resume', false);
+			if (resumeEl) {
+				resumeEl.pause();
+				resumeEl.currentTime = 0;
+				resumeEl.muted = !!window.isGameMuted;
+				resumeEl.volume = getFreezeAudioVolume(false);
+				var rp = resumeEl.play();
+				if (rp && typeof rp.catch === 'function') rp.catch(function() {});
+			}
+		}
+	} catch (e) {}
+};
+
+// Preload freeze cues lazily once TimerControl loads so activation is instant
+try {
+	getOrCreateFreezeAudio('stop', false);
+	getOrCreateFreezeAudio('bed', true);
+	getOrCreateFreezeAudio('resume', false);
+} catch (e) {}
+
+window.playFreezeTimerChime = function() {
+	// Kept for backward compatibility; freeze audio is now handled by startFreezeTimerAudio/stopFreezeTimerAudio.
+};
+
+var _classicFreezeState = {
+	used: false,
+	active: false,
+	left: 0,
+	interval: 0
+};
+
+window.isClassicFreezeUsed = function() {
+	return !!_classicFreezeState.used;
+};
+
+window.isClassicFreezeActive = function() {
+	return !!_classicFreezeState.active;
+};
+
+window.getClassicFreezeSecondsLeft = function() {
+	return _classicFreezeState.active ? Math.max(0, Number(_classicFreezeState.left) || 0) : 0;
+};
+
+window.clearClassicFreezeTimer = function(playResumeCue) {
+	if (_classicFreezeState.interval) {
+		clearInterval(_classicFreezeState.interval);
+		_classicFreezeState.interval = 0;
+	}
+	var wasActive = !!_classicFreezeState.active;
+	_classicFreezeState.active = false;
+	_classicFreezeState.left = 0;
+	if (typeof window.stopFreezeTimerAudio === 'function') {
+		window.stopFreezeTimerAudio(!!(wasActive && playResumeCue));
+	}
+	var dom = getTimerDom();
+	if (dom.secondsDiv) dom.secondsDiv.classList.remove('timer-frozen');
+	var backdrop = document.getElementById('studioStageBackdrop');
+	if (backdrop) backdrop.classList.remove('is-timer-frozen');
+	if (typeof window.syncLifelineAvailabilityPulse === 'function') {
+		window.syncLifelineAvailabilityPulse();
+	}
+};
+
+window.resetClassicFreezeTimer = function() {
+	_classicFreezeState.used = false;
+	window.clearClassicFreezeTimer(false);
+};
+
+window.triggerClassicFreezeTimer = function() {
+	if ((window.RapidFireEngine && window.RapidFireEngine.isActive) || (window.ShuffleEngine && window.ShuffleEngine.isActive) || (window.TournamentEngine && window.TournamentEngine.isActive)) {
+		return false;
+	}
+	if (!window.GameVariables || !window.GameVariables.QuestionInProgress || window.GameVariables.IsNoTimerMode || window.GameVariables.IsSuperpowerActiveOnQuestion) {
+		return false;
+	}
+	if ((Number(window.GameVariables.QuestionLevel) || 1) > 10) {
+		return false;
+	}
+	if (_classicFreezeState.used || _classicFreezeState.active) {
+		if (typeof showToastNotification === 'function') {
+			showToastNotification(_classicFreezeState.active ? "❄️ Clock is already frozen!" : "❄️ Time Freeze already used this game.");
+		}
+		return false;
+	}
+	if (window.GameVariables.TimerPaused || soloTimerExactRemainingMs <= 0) {
+		return false;
+	}
+	_classicFreezeState.used = true;
+	_classicFreezeState.active = true;
+	_classicFreezeState.left = 10;
+	pauseTimer();
+	if (typeof window.startFreezeTimerAudio === 'function') {
+		window.startFreezeTimerAudio();
+	}
+	var dom = getTimerDom();
+	if (dom.secondsDiv) dom.secondsDiv.classList.add('timer-frozen');
+	var backdrop = document.getElementById('studioStageBackdrop');
+	if (backdrop) backdrop.classList.add('is-timer-frozen');
+	if (typeof window.syncLifelineAvailabilityPulse === 'function') {
+		window.syncLifelineAvailabilityPulse();
+	}
+	if (typeof showToastNotification === 'function') {
+		showToastNotification("❄️ Time Frozen for 10 seconds!");
+	}
+	_classicFreezeState.interval = setInterval(function() {
+		if (!window.GameVariables || !window.GameVariables.QuestionInProgress || window.GameVariables.CurrentTargetAnswer) {
+			window.clearClassicFreezeTimer(false);
+			return;
+		}
+		_classicFreezeState.left -= 1;
+		if (_classicFreezeState.left <= 0) {
+			var canResume = !!(window.GameVariables && window.GameVariables.QuestionInProgress && !window.GameVariables.CurrentTargetAnswer && soloTimerExactRemainingMs > 0);
+			window.clearClassicFreezeTimer(canResume);
+			if (canResume) {
+				window.GameVariables.TimerPaused = false;
+				startTimer();
+				if (typeof showToastNotification === 'function') {
+					showToastNotification("⏱️ Time Freeze ended — clock resumed!");
+				}
+			}
+		} else if (typeof window.syncLifelineAvailabilityPulse === 'function') {
+			window.syncLifelineAvailabilityPulse();
+		}
+	}, 1000);
+	return true;
+};

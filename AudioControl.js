@@ -259,7 +259,9 @@ window.TRACK_VOLUME_SCALE = {
 	'16_Q2_-_Final_Answer_97fbbaee.ogg': 0.55,
 	'17_Q3_-_Final_Answer_8f32ebb3.ogg': 0.55,
 	'18_Q4_-_Final_Answer_76c1f883.ogg': 0.55,
-	'19_Q5_-_Final_Answer_eec1301b.ogg': 0.55
+	'19_Q5_-_Final_Answer_eec1301b.ogg': 0.55,
+	'Kaun_Banega_Crorepati_-_Timer__2013_-_2014__-_Kaweh_Bassiri_1f64a7af.mp3': 0.85,
+	'Q1-5_bed.mp3_4a64197d.mpeg': 0.72
 };
 
 window.getTrackVolumeScale = function(audioOrSrc){
@@ -296,7 +298,7 @@ window.applyMuteToAllAudio = function(muted){
 			}
 			var lps = window.GameVariables.LongPassiveSound;
 			if(lps){
-				lps.muted = musicMuted;
+				lps.muted = !!(musicMuted || window.__isFreezeQuestionBedMuted);
 				lps.volume = Math.max(0, Math.min(1, musicVol * window.getTrackVolumeScale(lps)));
 			}
 		}
@@ -312,7 +314,8 @@ window.applyMuteToAllAudio = function(muted){
 				var ba = blockedAudios[j];
 				if(!ba) continue;
 				var isMusicEl = !!(window.GameVariables && ba === window.GameVariables.LongPassiveSound) || !!(window.MillionaireFeatures && ba === window.MillionaireFeatures.currentRemixAudio);
-				ba.muted = isMusicEl ? musicMuted : window.isGameMuted;
+				var isLpsEl = !!(window.GameVariables && ba === window.GameVariables.LongPassiveSound);
+				ba.muted = isMusicEl ? !!(musicMuted || (isLpsEl && window.__isFreezeQuestionBedMuted)) : window.isGameMuted;
 				ba.volume = Math.max(0, Math.min(1, (isMusicEl ? musicVol : sfxVol) * window.getTrackVolumeScale(ba)));
 			}
 		}
@@ -464,7 +467,8 @@ window.switchQuickAudioTrack = function(trackId){
 function safePlay(audio, isMusicChannel){
 	if(!audio) return;
 	try{
-		var shouldMute = isMusicChannel ? !!(window.isGameMuted || window.isMusicMuted) : !!window.isGameMuted;
+		var isLpsAudio = !!(window.GameVariables && audio === window.GameVariables.LongPassiveSound);
+		var shouldMute = isMusicChannel ? !!(window.isGameMuted || window.isMusicMuted || (isLpsAudio && window.__isFreezeQuestionBedMuted)) : !!window.isGameMuted;
 		audio.muted = shouldMute;
 		var baseVol = isMusicChannel ? getEffectiveMusicVolume() : getEffectiveSfxVolume();
 		audio.volume = Math.max(0, Math.min(1, baseVol * window.getTrackVolumeScale(audio)));

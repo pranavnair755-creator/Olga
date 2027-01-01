@@ -347,6 +347,7 @@ function resetAndStartNewGame(onComplete, opts){
 
 	try {
 		if(typeof pauseTimer === 'function') pauseTimer();
+		if(typeof window.resetClassicFreezeTimer === 'function') window.resetClassicFreezeTimer();
 	} catch(e) {}
 	try {
 		if(typeof hideTimer === 'function') hideTimer();
@@ -461,7 +462,9 @@ function resetAndStartNewGame(onComplete, opts){
 	$('#btn5050, #btnPAF, #btnATA, #btnSTQ').removeClass('btn-used');
 	$('#btnPAF .btn-text').text('PAF');
 	$('#btnATA .btn-text').text('ATA');
+	if(typeof window.resetClassicFreezeTimer === 'function') window.resetClassicFreezeTimer();
 	if(typeof window.syncLifelineBorderGlint === 'function') window.syncLifelineBorderGlint();
+	if(typeof window.syncLifelineAvailabilityPulse === 'function') window.syncLifelineAvailabilityPulse();
 	$('.ataGraphDiv').stop(true, true).css({ right: '-460px', opacity: 0 });
 	$('.pafClockDiv').removeClass('is-open is-running is-warning is-critical is-paused').css('right', '');
 	$('#pafCallerCard').removeClass('is-open is-talking is-thinking is-warning is-critical is-paused');

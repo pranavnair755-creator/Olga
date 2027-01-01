@@ -672,13 +672,16 @@ function generateDynamicGameQuestions(mode = 'solo', batchSize = 50, excludeSet 
   const topic = normalizeTopicFilter(topicFilter);
 
   if (diff !== 'progressive') {
-    const pool = getPoolByDifficulty(diff, excludeSet, topic);
     if (mode === 'rapid_fire') {
-      const targetCount = Math.min(Math.max(Number(batchSize) || 50, 1), pool.length);
-      const questions = pickNonRepeating(pool, targetCount, topic);
+      const easyRaw = [...tier1Pool, ...extraDifficultyPools[1]];
+      const dedupedEasy = dedupeQuestionsList(easyRaw, excludeSet);
+      const sourceEasy = dedupedEasy.length > 0 ? dedupedEasy : dedupeQuestionsList(easyRaw);
+      const targetCount = Math.min(Math.max(Number(batchSize) || 50, 1), sourceEasy.length);
+      const questions = pickNonRepeating(sourceEasy, targetCount, topic);
       recordRecentQuestions(questions);
       return { questions, switchQuestions: [] };
     }
+    const pool = getPoolByDifficulty(diff, excludeSet, topic);
     if (mode === 'tournament_elimination') {
       const picked = pickNonRepeating(pool, 20, topic);
       const questions = picked.slice(0, 10);
@@ -702,10 +705,11 @@ function generateDynamicGameQuestions(mode = 'solo', batchSize = 50, excludeSet 
   }
 
   if (mode === 'rapid_fire') {
-    const combinedRaw = [...tier1Pool, ...tier2Pool, ...tier3Pool, ...switchPool];
-    const deduped = dedupeQuestionsList(combinedRaw, excludeSet);
-    const targetCount = Math.min(Math.max(Number(batchSize) || 50, 1), 50);
-    const questions = pickNonRepeating(deduped.length > 0 ? deduped : combinedRaw, targetCount, topic);
+    const easyRaw = [...tier1Pool, ...extraDifficultyPools[1]];
+    const dedupedEasy = dedupeQuestionsList(easyRaw, excludeSet);
+    const sourceEasy = dedupedEasy.length > 0 ? dedupedEasy : dedupeQuestionsList(easyRaw);
+    const targetCount = Math.min(Math.max(Number(batchSize) || 50, 1), sourceEasy.length);
+    const questions = pickNonRepeating(sourceEasy, targetCount, topic);
     recordRecentQuestions(questions);
     return {
       questions,
@@ -995,11 +999,11 @@ async function generateLiveOpenTdbQuestions(mode = 'solo', batchSize = 50, exclu
   try {
     if (mode === 'rapid_fire') {
       const count = Math.min(Math.max(Number(batchSize) || 50, 10), 50);
-      const { easy, medium, hard, sw } = await drawOpenTdbQuestions(8, 12, 8, 0, topicCatId, diffHint, excludeSet);
-      const combined = shuffleArray([...easy, ...medium, ...hard, ...sw]);
-      if (combined.length >= 10) {
-        recordRecentQuestions(combined);
-        return { questions: combined.slice(0, count), switchQuestions: [] };
+      const { easy } = await drawOpenTdbQuestions(count, 0, 0, 0, topicCatId, 'easy', excludeSet);
+      const easyOnly = shuffleArray([...easy]);
+      if (easyOnly.length >= 10) {
+        recordRecentQuestions(easyOnly);
+        return { questions: easyOnly.slice(0, count), switchQuestions: [] };
       }
       return null;
     }
@@ -1127,7 +1131,27 @@ app.post('/api/generate-questions', async (req, res) => {
     ru: 'Russian (Русский Cyrillic script)',
     ja: 'Japanese (日本語 script)',
     de: 'German (Deutsch)',
-    ko: 'Korean (한국어 Hangul script)'
+    ko: 'Korean (한국어 Hangul script)',
+    af: 'Afrikaans',
+    am: 'Amharic (አማርኛ Ethiopic script)',
+    as: 'Assamese (অসমীয়া Bengali-Assamese script)',
+    cs: 'Czech (Čeština)',
+    da: 'Danish (Dansk)',
+    nl: 'Dutch (Nederlands)',
+    tl: 'Filipino (Tagalog / Filipino)',
+    fi: 'Finnish (Suomi)',
+    el: 'Greek (Ελληνικά Greek script)',
+    he: 'Hebrew (עברית Hebrew script)',
+    hu: 'Hungarian (Magyar)',
+    kk: 'Kazakh (Қазақша Cyrillic script)',
+    ms: 'Malay (Bahasa Melayu)',
+    ne: 'Nepali (नेपाली Devanagari script)',
+    no: 'Norwegian (Norsk)',
+    ro: 'Romanian (Română)',
+    si: 'Sinhala (සිංහල Sinhala script)',
+    sv: 'Swedish (Svenska)',
+    uk: 'Ukrainian (Українська Cyrillic script)',
+    yo: 'Yoruba (Yorùbá)'
   };
   const langDirective = LANG_NAME_MAP[languageCode]
     ? `\nLANGUAGE REQUIREMENT: Write every single question text and all 4 options (a, b, c, d) strictly in ${LANG_NAME_MAP[languageCode]}. Do NOT translate into English or transliterate in Latin letters.`
@@ -1185,7 +1209,8 @@ app.post('/api/generate-questions', async (req, res) => {
           const rfCount = Math.min(requestedBatchSize, 15);
           expectedMin = Math.min(rfCount, 10);
           needSwitch = false;
-          prompt = `Session ${roundNonce}: Generate ${rfCount} brand-new, diverse, non-repeating trivia questions (mix easy to hard, concise TV wording, distinct plausible options).${langDirective}${bilingualDirective}${freshOptionsDirective}${topicDirective}${diffDirective}${avoidInstruction}
+          const rfEasyDirective = `\nDIFFICULTY REQUIREMENT: EVERY SINGLE question MUST be SUPER EASY, fun, universally known Q1-level beginner trivia that almost anyone (even a child or casual viewer) can answer in 3-5 seconds. Use everyday facts, colors, common animals, planets, simple math, famous foods, well-known capitals, famous landmarks, basic science, classic sports, and iconic movies. ZERO obscure names, dates, technical jargon, or tricky academic trivia. Never output duplicate options within a question.`;
+          prompt = `Session ${roundNonce}: Generate ${rfCount} brand-new, diverse, non-repeating SUPER EASY trivia questions with concise wording and 4 distinct answer options.${langDirective}${bilingualDirective}${rfEasyDirective}${topicDirective}${avoidInstruction}
 Return JSON with "questions" (${rfCount} items).`;
         } else if (mode === 'tournament_elimination') {
           expectedMin = 10;
@@ -1902,7 +1927,27 @@ const TRANSLATE_LANG_NAMES = {
   ru: 'Russian (Русский Cyrillic script)',
   ja: 'Japanese (日本語 script)',
   de: 'German (Deutsch)',
-  ko: 'Korean (한국어 Hangul script)'
+  ko: 'Korean (한국어 Hangul script)',
+  af: 'Afrikaans',
+  am: 'Amharic (አማርኛ Ethiopic script)',
+  as: 'Assamese (অসমীয়া Bengali-Assamese script)',
+  cs: 'Czech (Čeština)',
+  da: 'Danish (Dansk)',
+  nl: 'Dutch (Nederlands)',
+  tl: 'Filipino (Tagalog / Filipino)',
+  fi: 'Finnish (Suomi)',
+  el: 'Greek (Ελληνικά Greek script)',
+  he: 'Hebrew (עברית Hebrew script)',
+  hu: 'Hungarian (Magyar)',
+  kk: 'Kazakh (Қазақша Cyrillic script)',
+  ms: 'Malay (Bahasa Melayu)',
+  ne: 'Nepali (नेपाली Devanagari script)',
+  no: 'Norwegian (Norsk)',
+  ro: 'Romanian (Română)',
+  si: 'Sinhala (සිංහල Sinhala script)',
+  sv: 'Swedish (Svenska)',
+  uk: 'Ukrainian (Українська Cyrillic script)',
+  yo: 'Yoruba (Yorùbá)'
 };
 
 // POST /api/translate-question - Translate current question, A/B/C/D options & category in-place

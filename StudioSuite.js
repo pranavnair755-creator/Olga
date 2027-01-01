@@ -1527,19 +1527,48 @@
       var rMax = Number(rf.maxQuestions) || 100;
       var rStreak = Number(rf.streak) || 0;
       var rBest = Number(rf.bestStreak) || 0;
+      var rPhase = String(rf.phase || 'question_ready');
+      var rSec = (typeof rf.timerSecondsLeft === 'number') ? Math.max(0, Math.round(rf.timerSecondsLeft)) : 30;
       progressCur = Math.min(rMax, ri + 1);
       progressTotal = rMax;
       levelLabel = 'Streak ' + rStreak + ' · Q' + progressCur + ' / ' + rMax;
       var rList = rf.questions || [];
       if (rList[ri]) qObj = rList[ri];
-      phaseLabel = 'Speed Blitz';
-      timerLabel = 'No Countdown';
-      timerText = 'OFF';
-      hostCue = 'Fast blitz! Keep reading rapidly to extend the streak of ' + rStreak + '.';
+      if (rPhase === 'question_ready') phaseLabel = 'Ready to Reveal';
+      else if (rPhase === 'question_prompt') phaseLabel = 'Question On Screen';
+      else if (rPhase === 'question') phaseLabel = rf.timerPaused ? 'Clock Paused' : 'Timer Running';
+      else if (rPhase === 'locked') phaseLabel = 'Locked — Q2 Final';
+      else if (rPhase === 'correct_revealed') phaseLabel = 'Correct! Press →';
+      else if (rPhase === 'wrong_revealed') phaseLabel = 'Wrong Answer';
+      else if (rPhase === 'timed_out') phaseLabel = 'Time Up';
+      else if (rPhase === 'summary') phaseLabel = 'Run Summary';
+      else phaseLabel = 'Speed Blitz';
+      locked = (rPhase === 'locked') ? String(rf.lockedOption || '').toUpperCase() : '';
+      timerLabel = rPhase === 'question' ? (rf.timerPaused ? 'Paused (30s)' : 'Timer Bed (30s)') : '30s Timer + Bed';
+      timerMax = 30;
+      timerRemaining = rSec;
+      timerText = rSec + 's';
+      timerPaused = !!rf.timerPaused;
+      timerActive = (rPhase === 'question' && !rf.timerPaused && rSec > 0);
+      hostCue = rPhase === 'question_ready'
+        ? 'Press → to reveal the question.'
+        : (rPhase === 'question_prompt'
+          ? 'Press → to reveal options and start the 30s synced timer.'
+          : (rPhase === 'locked'
+            ? 'Q2 Final Answer locked (' + locked + ')! Press → to reveal.'
+            : (rPhase === 'correct_revealed'
+              ? 'Correct! Press → to drop the question down and load the next.'
+              : '30s clock synced to timer music · Streak: ' + rStreak + '.')));
       modeMeta = {
         streak: rStreak,
         bestStreak: rBest,
-        maxQuestions: rMax
+        maxQuestions: rMax,
+        timerSeconds: rSec,
+        phase: rPhase,
+        freezeVisible: ri < 10,
+        freezeUsed: !!rf.freezeUsed,
+        freezeActive: !!rf.isFrozen,
+        freezeLeft: Number(rf.freezeSecondsLeft) || 0
       };
     } else {
       var lvl = Number(gv.QuestionLevel) || 1;
@@ -1589,11 +1618,16 @@
       modeMeta = {
         currentPrize: currentPrize,
         safeHaven: safeVal,
+        freezeVisible: (!isNoTimer && lvl <= 10),
+        freezeUsed: (typeof window.isClassicFreezeUsed === 'function') ? !!window.isClassicFreezeUsed() : false,
+        freezeActive: (typeof window.isClassicFreezeActive === 'function') ? !!window.isClassicFreezeActive() : false,
+        freezeLeft: (typeof window.getClassicFreezeSecondsLeft === 'function') ? (Number(window.getClassicFreezeSecondsLeft()) || 0) : 0,
         lifelines: {
           '5050': !!gv.IsFFLifeLineUsed,
           paf: !!gv.IsPAFLifeLineUsed,
           ata: !!gv.IsATALifeLineUsed,
-          stq: !!gv.IsSTQLifeLineUsed
+          stq: !!gv.IsSTQLifeLineUsed,
+          freeze: (typeof window.isClassicFreezeUsed === 'function') ? !!window.isClassicFreezeUsed() : false
         }
       };
     }
@@ -1922,9 +1956,9 @@
         { k: 'Question', v: pCur + ' / ' + (mm.maxQuestions || 100) },
         { k: 'Streak', v: String(mm.streak || 0) },
         { k: 'Best Streak', v: String(mm.bestStreak || 0) },
-        { k: 'Lifelines', v: 'None' }
+        { k: 'Timer', v: (mm.timerSeconds != null ? mm.timerSeconds : 30) + 's' }
       ];
-      badgesHtml = '<span class="chm-ll-chip is-ready">No Timer · Speed Streak</span>';
+      badgesHtml = '<span class="chm-ll-chip is-ready">30s Synced Timer · Q2 Final Lock</span>';
     } else if (snap.modeKey === 'lobby') {
       cards = [
         { k: 'Status', v: 'Main Screen' },
@@ -1994,14 +2028,33 @@
     // Adapt Remote Lifelines section to the player's chosen mode
     var llWrap = document.getElementById('chmLifelinesWrap');
     if (llWrap) {
-      var showLL = (snap.modeKey === 'classic' || snap.modeKey === 'notimer' || snap.modeKey === 'shuffle');
+      var showRFLL = (snap.modeKey === 'rapidfire' && !!mm.freezeVisible);
+      var showLL = (snap.modeKey === 'classic' || snap.modeKey === 'notimer' || snap.modeKey === 'shuffle' || showRFLL);
       llWrap.style.display = showLL ? '' : 'none';
       if (showLL) {
         var llMap = snap.modeKey === 'shuffle'
-          ? { '5050': true, paf: true, ata: !!(mm.ataUsed), stq: true, jump: !(mm.canJump || mm.jumpStep > 0) }
+          ? { '5050': true, paf: true, ata: !!(mm.ataUsed), stq: true, jump: !(mm.canJump || mm.jumpStep > 0), freeze: true }
           : (mm.lifelines || {});
         llWrap.querySelectorAll('[data-chm-cmd="lifeline"]').forEach(function (btn) {
           var key = btn.getAttribute('data-chm-val');
+          if (key === 'freeze') {
+            var showFreeze = ((snap.modeKey === 'classic' || snap.modeKey === 'rapidfire') && !!mm.freezeVisible);
+            btn.style.display = showFreeze ? '' : 'none';
+            if (showFreeze) {
+              var fActive = !!mm.freezeActive;
+              var fUsed = !!mm.freezeUsed;
+              var fLeft = Number(mm.freezeLeft) || 0;
+              btn.textContent = fActive ? ('Frozen ' + fLeft + 's') : (fUsed ? 'Freeze Used' : 'Freeze 10s');
+              btn.disabled = fUsed || fActive;
+              btn.classList.toggle('is-used-ll', fUsed && !fActive);
+              btn.classList.toggle('is-frozen-ll', fActive);
+            }
+            return;
+          }
+          if (snap.modeKey === 'rapidfire') {
+            btn.style.display = 'none';
+            return;
+          }
           if (snap.modeKey === 'shuffle') {
             var showInShuffle = (key === 'ata' || key === 'jump');
             btn.style.display = showInShuffle ? '' : 'none';
@@ -2112,6 +2165,12 @@
           } else {
             var jBtn = document.getElementById('shuffleBtnJump');
             if (jBtn) jBtn.click();
+          }
+        } else if (value === 'freeze') {
+          if (window.RapidFireEngine && window.RapidFireEngine.isActive && typeof window.RapidFireEngine.triggerFreezeTimer === 'function') {
+            window.RapidFireEngine.triggerFreezeTimer();
+          } else if (typeof window.triggerClassicFreezeTimer === 'function') {
+            window.triggerClassicFreezeTimer();
           }
         } else {
           var map = { '5050': 'btn5050', paf: 'btnPAF', ata: 'btnATA', stq: 'btnSTQ' };
@@ -2367,6 +2426,7 @@
                 '<button type="button" class="hcs-act-btn" data-chm-cmd="lifeline" data-chm-val="paf">Phone</button>' +
                 '<button type="button" class="hcs-act-btn" data-chm-cmd="lifeline" data-chm-val="ata">Audience</button>' +
                 '<button type="button" class="hcs-act-btn" data-chm-cmd="lifeline" data-chm-val="stq">Switch</button>' +
+                '<button type="button" class="hcs-act-btn chm-freeze-btn" id="chmFreezeBtn" data-chm-cmd="lifeline" data-chm-val="freeze">Freeze 10s</button>' +
                 '<button type="button" class="hcs-act-btn chm-jump-btn" id="chmJumpBtn" data-chm-cmd="lifeline" data-chm-val="jump" style="display:none;">Jump (2 left)</button>' +
               '</div>' +
             '</div>' +

@@ -9508,7 +9508,61 @@ html[data-game-lang="ur"] .currentCategoryStrapTextDiv {
 	font-family: 'Noto Sans Arabic', 'Noto Sans', sans-serif !important;
 }
 
-/* RTL text direction inside Arabic/Persian/Urdu lozenges only — keeps A/B/C/D coordinates and alignment unchanged */
+html[data-game-lang="am"] .questionTd,
+html[data-game-lang="am"] .answerP,
+html[data-game-lang="am"] .letterP,
+html[data-game-lang="am"] .currentCategoryStrapTextDiv {
+	font-family: 'Noto Sans Ethiopic', 'Noto Sans', sans-serif !important;
+}
+
+html[data-game-lang="as"] .questionTd,
+html[data-game-lang="as"] .answerP,
+html[data-game-lang="as"] .letterP,
+html[data-game-lang="as"] .currentCategoryStrapTextDiv {
+	font-family: 'Noto Sans Bengali', 'Noto Sans', sans-serif !important;
+}
+
+html[data-game-lang="ne"] .questionTd,
+html[data-game-lang="ne"] .answerP,
+html[data-game-lang="ne"] .letterP,
+html[data-game-lang="ne"] .currentCategoryStrapTextDiv {
+	font-family: 'Noto Sans Devanagari', 'Noto Sans', sans-serif !important;
+}
+
+html[data-game-lang="si"] .questionTd,
+html[data-game-lang="si"] .answerP,
+html[data-game-lang="si"] .letterP,
+html[data-game-lang="si"] .currentCategoryStrapTextDiv {
+	font-family: 'Noto Sans Sinhala', 'Noto Sans', sans-serif !important;
+}
+
+html[data-game-lang="he"] .questionTd,
+html[data-game-lang="he"] .answerP,
+html[data-game-lang="he"] .letterP,
+html[data-game-lang="he"] .currentCategoryStrapTextDiv {
+	font-family: 'Noto Sans Hebrew', 'Noto Sans', sans-serif !important;
+}
+
+html[data-game-lang="el"] .questionTd,
+html[data-game-lang="el"] .answerP,
+html[data-game-lang="el"] .letterP,
+html[data-game-lang="el"] .currentCategoryStrapTextDiv,
+html[data-game-lang="uk"] .questionTd,
+html[data-game-lang="uk"] .answerP,
+html[data-game-lang="uk"] .letterP,
+html[data-game-lang="uk"] .currentCategoryStrapTextDiv,
+html[data-game-lang="kk"] .questionTd,
+html[data-game-lang="kk"] .answerP,
+html[data-game-lang="kk"] .letterP,
+html[data-game-lang="kk"] .currentCategoryStrapTextDiv,
+html[data-game-lang="yo"] .questionTd,
+html[data-game-lang="yo"] .answerP,
+html[data-game-lang="yo"] .letterP,
+html[data-game-lang="yo"] .currentCategoryStrapTextDiv {
+	font-family: 'Noto Sans', Verdana, sans-serif !important;
+}
+
+/* RTL text direction inside Arabic/Persian/Urdu/Hebrew lozenges only — keeps A/B/C/D coordinates and alignment unchanged */
 html[data-game-lang="ar"] .questionTd,
 html[data-game-lang="ar"] .answerP,
 html[data-game-lang="ar"] .currentCategoryStrapTextDiv,
@@ -9517,7 +9571,10 @@ html[data-game-lang="fa"] .answerP,
 html[data-game-lang="fa"] .currentCategoryStrapTextDiv,
 html[data-game-lang="ur"] .questionTd,
 html[data-game-lang="ur"] .answerP,
-html[data-game-lang="ur"] .currentCategoryStrapTextDiv {
+html[data-game-lang="ur"] .currentCategoryStrapTextDiv,
+html[data-game-lang="he"] .questionTd,
+html[data-game-lang="he"] .answerP,
+html[data-game-lang="he"] .currentCategoryStrapTextDiv {
 	direction: rtl;
 	unicode-bidi: plaintext;
 }
@@ -13307,3 +13364,422 @@ html[data-perf-mode="lite"] #stageWelcomeOverlay.home-stage .home-lang-bar {
 		display: none !important;
 	}
 }
+
+/* ============================================================================
+   RAPID FIRE ONLY: Original Blue Lozenges + Gold Border & Pure White Glint
+   (Classic, No-Timer, Tournament, and Shuffle remain untouched)
+   ============================================================================ */
+
+/* Gold border across all Rapid Fire lozenges (question, options, timer dome, timer bar) */
+.stageContainerDiv[data-game-mode="rapidfire"] .questionStrapDiv > img[src*="Large_Strap_Gradient"],
+.stageContainerDiv[data-game-mode="rapidfire"] .answerStrapDiv > img[src*="Full_Answer_Strap_Gradient"],
+.stageContainerDiv[data-game-mode="rapidfire"] .timerStrapDiv .timerBarBaseGradientImg,
+.stageContainerDiv[data-game-mode="rapidfire"] .timerStrapDiv .timerBarGradientDiv {
+	filter: sepia(1) saturate(4.2) hue-rotate(4deg) brightness(1.12) contrast(1.08) drop-shadow(0 0 2px rgba(245, 158, 11, 0.72));
+}
+
+.stageContainerDiv[data-game-mode="rapidfire"] .answerStrapDiv > img[src*="Full_Answer_Strap_Gradient"] {
+	z-index: 5;
+}
+
+/* Left-side Rapid Fire banner lozenges: original blue fill + gold border */
+.stageContainerDiv[data-game-mode="rapidfire"] #rapidFireStageBanner .tourney-template-strap {
+	position: relative !important;
+	isolation: isolate !important;
+	background: url('../Images/small_side_strap_gold.png') no-repeat 0 0, url('../Images/small_side_strap_fill.png') no-repeat 0 0 !important;
+}
+
+.stageContainerDiv[data-game-mode="rapidfire"] #rapidFireStageBanner .tourney-template-strap > * {
+	z-index: 5 !important;
+}
+
+/* Crisp pure white flowing border glint across question, options, and left-side Rapid Fire lozenges */
+.stageContainerDiv[data-game-mode="rapidfire"] .questionLozengeGlint,
+.stageContainerDiv[data-game-mode="rapidfire"] .answerRowGlint {
+	filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.8));
+}
+
+.stageContainerDiv[data-game-mode="rapidfire"] .questionLozengeGlintMask,
+.stageContainerDiv[data-game-mode="rapidfire"] .answerRowGlintMask {
+	filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.85));
+}
+
+.stageContainerDiv[data-game-mode="rapidfire"] .questionLozengeGlintBeam {
+	width: 390px;
+}
+
+.stageContainerDiv[data-game-mode="rapidfire"] .answerRowGlintBeam {
+	width: 360px;
+}
+
+.stageContainerDiv[data-game-mode="rapidfire"] .questionLozengeGlintBeam,
+.stageContainerDiv[data-game-mode="rapidfire"] .answerRowGlintBeam {
+	background: linear-gradient(
+		66deg,
+		transparent 0%,
+		transparent 14%,
+		rgba(255, 255, 255, 0.28) 26%,
+		rgba(255, 255, 255, 0.92) 38%,
+		rgba(255, 255, 255, 1) 50%,
+		rgba(255, 255, 255, 0.92) 62%,
+		rgba(255, 255, 255, 0.28) 74%,
+		transparent 86%,
+		transparent 100%
+	);
+	mix-blend-mode: screen;
+	animation: continuousGlintSweep 8s linear 0.1s infinite;
+}
+
+.stageContainerDiv[data-game-mode="rapidfire"] #rapidFireStageBanner .tourney-template-strap::after {
+	background-image: linear-gradient(
+		66deg,
+		transparent 0%,
+		transparent 24%,
+		rgba(255, 255, 255, 0.28) 38%,
+		rgba(255, 255, 255, 0.94) 48%,
+		#ffffff 50%,
+		rgba(255, 255, 255, 0.94) 52%,
+		rgba(255, 255, 255, 0.28) 62%,
+		transparent 76%,
+		transparent 100%
+	) !important;
+	mix-blend-mode: screen !important;
+	filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.9)) !important;
+}
+
+/* ============================================================================
+   FREEZE TIMER LIFELINE (10s) — Icy Cyan Clock & Rapid Fire Button States
+   ============================================================================ */
+.timerSecondsDiv.timer-frozen > span:nth-child(1) {
+	color: #e0f2fe !important;
+	filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.95)) drop-shadow(0 0 32px rgba(14, 165, 233, 0.72)) !important;
+}
+
+.timerStrapDiv:has(.timerSecondsDiv.timer-frozen) .timerBarBaseGradientImg,
+.timerStrapDiv:has(.timerSecondsDiv.timer-frozen) .timerBarGradientDiv {
+	filter: saturate(1.4) hue-rotate(155deg) brightness(1.22) drop-shadow(0 0 6px rgba(56, 189, 248, 0.85)) !important;
+}
+
+#studioStageBackdrop.is-timer-frozen {
+	--studio-beam-left-top: rgba(255, 255, 255, 0.52) !important;
+	--studio-beam-left-mid: rgba(226, 232, 240, 0.18) !important;
+	--studio-beam-right-top: rgba(255, 255, 255, 0.52) !important;
+	--studio-beam-right-mid: rgba(226, 232, 240, 0.18) !important;
+	--studio-beam-center-top: rgba(255, 255, 255, 0.44) !important;
+	--studio-beam-center-mid: rgba(203, 213, 225, 0.14) !important;
+	--studio-beam-opacity: 0.68 !important;
+	--studio-ambient-tint: rgba(226, 232, 240, 0.12) !important;
+	--studio-horizon-primary: rgba(241, 245, 249, 0.42) !important;
+	--studio-horizon-secondary: rgba(148, 163, 184, 0.18) !important;
+	--studio-floor-accent: rgba(241, 245, 249, 0.34) !important;
+	--studio-floor-glow: rgba(226, 232, 240, 0.24) !important;
+	--studio-floor-gold: rgba(226, 232, 240, 0.30) !important;
+	--studio-floor-gold-hi: rgba(255, 255, 255, 0.48) !important;
+	--studio-rim-primary: rgba(248, 250, 252, 0.56) !important;
+	--studio-rim-primary-rgb: 248, 250, 252 !important;
+	--studio-rim-secondary: rgba(203, 213, 225, 0.38) !important;
+	--studio-rim-secondary-rgb: 203, 213, 225 !important;
+	--studio-arch-edge: rgba(241, 245, 249, 0.42) !important;
+	--studio-pod-trim: rgba(241, 245, 249, 0.48) !important;
+	--studio-ramp-glow: rgba(226, 232, 240, 0.22) !important;
+	--studio-rib-glow: rgba(226, 232, 240, 0.20) !important;
+	--studio-truss-glow: rgba(241, 245, 249, 0.28) !important;
+	--studio-tier-glow: rgba(203, 213, 225, 0.18) !important;
+	--studio-screen-core: rgba(226, 232, 240, 0.32) !important;
+	--studio-screen-ray: rgba(226, 232, 240, 0.20) !important;
+	--studio-wall-band: rgba(148, 163, 184, 0.14) !important;
+	--studio-mode-base-top: rgba(100, 116, 139, 0.18) !important;
+	--studio-mode-base-mid: rgba(51, 65, 85, 0.14) !important;
+	--studio-mode-base-edge: rgba(15, 23, 42, 0.12) !important;
+	--studio-ray-opacity: 0.52 !important;
+	--studio-vignette-opacity: 0.68 !important;
+	box-shadow: inset 0 0 180px rgba(0, 0, 0, 0.62), inset 0 0 70px rgba(255, 255, 255, 0.12) !important;
+	transition: box-shadow 0.45s ease !important;
+}
+
+#studioStageBackdrop.is-timer-frozen .studio-backdrop-base {
+	filter: grayscale(1) brightness(0.42) contrast(1.08) !important;
+	transition: filter 0.45s ease !important;
+}
+
+#studioStageBackdrop.is-timer-frozen .studio-lighting-rig {
+	opacity: 0.72 !important;
+	filter: grayscale(1) brightness(0.95) contrast(1.08) !important;
+	transition: opacity 0.45s ease, filter 0.45s ease !important;
+}
+
+#studioStageBackdrop.is-timer-frozen .studio-spot-beam,
+#studioStageBackdrop.is-timer-frozen .studio-bw-beam,
+#studioStageBackdrop.is-timer-frozen .studio-floor-light,
+#studioStageBackdrop.is-timer-frozen .studio-floor-pool,
+#studioStageBackdrop.is-timer-frozen .studio-floor-wave,
+#studioStageBackdrop.is-timer-frozen .studio-horizon-glow {
+	opacity: 0.58 !important;
+	filter: grayscale(1) brightness(0.92) !important;
+	transition: opacity 0.45s ease, filter 0.45s ease !important;
+}
+
+#studioStageBackdrop.is-timer-frozen::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	z-index: 4;
+	background: radial-gradient(ellipse 80% 65% at 50% 42%, rgba(255, 255, 255, 0.03) 0%, rgba(0, 0, 0, 0.22) 60%, rgba(0, 0, 0, 0.48) 100%);
+	box-shadow: inset 0 0 110px rgba(255, 255, 255, 0.14);
+}
+
+.rf-freeze-btn {
+	width: 100%;
+	margin-top: 10px;
+	padding: 8px 12px;
+	border-radius: 8px;
+	border: 1px solid rgba(56, 189, 248, 0.55);
+	background: linear-gradient(135deg, rgba(14, 116, 144, 0.48) 0%, rgba(30, 64, 175, 0.42) 100%);
+	color: #e0f2fe;
+	font-size: 11.5px;
+	font-weight: 800;
+	letter-spacing: 0.4px;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	transition: transform 0.14s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+	box-shadow: 0 0 14px rgba(56, 189, 248, 0.22);
+}
+
+.rf-freeze-btn:hover:not(:disabled) {
+	transform: translateY(-1px);
+	box-shadow: 0 0 20px rgba(56, 189, 248, 0.48);
+}
+
+.rf-freeze-btn.is-frozen {
+	border-color: #7dd3fc;
+	background: linear-gradient(135deg, rgba(2, 132, 199, 0.78) 0%, rgba(56, 189, 248, 0.62) 100%);
+	color: #ffffff;
+	box-shadow: 0 0 22px rgba(56, 189, 248, 0.65);
+}
+
+.rf-freeze-btn:disabled,
+.rf-freeze-btn.is-used {
+	cursor: not-allowed;
+	box-shadow: none;
+}
+
+.rf-freeze-btn:disabled {
+	opacity: 0.78;
+}
+
+.rf-freeze-btn.is-used {
+	opacity: 0.45;
+	filter: grayscale(0.7);
+}
+
+/* Uploaded Time Freeze oval stopwatch icon (clips black RGB corners seamlessly; immune to .rapid-fire-hud * & img rules) */
+.rf-freeze-icon-oval {
+	position: relative !important;
+	display: inline-block !important;
+	width: 50px !important;
+	height: 32px !important;
+	border-radius: 50% !important;
+	overflow: hidden !important;
+	flex-shrink: 0 !important;
+	background: #022068 !important;
+	box-shadow: 0 0 12px rgba(56, 189, 248, 0.7) !important;
+}
+
+.rf-freeze-icon-oval img {
+	position: relative !important;
+	display: block !important;
+	width: 100% !important;
+	height: 100% !important;
+	max-width: none !important;
+	max-height: none !important;
+	object-fit: cover !important;
+	object-position: center center !important;
+	transform: scale(1.04) !important;
+	pointer-events: none !important;
+	opacity: 1 !important;
+}
+
+.rf-freeze-btn.is-frozen .rf-freeze-icon-oval {
+	box-shadow: 0 0 16px rgba(125, 211, 252, 0.98) !important;
+}
+
+/* Prominent Rapid Fire left-banner Time Freeze oval control (visible directly under Streak strap on Q1–Q10) */
+.stageContainerDiv[data-game-mode="rapidfire"] #rapidFireStageBanner .rf-banner-freeze-btn {
+	margin-top: 10px !important;
+	margin-left: 176px !important;
+	padding: 6px 14px 6px 8px !important;
+	border-radius: 999px !important;
+	border: 1.5px solid rgba(186, 230, 253, 0.78) !important;
+	background: linear-gradient(135deg, rgba(2, 32, 104, 0.94) 0%, rgba(12, 74, 110, 0.92) 100%) !important;
+	color: #f0f9ff !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	gap: 10px !important;
+	cursor: pointer !important;
+	box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65), 0 0 16px rgba(56, 189, 248, 0.42) !important;
+	transition: transform 0.14s ease, box-shadow 0.18s ease, opacity 0.18s ease !important;
+}
+
+.stageContainerDiv[data-game-mode="rapidfire"] #rapidFireStageBanner .rf-banner-freeze-btn:hover:not(:disabled) {
+	transform: translateY(-1px) scale(1.02) !important;
+	box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72), 0 0 24px rgba(125, 211, 252, 0.72) !important;
+}
+
+.stageContainerDiv[data-game-mode="rapidfire"] #rapidFireStageBanner .rf-banner-freeze-btn.is-frozen {
+	border-color: #7dd3fc !important;
+	background: linear-gradient(135deg, rgba(2, 132, 199, 0.96) 0%, rgba(56, 189, 248, 0.88) 100%) !important;
+	box-shadow: 0 0 26px rgba(56, 189, 248, 0.9) !important;
+}
+
+.stageContainerDiv[data-game-mode="rapidfire"] #rapidFireStageBanner .rf-banner-freeze-btn:disabled {
+	cursor: not-allowed !important;
+	opacity: 0.9 !important;
+}
+
+.stageContainerDiv[data-game-mode="rapidfire"] #rapidFireStageBanner .rf-banner-freeze-btn.is-used {
+	opacity: 0.48 !important;
+	filter: grayscale(0.75) !important;
+	box-shadow: none !important;
+}
+
+.stageContainerDiv[data-game-mode="rapidfire"] #rapidFireStageBanner .rf-banner-freeze-oval {
+	display: inline-block !important;
+	width: 76px !important;
+	height: 48px !important;
+	border-radius: 50% !important;
+	overflow: hidden !important;
+	flex-shrink: 0 !important;
+	background: #022068 !important;
+	box-shadow: 0 0 14px rgba(56, 189, 248, 0.78) !important;
+}
+
+.stageContainerDiv[data-game-mode="rapidfire"] #rapidFireStageBanner .rf-banner-freeze-oval img {
+	position: relative !important;
+	display: block !important;
+	width: 100% !important;
+	height: 100% !important;
+	max-width: none !important;
+	max-height: none !important;
+	object-fit: cover !important;
+	object-position: center center !important;
+	transform: scale(1.04) !important;
+	pointer-events: none !important;
+	opacity: 1 !important;
+}
+
+.stageContainerDiv[data-game-mode="rapidfire"] #rapidFireStageBanner .rf-freeze-label {
+	font-family: 'Copperplate31bc', 'Copperplate Gothic', system-ui, sans-serif !important;
+	font-size: 13px !important;
+	font-weight: 800 !important;
+	color: #e0f2fe !important;
+	text-shadow: 1.5px 1.5px 0 #000 !important;
+	white-space: nowrap !important;
+}
+
+.freezeTreeLifeLine .lifelineTreeDiv,
+.freezeStrapLifeLine .lifeLineStrapDiv {
+	display: flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	transform: perspective(0px);
+}
+
+.freezeTreeLifeLine .freeze-tree-icon-oval {
+	position: relative;
+	display: block;
+	width: 120px;
+	height: 76px;
+	border-radius: 50%;
+	overflow: hidden;
+	background: #022068;
+	box-shadow: 0 0 16px rgba(56, 189, 248, 0.65);
+	transition: opacity 0.25s ease, filter 0.25s ease, box-shadow 0.25s ease;
+	z-index: 2;
+	opacity: 1;
+}
+
+.freezeStrapLifeLine .freeze-strap-icon-oval {
+	position: relative;
+	display: block;
+	width: 164px;
+	height: 104px;
+	border-radius: 50%;
+	overflow: hidden;
+	background: #022068;
+	box-shadow: 0 0 18px rgba(56, 189, 248, 0.65);
+	transition: opacity 0.25s ease, filter 0.25s ease, box-shadow 0.25s ease;
+	z-index: 2;
+	opacity: 1;
+}
+
+.freeze-oval-img {
+	position: relative !important;
+	width: 100% !important;
+	height: 100% !important;
+	max-width: none !important;
+	max-height: none !important;
+	object-fit: cover !important;
+	object-position: center center !important;
+	transform: scale(1.04) !important;
+	display: block !important;
+	opacity: 1 !important;
+	visibility: visible !important;
+	pointer-events: none !important;
+}
+
+.freezeTreeLifeLine .lifelineUsedImg,
+.freezeStrapLifeLine .lifelineUsedStrapImg {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	margin: auto;
+	opacity: 0;
+	pointer-events: none;
+	z-index: 5;
+	transition: opacity 0.22s ease;
+}
+
+.freezeTreeLifeLine.is-used .freeze-tree-icon-oval,
+.freezeStrapLifeLine.is-used .freeze-strap-icon-oval {
+	opacity: 0.56;
+	filter: grayscale(0.55) brightness(0.75);
+	box-shadow: 0 0 10px rgba(248, 113, 113, 0.45);
+}
+
+.freezeTreeLifeLine.is-used .lifelineUsedImg,
+.freezeStrapLifeLine.is-used .lifelineUsedStrapImg {
+	opacity: 1 !important;
+}
+
+.freezeTreeLifeLine.is-frozen .freeze-tree-icon-oval,
+.freezeStrapLifeLine.is-frozen .freeze-strap-icon-oval {
+	box-shadow: 0 0 24px rgba(125, 211, 252, 0.95), 0 0 42px rgba(14, 165, 233, 0.72);
+}
+
+.freezeTreeLifeLine.lifeline-available .lifelineTreeDiv::before,
+.freezeStrapLifeLine.lifeline-available .lifeLineStrapDiv::before {
+	background: radial-gradient(ellipse at center, rgba(125, 211, 252, 0.62) 0%, rgba(14, 165, 233, 0.26) 44%, transparent 72%);
+}
+
+#hostControlPanel button#btnFreeze.is-frozen,
+.chm-freeze-btn.is-frozen-ll {
+	border-color: #e0f2fe !important;
+	background: linear-gradient(135deg, rgba(2, 132, 199, 0.92), rgba(56, 189, 248, 0.78)) !important;
+	color: #ffffff !important;
+	box-shadow: 0 0 18px rgba(125, 211, 252, 0.85) !important;
+}
+
+.chm-freeze-btn {
+	border-color: rgba(56, 189, 248, 0.55) !important;
+	color: #bae6fd !important;
+}
+
+
+
+

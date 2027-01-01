@@ -155,7 +155,10 @@
       correct: 'a',
       round: roundNum || Number(raw.round) || 1,
       difficulty: String(raw.difficulty || fallbackDiff || 'mixed'),
-      explanation: String(raw.explanation || '').trim()
+      explanation: String(raw.explanation || '').trim(),
+      imageUrl: String(raw.imageUrl || raw.ImageUrl || '').trim(),
+      ImageUrl: String(raw.ImageUrl || raw.imageUrl || '').trim(),
+      isVisualClue: !!raw.isVisualClue
     };
     if (hasEn) {
       out.en = {
@@ -664,6 +667,14 @@
       // Guarantee randomized Round 1 order even if fallback supplemented
       r1 = shuffleArray(r1).slice(0, 10);
       r2 = r2.slice(0, 4);
+      // Randomly mix ~30% crisp visual flag & illustrated clue cards into Shuffle
+      if (window.VisualClueBank && typeof window.VisualClueBank.mixIntoList === 'function') {
+        var shuffleClueSeen = {};
+        r1 = window.VisualClueBank.mixIntoList(r1, 0.30, shuffleClueSeen, { round: 1, difficulty: 'visual_clue' });
+        if (r2.length > 0 && Math.random() < 0.75) {
+          r2 = window.VisualClueBank.mixIntoList(r2, 0.25, shuffleClueSeen, { round: 2, difficulty: 'r2_visual_clue' });
+        }
+      }
       this.questions = r1.concat(r2);
       this.switchQuestions = sw;
 
@@ -826,8 +837,8 @@
           en: q.en || null
         });
       }
-      if (window.QuestionMedia && typeof window.QuestionMedia.apply === 'function') {
-        window.QuestionMedia.apply(q);
+      if (typeof window.hideQuestionImage === 'function') {
+        window.hideQuestionImage();
       }
       if (window.QuestionMemory && typeof window.QuestionMemory.remember === 'function' && !q.isCustomImported) {
         window.QuestionMemory.remember(q.q);
@@ -880,6 +891,11 @@
       }
       $('.questionStrapDiv').stop(true, true).transition({ perspective: 4096, bottom: '62px' }, 650, 'cubic-bezier(0.5, 2, 0.5, 1)');
 
+      var qCurS = this.questions[this.currentIndex];
+      if (qCurS && window.QuestionMedia && typeof window.QuestionMedia.apply === 'function') {
+        window.QuestionMedia.apply(qCurS);
+      }
+
       this.resumeQuestionBed();
       this.updateHUD();
       this.syncLifelineButtons();
@@ -890,16 +906,15 @@
       this.phase = 'question';
 
       // Authentic WWTBAM stage strap geometry: question lifts to 220px, A/B & C/D settle at 0px
+      // Reveal option letters, text, and diamonds immediately inside their lozenges as they slide in
+      $('.answerGroupADiv .letterP, .answerGroupADiv .answerP, .answerGroupADiv .diagonalImg').stop(true, true).css('opacity', 1);
+      $('.answerGroupBDiv .letterP, .answerGroupBDiv .answerP, .answerGroupBDiv .diagonalImg').stop(true, true).css('opacity', 1);
       $('.questionStrapDiv').stop(true, true).transition({ perspective: 4096, bottom: '229px' }, 250, 'linear', function() {
         $('.questionStrapDiv').transition({ perspective: 4096, bottom: '220px' }, 375, 'linear');
       });
       $('.answerGroupADiv').stop(true, true).transition({ perspective: 4096, bottom: '0px' }, 500, 'cubic-bezier(0.5, 1.35, 0.5, 1)');
       this.scheduleTimeout(function() {
-        $('.answerGroupBDiv').stop(true, true).transition({ perspective: 4096, bottom: '0px' }, 500, 'cubic-bezier(0.5, 1.25, 0.5, 1)', function() {
-          $('.answerStrapDiv .letterP').transition({ perspective: 0, opacity: 1 }, 180, 'linear');
-          $('.answerStrapDiv .answerP').transition({ perspective: 0, opacity: 1 }, 180, 'linear');
-          $('.answerStrapDiv .diagonalImg').transition({ perspective: 0, opacity: 1 }, 180, 'linear');
-        });
+        $('.answerGroupBDiv').stop(true, true).transition({ perspective: 4096, bottom: '0px' }, 500, 'cubic-bezier(0.5, 1.25, 0.5, 1)');
       }, 50);
       if (typeof window.triggerStudioLedCue === 'function') {
         window.triggerStudioLedCue('reveal', { step: 'all', durationMs: 600 });

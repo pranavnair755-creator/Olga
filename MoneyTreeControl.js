@@ -40,6 +40,9 @@ function renderMoneyTreeTable(){
 	$('.pafLifeLine').css('left', '143px').show();
 	$('.ffLifeLine').css('left', '323px').show();
 	$('.ataLifeLine').css('left', '503px').show();
+	if(typeof window.syncLifelineAvailabilityPulse === 'function'){
+		window.syncLifelineAvailabilityPulse();
+	}
 }
 
 function playMoneyTreeBgVideo(){
